@@ -87,4 +87,18 @@ def require_business_owner(
             detail="Business owner access required.",
         )
     return current_user
+def require_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Enforces that the authenticated user has the 'admin' role.
+    Raises 403 Forbidden for any other role.
+    """
+    role = (current_user.role or "").strip().lower()
+    if role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator access required.",
+        )
+    return current_user
 
