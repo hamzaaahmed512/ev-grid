@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import auth, vehicles, stations, bookings, sessions, connectors, owner, admin
+from app.routers import auth, vehicles, stations, bookings, sessions, connectors, owner, admin, settings as settings_router
 from app.realtime import router as realtime_router
 from app.gateway import tcp_server
 
@@ -48,6 +48,7 @@ app.include_router(connectors.router)
 app.include_router(realtime_router)
 app.include_router(owner.router)
 app.include_router(admin.router)
+app.include_router(settings_router.router)
 
 # =============================================================================
 # 3. Core System Endpoints
