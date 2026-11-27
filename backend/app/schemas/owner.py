@@ -1,5 +1,5 @@
 """
-VoltRelay - Owner Module Pydantic Schemas (Part 2)
+VoltRelay - Owner Module Pydantic Schemas (Part 2 & Phase 3)
 """
 
 from datetime import datetime, date, time
@@ -62,14 +62,15 @@ class StationCreate(BaseModel):
 class StationUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    name: str = Field(..., min_length=3, max_length=100)
+    name: Optional[str] = Field(default=None, min_length=3, max_length=100)
     address: Optional[str] = Field(default=None, max_length=500)
     city: Optional[str] = Field(default=None, max_length=50)
-    latitude: float = Field(..., ge=-90.0, le=90.0)
-    longitude: float = Field(..., ge=-180.0, le=180.0)
+    latitude: Optional[float] = Field(default=None, ge=-90.0, le=90.0)
+    longitude: Optional[float] = Field(default=None, ge=-180.0, le=180.0)
     open_time: Optional[time] = Field(default=None)
     close_time: Optional[time] = Field(default=None)
     price_per_kwh: Optional[float] = Field(default=None, ge=0.0, le=1000.0)
+    is_active: Optional[bool] = Field(default=None)
 
     @model_validator(mode="after")
     def validate_operating_hours(self):
