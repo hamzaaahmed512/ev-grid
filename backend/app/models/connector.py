@@ -1,3 +1,5 @@
+# Phase 1: Connector Model for EV Charging Ports
+# Represents individual charging connectors linked to a specific station.
 """
 VoltRelay - Connector SQLAlchemy Model
 Maps to the 'connectors' table in Supabase PostgreSQL.
