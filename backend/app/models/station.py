@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, Float, Numeric, DateTime, Time, Boolean, ForeignKey
+# Phase 1: Database Model for Charging Stations
+# Stores owner-managed EV station details including location, status, and operating hours.from sqlalchemy import Column, Integer, String, Float, Numeric, DateTime, Time, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
