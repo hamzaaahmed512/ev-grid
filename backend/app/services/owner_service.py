@@ -1,5 +1,5 @@
 """
-VoltRelay - Owner Service (Business Logic)
+VoltRelay - Owner Service (Business Logic with Phase 3 Go-Live Check)
 Handles station and connector management for Business Owners.
 """
 
@@ -25,6 +25,31 @@ from app.schemas.owner import (
 )
 
 ALLOWED_OWNER_STATUSES = {"AVAILABLE", "OFFLINE", "DISABLED"}
+
+
+def _check_and_update_station_golive(db: Session, station: Station) -> None:
+    """Phase 3 Go-Live helper: Checks if station has pricing, open/close times, and >=1 active connector."""
+    # Refresh connectors relationship or check DB count
+    active_connectors_count = (
+        db.query(Connector)
+        .filter(Connector.station_id == station.id, Connector.is_active == True)
+        .count()
+    )
+
+    has_pricing = station.price_per_kwh is not None and float(station.price_per_kwh) >= 0
+    has_hours = station.open_time is not None and station.close_time is not None
+
+    # If status was manually set to DISABLED or OFFLINE by owner, respect it unless it's PENDING_SETUP or AVAILABLE
+    current_status = (station.status or "").upper()
+    if current_status == "DISABLED":
+        return
+
+    if has_pricing and has_hours and active_connectors_count > 0:
+        if current_status in ("PENDING_SETUP", "AVAILABLE", ""):
+            station.status = "AVAILABLE"
+    else:
+        if current_status in ("AVAILABLE", ""):
+            station.status = "PENDING_SETUP"
 
 
 def _serialize_connector(c: Connector) -> OwnerConnectorResponse:
@@ -61,7 +86,7 @@ def _serialize_station_detail(s: Station) -> OwnerStationDetailResponse:
         open_time=s.open_time,
         close_time=s.close_time,
         rating=float(s.rating) if s.rating is not None else 0.0,
-        status=s.status or "AVAILABLE",
+        status=s.status or "PENDING_SETUP",
         price_per_kwh=float(s.price_per_kwh) if s.price_per_kwh is not None else None,
         is_active=s.is_active,
         created_at=s.created_at,
@@ -110,7 +135,7 @@ def list_owner_stations(
                 open_time=s.open_time,
                 close_time=s.close_time,
                 rating=float(s.rating) if s.rating is not None else 0.0,
-                status=s.status or "AVAILABLE",
+                status=s.status or "PENDING_SETUP",
                 price_per_kwh=float(s.price_per_kwh) if s.price_per_kwh is not None else None,
                 is_active=s.is_active,
                 created_at=s.created_at,
@@ -132,7 +157,7 @@ def create_owner_station(
     owner_id: int,
     payload: StationCreate,
 ) -> OwnerStationDetailResponse:
-    """Creates a new B2P station for the business owner."""
+    """Creates a new B2P station for the business owner in PENDING_SETUP state."""
     station = Station(
         owner_id=owner_id,
         type="B2P",
@@ -144,11 +169,16 @@ def create_owner_station(
         open_time=payload.open_time,
         close_time=payload.close_time,
         price_per_kwh=payload.price_per_kwh,
-        status="AVAILABLE",
+        status="PENDING_SETUP",
         rating=0.00,
         is_active=True,
     )
     db.add(station)
+    db.commit()
+    db.refresh(station)
+    
+    # Check if complete on creation
+    _check_and_update_station_golive(db, station)
     db.commit()
     db.refresh(station)
     return _serialize_station_detail(station)
@@ -184,7 +214,7 @@ def update_owner_station(
     station_id: int,
     payload: StationUpdate,
 ) -> OwnerStationDetailResponse:
-    """Updates station details and sets updated_at timestamp."""
+    """Updates station details and evaluates Go-Live readiness."""
     station = (
         db.query(Station)
         .options(joinedload(Station.connectors))
@@ -201,15 +231,29 @@ def update_owner_station(
             detail=f"Station with ID {station_id} not found.",
         )
 
-    station.name = payload.name
-    station.address = payload.address
-    station.city = payload.city
-    station.latitude = payload.latitude
-    station.longitude = payload.longitude
-    station.open_time = payload.open_time
-    station.close_time = payload.close_time
-    station.price_per_kwh = payload.price_per_kwh
+    if payload.name is not None:
+        station.name = payload.name
+    if payload.address is not None:
+        station.address = payload.address
+    if payload.city is not None:
+        station.city = payload.city
+    if payload.latitude is not None:
+        station.latitude = payload.latitude
+    if payload.longitude is not None:
+        station.longitude = payload.longitude
+    if payload.open_time is not None:
+        station.open_time = payload.open_time
+    if payload.close_time is not None:
+        station.close_time = payload.close_time
+    if payload.price_per_kwh is not None:
+        station.price_per_kwh = payload.price_per_kwh
+    if payload.is_active is not None:
+        station.is_active = payload.is_active
+
     station.updated_at = datetime.now(timezone.utc)
+
+    # Evaluate Go-Live readiness
+    _check_and_update_station_golive(db, station)
 
     db.commit()
     db.refresh(station)
@@ -238,7 +282,6 @@ def delete_owner_station(
             detail=f"Station with ID {station_id} not found.",
         )
 
-    # Check future confirmed bookings
     now_utc = datetime.now(timezone.utc)
     future_booking = (
         db.query(Booking)
@@ -256,9 +299,9 @@ def delete_owner_station(
         )
 
     station.is_active = False
+    station.status = "DISABLED"
     station.updated_at = datetime.now(timezone.utc)
 
-    # Also soft delete associated connectors
     for c in station.connectors or []:
         c.is_active = False
 
@@ -272,7 +315,7 @@ def add_connector_to_station(
     station_id: int,
     payload: ConnectorCreate,
 ) -> OwnerConnectorResponse:
-    """Adds a connector to a station, enforcing P2P <= 1 and B2P <= 6 limits."""
+    """Adds a connector to a station and updates station Go-Live status."""
     station = (
         db.query(Station)
         .filter(
@@ -288,7 +331,6 @@ def add_connector_to_station(
             detail=f"Station with ID {station_id} not found.",
         )
 
-    # Count active connectors
     active_count = (
         db.query(Connector)
         .filter(
@@ -326,6 +368,11 @@ def add_connector_to_station(
     db.add(connector)
     db.commit()
     db.refresh(connector)
+
+    # Re-evaluate station Go-Live status now that a connector was added
+    _check_and_update_station_golive(db, station)
+    db.commit()
+
     return _serialize_connector(connector)
 
 
@@ -398,7 +445,6 @@ def patch_owner_connector_status(
     old_status = connector.status
     now_utc = datetime.now(timezone.utc)
 
-    # Record status change log
     status_log = StatusLog(
         point_id=connector.id,
         old_status=old_status,
@@ -421,7 +467,7 @@ def delete_owner_connector(
     owner_id: int,
     connector_id: int,
 ) -> Dict[str, str]:
-    """Soft deletes a connector if no future confirmed bookings exist."""
+    """Soft deletes a connector and updates station Go-Live status if criteria no longer met."""
     connector = (
         db.query(Connector)
         .join(Station, Connector.station_id == Station.id)
@@ -438,6 +484,8 @@ def delete_owner_connector(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Connector with ID {connector_id} not found.",
         )
+
+    station = connector.station
 
     now_utc = datetime.now(timezone.utc)
     future_booking = (
@@ -457,4 +505,10 @@ def delete_owner_connector(
 
     connector.is_active = False
     db.commit()
+
+    # Re-evaluate station Go-Live status
+    if station:
+        _check_and_update_station_golive(db, station)
+        db.commit()
+
     return {"message": "Connector deactivated successfully", "id": str(connector_id)}
