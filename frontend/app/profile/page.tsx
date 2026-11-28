@@ -354,7 +354,7 @@ export default function ProfilePage() {
             <div className="card padded">
               <h3 style={{ fontSize: '1.125rem', marginBottom: '1.25rem' }}>Edit Personal Details</h3>
 
-              <form onSubmit={handleSubmit}>
+              <form id="account-settings" onSubmit={handleSubmit}>
                 <div className="form-grid">
                   <label className="form-field">
                     <span>Full Name *</span>

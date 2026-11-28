@@ -36,6 +36,7 @@ export default function CollaboratorRegistration({ kind, initialError }: { kind:
       <p>Use the same Google sign-in as the rest of EV Grid to verify your email and start your {kind === 'host' ? 'host' : 'station-owner'} application.</p>
       {initialError && <div className="partner-alert" role="alert">{initialError}</div>}
       <GoogleSignIn disabled={auth.loading}/>
+      <p className="small-note">Read the <Link className="partner-policy-link" href="/partner-policy">Partner Policy</Link> before you apply. You will review and accept the applicable policy separately when submitting your application.</p>
       <p className="small-note">New to EV Grid? Your account is created through Google. Already registered? Use your existing Google account to keep everything together.</p>
       <p className="small-note">Verification confirms your email, not your partner approval. Your driver access stays available while your application is reviewed.</p>
     </section>

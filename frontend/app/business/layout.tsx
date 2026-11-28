@@ -33,6 +33,7 @@ export default function BusinessLayout({ children }: BusinessLayoutProps) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [logoutError,setLogoutError]=useState('');
 
   const isActive = (href: string) => {
     if (href === '/business') {
@@ -136,8 +137,9 @@ export default function BusinessLayout({ children }: BusinessLayoutProps) {
               <ArrowLeft size={16} />
               <span>Back to Driver Portal</span>
             </Link>
+            {logoutError&&<p role="alert">{logoutError}</p>}
             <button
-              onClick={() => logout()}
+              onClick={async () => {try{await logout();window.location.assign('/');}catch{setLogoutError('Could not sign out. Please try again.');}}}
               style={{
                 display: 'flex',
                 alignItems: 'center',

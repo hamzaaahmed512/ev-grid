@@ -10,7 +10,8 @@
     "postinstall": "npm --prefix frontend install",
     "test:partners": "node scripts/test-partner-validation.cjs && node scripts/test-partner-db.mjs",
     "test:admin": "node scripts/test-admin-verification.mjs",
-    "test:workspaces": "node scripts/test-workspace-preferences.cjs && node scripts/test-partner-workspaces.mjs"
+    "test:workspaces": "node scripts/test-workspace-preferences.cjs && node scripts/test-partner-workspaces.mjs",
+    "test:navigation": "node scripts/test-floating-navigation.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1"

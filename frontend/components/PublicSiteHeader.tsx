@@ -2,69 +2,188 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Building2, Menu, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { ArrowUpRight, Bell, Building2, CalendarDays, Check, ChevronDown, FileCheck2, Home, LayoutDashboard, LogOut, Settings, UserRound, Zap } from 'lucide-react';
+import { useAuth } from '@/lib/auth-context';
+import { authorizedDashboards, avatarSource, dashboardDestination, publicNavigation, type NavigationData } from '@/lib/navigation';
+import { preferredWorkspace } from '@/lib/workspace-preference';
 
-type Props = {
-  active?: string;
-  onNavigate?: (page: string) => void;
-  onAuth?: (page: string) => void;
-  businessAccess?: boolean;
-};
+type Props = { active?: string; onNavigate?: (page: string) => void; onAuth?: (page: string) => void; businessAccess?: boolean };
+type Panel = 'partner' | 'profile' | 'notifications';
+const focusable = (root?: HTMLElement | null) => Array.from(root?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),[tabindex="0"]') || []).filter(element => !element.closest('[inert]') && getComputedStyle(element).visibility !== 'hidden' && element.getClientRects().length > 0);
 
-export default function PublicSiteHeader({ active, onNavigate, onAuth, businessAccess = false }: Props) {
-  const [open, setOpen] = useState(false);
-  const header = useRef<HTMLElement>(null);
-  const menu = useRef<HTMLElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const navigate = (page: string) => { setOpen(false); onNavigate?.(page); };
-  const authenticate = (page: string) => { setOpen(false); onAuth?.(page); };
+export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) {
+  const auth = useAuth(); const pathname = usePathname();
+  const [panel, setPanel] = useState<Panel | null>(null); const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false); const [loggingOut, setLoggingOut] = useState(false);
+  const [accountState, setAccount] = useState<NavigationData | null>(null); const [accountLoading, setAccountLoading] = useState(false); const [error, setError] = useState('');
+  const [preferred, setPreferred] = useState<string | null>(null); const [imageFailed, setImageFailed] = useState(false);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, shown: false });
+  const header = useRef<HTMLElement>(null); const links = useRef<HTMLElement>(null); const mobilePanel = useRef<HTMLDivElement>(null); const mobileTrigger = useRef<HTMLButtonElement>(null);
+  const panels = useRef<Partial<Record<Panel, HTMLDivElement | null>>>({}); const triggers = useRef<Partial<Record<Panel, HTMLButtonElement | null>>>({});
+  const focusEdge = useRef<'first' | 'last'>('first'); const requestNumber = useRef(0);
+  const id = useId(); const userId = auth.session?.user.id;
+  const account = accountState?.userId === userId ? accountState : null;
+  const roles = account?.roles || (auth.rolesError ? [] : auth.roles);
+  const dashboards = authorizedDashboards(roles); const dashboard = dashboardDestination(roles, preferred);
+  const applicant = !!account?.applicationCount;
+  const name = typeof auth.user?.name === 'string' ? auth.user.name : 'EV Grid member';
+  const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'EV';
+  const picture = avatarSource(auth.user?.profile_image_url);
+  const selected = panel === 'partner' || active === 'Collaborator' || /^\/(?:become-a-partner|collaborator|register|partner-policy)/.test(pathname) ? 'Partner' : active || (pathname === '/' ? 'Home' : '');
+  const isHome = pathname === '/' && selected === 'Home';
+  const closeAll = useCallback(() => { setPanel(null); setMobileOpen(false); }, []);
+  const loadAccount = useCallback(async () => {
+    if (!userId) return;
+    const request = ++requestNumber.current;
+    setAccountLoading(true); setError('');
+    try {
+      const response = await fetch('/api/navigation', { cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Account links could not be loaded.');
+      if (request === requestNumber.current && result.userId === userId) { setAccount(result); setPreferred(preferredWorkspace(userId, result.roles)); }
+    } catch (cause) { if (request === requestNumber.current) setError((cause as Error).message); }
+    finally { if (request === requestNumber.current) setAccountLoading(false); }
+  }, [userId]);
 
   useEffect(() => {
-    if (!open) return;
-    menu.current?.querySelector<HTMLElement>('button,a')?.focus();
-    const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setOpen(false); trigger.current?.focus(); }
+    setAccount(null); setError(''); setPreferred(null);
+    if (!userId) { requestNumber.current++; setAccountLoading(false); return; }
+    loadAccount(); window.addEventListener('focus', loadAccount);
+    return () => { requestNumber.current++; window.removeEventListener('focus', loadAccount); };
+  }, [userId, loadAccount]);
+  useEffect(() => { setImageFailed(false); }, [picture]);
+  useEffect(() => { closeAll(); }, [pathname, userId, closeAll]);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 32);
+    update(); window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+  useEffect(() => {
+    if (!links.current) return;
+    const update = () => {
+      const item = links.current?.querySelector<HTMLElement>('[data-active="true"]');
+      if (!item || !links.current || !links.current.getClientRects().length) { setIndicator(previous => previous.shown ? { ...previous, shown: false } : previous); return; }
+      const itemRect = item.getBoundingClientRect(), navRect = links.current.getBoundingClientRect();
+      const next = { left: Math.round((itemRect.left - navRect.left) * 10) / 10, width: Math.round(itemRect.width * 10) / 10, shown: true };
+      setIndicator(previous => previous.left === next.left && previous.width === next.width && previous.shown ? previous : next);
     };
-    const outside = (event: PointerEvent) => {
-      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    const observer = new ResizeObserver(update); observer.observe(links.current);
+    links.current.querySelectorAll<HTMLElement>('.ev-nav-link').forEach(item => observer.observe(item));
+    update(); return () => observer.disconnect();
+  }, [selected]);
+  useEffect(() => {
+    if (!header.current) return;
+    const observer = new ResizeObserver(() => {
+      if (!header.current) return;
+      const style = getComputedStyle(header.current);
+      const width = header.current.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      if (width >= 60 * parseFloat(getComputedStyle(document.documentElement).fontSize)) setMobileOpen(false);
+      else setPanel(null);
+    });
+    observer.observe(header.current); return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!panel) return;
+    const frame = requestAnimationFrame(() => { const items = focusable(panels.current[panel]); (focusEdge.current === 'last' ? items[items.length - 1] : items[0])?.focus(); });
+    return () => cancelAnimationFrame(frame);
+  }, [panel]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow, previousPadding = document.body.style.paddingRight;
+    const gap = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.overflow = 'hidden'; document.documentElement.classList.add('ev-menu-is-open');
+    if (gap > 0) document.body.style.paddingRight = `${parseFloat(getComputedStyle(document.body).paddingRight) + gap}px`;
+    const background = [document.getElementById('public-content'), document.querySelector<HTMLElement>('.site-footer')].filter((item): item is HTMLElement => !!item);
+    const inertValues = background.map(item => item.inert); background.forEach(item => { item.inert = true; });
+    const frame = requestAnimationFrame(() => focusable(mobilePanel.current)[0]?.focus());
+    return () => { cancelAnimationFrame(frame); document.body.style.overflow = previousOverflow; document.documentElement.classList.remove('ev-menu-is-open'); document.body.style.paddingRight = previousPadding; background.forEach((item, index) => { item.inert = inertValues[index]; }); };
+  }, [mobileOpen]);
+  useEffect(() => {
+    if (!panel && !mobileOpen) return;
+    const keydown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); const trigger = mobileOpen ? mobileTrigger.current : panel ? triggers.current[panel] : null; closeAll(); trigger?.focus(); return; }
+      const root = mobileOpen ? mobilePanel.current : panel ? panels.current[panel] : null;
+      const items = focusable(root); const current = items.indexOf(document.activeElement as HTMLElement);
+      if (mobileOpen && event.key === 'Tab') {
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === mobileTrigger.current)) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      } else if (panel && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) && current >= 0) {
+        event.preventDefault(); const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items[next]?.focus();
+      }
     };
-    document.addEventListener('keydown', close);
-    document.addEventListener('pointerdown', outside);
-    return () => {
-      document.removeEventListener('keydown', close);
-      document.removeEventListener('pointerdown', outside);
-    };
-  }, [open]);
+    const outside = (event: PointerEvent) => { if (!header.current?.contains(event.target as Node)) closeAll(); };
+    const focusOutside = (event: FocusEvent) => { if (!mobileOpen && !header.current?.contains(event.target as Node)) setPanel(null); };
+    document.addEventListener('keydown', keydown); document.addEventListener('pointerdown', outside); document.addEventListener('focusin', focusOutside);
+    return () => { document.removeEventListener('keydown', keydown); document.removeEventListener('pointerdown', outside); document.removeEventListener('focusin', focusOutside); };
+  }, [panel, mobileOpen, closeAll]);
 
-  const authActions = (mobile: boolean) => <>
-    {businessAccess && <Link href="/business" className="btn btn-outline"><Building2 size={15}/> Business</Link>}
-    {onAuth ? <>
-      <button className={mobile ? 'btn btn-outline' : 'btn btn-ghost hide-mobile'} onClick={() => authenticate('Login')}>Log in</button>
-      <button className="btn btn-primary" onClick={() => authenticate('Sign Up')}>Get started <ArrowRight size={16}/></button>
-    </> : <>
-      <Link className={mobile ? 'btn btn-outline' : 'btn btn-ghost hide-mobile'} href="/login">Log in</Link>
-      <Link className="btn btn-primary" href="/login?signup=1">Get started <ArrowRight size={16}/></Link>
-    </>}
+  function togglePanel(value: Panel) { focusEdge.current = 'first'; setMobileOpen(false); setPanel(current => current === value ? null : value); }
+  function panelKeys(event: KeyboardEvent<HTMLButtonElement>, value: Panel) {
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault(); focusEdge.current = event.key === 'ArrowUp' ? 'last' : 'first'; setMobileOpen(false);
+    if (panel === value) { const items = focusable(panels.current[value]); (focusEdge.current === 'last' ? items[items.length - 1] : items[0])?.focus(); }
+    else setPanel(value);
+  }
+  function navigate(page: string) { closeAll(); onNavigate?.(page); }
+  function authenticate(page: string) { closeAll(); onAuth?.(page); }
+  async function logout() {
+    setLoggingOut(true); setError('');
+    try { await auth.logout(); closeAll(); window.location.assign('/'); }
+    catch { setError('We could not sign you out. Please try again.'); setLoggingOut(false); }
+  }
+  const partnerLinks = <>
+    <Link className="ev-rich-link" href="/collaborator/register?kind=host" onClick={closeAll}><span className="ev-link-icon"><Home size={20}/></span><span><strong>Become a Host</strong><small>Share your personal EV charger.</small></span><ArrowUpRight size={16}/></Link>
+    <Link className="ev-rich-link" href="/collaborator/register?kind=station" onClick={closeAll}><span className="ev-link-icon"><Building2 size={20}/></span><span><strong>For Businesses</strong><small>Register commercial charging stations.</small></span><ArrowUpRight size={16}/></Link>
+    {auth.user && applicant && <Link className="ev-rich-link" href="/application-status" onClick={closeAll}><span className="ev-link-icon"><FileCheck2 size={20}/></span><span><strong>My Applications</strong><small>Follow your partner journey.</small></span><ArrowUpRight size={16}/></Link>}
   </>;
+  const accountLinks = <>
+    <Link className="ev-account-link" href="/profile" onClick={closeAll}><UserRound size={18}/> My profile</Link>
+    {roles.includes('driver') && <Link className="ev-account-link" href="/dashboard/bookings" onClick={closeAll}><CalendarDays size={18}/> My bookings</Link>}
+    {applicant && <Link className="ev-account-link" href="/application-status" onClick={closeAll}><FileCheck2 size={18}/> My applications</Link>}
+    <div className="ev-popover-divider"/>
+    {dashboards.map(item => <Link key={item.role} className="ev-account-link" href={item.href} onClick={closeAll}><LayoutDashboard size={18}/>{item.label}{item.href === dashboard && <Check size={15} className="ev-current-check"/>}</Link>)}
+    <Link className="ev-account-link" href="/profile#account-settings" onClick={closeAll}><Settings size={18}/> Account settings</Link>
+    <button type="button" className="ev-account-link ev-logout" disabled={loggingOut} onClick={logout}><LogOut size={18}/>{loggingOut ? 'Logging out…' : 'Log out'}</button>
+  </>;
+  const guestActions = <>
+    {onAuth ? <button className="ev-login" onClick={() => authenticate('Login')}>Log in</button> : <Link className="ev-login" href="/login" onClick={closeAll}>Log in</Link>}
+    {onAuth ? <button className="ev-get-started" onClick={() => authenticate('Sign Up')}>Get Started <span><ArrowUpRight size={18}/></span></button> : <Link className="ev-get-started" href="/login?signup=1" onClick={closeAll}>Get Started <span><ArrowUpRight size={18}/></span></Link>}
+  </>;
+  const navItems = () => publicNavigation.map(item => onNavigate
+    ? <button key={item.label} className="ev-nav-link" data-active={selected === item.label} aria-current={selected === item.label ? 'page' : undefined} onClick={() => navigate(item.label)}>{item.label}</button>
+    : <Link key={item.label} className="ev-nav-link" data-active={selected === item.label} aria-current={selected === item.label ? 'page' : undefined} href={item.href} onClick={closeAll}>{item.label}</Link>);
 
   return <>
     <a className="skip-link" href="#public-content">Skip to content</a>
-    <header ref={header} className="public-header">
-      <div className="container header-inner">
-        <Link href="/" className="logo-button" onClick={onNavigate ? event => { event.preventDefault(); navigate('Home'); } : undefined}>
-          <div className="brand"><Image src="/ev-grid-logo.webp" alt="EV Grid logo" width={47} height={33} sizes="47px" priority className="brand-symbol"/><div className="brand-words"><strong>EV Grid</strong></div></div>
-        </Link>
-        <nav ref={menu} id="public-navigation" aria-label="Main navigation" className={`public-links ${open ? 'open' : ''}`}>
-          {['Home', 'Find Chargers', 'How It Works', 'About', 'Contact'].map(page => onNavigate
-            ? <button key={page} className={active === page ? 'active' : ''} aria-current={active === page ? 'page' : undefined} onClick={() => navigate(page)}>{page}</button>
-            : <Link key={page} className="public-nav-link" href={page === 'Home' ? '/' : `/?section=${encodeURIComponent(page)}`}>{page}</Link>)}
-          <Link href="/become-a-partner" className={`public-nav-link collaborator-link ${active === 'Collaborator' ? 'active' : ''}`} aria-current={active === 'Collaborator' ? 'page' : undefined} onClick={() => setOpen(false)}>Become a Collaborator</Link>
-          <div className="mobile-nav-actions">{authActions(true)}</div>
+    <header ref={header} className={`public-header ev-header ${scrolled ? 'is-scrolled' : ''} ${isHome ? 'is-home' : ''}`} data-mobile-open={mobileOpen}>
+      <button type="button" className="ev-backdrop" data-open={mobileOpen} aria-hidden={!mobileOpen} inert={!mobileOpen} tabIndex={-1} aria-label="Close navigation overlay" onClick={() => { closeAll(); mobileTrigger.current?.focus(); }}/>
+      <div className="ev-nav">
+        <Link href="/" className="ev-brand" aria-label="EV Grid home" onClick={onNavigate ? event => { event.preventDefault(); navigate('Home'); } : closeAll}><span className="ev-brand-mark"><Image src="/ev-grid-logo.webp" alt="" width={47} height={33} sizes="47px" priority /></span><strong>EV Grid<span aria-hidden="true">.</span></strong></Link>
+        <nav ref={links} className="ev-desktop-links" aria-label="Main navigation" data-indicator-ready={indicator.shown}>
+          <span className="ev-active-indicator" aria-hidden="true" style={{ width: indicator.width, transform: `translateX(${indicator.left}px)`, opacity: indicator.shown ? 1 : 0 }}/>{navItems()}
+          <div className="ev-partner-anchor"><button className="ev-nav-link" ref={element => { triggers.current.partner = element; }} data-active={selected === 'Partner'} aria-expanded={panel === 'partner'} aria-controls={`${id}-partner`} onClick={() => togglePanel('partner')} onKeyDown={event => panelKeys(event, 'partner')}>Partner <ChevronDown size={14} className={panel === 'partner' ? 'ev-chevron is-open' : 'ev-chevron'}/></button>
+            <div id={`${id}-partner`} ref={element => { panels.current.partner = element; }} className="ev-popover ev-partner-popover" data-open={panel === 'partner'} inert={panel !== 'partner'} aria-hidden={panel !== 'partner'}><p className="ev-menu-label">POWER THE NETWORK</p><nav aria-label="Partner options">{partnerLinks}</nav><Link className="ev-popover-footer" href="/become-a-partner" onClick={closeAll}><Zap size={15}/> Explore EV Grid partnerships <ArrowUpRight size={15}/></Link></div>
+          </div>
         </nav>
-        <div className="header-actions">
-          {authActions(false)}
-          <button ref={trigger} className="icon-button" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-controls="public-navigation" aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? <X size={20}/> : <Menu size={20}/>}</button>
+        <div className="ev-actions">
+          <div className="ev-desktop-account">{auth.loading ? <span className="ev-account-skeleton" role="status" aria-label="Loading account"/> : !auth.user ? guestActions : <>
+            <button className="ev-icon-button" aria-label="Notifications" title="Notifications" ref={element => { triggers.current.notifications = element; }} aria-expanded={panel === 'notifications'} aria-controls={`${id}-notifications`} onClick={() => togglePanel('notifications')} onKeyDown={event => panelKeys(event, 'notifications')}><Bell size={19}/></button>
+            {dashboard && <Link className="ev-dashboard-link" href={dashboard} onClick={closeAll}>Dashboard <ArrowUpRight size={16}/></Link>}
+            <button className="ev-profile-trigger" ref={element => { triggers.current.profile = element; }} aria-label="Open profile menu" aria-expanded={panel === 'profile'} aria-controls={`${id}-profile`} onClick={() => togglePanel('profile')} onKeyDown={event => panelKeys(event, 'profile')}>{picture && !imageFailed ? <img src={picture} alt="" referrerPolicy="no-referrer" onError={() => setImageFailed(true)}/> : <span>{initials}</span>}<ChevronDown size={13} className={panel === 'profile' ? 'ev-chevron is-open' : 'ev-chevron'}/></button>
+          </>}</div>
+          <button ref={mobileTrigger} className="ev-mobile-toggle" aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} aria-controls={`${id}-mobile`} onClick={() => { setPanel(null); setMobileOpen(value => !value); }}><span className="ev-hamburger" data-open={mobileOpen} aria-hidden="true"><i/><i/></span></button>
+        </div>
+        {auth.user && <>
+          <div id={`${id}-profile`} ref={element => { panels.current.profile = element; }} className="ev-popover ev-profile-popover" data-open={panel === 'profile'} inert={panel !== 'profile'} aria-hidden={panel !== 'profile'} role="region" aria-label="Profile options"><div className="ev-member"><span className="ev-menu-label">YOUR EV GRID</span><strong>{name}</strong><small>One account. Every journey.</small></div>{accountLinks}{error && <p className="ev-nav-error" role="alert">{error}<button onClick={loadAccount}>Try again</button></p>}</div>
+          <div id={`${id}-notifications`} ref={element => { panels.current.notifications = element; }} className="ev-popover ev-notifications" data-open={panel === 'notifications'} inert={panel !== 'notifications'} aria-hidden={panel !== 'notifications'} role="region" aria-label="Notifications"><div className="ev-notification-heading"><span><strong>Notifications</strong><small>Application activity</small></span><button className="ev-icon-button" aria-label="Refresh notifications" disabled={accountLoading} onClick={loadAccount}><Bell size={17}/></button></div>{accountLoading && !account ? <p className="ev-empty-updates" role="status">Loading your updates…</p> : error || account?.updatesUnavailable ? <div className="ev-empty-updates" role="alert"><p>Application updates couldn’t be loaded.</p><button className="ev-text-button" onClick={loadAccount}>Try again</button></div> : account?.updates.length ? account.updates.map(update => <Link className="ev-update" key={update.id} href="/application-status" onClick={closeAll}><span className="ev-update-dot"/><span><strong>{update.message}</strong><time dateTime={update.created_at}>{new Date(update.created_at).toLocaleDateString()}</time></span><ArrowUpRight size={15}/></Link>) : <div className="ev-empty-updates"><Bell size={24}/><p>No application updates yet.</p><small>Your partner application activity will appear here.</small></div>}</div>
+        </>}
+        <div ref={mobilePanel} id={`${id}-mobile`} className="ev-mobile-panel" data-open={mobileOpen} inert={!mobileOpen} aria-hidden={!mobileOpen} role="dialog" aria-modal={mobileOpen ? true : undefined} aria-label="Navigation">
+          <div className="ev-mobile-heading"><span className="ev-menu-label">CHARGE. SHARE. GO.</span><button className="ev-icon-button" aria-label="Close mobile navigation" onClick={() => { closeAll(); mobileTrigger.current?.focus(); }}>×</button></div>
+          <nav className="ev-mobile-links" aria-label="Mobile main navigation">{navItems()}</nav><div className="ev-mobile-partners"><p className="ev-menu-label">PARTNER WITH EV GRID</p>{partnerLinks}</div>
+          <div className="ev-mobile-account">{auth.loading ? <p role="status">Loading account…</p> : auth.user ? <><div className="ev-member"><strong>{name}</strong><small>Your EV Grid account</small></div>{accountLinks}</> : guestActions}</div>
         </div>
       </div>
     </header>

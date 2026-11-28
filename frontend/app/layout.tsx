@@ -5,7 +5,11 @@ import './polish.css';
 import './partner.css';
 import './admin-review.css';
 import './workspace.css';
+import './public-header.css';
+import './partner-policy.css';
 import { AuthProvider } from '../lib/auth-context';
+import { Suspense } from 'react';
+import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 
 export const metadata: Metadata = {
   title: 'EV Grid — Power Your Journey',
@@ -32,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>{children}<Suspense fallback={null}><MobileBottomNavigation /></Suspense></AuthProvider>
       </body>
     </html>
   );
