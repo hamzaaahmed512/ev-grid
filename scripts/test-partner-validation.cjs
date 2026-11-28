@@ -1,0 +1,15 @@
+const fs=require('node:fs');const vm=require('node:vm');const assert=require('node:assert/strict');const ts=require('../frontend/node_modules/typescript');
+const source=fs.readFileSync('frontend/lib/partner-schema.ts','utf8');const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;const scope={exports:{},URL,Uint8Array};vm.runInNewContext(js,scope);const {validateStep,validateApplication,verifiedFileType,hostSteps,stationSteps}=scope.exports;
+assert.equal(hostSteps.length,7);assert.equal(stationSteps.length,7);assert.ok(Object.keys(validateApplication('host',{})).length>10);
+assert.ok(validateStep('host',0,{legalName:'Alice',phone:'123',country:'Pakistan',province:'Punjab',city:'Lahore',identityType:'CNIC',identityNumber:'123'}).legalName===undefined);
+assert.ok(validateStep('host',2,{latitude:'100',longitude:'74'}).latitude);assert.ok(validateStep('host',4,{priceKwh:'-1',minDuration:'60',maxDuration:'30'}).maxDuration);
+assert.ok(validateStep('station',4,{chargers:[]}).chargers);assert.ok(validateStep('station',0,{businessEmail:'invalid'}).businessEmail);
+assert.equal(verifiedFileType(new Uint8Array([0xff,0xd8,0xff,0])),'image/jpeg');assert.equal(verifiedFileType(new Uint8Array([137,80,78,71,13,10,26,10])),'image/png');assert.equal(verifiedFileType(new TextEncoder().encode('%PDF-1.7')),'application/pdf');assert.equal(verifiedFileType(new TextEncoder().encode('<svg onload=alert(1)>')),null);assert.equal(verifiedFileType(new TextEncoder().encode('<html>not a pdf</html>')),null);
+console.log('Passed partner field validation and upload-signature checks.');
+assert.equal(scope.exports.validDraft('station',scope.exports.initialData()),true);
+assert.equal(scope.exports.validDraft('host',{bankPassword:'never'}),false);
+assert.equal(scope.exports.validDraft('station',{chargers:'bad'}),false);
+assert.equal(scope.exports.validDraft('host',{privacyConsent:'true'}),false);
+assert.equal(scope.exports.validDraft('host',{connectors:['Unsupported']}),false);
+const returnJs=ts.transpileModule(fs.readFileSync('frontend/lib/partner-return.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;const returnScope={exports:{}};vm.runInNewContext(returnJs,returnScope);
+assert.equal(returnScope.exports.partnerReturn('/register/host'),'/register/host');assert.equal(returnScope.exports.partnerReturn('/register/station'),'/register/station');assert.equal(returnScope.exports.partnerReturn('//evil.example'),null);assert.equal(returnScope.exports.partnerReturn('https://evil.example'),null);assert.equal(returnScope.exports.partnerReturn('/admin/dashboard'),null);assert.equal(returnScope.exports.partnerReturn('/register/host?next=//evil.example'),null);

@@ -18,6 +18,7 @@ import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
 import { createClient } from './supabase/client';
 import type { ApiUser, UserProfileUpdateInput } from './api';
 import { readRoles, type AccountRole } from './roles';
+import { currentPartnerReturn } from './partner-return';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -165,7 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               name,
               role: 'driver',
             },
-            emailRedirectTo: `${origin}/api/auth/callback`,
+            emailRedirectTo: `${origin}/api/auth/callback${currentPartnerReturn()?`?next=${encodeURIComponent(currentPartnerReturn()!)}`:''}`,
           },
         });
 
@@ -215,7 +216,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${origin}/api/auth/callback`,
+          redirectTo: `${origin}/api/auth/callback${currentPartnerReturn()?`?next=${encodeURIComponent(currentPartnerReturn()!)}`:''}`,
         },
       });
 

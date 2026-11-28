@@ -7,6 +7,10 @@
     "build": "npm --prefix frontend run build",
     "start": "npm --prefix frontend run start",
     "typecheck": "npm --prefix frontend run typecheck",
-    "postinstall": "npm --prefix frontend install"
+    "postinstall": "npm --prefix frontend install",
+    "test:partners": "node scripts/test-partner-validation.cjs && node scripts/test-partner-db.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
   }
 }
