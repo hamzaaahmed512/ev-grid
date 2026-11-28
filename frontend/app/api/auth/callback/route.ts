@@ -37,12 +37,12 @@ export async function GET(request: Request) {
     // Surface the exchange failure reason to the UI (shown on the login
     // screen) instead of leaving only a server-side log.
     return NextResponse.redirect(
-      `${origin}${collaboratorErrorReturn(next, 'This verification link is invalid or expired. Request a new email. ' + error.message)}`
+      `${origin}${collaboratorErrorReturn(next, 'Google verification could not be completed. Please try again. ' + error.message)}`
     );
   }
 
   // No code at all — Supabase never reached us with an authorization code.
   return NextResponse.redirect(
-    `${origin}${collaboratorErrorReturn(next, 'No verification code was returned. Open the latest email link or request a new email.')}`
+    `${origin}${collaboratorErrorReturn(next, 'No authentication code was returned. Please start Google sign-in again.')}`
   );
 }

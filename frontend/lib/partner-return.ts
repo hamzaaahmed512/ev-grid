@@ -3,7 +3,18 @@ export function partnerReturn(value: string | null): string | null {
   return value && /^\/(?:register\/(?:host|station)|application-status|become-a-partner)$/.test(value) ? value : null;
 }
 export function currentPartnerReturn(): string | null {
-  return typeof window==='undefined'?null:partnerReturn(new URLSearchParams(window.location.search).get('next'));
+  return typeof window==='undefined'?null:partnerAuthDestination(window.location.pathname,window.location.search);
+}
+
+export function partnerAuthDestination(pathname: string, search: string): string | null {
+  const params = new URLSearchParams(search);
+  const next = partnerReturn(params.get('next'));
+  if (next) return next;
+  if (pathname === '/collaborator/register') {
+    const kind = params.get('kind');
+    if (kind === 'host' || kind === 'station') return `/register/${kind}`;
+  }
+  return null;
 }
 
 export function collaboratorErrorReturn(next: string, message: string): string {
