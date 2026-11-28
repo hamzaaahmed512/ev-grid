@@ -4,6 +4,7 @@ import './responsive.css';
 import './polish.css';
 import './partner.css';
 import './admin-review.css';
+import './workspace.css';
 import { AuthProvider } from '../lib/auth-context';
 
 export const metadata: Metadata = {

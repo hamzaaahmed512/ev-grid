@@ -176,6 +176,9 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (insertError) {
+      if (['23P01', '23514', '40001', '40P01'].includes(insertError.code)) {
+        return NextResponse.json({ error: 'This time is unavailable because of another reservation or the partner’s schedule. Choose another time and try again.' }, { status: 409 });
+      }
       console.error('Error inserting booking:', insertError);
       return NextResponse.json(
         { error: 'Failed to record reservation', detail: insertError.message },

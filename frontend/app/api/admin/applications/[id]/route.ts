@@ -8,7 +8,7 @@ export async function GET(request: Request, { params }: Context) {
     const { id } = await params;
     if (!uuid(id)) return json({ error: 'Application not found.' }, 404);
     const result = await client.from('partner_applications')
-      .select('*,verification_documents(*),partner_application_events(*),partner_asset_reviews(*)').eq('id', id).neq('status', 'draft').maybeSingle();
+      .select('*,verification_documents(*),partner_application_events(*),partner_asset_reviews(*),partner_workspace_resources(*,photos:partner_resource_photos(*))').eq('id', id).neq('status', 'draft').maybeSingle();
     if (result.error) throw result.error;
     if (!result.data) return json({ error: 'Submitted application not found.' }, 404);
     let history = client.from('partner_review_audit').select('*').eq('application_id', id).order('id', { ascending: false }).limit(50);

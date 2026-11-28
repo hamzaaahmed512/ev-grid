@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import WorkspaceSwitcher from './WorkspaceSwitcher';
 import { ArrowLeft, ArrowRight, FileCheck2, Search, ShieldCheck } from 'lucide-react';
 import { partnerRequest } from './PartnerOnboarding';
 
@@ -9,7 +10,7 @@ export const reviewLabels: Record<string, string> = {
   approved: 'Approved', rejected: 'Rejected', suspended: 'Suspended', draft: 'Draft',
 };
 export function AdminReviewHeader() {
-  return <nav className="partner-nav"><Link href="/admin/applications"><ShieldCheck size={20} /> EV Grid · Administration</Link><Link href="/dashboard/driver">Driver dashboard <ArrowRight size={16} /></Link></nav>;
+  return <nav className="partner-nav"><Link href="/admin/applications"><ShieldCheck size={20} /> EV Grid · Administration</Link><WorkspaceSwitcher current="admin" /><Link href="/dashboard/driver">Driver dashboard <ArrowRight size={16} /></Link></nav>;
 }
 type QueueRow = { id: string; reference: string; kind: string; status: string; submitted_at: string; legalName?: string; businessName?: string };
 const emptyFilters = { q: '', kind: '', status: '', from: '', to: '' };

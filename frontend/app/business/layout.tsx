@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import BusinessGuard from '@/components/business/BusinessGuard';
+import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
 import { useAuth } from '@/lib/auth-context';
 import {
   LayoutDashboard,
@@ -203,7 +204,7 @@ export default function BusinessLayout({ children }: BusinessLayoutProps) {
               </strong>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div className="business-workspace-switch" style={{ display: 'flex', alignItems: 'center', gap: 14 }}><Link className="link-button" href="/dashboard/station">Partner workspace</Link><WorkspaceSwitcher current="station_operator" />
               <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column' }}>
                 <strong style={{ fontSize: 13, color: 'var(--ink)' }}>{user?.name || 'Station Owner'}</strong>
                 <small style={{ fontSize: 10, color: 'var(--muted)' }}>Commercial Operator</small>

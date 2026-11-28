@@ -9,7 +9,8 @@
     "typecheck": "npm --prefix frontend run typecheck",
     "postinstall": "npm --prefix frontend install",
     "test:partners": "node scripts/test-partner-validation.cjs && node scripts/test-partner-db.mjs",
-    "test:admin": "node scripts/test-admin-verification.mjs"
+    "test:admin": "node scripts/test-admin-verification.mjs",
+    "test:workspaces": "node scripts/test-workspace-preferences.cjs && node scripts/test-partner-workspaces.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1"
