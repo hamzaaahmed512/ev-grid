@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { collaboratorErrorReturn } from '@/lib/partner-return';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -12,10 +13,10 @@ export async function GET(request: Request) {
   // Supabase redirects here with ?error=… when the OAuth provider or the
   // redirect configuration rejects the flow. Surface a readable reason.
   if (oauthError) {
-    const message = encodeURIComponent(
+    const message = (
       oauthErrorDescription || `Google sign-in failed: ${oauthError}`
     );
-    return NextResponse.redirect(`${origin}/?auth_error=${message}`);
+    return NextResponse.redirect(`${origin}${collaboratorErrorReturn(next, message)}`);
   }
 
   if (code) {
@@ -36,12 +37,12 @@ export async function GET(request: Request) {
     // Surface the exchange failure reason to the UI (shown on the login
     // screen) instead of leaving only a server-side log.
     return NextResponse.redirect(
-      `${origin}/?auth_error=${encodeURIComponent(`could_not_authenticate: ${error.message}`)}`
+      `${origin}${collaboratorErrorReturn(next, 'This verification link is invalid or expired. Request a new email. ' + error.message)}`
     );
   }
 
   // No code at all — Supabase never reached us with an authorization code.
   return NextResponse.redirect(
-    `${origin}/?auth_error=${encodeURIComponent('could_not_authenticate: no authorization code was returned by the provider')}`
+    `${origin}${collaboratorErrorReturn(next, 'No verification code was returned. Open the latest email link or request a new email.')}`
   );
 }

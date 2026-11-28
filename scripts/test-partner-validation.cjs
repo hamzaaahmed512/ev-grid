@@ -13,3 +13,6 @@ assert.equal(scope.exports.validDraft('host',{privacyConsent:'true'}),false);
 assert.equal(scope.exports.validDraft('host',{connectors:['Unsupported']}),false);
 const returnJs=ts.transpileModule(fs.readFileSync('frontend/lib/partner-return.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;const returnScope={exports:{}};vm.runInNewContext(returnJs,returnScope);
 assert.equal(returnScope.exports.partnerReturn('/register/host'),'/register/host');assert.equal(returnScope.exports.partnerReturn('/register/station'),'/register/station');assert.equal(returnScope.exports.partnerReturn('//evil.example'),null);assert.equal(returnScope.exports.partnerReturn('https://evil.example'),null);assert.equal(returnScope.exports.partnerReturn('/admin/dashboard'),null);assert.equal(returnScope.exports.partnerReturn('/register/host?next=//evil.example'),null);
+assert.equal(returnScope.exports.collaboratorErrorReturn('/register/host','Expired link'),'/collaborator/register?kind=host&auth_error=Expired%20link');
+assert.equal(returnScope.exports.collaboratorErrorReturn('/register/station','Expired link'),'/collaborator/register?kind=station&auth_error=Expired%20link');
+assert.equal(returnScope.exports.collaboratorErrorReturn('//evil.example','bad'), '/?auth_error=bad');

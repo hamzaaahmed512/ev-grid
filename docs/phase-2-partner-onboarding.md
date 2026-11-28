@@ -2,7 +2,15 @@
 
 ## Implemented
 
-`/become-a-partner` presents host and station-partner choices. Existing List your charger, Become a host, and For businesses buttons now link there. The driver workspace also has a Become a Partner link. `/register/host` and `/register/station` require the existing Supabase session and return anonymous visitors through login/signup to the selected application; both email and Google callbacks preserve the allowlisted return path.
+`/become-a-partner` presents host and station-partner choices. Existing List your charger, Become a host, and For businesses buttons now link there. The public navbar and driver workspace have a separate Become a Collaborator link. Host and Station Owner choices live on that dedicated page, not on login/signup. The collaborator page shares the existing public-site navbar, logo, typography and light palette. Host/station choices now open `/collaborator/register?kind=host` or `kind=station`, a dedicated passwordless email-registration and verification page. Verified existing users continue directly to their application; anonymous or unverified visitors never fall back to the regular login page.
+
+## Collaborator email verification
+
+The dedicated registration screen requests a Supabase email verification link or OTP using `signInWithOtp`. New users supply their name and email; existing users select the existing-account option and verify the same email, without creating a duplicate account or selecting a privileged role. The browser accepts a code through `verifyOtp({type: 'email'})` or follows the email link through the existing PKCE callback. Successful verification continues to the chosen host/station application. The application pages and partner APIs also check the authenticated user's `email_confirmed_at`; a client-side screen alone cannot bypass this check. Callback errors for host/station applications return to the dedicated collaborator screen.
+
+Enable Supabase's Email provider and email confirmation, configure an SMTP sender for production delivery, and allow the actual website origin's `/api/auth/callback` URL under Authentication > URL Configuration. Supabase's **Magic Link** email template controls what applicants receive: `{{ .ConfirmationURL }}` provides the secure link; include `{{ .Token }}` to provide an email code for the code-entry form. Keep the normal signup confirmation template for the existing password-based driver registration. The new collaborator flow does not require a password or Google authentication, but still creates an ordinary driver account until partner approval. Email-send requests are rate-limited by Supabase; the UI adds a resend cooldown. A successful request is not a delivery receipt, and no real verification email was sent as part of local development checks.
+
+Reference: https://supabase.com/docs/guides/auth/auth-email-passwordless
 
 Each application has seven steps, inline field validation, a progress indicator, Previous/Continue controls, automatic account-based draft saving, manual saving, and a review/confirmation step. Drafts contain private information and are not written to localStorage. Version checks prevent silent overwrites from another tab. Failed saves are reported and unsaved navigation warns the user. One application per account and type prevents duplicates; the same application can be corrected and resubmitted after rejection or an information request.
 
@@ -66,7 +74,7 @@ Required document slots are configured per application type in `partner_requirem
 
 No payout provider is configured, so payout setup is explicitly deferred. Bank account numbers, banking passwords, PINs and OTPs are not collected. No Easypaisa/JazzCash integration, withdrawal success or payment confirmation is simulated. Pricing is an onboarding proposal only; peak/off-peak and other fee notes do not activate billing. Estimated host earnings state assumptions and exclude electricity, commission, taxes and other costs.
 
-No emails or SMS are sent. Submission confirmation acknowledges the saved application and tells applicants to check the tracking page. Provider-backed notifications are Phase 5. Phase 3 will add authorized review/feedback and approval/role assignment; Phase 4 expands partner dashboards. Existing owner APIs and driver functionality remain in place.
+Application-status emails and SMS are not sent. Authentication verification emails are requested through Supabase Auth by the dedicated collaborator registration screen; delivery depends on the configured sender. Submission confirmation acknowledges the saved application and tells applicants to check the tracking page. Provider-backed notifications are Phase 5. Phase 3 will add authorized review/feedback and approval/role assignment; Phase 4 expands partner dashboards. Existing owner APIs and driver functionality remain in place.
 
 ## Validation and rollout
 

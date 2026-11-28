@@ -8,6 +8,7 @@ export async function partnerSession(request: Request) {
   const client = await createClient();
   const { data: {user}, error } = await client.auth.getUser();
   if (error || !user) throw new Response('Please sign in to continue.', {status:401});
+  if (!user.email_confirmed_at) throw new Response('Verify your email before starting a collaborator application.', {status:403});
   return {client,user};
 }
 export const noStore = {'Cache-Control':'private, no-store'};
