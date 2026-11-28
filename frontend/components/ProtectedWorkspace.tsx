@@ -12,5 +12,6 @@ export default async function ProtectedWorkspace({ role }: { role: AccountRole }
   catch { return <main className="container standalone-page"><h1>Permissions unavailable</h1><p>We could not verify your dashboard access. Please try again shortly.</p><a href="/">Back to EV Grid</a></main>; }
   if (!roles.includes(role)) return <main className="container standalone-page"><h1>Access restricted</h1><p>This workspace requires an approved {role.replace('_', ' ')} role.</p><a href="/dashboard/driver">Return to driver dashboard</a></main>;
   if (role === 'station_operator') redirect('/business');
+  if (role === 'admin') redirect('/admin/applications');
   return <App initialRole={role} />;
 }

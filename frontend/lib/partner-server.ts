@@ -15,12 +15,12 @@ export const noStore = {'Cache-Control':'private, no-store'};
 export const json = (data: unknown,status=200) => NextResponse.json(data,{status,headers:noStore});
 export function failure(error: unknown) {
   if(error instanceof Response)return error;
-  return json({error:'Partner applications are temporarily unavailable. Please try again. If setup is new, apply the onboarding migration.'},503);
+  return json({error:'Partner applications are temporarily unavailable. Please try again. If setup is new, apply the onboarding and admin verification migrations.'},503);
 }
 export function privateStorage() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if(!key||!url)throw new Response('Private document uploads are not configured yet.',{status:503});
+  if(!key||!url)throw new Response('Private document storage is not configured yet.',{status:503});
   return createStorageClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}}).storage.from('partner-verification');
 }
 export async function readBody(request: Request) {

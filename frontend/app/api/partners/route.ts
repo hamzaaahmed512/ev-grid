@@ -4,7 +4,7 @@ import { readRoles } from '@/lib/roles';
 export async function GET(request: Request) {
   try {
     const {client,user}=await partnerSession(request);
-    const {data,error}=await client.from('partner_applications').select('*,verification_documents(*),partner_application_events(*)').eq('user_id',user.id).order('created_at',{ascending:false});
+    const {data,error}=await client.from('partner_applications').select('*,verification_documents(*),partner_application_events(*),partner_asset_reviews(id,kind,unit_key,status,safety_verified)').eq('user_id',user.id).order('created_at',{ascending:false});
     if(error)throw error;
     const config=await client.from('partner_requirements').select('*');
     if(config.error)throw config.error;

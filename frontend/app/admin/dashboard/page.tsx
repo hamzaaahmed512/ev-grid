@@ -1,2 +1,2 @@
-import ProtectedWorkspace from '@/components/ProtectedWorkspace';
-export default function AdminPage() { return <ProtectedWorkspace role="admin" />; }
+import { redirect } from 'next/navigation';
+export default function AdminPage() { redirect('/admin/applications'); }

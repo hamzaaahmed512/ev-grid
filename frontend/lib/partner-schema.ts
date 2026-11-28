@@ -52,6 +52,7 @@ export function validateStep(kind: PartnerKind, step: number, data: PartnerData)
   if (stepsFor(kind)[step].equipment) {
     const units = data.chargers;
     if (!Array.isArray(units) || !units.length || typeof units[0] !== 'object') errors.chargers='Add at least one complete charging unit.';
+    else if(new Set((units as Charger[]).map(unit=>(unit.serial||'').trim())).size!==units.length) errors.chargers='Use a unique serial number for each charging unit.';
     else for(const unit of units as Charger[]) if(!unit.name?.trim() || !unit.serial?.trim() || !unit.manufacturer?.trim() || !unit.model?.trim() || !['AC','DC'].includes(unit.chargingType) || !unit.connectors?.length || unit.connectors.some(c=>!connectors.includes(c)) || !(Number(unit.power)>0) || !(Number(unit.ports)>=1) || unit.price==='' || !(Number(unit.price)>=0)) errors.chargers='Complete all charging unit details, connectors, power and price.';
   }
   return errors;

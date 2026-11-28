@@ -131,7 +131,7 @@ export default function App({initialRole,initialAuth=false}:{initialRole?:Role;i
  const goPublic=(p:string)=>{setMode('public');setPublicPage(p);setMobile(false);window.scrollTo({top:0,behavior:'smooth'})};
  const startAuth=(p='Login')=>{setMobile(false);setAuthPage(p);setMode('auth');window.scrollTo(0,0)};
  /** Open a workspace directly (used for demo role buttons, not real auth) */
- const enterWorkspace=(r:Role=authRole)=>{if(!auth.user){startAuth('Login');return}if(auth.rolesLoading||!auth.roles.includes(workspaceRole(r))){notify('An approved partner role is required. Applications arrive in the next phase.');return}if(r==='business'){window.location.assign('/business');return}setMobile(false);setRole(r);setPage(r==='admin'?'Overview':'Dashboard');setMode('app');window.scrollTo(0,0)};
+ const enterWorkspace=(r:Role=authRole)=>{if(!auth.user){startAuth('Login');return}if(auth.rolesLoading||!auth.roles.includes(workspaceRole(r))){notify('An approved partner role is required. Apply using Become a Collaborator.');return}if(r==='admin'){window.location.assign('/admin/applications');return}if(r==='business'){window.location.assign('/business');return}setMobile(false);setRole(r);setPage('Dashboard');setMode('app');window.scrollTo(0,0)};
  /** Called after a successful real login/signup */
  const onAuthSuccess=(_r:Role=authRole)=>{const returnTo=currentPartnerReturn();if(returnTo){window.location.assign(returnTo);return;}setMobile(false);setRole('driver');setPage('Dashboard');setMode('app');notify('Welcome to EV Grid!');window.scrollTo(0,0)};
  // Alias kept for callers that used the old name (demo role buttons)
