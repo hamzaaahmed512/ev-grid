@@ -13,6 +13,8 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_db
 from app.core.dependencies import get_current_user
 from app.main import fastapi_app
+from app.models.user_role import UserRole
+from uuid import uuid5, NAMESPACE_URL
 from app.models.user import User
 from app.models.station import Station
 from app.models.connector import Connector
@@ -67,6 +69,15 @@ class OwnerApiTests(unittest.TestCase):
         )
         self.db.add_all([self.owner_a, self.owner_b, self.driver])
         self.db.commit()
+        # Seed approved grants explicitly; legacy role strings do not authorize.
+        UserRole.__table__.create(self.engine, checkfirst=True)
+        for account in self.db.query(User).all():
+            account.supabase_uid = str(uuid5(NAMESPACE_URL, account.email))
+            self.db.add(UserRole(user_id=account.supabase_uid, role='driver'))
+            if account.role == 'business_owner':
+                self.db.add(UserRole(user_id=account.supabase_uid, role='station_operator'))
+        self.db.commit()
+
 
         # 3. Default active user: Owner A
         self.current_user = self.owner_a

@@ -22,7 +22,7 @@ export async function GET() {
       phone: user.phone || metadata.phone || null,
       city: metadata.city || null,
       profile_image_url: metadata.avatar_url || metadata.picture || null,
-      role: metadata.role || 'driver',
+      role: 'driver',
       created_at: user.created_at,
       updated_at: user.updated_at || null,
     });
@@ -75,7 +75,7 @@ export async function PATCH(request: NextRequest) {
       phone: updated.user.phone || metadata.phone || null,
       city: metadata.city || null,
       profile_image_url: metadata.avatar_url || metadata.picture || null,
-      role: metadata.role || 'driver',
+      role: 'driver',
       created_at: updated.user.created_at,
       updated_at: updated.user.updated_at || null,
     });

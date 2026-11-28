@@ -1,13 +1,10 @@
-import secrets
-
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.user import User
-from app.core.security import decode_supabase_token, hash_password
+from app.core.security import decode_supabase_token
 
 # OAuth2 scheme - looks for 'Authorization: Bearer <token>' in request headers
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -17,10 +14,9 @@ def get_current_user(
     db: Session = Depends(get_db)
 ) -> User:
     """
-    Verifies a Supabase Auth access token and returns the matching
-    application user. The local row is auto-provisioned the first time a
-    Supabase identity is seen (linked by google_sub / Supabase uid, or by
-    verified email for accounts that predate the auth migration).
+    Verify the Supabase token and resolve the existing supabase_uid link.
+    The trusted database trigger provisions users; requests never relink
+    identities by email or modify historic record ownership.
     """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -39,66 +35,39 @@ def get_current_user(
     if not sub or not email:
         raise credentials_exception
 
-    user = (
-        db.query(User)
-        .filter(
-            or_(
-                User.google_sub == sub,
-                func.lower(User.email) == email,
-            )
-        )
-        .first()
-    )
-
-    # 3. Auto-provision the local row for new Supabase identities
+    # Resolve only the existing stable identity bridge. Never relink accounts
+    # by email in a request; the trusted migration/provisioning trigger owns it.
+    from uuid import UUID
+    try:
+        sub = str(UUID(str(sub)))
+    except ValueError:
+        raise credentials_exception
+    user = db.query(User).filter(User.supabase_uid == sub).first()
     if user is None:
-        metadata = payload.get("user_metadata") or {}
-        name = (metadata.get("full_name") or metadata.get("name") or email.split("@")[0])[:100]
-        user = User(
-            name=name,
-            email=email,
-            google_sub=sub,
-            # Password auth is handled by Supabase; store an unusable hash
-            # to satisfy the existing NOT NULL constraint.
-            password_hash=hash_password(secrets.token_urlsafe(32)),
-        )
-        db.add(user)
-        try:
-            db.commit()
-            db.refresh(user)
-        except Exception:
-            db.rollback()
-            raise credentials_exception
+        raise HTTPException(409, "Account provisioning is incomplete. Contact support.")
 
     return user
 
 
-def require_business_owner(
-    current_user: User = Depends(get_current_user),
-) -> User:
-    """
-    Enforces that the authenticated user has the 'business_owner' role.
-    Raises 403 Forbidden for any other role.
-    """
-    role = (current_user.role or "").strip().lower()
-    if role != "business_owner":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Business owner access required.",
-        )
-    return current_user
-def require_admin(
-    current_user: User = Depends(get_current_user),
-) -> User:
-    """
-    Enforces that the authenticated user has the 'admin' role.
-    Raises 403 Forbidden for any other role.
-    """
-    role = (current_user.role or "").strip().lower()
-    if role != "admin":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Administrator access required.",
-        )
-    return current_user
+from app.models.user_role import UserRole
 
+
+def approved_roles(user: User, db: Session) -> list[str]:
+    if not user.supabase_uid:
+        return ["driver"]
+    return [row.role for row in db.query(UserRole).filter(
+        UserRole.user_id == user.supabase_uid, UserRole.revoked_at.is_(None)
+    ).all()]
+
+
+def require_roles(*allowed: str):
+    def authorize(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+        if not set(approved_roles(current_user, db)).intersection(allowed):
+            raise HTTPException(403, "An approved role is required for this workspace.")
+        return current_user
+    return authorize
+
+
+# Preserve existing dependencies used by owner and platform settings routers.
+require_business_owner = require_roles("station_operator")
+require_admin = require_roles("admin")

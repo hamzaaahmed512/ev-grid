@@ -5,9 +5,23 @@ from sqlalchemy import func
 from app.database import get_db
 from app.models.user import User
 from app.schemas.user import UserProfileUpdate, UserResponse
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, approved_roles, require_roles
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+@router.get("/roles")
+def my_roles(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return {"roles": approved_roles(user, db)}
+
+
+@router.get("/workspace/{workspace}")
+def workspace_access(workspace: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    required = {"driver": "driver", "host": "host", "station": "station_operator", "admin": "admin"}.get(workspace)
+    if not required:
+        raise HTTPException(404, "Workspace not found")
+    require_roles(required)(user, db)
+    return {"workspace": workspace, "authorized": True}
+
 
 
 # ==========================================

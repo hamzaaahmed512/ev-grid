@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
-import { ownerApi, BackendUser } from '@/lib/api/owner';
 import { ShieldAlert, ArrowLeft, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -12,10 +11,9 @@ interface BusinessGuardProps {
 }
 
 export default function BusinessGuard({ children }: BusinessGuardProps) {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, roles, rolesLoading } = useAuth();
   const router = useRouter();
 
-  const [backendUser, setBackendUser] = useState<BackendUser | null>(null);
   const [roleChecking, setRoleChecking] = useState<boolean>(true);
   const [accessDenied, setAccessDenied] = useState<boolean>(false);
 
@@ -23,40 +21,11 @@ export default function BusinessGuard({ children }: BusinessGuardProps) {
     let active = true;
 
     async function checkRole() {
-      if (authLoading) return;
-
-      if (!user) {
-        // Not authenticated -> redirect to sign in
-        router.push('/?mode=auth&authPage=Login');
-        return;
-      }
-
-      // Check backend role directly from /auth/me
-      try {
-        const me = await ownerApi.getMe();
-        if (!active) return;
-        setBackendUser(me);
-
-        const realRole = (me.role || '').trim().toLowerCase();
-        if (realRole === 'business_owner') {
-          setAccessDenied(false);
-        } else {
-          setAccessDenied(true);
-        }
-      } catch (err: any) {
-        if (!active) return;
-        // Fallback: check metadata role on user object
-        const metaRole = (user.role || '').trim().toLowerCase();
-        if (metaRole === 'business_owner') {
-          setAccessDenied(false);
-        } else {
-          setAccessDenied(true);
-        }
-      } finally {
-        if (active) {
-          setRoleChecking(false);
-        }
-      }
+      if (authLoading || rolesLoading) return;
+      if (!user) { router.push('/login'); return; }
+      if (!active) return;
+      setAccessDenied(!roles.includes('station_operator'));
+      setRoleChecking(false);
     }
 
     checkRole();
@@ -64,7 +33,7 @@ export default function BusinessGuard({ children }: BusinessGuardProps) {
     return () => {
       active = false;
     };
-  }, [user, authLoading, router]);
+  }, [user, authLoading, roles, rolesLoading, router]);
 
   if (authLoading || roleChecking) {
     return (
@@ -84,7 +53,7 @@ export default function BusinessGuard({ children }: BusinessGuardProps) {
         <div className="eyebrow" style={{ color: '#dc2626' }}>Access Restricted</div>
         <h1 style={{ fontSize: 28, marginBottom: 12 }}>Business Owner Access Required</h1>
         <p style={{ color: 'var(--muted)', maxWidth: 480, lineHeight: 1.6, marginBottom: 24 }}>
-          This portal is reserved for registered EV station operators and business owners. Your account currently holds the <strong>{backendUser?.role || user?.role || 'driver'}</strong> role.
+          This portal is reserved for registered EV station operators and business owners. Your account currently holds the <strong>{roles.join(', ') || 'driver'}</strong> role.
         </p>
         <div style={{ display: 'flex', gap: 12 }}>
           <Link href="/" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>

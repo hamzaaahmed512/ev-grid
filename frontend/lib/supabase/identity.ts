@@ -22,41 +22,7 @@ export async function getLegacyUserId(
 
   if (direct.data?.id) return direct.data.id as number;
 
-  const email = user.email?.trim().toLowerCase();
-  if (!email) return null;
-
-  // 2. Legacy row found by email — link it to the Supabase identity
-  const byEmail = await supabase
-    .from('users')
-    .select('id')
-    .eq('email', email)
-    .maybeSingle();
-
-  if (byEmail.data?.id) {
-    await supabase.from('users').update({ supabase_uid: user.id }).eq('id', byEmail.data.id);
-    return byEmail.data.id as number;
-  }
-
-  // 3. No row at all (e.g. trigger missing) — provision one now
-  const metadata = user.user_metadata || {};
-  const name = String(
-    metadata.full_name || metadata.name || email.split('@')[0] || 'EV Driver',
-  ).slice(0, 100);
-
-  const inserted = await supabase
-    .from('users')
-    .insert({
-      supabase_uid: user.id,
-      email,
-      name,
-      password_hash: `supabase:${user.id}`,
-    })
-    .select('id')
-    .single();
-
-  if (!inserted.error && inserted.data?.id) return inserted.data.id as number;
-
-  // Final retry in case a concurrent insert (trigger) won the race
-  const retry = await supabase.from('users').select('id').eq('email', email).maybeSingle();
-  return (retry.data?.id as number) ?? null;
+  // Provisioning and legacy reconciliation belong to the trusted DB trigger.
+  // Never update an identity link by an email supplied through a browser session.
+  return null;
 }

@@ -11,7 +11,10 @@
 --      UUID to an integer user_id, which can never match).
 --   3. Public SELECT on stations/connectors; owner-scoped access on
 --      vehicles / bookings / charging_sessions.
+--      Charging-session policies are applied only if that optional table exists.
 -- ==============================================================================
+
+BEGIN;
 
 -- -----------------------------------------------------------------------------
 -- 1. Identity link column
@@ -183,20 +186,33 @@ CREATE POLICY "Users can update own bookings"
     WITH CHECK (user_id = public.current_app_user_id());
 
 -- 5e. Charging sessions: owner-scoped telemetry
-ALTER TABLE public.charging_sessions ENABLE ROW LEVEL SECURITY;
+-- Some deployments have not installed the live-session module. Identity and
+-- driver access must still be repairable without installing simulator data.
+DO $$
+BEGIN
+    IF to_regclass('public.charging_sessions') IS NOT NULL THEN
+        ALTER TABLE public.charging_sessions ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "Users can view own charging sessions" ON public.charging_sessions;
-CREATE POLICY "Users can view own charging sessions"
-    ON public.charging_sessions FOR SELECT
-    TO authenticated
-    USING (user_id = public.current_app_user_id());
+        DROP POLICY IF EXISTS "Users can view own charging sessions" ON public.charging_sessions;
+        CREATE POLICY "Users can view own charging sessions"
+            ON public.charging_sessions FOR SELECT
+            TO authenticated
+            USING (user_id = public.current_app_user_id());
 
-DROP POLICY IF EXISTS "Users can update own charging sessions" ON public.charging_sessions;
-CREATE POLICY "Users can update own charging sessions"
-    ON public.charging_sessions FOR UPDATE
-    TO authenticated
-    USING (user_id = public.current_app_user_id())
-    WITH CHECK (user_id = public.current_app_user_id());
+        DROP POLICY IF EXISTS "Users can update own charging sessions" ON public.charging_sessions;
+        CREATE POLICY "Users can update own charging sessions"
+            ON public.charging_sessions FOR UPDATE
+            TO authenticated
+            USING (user_id = public.current_app_user_id())
+            WITH CHECK (user_id = public.current_app_user_id());
+
+        CREATE INDEX IF NOT EXISTS idx_charging_sessions_user_id
+            ON public.charging_sessions (user_id);
+    ELSE
+        RAISE NOTICE 'Skipping charging-session policies: public.charging_sessions is absent. Re-run this migration after installing the session schema, before enabling session access.';
+    END IF;
+END;
+$$;
 
 -- -----------------------------------------------------------------------------
 -- 6. Performance indexes for slot-collision checks and identity lookups
@@ -207,8 +223,7 @@ CREATE INDEX IF NOT EXISTS idx_bookings_overlap_check
 CREATE INDEX IF NOT EXISTS idx_bookings_user_id
     ON public.bookings (user_id);
 
-CREATE INDEX IF NOT EXISTS idx_charging_sessions_user_id
-    ON public.charging_sessions (user_id);
+COMMIT;
 
 -- ==============================================================================
 -- End of migration

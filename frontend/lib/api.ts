@@ -20,6 +20,7 @@ export interface ApiUser {
   city?: string | null;
   profile_image_url?: string | null;
   role?: string | null;
+  roles?: import('./roles').AccountRole[];
   created_at: string;
   updated_at?: string | null;
 }

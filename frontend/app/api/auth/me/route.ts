@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { readRoles } from '@/lib/roles';
 
 export async function GET() {
   try {
@@ -15,24 +16,7 @@ export async function GET() {
     }
 
     const metadata = user.user_metadata || {};
-    let role = metadata.role || 'driver';
-
-    // Fetch authoritative backend role from users table
-    try {
-      if (user.email) {
-        const { data: dbUser } = await supabase
-          .from('users')
-          .select('role')
-          .eq('email', user.email)
-          .maybeSingle();
-        if (dbUser?.role) {
-          role = dbUser.role;
-        }
-      }
-    } catch {
-      // Keep metadata fallback
-    }
-
+    const roles = await readRoles(supabase, user.id);
     return NextResponse.json({
       id: user.id,
       name: metadata.full_name || metadata.name || user.email?.split('@')[0] || 'EV Driver',
@@ -40,7 +24,8 @@ export async function GET() {
       phone: user.phone || metadata.phone || null,
       city: metadata.city || null,
       profile_image_url: metadata.avatar_url || metadata.picture || metadata.profile_image_url || null,
-      role: role,
+      role: roles.includes('station_operator')?'business_owner':'driver',
+      roles,
       created_at: user.created_at,
       updated_at: user.updated_at || null,
     });

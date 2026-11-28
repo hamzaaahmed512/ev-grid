@@ -2,7 +2,7 @@
 
 /**
  * AuthContext — standardized on native Supabase Auth sessions.
- * Manages HTTP-only cookie-based sessions, auto-token refresh,
+ * Manages Supabase cookie-based sessions, auto-token refresh,
  * onAuthStateChange listeners, and eliminates manual localStorage JWT conflicts.
  */
 
@@ -17,6 +17,7 @@ import {
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
 import { createClient } from './supabase/client';
 import type { ApiUser, UserProfileUpdateInput } from './api';
+import { readRoles, type AccountRole } from './roles';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -24,6 +25,9 @@ export interface AuthState {
   /** null = loading, undefined = not logged in, ApiUser = logged in */
   user: ApiUser | null | undefined;
   session: Session | null;
+  roles: AccountRole[];
+  rolesLoading: boolean;
+  rolesError: string | null;
   /** True until initial session hydration from Supabase completes */
   loading: boolean;
   /** Sign up with email & password */
@@ -59,7 +63,7 @@ export function mapSupabaseUser(user: SupabaseUser | null | undefined): ApiUser 
     phone: user.phone || metadata.phone || null,
     city: metadata.city || null,
     profile_image_url: metadata.avatar_url || metadata.picture || metadata.profile_image_url || null,
-    role: metadata.role || 'driver',
+    role: 'driver',
     created_at: user.created_at,
     updated_at: user.updated_at || null,
   };
@@ -74,6 +78,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<ApiUser | null | undefined>(null);
   const [loading, setLoading] = useState(true);
+  const [roles, setRoles] = useState<AccountRole[]>([]);
+  const [rolesLoading, setRolesLoading] = useState(true);
+  const [rolesError, setRolesError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setRoles([]);
+    setRolesError(null);
+    if (!session) { setRolesLoading(false); return; }
+    setRolesLoading(true);
+    readRoles(supabase, session.user.id).then(value => {
+      if (!cancelled) setRoles(value);
+    }).catch(error => {
+      if (!cancelled) setRolesError(error.message);
+    }).finally(() => { if (!cancelled) setRolesLoading(false); });
+    return () => { cancelled = true; };
+  }, [supabase, session]);
 
   // Initial session hydration and onAuthStateChange listener
   useEffect(() => {
@@ -239,6 +260,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         session,
+        roles,
+        rolesLoading,
+        rolesError,
         loading,
         signup,
         login,
