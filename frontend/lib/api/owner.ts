@@ -201,16 +201,32 @@ async function ownerRequest<T>(
 ): Promise<T> {
   const { method = "GET", body } = options;
 
+  /**
+   * Token acquisition strategy (most → least reliable):
+   * 1. refreshSession() — exchanges the refresh token for a fresh access token;
+   *    also updates the session in storage so subsequent calls are fast.
+   * 2. getSession() — fast path if the in-memory session is still valid;
+   *    used as fallback when refreshSession itself fails (e.g. no network).
+   *
+   * We prefer refreshSession() over getSession() because getSession() reads
+   * from localStorage and can return an already-expired access_token without
+   * realising it, causing the backend to reply 401 for a "valid" session.
+   */
   let token: string | null = null;
   if (typeof window !== "undefined") {
     try {
       const supabase = createClient();
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      token = session?.access_token || null;
+      // Attempt a live refresh first
+      const { data: refreshData } = await supabase.auth.refreshSession();
+      token = refreshData.session?.access_token ?? null;
+
+      // Fallback: read the cached (possibly still-valid) session
+      if (!token) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        token = sessionData.session?.access_token ?? null;
+      }
     } catch {
-      // Failed to get session
+      // Failed to get/refresh session — token stays null, 401 thrown below
     }
   }
 
@@ -218,31 +234,57 @@ async function ownerRequest<T>(
     throw new OwnerApiError(401, "Please log in to access the Business Portal.");
   }
 
-  const headers: Record<string, string> = {
-    Accept: "application/json",
-    Authorization: `Bearer ${token}`,
+  const buildHeaders = (t: string): Record<string, string> => {
+    const h: Record<string, string> = {
+      Accept: "application/json",
+      Authorization: `Bearer ${t}`,
+    };
+    if (body !== undefined) h["Content-Type"] = "application/json";
+    return h;
   };
-
-  if (body !== undefined) {
-    headers["Content-Type"] = "application/json";
-  }
 
   const cleanBase = API_BASE_URL.replace(/\/+$/, "");
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   const url = `${cleanBase}${cleanPath}`;
+  const bodyPayload = body !== undefined ? JSON.stringify(body) : undefined;
 
   let response: Response;
   try {
     response = await fetch(url, {
       method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers: buildHeaders(token),
+      body: bodyPayload,
     });
   } catch {
     throw new OwnerApiError(
       0,
       "Unable to reach the server. Please check your connection and retry."
     );
+  }
+
+  // ── Automatic 401 retry with a fresh token ──────────────────────────────────
+  // If the backend rejected the token, attempt one token-refresh and retry.
+  // This handles the race where the token expired between the refresh above
+  // and the actual HTTP request (clock skew, delayed requests, etc.).
+  if (response.status === 401 && typeof window !== "undefined") {
+    try {
+      const supabase = createClient();
+      const { data: retryRefresh } = await supabase.auth.refreshSession();
+      const freshToken = retryRefresh.session?.access_token ?? null;
+      if (freshToken && freshToken !== token) {
+        const retryResponse = await fetch(url, {
+          method,
+          headers: buildHeaders(freshToken),
+          body: bodyPayload,
+        });
+        // Only adopt the retry response if it improved the situation
+        if (retryResponse.status !== 401) {
+          response = retryResponse;
+        }
+      }
+    } catch {
+      // Refresh failed — fall through to the standard 401 error below
+    }
   }
 
   if (response.status === 204) {
