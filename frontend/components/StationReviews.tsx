@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
-import { partnerRequest } from './PartnerOnboarding';
+import { partnerRequest } from '@/lib/partner-request';
 type Review = { id: number; rating: number; body: string; reply: string | null; created_at: string };
 export default function StationReviews({ station }: { station: number }) {
   const auth = useAuth(); const [items,setItems]=useState<Review[]>([]), [page,setPage]=useState(1), [error,setError]=useState(''), [busy,setBusy]=useState(false);

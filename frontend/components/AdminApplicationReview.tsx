@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, FileText, LockKeyhole, ShieldCheck, X } from 'lucide-react';
-import { partnerRequest, type Application } from './PartnerOnboarding';
+import { partnerRequest } from '@/lib/partner-request';
+import type { Application } from './PartnerOnboarding';
 import { stepsFor, documentLabels, type Charger } from '@/lib/partner-schema';
 import { AdminReviewHeader, reviewLabels } from './AdminApplications';
 

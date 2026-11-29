@@ -9,7 +9,8 @@ const Location=dynamic(()=>import('./PartnerLocation'),{ssr:false,loading:()=> <
 export type Application={id:string;kind:PartnerKind;status:string;reference:string;data:PartnerData;step:number;version:number;created_at:string;submitted_at:string|null;verification_documents?:DocumentRecord[];partner_application_events?:{id:number;status:string;message:string;created_at:string}[];partner_asset_reviews?:{id:string;kind:string;unit_key:string;status:string;safety_verified:boolean}[]};
 export type DocumentRecord={id:string;kind:string;filename:string;mime:string;size:number;unit_serial?:string|null};
 export type Requirements={kind:PartnerKind;required_fields:string[];required_documents:string[];policy_version:string;policies:Record<string,string>};
-export async function partnerRequest(path:string,options?:RequestInit){const response=await fetch(path,{...options,cache:'no-store'});const text=await response.text();let data;try{data=JSON.parse(text);}catch{data={error:text};}if(!response.ok)throw new Error(data.error||'Request failed. Please try again.');return data;}
+import { partnerRequest } from '@/lib/partner-request';
+export { partnerRequest };
 export default function PartnerOnboarding({kind,email,name}:{kind:PartnerKind;email:string;name:string}) {
   const [app,setApp]=useState<Application|null>(null);const [requirements,setRequirements]=useState<Requirements|null>(null);
   const [data,setData]=useState<PartnerData>(initialData);const [step,setStep]=useState(0);const [loading,setLoading]=useState(true);

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { partnerRequest } from './PartnerOnboarding';
+import { partnerRequest } from '@/lib/partner-request';
 export default function TestingBookingActions({booking,status,onChange}:{booking:number;status:string;onChange:()=>void}){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  async function run(action:string){setBusy(true);setMessage('');try{await partnerRequest('/api/testing/booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({booking,action})});setMessage(action==='pay'?'Simulated payment saved. You can now start a simulated session.':'Simulation saved.');onChange();}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}

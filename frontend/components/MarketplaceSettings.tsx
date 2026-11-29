@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { partnerRequest } from './PartnerOnboarding';
+import { partnerRequest } from '@/lib/partner-request';
 export default function MarketplaceSettings(){
  const [rate,setRate]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(true);
  useEffect(()=>{let alive=true;createClient().from('marketplace_configuration').select('commission_bps').eq('id',true).single().then(({data,error})=>{if(alive){if(error)setMessage('Apply the Phase 5 migration to configure commission.');else setRate(String(data.commission_bps/100));setBusy(false);}});return()=>{alive=false;};},[]);

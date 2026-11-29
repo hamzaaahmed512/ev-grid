@@ -2,7 +2,8 @@
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {Check,CheckCircle,Clock,ArrowRight,ShieldCheck} from 'lucide-react';
-import {partnerRequest,type Application} from './PartnerOnboarding';
+import { partnerRequest } from '@/lib/partner-request';
+import type { Application } from './PartnerOnboarding';
 import {editable} from '@/lib/partner-schema';
 const labels:Record<string,string>={draft:'Draft',pending:'Pending',under_review:'Under Review',information_required:'Additional Information Required',approved:'Approved',rejected:'Rejected',suspended:'Suspended'};
 export default function PartnerStatus({createdAt,supportEmail}:{createdAt:string;supportEmail:string|null}) {

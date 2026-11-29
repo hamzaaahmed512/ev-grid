@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
 import { ArrowLeft, ArrowRight, FileCheck2, Search, ShieldCheck } from 'lucide-react';
-import { partnerRequest } from './PartnerOnboarding';
+import { partnerRequest } from '@/lib/partner-request';
 
 export const reviewLabels: Record<string, string> = {
   pending: 'Pending', under_review: 'Under review', information_required: 'Information required',
