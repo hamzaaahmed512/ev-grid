@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 // @ts-ignore
 import 'leaflet/dist/leaflet.css';
 import { stationApi, ApiStation } from '../lib/api';
 import BookingModal from './BookingModal';
-import { useLiveStations } from '../lib/useLiveStations';
+import { useLiveStations, type LiveConnectorState } from '../lib/useLiveStations';
 
 export type Station = {
   id: number;
@@ -25,10 +26,63 @@ type Props = {
   onSelect: (id: number) => void;
 };
 
+function resolveStationVisual(
+  s: Station,
+  active: boolean,
+  connectorStates: Record<number, LiveConnectorState>,
+): { markerColor: string; shape: string } {
+  let markerColor = '#16a34a'; // default green
+
+  const stationConnectors = s.connectors || [];
+  const liveStatuses = stationConnectors.map((c: any) => {
+    const cId = typeof c === 'object' && c !== null ? c.id : undefined;
+    const liveC = s.statusSource !== 'manual' && cId ? connectorStates[cId] : undefined;
+    const rawStatus = (typeof c === 'object' && c !== null ? c.status : undefined) || 'AVAILABLE';
+    return (liveC ? liveC.status : rawStatus).toUpperCase();
+  });
+
+  if (liveStatuses.length > 0) {
+    if (liveStatuses.some(st => st === 'AVAILABLE')) {
+      markerColor = '#16a34a'; // Green: at least one is AVAILABLE
+    } else if (liveStatuses.every(st => st === 'OCCUPIED')) {
+      markerColor = '#dc2626'; // Red: all are OCCUPIED
+    } else if (liveStatuses.every(st => st === 'OFFLINE' || st === 'FAULTED')) {
+      markerColor = '#6b7280'; // Grey: all are OFFLINE or FAULTED
+    } else {
+      markerColor = '#f59e0b'; // Amber: mixed or busy
+    }
+  } else {
+    const isAvail = typeof s.available === 'number' ? s.available > 0 : Boolean(s.available);
+    markerColor = isAvail ? '#16a34a' : '#f59e0b';
+  }
+
+  if (active) {
+    markerColor = '#14532d';
+  }
+
+  const shape = s.type === 'P2P' ? '⌂' : 'ϟ';
+  if (markerColor === '#16a34a' && s.type !== 'P2P') markerColor = '#2563eb';
+  return { markerColor, shape };
+}
+
+function createStationDivIcon(L: typeof import('leaflet'), markerColor: string, shape: string) {
+  return L.divIcon({
+    html: `<div style="background:${markerColor};width:44px;height:44px;border-radius:50%;border:3px solid white;box-shadow:0 4px 15px #0003;color:white;display:grid;place-items:center;font-size:17px;font-weight:800">${shape}</div>`,
+    className: '',
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+  });
+}
+
 export default function StationMap({ stations, selected, onSelect }: Props) {
+  const router = useRouter();
   const node = useRef<HTMLDivElement>(null);
   const map = useRef<import('leaflet').Map | null>(null);
-  const markers = useRef<import('leaflet').Marker[]>([]);
+  const markers = useRef<Map<number, import('leaflet').Marker>>(new Map());
+  const markerMeta = useRef<Map<number, { color: string; shape: string; name: string; lat: number; lng: number }>>(new Map());
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const [mapReady, setMapReady] = useState(false);
 
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [apiStation, setApiStation] = useState<ApiStation | null>(null);
@@ -46,12 +100,16 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
         attribution: '© OpenStreetMap contributors',
         maxZoom: 19
       }).addTo(map.current);
+      setMapReady(true);
       setTimeout(() => map.current?.invalidateSize(), 200);
     });
     return () => {
       alive = false;
+      markers.current.clear();
+      markerMeta.current.clear();
       map.current?.remove();
       map.current = null;
+      setMapReady(false);
     };
   }, []);
 
@@ -62,78 +120,81 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
     return () => observer.disconnect();
   }, []);
 
+  // Sync markers in-place when stations, selection, or live connectorStates change
   useEffect(() => {
+    if (!mapReady) return;
     let live = true;
     import('leaflet').then(L => {
       if (!live || !map.current) return;
-      markers.current.forEach(x => x.remove());
-      markers.current = stations.map(s => {
-        const active = s.id === selected;
 
-        // Resolve status with live WebSocket overrides
-        let markerColor = '#16a34a'; // default green
+      const nextIds = new Set(stations.map(s => s.id));
+      for (const [id, marker] of markers.current.entries()) {
+        if (!nextIds.has(id)) {
+          marker.remove();
+          markers.current.delete(id);
+          markerMeta.current.delete(id);
+        }
+      }
 
-        // Check connectors for live status
-        const stationConnectors = s.connectors || [];
-        const liveStatuses = stationConnectors.map((c: any) => {
-          const cId = typeof c === 'object' && c !== null ? c.id : undefined;
-          const liveC = s.statusSource!=='manual' && cId ? connectorStates[cId] : undefined;
-          const rawStatus = (typeof c === 'object' && c !== null ? c.status : undefined) || 'AVAILABLE';
-          return (liveC ? liveC.status : rawStatus).toUpperCase();
-        });
+      for (const s of stations) {
+        const { markerColor, shape } = resolveStationVisual(s, s.id === selected, connectorStates);
+        const existing = markers.current.get(s.id);
 
-        if (liveStatuses.length > 0) {
-          if (liveStatuses.some(st => st === 'AVAILABLE')) {
-            markerColor = '#16a34a'; // Green: at least one is AVAILABLE
-          } else if (liveStatuses.every(st => st === 'OCCUPIED')) {
-            markerColor = '#dc2626'; // Red: all are OCCUPIED
-          } else if (liveStatuses.every(st => st === 'OFFLINE' || st === 'FAULTED')) {
-            markerColor = '#6b7280'; // Grey: all are OFFLINE or FAULTED
-          } else {
-            markerColor = '#f59e0b'; // Amber: mixed or busy
+        if (existing) {
+          const prev = markerMeta.current.get(s.id);
+          if (!prev || prev.lat !== s.lat || prev.lng !== s.lng) {
+            existing.setLatLng([s.lat, s.lng]);
           }
+          if (!prev || prev.color !== markerColor || prev.shape !== shape) {
+            existing.setIcon(createStationDivIcon(L, markerColor, shape));
+          }
+          if (!prev || prev.name !== s.name) {
+            const tooltip = document.createElement('span');
+            tooltip.textContent = s.name;
+            existing.setTooltipContent(tooltip);
+          }
+          markerMeta.current.set(s.id, { color: markerColor, shape, name: s.name, lat: s.lat, lng: s.lng });
         } else {
-          // Fallback to static available field
-          const isAvail = typeof s.available === 'number' ? s.available > 0 : Boolean(s.available);
-          markerColor = isAvail ? '#16a34a' : '#f59e0b';
+          const icon = createStationDivIcon(L, markerColor, shape);
+          const marker = L.marker([s.lat, s.lng], { icon }).addTo(map.current!);
+          const tooltip = document.createElement('span');
+          tooltip.textContent = s.name;
+          marker.bindTooltip(tooltip);
+          marker.on('click', () => onSelectRef.current(s.id));
+          markers.current.set(s.id, marker);
+          markerMeta.current.set(s.id, { color: markerColor, shape, name: s.name, lat: s.lat, lng: s.lng });
         }
-
-        if (active) {
-          // Highlight border or darkened shade for active selection
-          markerColor = '#14532d';
-        }
-
-        const shape=s.type==='P2P'?'⌂':'ϟ';
-        if(markerColor==='#16a34a'&&s.type!=='P2P')markerColor='#2563eb';
-        const icon = L.divIcon({
-          html: `<div style="background:${markerColor};width:44px;height:44px;border-radius:50%;border:3px solid white;box-shadow:0 4px 15px #0003;color:white;display:grid;place-items:center;font-size:17px;font-weight:800">${shape}</div>`,
-          className: '',
-          iconSize: [44, 44],
-          iconAnchor: [22, 22]
-        });
-        let marker = L.marker([s.lat, s.lng], { icon }).addTo(map.current!);
-        const tooltip=document.createElement('span');tooltip.textContent=s.name;marker.bindTooltip(tooltip);
-        marker.on('click', () => onSelect(s.id));
-        return marker;
-      });
-
-      if (selected) {
-        const s = stations.find(s => s.id === selected);
-        if (s) {
-          map.current!.flyTo([s.lat, s.lng], 12, {
-            duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.6,
-            animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          });
-        }
-      } else if (stations.length) {
-        const bounds = L.latLngBounds(stations.map(s => [s.lat, s.lng]));
-        map.current!.fitBounds(bounds, { padding: [35, 35], maxZoom: 12 });
       }
     });
     return () => {
       live = false;
     };
-  }, [stations, selected, onSelect, connectorStates]);
+  }, [stations, selected, connectorStates, mapReady]);
+
+  // Adjust map viewport only when stations or selected station change (not on live connector ticks)
+  useEffect(() => {
+    if (!mapReady) return;
+    let live = true;
+    import('leaflet').then(L => {
+      if (!live || !map.current) return;
+      if (selected) {
+        const s = stations.find(st => st.id === selected);
+        if (s) {
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          map.current.flyTo([s.lat, s.lng], 12, {
+            duration: reducedMotion ? 0 : 0.6,
+            animate: !reducedMotion
+          });
+        }
+      } else if (stations.length) {
+        const bounds = L.latLngBounds(stations.map(s => [s.lat, s.lng]));
+        map.current.fitBounds(bounds, { padding: [35, 35], maxZoom: 12 });
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [stations, selected, mapReady]);
 
   const selectedStation = stations.find(s => s.id === selected);
 
@@ -232,7 +293,7 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
           onClose={() => setIsBookingModalOpen(false)}
           onSuccess={() => {
             setIsBookingModalOpen(false);
-            window.location.assign('/dashboard/bookings');
+            router.push('/dashboard/bookings');
           }}
         />
       )}

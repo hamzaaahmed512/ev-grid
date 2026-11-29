@@ -6,8 +6,8 @@ export async function GET() {
     const client = await createClient();
     const { data: { user }, error } = await client.auth.getUser();
     if (error || !user) return json({ error: 'Please sign in to view account navigation.' }, 401);
-    const roles = await readRoles(client, user.id);
-    const [applications,inbox] = await Promise.all([
+    const [roles, applications, inbox] = await Promise.all([
+      readRoles(client, user.id),
       client.from('partner_applications').select('id').eq('user_id', user.id).limit(3),
       client.rpc('read_platform_notifications', { requested_page: 1 }),
     ]);

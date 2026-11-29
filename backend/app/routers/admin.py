@@ -1,8 +1,9 @@
 import json
 import secrets
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import case, func
 
 from app.database import get_db
 from app.models.user import User
@@ -29,13 +30,15 @@ def get_global_overview(
     admin: User = Depends(require_admin)
 ):
     """Global Overview headline numbers and recent audit log feed."""
-    total_users = db.query(func.count(User.id)).scalar()
-    
-    total_stations = db.query(func.count(Station.id)).scalar()
-    live_stations = db.query(func.count(Station.id)).filter(func.lower(Station.status) == "live").scalar()
-    pending_stations = db.query(func.count(Station.id)).filter(func.lower(Station.status) == "pending").scalar()
-    suspended_stations = db.query(func.count(Station.id)).filter(func.lower(Station.status) == "suspended").scalar()
-    decommissioned_stations = db.query(func.count(Station.id)).filter(func.lower(Station.status) == "decommissioned").scalar()
+    total_users = db.query(func.count(User.id)).scalar() or 0
+
+    station_counts = db.query(
+        func.count(Station.id).label("total"),
+        func.count(case((func.lower(Station.status) == "live", 1))).label("live"),
+        func.count(case((func.lower(Station.status) == "pending", 1))).label("pending"),
+        func.count(case((func.lower(Station.status) == "suspended", 1))).label("suspended"),
+        func.count(case((func.lower(Station.status) == "decommissioned", 1))).label("decommissioned"),
+    ).one()
 
     recent_logs = (
         db.query(AuditLog)
@@ -47,11 +50,11 @@ def get_global_overview(
     return {
         "users": total_users,
         "stations": {
-            "total": total_stations,
-            "live": live_stations,
-            "pending": pending_stations,
-            "suspended": suspended_stations,
-            "decommissioned": decommissioned_stations,
+            "total": station_counts.total or 0,
+            "live": station_counts.live or 0,
+            "pending": station_counts.pending or 0,
+            "suspended": station_counts.suspended or 0,
+            "decommissioned": station_counts.decommissioned or 0,
         },
         "recent_audit_logs": [
             {
@@ -68,15 +71,41 @@ def get_global_overview(
 
 @router.get("/users")
 def get_all_users(
-    role: str = None,
+    role: Optional[str] = None,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin)
 ):
     """Searchable & filterable users view."""
-    query = db.query(User)
+    query = db.query(
+        User.id,
+        User.name,
+        User.email,
+        User.phone,
+        User.city,
+        User.profile_image_url,
+        User.role,
+        User.created_at,
+        User.updated_at,
+    )
     if role:
         query = query.filter(User.role == role)
-    return query.all()
+    rows = query.order_by(User.id.asc()).offset(skip).limit(limit).all()
+    return [
+        {
+            "id": r.id,
+            "name": r.name,
+            "email": r.email,
+            "phone": r.phone,
+            "city": r.city,
+            "profile_image_url": r.profile_image_url,
+            "role": r.role,
+            "created_at": r.created_at,
+            "updated_at": r.updated_at,
+        }
+        for r in rows
+    ]
 
 
 @router.get("/audit-logs")

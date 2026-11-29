@@ -9,9 +9,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const client = await createClient();
   const { data: { user } } = await client.auth.getUser();
   if (!user) redirect('/login');
-  let allowed = false;
-  try { allowed = (await readRoles(client, user.id)).includes('admin'); }
+  let roles: Awaited<ReturnType<typeof readRoles>>;
+  try { roles = await readRoles(client, user.id); }
   catch { return <main className="partner-shell"><h1>Permissions unavailable</h1><p>Please try again shortly.</p></main>; }
-  if (!allowed) redirect(dashboardDestination(await readRoles(client,user.id)) || '/application-status');
+  if (!roles.includes('admin')) redirect(dashboardDestination(roles) || '/application-status');
   return <PortalFrame role="admin">{children}</PortalFrame>;
 }

@@ -12,6 +12,7 @@ import {
   useEffect,
   useState,
   useCallback,
+  useMemo,
   type ReactNode,
 } from 'react';
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
@@ -258,23 +259,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(undefined);
   }, [supabase]);
 
+  const memoizedUser = useMemo(
+    () => (user ? { ...user, role: roles[0] || null, roles } : user),
+    [user, roles],
+  );
+
+  const isRolesLoading = rolesLoading || (!!session && rolesUser !== session.user.id);
+
+  const contextValue = useMemo<AuthState>(
+    () => ({
+      user: memoizedUser,
+      session,
+      roles,
+      rolesLoading: isRolesLoading,
+      rolesError,
+      loading,
+      signup,
+      login,
+      googleLogin,
+      updateProfile,
+      refreshUser,
+      logout,
+    }),
+    [
+      memoizedUser,
+      session,
+      roles,
+      isRolesLoading,
+      rolesError,
+      loading,
+      signup,
+      login,
+      googleLogin,
+      updateProfile,
+      refreshUser,
+      logout,
+    ],
+  );
+
   return (
-    <AuthContext.Provider
-      value={{
-        user: user ? {...user,role:roles[0] || null,roles} : user,
-        session,
-        roles,
-        rolesLoading: rolesLoading || !!session && rolesUser !== session.user.id,
-        rolesError,
-        loading,
-        signup,
-        login,
-        googleLogin,
-        updateProfile,
-        refreshUser,
-        logout,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

@@ -7,7 +7,7 @@ from datetime import datetime, date, time, timedelta, timezone
 from typing import Optional, List, Dict, Any, Tuple
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import case, func
 
 from app.models.station import Station
 from app.models.connector import Connector
@@ -139,33 +139,7 @@ def get_owner_earnings(
 
     duration_hours, date_group, price_expr, energy_expr, revenue_expr = _get_sql_expressions(db, group_by)
 
-    # 1. Aggregated totals in SQL
-    totals_query = (
-        db.query(
-            func.count(Booking.id).label("completed_bookings"),
-            func.coalesce(func.sum(energy_expr), 0.0).label("energy_kwh"),
-            func.coalesce(func.sum(revenue_expr), 0.0).label("revenue"),
-        )
-        .select_from(Booking)
-        .join(Connector, Booking.connector_id == Connector.id)
-        .join(Station, Booking.station_id == Station.id)
-        .filter(
-            Station.owner_id == owner_id,
-            Station.is_active == True,
-            func.upper(Booking.status) == "COMPLETED",
-            Booking.start_time >= start_dt,
-            Booking.start_time <= end_dt,
-        )
-    )
-    if station_id is not None:
-        totals_query = totals_query.filter(Station.id == station_id)
-
-    totals_row = totals_query.one()
-    total_rev = round(float(totals_row.revenue or 0.0), 2)
-    total_kwh = round(float(totals_row.energy_kwh or 0.0), 2)
-    total_count = int(totals_row.completed_bookings or 0)
-
-    # 2. Time series aggregation in SQL
+    # 1. Time series aggregation in SQL
     ts_query = (
         db.query(
             date_group.label("period"),
@@ -198,7 +172,7 @@ def get_owner_earnings(
     }
     time_series = _generate_time_series_points(date_from, date_to, group_by, aggregated_dict)
 
-    # 3. Per-station breakdown in SQL
+    # 2. Per-station breakdown in SQL
     st_breakdown_query = (
         db.query(
             Station.id.label("station_id"),
@@ -243,6 +217,11 @@ def get_owner_earnings(
             "completed_bookings": int(r.completed_bookings) if r else 0,
         })
 
+    # Derive totals from station_breakdown in Python to avoid a duplicate SQL scan
+    total_rev = round(sum(item["estimated_revenue"] for item in station_breakdown), 2)
+    total_kwh = round(sum(item["estimated_energy_kwh"] for item in station_breakdown), 2)
+    total_count = sum(item["completed_bookings"] for item in station_breakdown)
+
     totals_payload = {
         "estimated_revenue": total_rev,
         "estimated_energy_kwh": total_kwh,
@@ -276,20 +255,7 @@ def get_owner_dashboard(db: Session, owner_id: int) -> Dict[str, Any]:
         or 0
     )
 
-    # 2. Total active connectors across active stations
-    total_connectors = (
-        db.query(func.count(Connector.id))
-        .join(Station, Connector.station_id == Station.id)
-        .filter(
-            Station.owner_id == owner_id,
-            Station.is_active == True,
-            Connector.is_active == True,
-        )
-        .scalar()
-        or 0
-    )
-
-    # 3. Connectors count by status (active connectors only)
+    # 2. Total active connectors & counts by status in a single grouped query
     status_query = (
         db.query(Connector.status, func.count(Connector.id))
         .join(Station, Connector.station_id == Station.id)
@@ -308,9 +274,11 @@ def get_owner_dashboard(db: Session, owner_id: int) -> Dict[str, Any]:
         "OFFLINE": 0,
         "DISABLED": 0,
     }
+    total_connectors = 0
     for st_val, cnt in status_query:
         key = (st_val or "").strip().upper()
-        connectors_by_status[key] = cnt
+        connectors_by_status[key] = connectors_by_status.get(key, 0) + cnt
+        total_connectors += cnt
 
     # 4. Today's bookings count (UTC)
     today_start = datetime.combine(now_utc.date(), time.min).replace(tzinfo=timezone.utc)
@@ -348,25 +316,50 @@ def get_owner_dashboard(db: Session, owner_id: int) -> Dict[str, Any]:
         last_month_start = datetime(year, month - 1, 1, 0, 0, 0, tzinfo=timezone.utc)
     last_month_end = this_month_start
 
-    def _query_period_revenue(start_dt: datetime, end_dt: datetime) -> float:
-        rev = (
-            db.query(func.coalesce(func.sum(revenue_expr), 0.0))
-            .select_from(Booking)
-            .join(Connector, Booking.connector_id == Connector.id)
-            .join(Station, Booking.station_id == Station.id)
-            .filter(
-                Station.owner_id == owner_id,
-                Station.is_active == True,
-                func.upper(Booking.status) == "COMPLETED",
-                Booking.start_time >= start_dt,
-                Booking.start_time < end_dt,
-            )
-            .scalar()
+    rev_row = (
+        db.query(
+            func.coalesce(
+                func.sum(
+                    case(
+                        (
+                            (Booking.start_time >= this_month_start)
+                            & (Booking.start_time < next_month_start),
+                            revenue_expr,
+                        ),
+                        else_=0.0,
+                    )
+                ),
+                0.0,
+            ).label("this_month"),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (
+                            (Booking.start_time >= last_month_start)
+                            & (Booking.start_time < last_month_end),
+                            revenue_expr,
+                        ),
+                        else_=0.0,
+                    )
+                ),
+                0.0,
+            ).label("last_month"),
         )
-        return round(float(rev or 0.0), 2)
+        .select_from(Booking)
+        .join(Connector, Booking.connector_id == Connector.id)
+        .join(Station, Booking.station_id == Station.id)
+        .filter(
+            Station.owner_id == owner_id,
+            Station.is_active == True,
+            func.upper(Booking.status) == "COMPLETED",
+            Booking.start_time >= last_month_start,
+            Booking.start_time < next_month_start,
+        )
+        .one()
+    )
 
-    estimated_revenue_this_month = _query_period_revenue(this_month_start, next_month_start)
-    estimated_revenue_last_month = _query_period_revenue(last_month_start, last_month_end)
+    estimated_revenue_this_month = round(float(rev_row.this_month or 0.0), 2)
+    estimated_revenue_last_month = round(float(rev_row.last_month or 0.0), 2)
 
     # 7. Utilization last 7 days per station
     window_start = now_utc - timedelta(days=7)

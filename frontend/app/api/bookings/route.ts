@@ -2,6 +2,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getLegacyUserId } from '@/lib/supabase/identity';
 
+const BOOKING_SELECT =
+  'id, user_id, vehicle_id, station_id, connector_id, start_time, end_time, status, created_at, vehicle:vehicles(id, nickname, make, model, connector_type), station:stations(id, name, city, address, latitude, longitude), connector:connectors(id, connector_type, max_power_kw, price_per_kwh)';
+
 export async function GET(request: NextRequest) {
   try {
     const supabase = await createClient();
@@ -25,7 +28,7 @@ export async function GET(request: NextRequest) {
 
     let query = supabase
       .from('bookings')
-      .select('*, vehicle:vehicles(*), station:stations(*), connector:connectors(*)')
+      .select(BOOKING_SELECT)
       .eq('user_id', legacyUserId)
       .order('start_time', { ascending: false });
 
@@ -45,12 +48,18 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       count: bookings?.length ?? 0,
-      bookings: (bookings ?? []).map(booking=>({...booking,
-        duration_minutes:Math.round((new Date(booking.end_time).getTime()-new Date(booking.start_time).getTime())/60000),
-        vehicle:booking.vehicle?{...booking.vehicle,name:booking.vehicle.nickname||`${booking.vehicle.make||''} ${booking.vehicle.model||''}`.trim()}:{name:'Vehicle unavailable'},
-        station:booking.station||{id:booking.station_id,name:'Location no longer listed'},
-        connector:booking.connector||{id:booking.connector_id,connector_type:'No longer listed',max_power_kw:0},
-      })),
+      bookings: (bookings ?? []).map(booking => {
+        const vehicle = Array.isArray(booking.vehicle) ? booking.vehicle[0] : booking.vehicle;
+        const station = Array.isArray(booking.station) ? booking.station[0] : booking.station;
+        const connector = Array.isArray(booking.connector) ? booking.connector[0] : booking.connector;
+        return {
+          ...booking,
+          duration_minutes: Math.round((new Date(booking.end_time).getTime() - new Date(booking.start_time).getTime()) / 60000),
+          vehicle: vehicle ? { ...vehicle, name: vehicle.nickname || `${vehicle.make || ''} ${vehicle.model || ''}`.trim() } : { name: 'Vehicle unavailable' },
+          station: station || { id: booking.station_id, name: 'Location no longer listed' },
+          connector: connector || { id: booking.connector_id, connector_type: 'No longer listed', max_power_kw: 0 },
+        };
+      }),
     });
   } catch (err: unknown) {
     console.error('Unexpected error in GET /api/bookings:', err);
@@ -103,24 +112,27 @@ export async function POST(request: NextRequest) {
 
     const endDate = new Date(startDate.getTime() + duration_minutes * 60 * 1000);
 
-    // 1. Fetch connector & station info
-    const { data: connector, error: connError } = await supabase
-      .from('connectors')
-      .select('*, stations(*)')
-      .eq('id', connector_id)
-      .single();
+    // 1 & 2. Fetch connector and user vehicle concurrently
+    const [
+      { data: connector, error: connError },
+      { data: vehicle, error: vehError },
+    ] = await Promise.all([
+      supabase
+        .from('connectors')
+        .select('id, station_id, connector_type')
+        .eq('id', connector_id)
+        .single(),
+      supabase
+        .from('vehicles')
+        .select('id, connector_type')
+        .eq('id', vehicle_id)
+        .eq('user_id', legacyUserId)
+        .single(),
+    ]);
 
     if (connError || !connector) {
       return NextResponse.json({ error: 'Connector not found' }, { status: 404 });
     }
-
-    // 2. Fetch user vehicle & verify ownership
-    const { data: vehicle, error: vehError } = await supabase
-      .from('vehicles')
-      .select('*')
-      .eq('id', vehicle_id)
-      .eq('user_id', legacyUserId)
-      .single();
 
     if (vehError || !vehicle) {
       return NextResponse.json(
@@ -181,7 +193,7 @@ export async function POST(request: NextRequest) {
         end_time: endDate.toISOString(),
         status: preferences.data?.mode==='manual'?'REQUESTED':'CONFIRMED',
       })
-      .select('*, vehicle:vehicles(*), station:stations(*), connector:connectors(*)')
+      .select(BOOKING_SELECT)
       .single();
 
     if (insertError) {

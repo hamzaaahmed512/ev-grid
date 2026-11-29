@@ -31,6 +31,7 @@ export function useLiveStations() {
   const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const backoffRef = useRef<number>(1000);
   const isMountedRef = useRef<boolean>(true);
+  const isConnectedRef = useRef<boolean>(false);
 
   // Derive WebSocket URL from NEXT_PUBLIC_API_URL
   const getWsUrl = useCallback(() => {
@@ -89,6 +90,7 @@ export function useLiveStations() {
 
       socket.onopen = () => {
         if (!isMountedRef.current) return;
+        isConnectedRef.current = true;
         setIsConnected(true);
         backoffRef.current = 1000; // Reset backoff on success
 
@@ -138,6 +140,7 @@ export function useLiveStations() {
 
       socket.onclose = () => {
         if (!isMountedRef.current) return;
+        isConnectedRef.current = false;
         setIsConnected(false);
         wsRef.current = null;
         scheduleReconnect();
@@ -176,7 +179,7 @@ export function useLiveStations() {
 
     // Listen to document visibility changes to pause/resume polling
     const onVisibilityChange = () => {
-      if (!document.hidden && !isConnected && !pollIntervalRef.current) {
+      if (!document.hidden && !isConnectedRef.current && !pollIntervalRef.current) {
         pollStations();
         pollIntervalRef.current = setInterval(pollStations, 15000);
       }
@@ -185,6 +188,7 @@ export function useLiveStations() {
 
     return () => {
       isMountedRef.current = false;
+      isConnectedRef.current = false;
       document.removeEventListener("visibilitychange", onVisibilityChange);
 
       if (reconnectTimeoutRef.current) {
@@ -198,7 +202,7 @@ export function useLiveStations() {
         wsRef.current = null;
       }
     };
-  }, [getWsUrl, pollStations, isConnected]);
+  }, [getWsUrl, pollStations]);
 
   return {
     connectorStates,

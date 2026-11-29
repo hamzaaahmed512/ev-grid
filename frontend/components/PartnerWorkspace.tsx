@@ -1,16 +1,18 @@
 'use client';
 import PortalFrame from './PortalFrame';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Building2, CalendarDays, CalendarClock, LayoutDashboard, PlugZap, Plus, ArrowRight, RefreshCw, ShieldCheck, Settings, LogOut, X, Camera } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { partnerRequest } from './PartnerOnboarding';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
-import PartnerResourceEditor from './PartnerResourceEditor';
-import PartnerAvailability from './PartnerAvailability';
-import PublicationControls from './PublicationControls';
-import PartnerPlatform from './PartnerPlatform';
 import type { Resource, WorkspaceKind, WorkspaceSection, WorkspaceData, PartnerBooking } from '@/lib/workspace-types';
+
+const PartnerResourceEditor = dynamic(() => import('./PartnerResourceEditor'), { ssr: false });
+const PartnerAvailability = dynamic(() => import('./PartnerAvailability'), { ssr: false });
+const PublicationControls = dynamic(() => import('./PublicationControls'), { ssr: false });
+const PartnerPlatform = dynamic(() => import('./PartnerPlatform'), { ssr: false });
 
 const sections = { overview: 'Overview', locations: 'Locations', chargers: 'Chargers', calendar: 'Availability', bookings: 'Bookings', analytics: 'Analytics', earnings: 'Earnings', reviews: 'Reviews' };
 const icons = { overview: LayoutDashboard, locations: Building2, chargers: PlugZap, calendar: CalendarClock, bookings: CalendarDays, analytics: LayoutDashboard, earnings: PlugZap, reviews: ShieldCheck };

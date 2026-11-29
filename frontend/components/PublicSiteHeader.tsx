@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUpRight, Bell, Building2, CalendarDays, Check, ChevronDown, FileCheck2, Home, LayoutDashboard, LogOut, Settings, UserRound, Zap } from 'lucide-react';
 import { portalRole } from '@/lib/roles';
@@ -15,7 +15,7 @@ type Panel = 'partner' | 'profile' | 'notifications';
 const focusable = (root?: HTMLElement | null) => Array.from(root?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),[tabindex="0"]') || []).filter(element => !element.closest('[inert]') && getComputedStyle(element).visibility !== 'hidden' && element.getClientRects().length > 0);
 
 export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) {
-  const auth = useAuth(); const pathname = usePathname();
+  const auth = useAuth(); const pathname = usePathname(); const router = useRouter();
   const [panel, setPanel] = useState<Panel | null>(null); const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false); const [loggingOut, setLoggingOut] = useState(false);
   const [accountState, setAccount] = useState<NavigationData | null>(null); const [accountLoading, setAccountLoading] = useState(false); const [error, setError] = useState('');
@@ -23,7 +23,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   const [indicator, setIndicator] = useState({ left: 0, width: 0, shown: false });
   const header = useRef<HTMLElement>(null); const links = useRef<HTMLElement>(null); const mobilePanel = useRef<HTMLDivElement>(null); const mobileTrigger = useRef<HTMLButtonElement>(null);
   const panels = useRef<Partial<Record<Panel, HTMLDivElement | null>>>({}); const triggers = useRef<Partial<Record<Panel, HTMLButtonElement | null>>>({});
-  const focusEdge = useRef<'first' | 'last'>('first'); const requestNumber = useRef(0);
+  const focusEdge = useRef<'first' | 'last'>('first'); const requestNumber = useRef(0); const lastFetchedAt = useRef(0);
   const id = useId(); const userId = auth.session?.user.id;
   const account = accountState?.userId === userId ? accountState : null;
   const accountRole = portalRole(account?.roles || (auth.rolesError ? [] : auth.roles));
@@ -38,6 +38,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   const closeAll = useCallback(() => { setPanel(null); setMobileOpen(false); }, []);
   const loadAccount = useCallback(async () => {
     if (!userId) return;
+    lastFetchedAt.current = Date.now();
     const request = ++requestNumber.current;
     setAccountLoading(true); setError('');
     try {
@@ -50,10 +51,11 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   }, [userId]);
 
   useEffect(() => {
-    setAccount(null); setError(''); setPreferred(null);
+    setAccount(null); setError(''); setPreferred(null); lastFetchedAt.current = 0;
     if (!userId) { requestNumber.current++; setAccountLoading(false); return; }
-    loadAccount(); window.addEventListener('focus', loadAccount); window.addEventListener('ev-notifications-changed',loadAccount);
-    return () => { requestNumber.current++; window.removeEventListener('focus', loadAccount); window.removeEventListener('ev-notifications-changed',loadAccount); };
+    const onFocus = () => { if (Date.now() - lastFetchedAt.current >= 30_000) loadAccount(); };
+    loadAccount(); window.addEventListener('focus', onFocus); window.addEventListener('ev-notifications-changed',loadAccount);
+    return () => { requestNumber.current++; window.removeEventListener('focus', onFocus); window.removeEventListener('ev-notifications-changed',loadAccount); };
   }, [userId, loadAccount]);
   useEffect(() => { setImageFailed(false); }, [picture]);
   useEffect(() => { closeAll(); }, [pathname, userId, closeAll]);
@@ -133,7 +135,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   function authenticate(page: string) { closeAll(); onAuth?.(page); }
   async function logout() {
     setLoggingOut(true); setError('');
-    try { await auth.logout(); closeAll(); window.location.assign('/'); }
+    try { await auth.logout(); closeAll(); router.push('/'); }
     catch { setError('We could not sign you out. Please try again.'); setLoggingOut(false); }
   }
   const partnerLinks = <>

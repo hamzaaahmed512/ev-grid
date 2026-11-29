@@ -67,14 +67,16 @@ def _to_response(b: Booking) -> dict:
 def _expire_past_bookings(db: Session, user_id: int):
     """Auto-mark past CONFIRMED bookings as COMPLETED."""
     now_dt = _now()
-    past_confs = db.query(Booking).filter(
-        Booking.user_id == user_id,
-        Booking.status == "CONFIRMED",
-        Booking.end_time < now_dt
-    ).all()
-    for b in past_confs:
-        b.status = "COMPLETED"
-    if past_confs:
+    updated_count = (
+        db.query(Booking)
+        .filter(
+            Booking.user_id == user_id,
+            Booking.status == "CONFIRMED",
+            Booking.end_time < now_dt,
+        )
+        .update({"status": "COMPLETED"}, synchronize_session=False)
+    )
+    if updated_count > 0:
         db.commit()
 
 
