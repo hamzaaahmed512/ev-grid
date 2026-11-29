@@ -23,9 +23,9 @@ INSERT INTO auth.users VALUES('${host}'),('${operator}'),('${admin}'),('${driver
 INSERT INTO users(supabase_uid,name) VALUES('${host}','Host'),('${operator}','Operator'),('${admin}','Administrator'),('${driver}','Driver');
 INSERT INTO stations(owner_id,name,type) VALUES(1,'Host location','P2P'),(2,'Business station','B2P');
 INSERT INTO connectors(station_id) VALUES(1),(2);`);
-const migrationNames=['20261128_role_foundation','20261128_partner_onboarding','20261128_admin_verification','20261128_partner_workspaces'];
+const migrationNames=['20261128_role_foundation','20261128_partner_onboarding','20261128_admin_verification','20261128_partner_workspaces','20261130_simplify_partner_applications'];
 for(const name of migrationNames){const sql=await readFile(new URL(`../db/migrations/${name}.sql`,import.meta.url),'utf8');await db.exec(sql);await db.exec(sql);}
-check('Phase 1-4 migrations apply and rerun');
+check('Workspace and simplified onboarding migrations apply and rerun');
 await db.query("INSERT INTO user_roles(user_id,role) VALUES($1,'admin')",[admin]);
 await db.query("INSERT INTO user_roles(user_id,role) VALUES($1,'station_operator')",[operator]);
 await db.exec(`UPDATE partner_requirements SET required_documents=ARRAY[]::text[],policy_version='v1',policies='{"terms":"https://example.com/a","privacy":"https://example.com/b","safety":"https://example.com/c","commission":"https://example.com/d","cancellation":"https://example.com/e"}'`);
@@ -34,7 +34,7 @@ const appRow=async id=>(await db.query('SELECT * FROM partner_applications WHERE
 await asUser(host);
 const keys=(await db.query("SELECT required_fields FROM partner_requirements WHERE kind='host'")).rows[0].required_fields;
 const payload=Object.fromEntries(keys.map(key=>[key,'Test']));
-Object.assign(payload,{country:'Pakistan',latitude:'31.52',longitude:'74.35',power:'22',ports:'1',priceKwh:'50',minDuration:'30',maxDuration:'180',chargingType:'AC',connectors:['Type 2'],vehicles:['Car'],days:['Mon'],openTime:'09:00',closeTime:'17:00',privacyConsent:true,acceptedPolicies:true,policyVersion:'v1'});
+Object.assign(payload,{country:'Pakistan',latitude:'31.52',longitude:'74.35',power:'22',ports:'1',priceKwh:'50',chargingType:'AC',connectors:['Type 2'],privacyConsent:true,acceptedPolicies:true,policyVersion:'v1'});
 const app=(await db.query("INSERT INTO partner_applications(user_id,kind,data) VALUES($1,'host',$2) RETURNING id",[host,payload])).rows[0].id;
 await db.query("UPDATE partner_applications SET status='pending' WHERE id=$1",[app]);
 await asUser(admin);await db.query("SELECT review_partner_application($1,$2,'approved','Evidence checked',NULL,false)",[app,(await appRow(app)).version]);
@@ -129,11 +129,10 @@ check('revoked partner loses workspace and photo reads',!(await db.query('SELECT
 await denied(()=>db.query("SELECT read_partner_operations('host',1,NULL,NULL)"),'revoked partner cannot inspect customer bookings');
 await db.exec('RESET ROLE');await denied(()=>db.query("INSERT INTO bookings(user_id,station_id,connector_id,start_time,end_time,status) VALUES(4,1,1,$1,$2,'CONFIRMED')",[new Date(later.getTime()+2*3600000).toISOString(),new Date(laterEnd.getTime()+2*3600000).toISOString()]),'new bookings rejected for suspended partner');
 check('private resources never create public stations',(await db.query('SELECT count(*)::int n FROM stations')).rows[0].n===2);
-// Real station onboarding may omit a city; manual state changes must preserve it.
 await asUser(operator);
 const stationKeys=(await db.query("SELECT required_fields FROM partner_requirements WHERE kind='station'")).rows[0].required_fields;
 const stationPayload=Object.fromEntries(stationKeys.map(key=>[key,'Station field']));
-Object.assign(stationPayload,{country:'Pakistan',latitude:'31',longitude:'74',openTime:'09:00',closeTime:'17:00',privacyConsent:true,acceptedPolicies:true,policyVersion:'v1',chargers:[{name:'Business unit',manufacturer:'Test',model:'One',serial:'OP-UNIT',chargingType:'DC',connectors:['CCS2'],power:'50',ports:'1',price:'70'}]});
+Object.assign(stationPayload,{country:'Pakistan',latitude:'31',longitude:'74',city:'Lahore',privacyConsent:true,acceptedPolicies:true,policyVersion:'v1',chargers:[{name:'Business unit',manufacturer:'Test',model:'One',serial:'OP-UNIT',chargingType:'DC',connectors:['CCS2'],power:'50',ports:'1',price:'70'}]});
 const stationApp=(await db.query("INSERT INTO partner_applications(user_id,kind,data) VALUES($1,'station',$2) RETURNING id",[operator,stationPayload])).rows[0].id;
 const unitPath=`${operator}/${stationApp}/unit.jpg`;
 await db.exec('RESET ROLE');await db.query("INSERT INTO storage.objects(bucket_id,name,metadata) VALUES('partner-verification',$1,$2)",[unitPath,{mimetype:'image/jpeg',size:100}]);
@@ -144,7 +143,8 @@ await asUser(operator);
 const seededStation=(await db.query("SELECT * FROM partner_workspace_resources WHERE application_id=$1 AND resource_type='location'",[stationApp])).rows[0];
 check('business approval seeds real private location and units',(await db.query('SELECT * FROM partner_workspace_resources WHERE application_id=$1',[stationApp])).rows.length===2);
 await db.query("SELECT save_partner_resource('station',$1,$2,'location',NULL,$3,false,'offline')",[seededStation.id,seededStation.version,seededStation.data]);
-check('state-only updates do not demand new fields absent from original station onboarding',(await db.query('SELECT enabled FROM partner_workspace_resources WHERE id=$1',[seededStation.id])).rows[0].enabled===false);
+const updatedStation=(await db.query('SELECT enabled,data FROM partner_workspace_resources WHERE id=$1',[seededStation.id])).rows[0];
+check('state-only updates preserve the city collected during onboarding',updatedStation.enabled===false&&updatedStation.data.city==='Lahore');
 await db.exec('RESET ROLE');
 const phase4=await readFile(new URL('../db/migrations/20261128_partner_workspaces.sql',import.meta.url),'utf8');await db.exec(phase4);
 check('migration rerun preserves edited resources without duplicates',(await db.query('SELECT count(*)::int n FROM partner_workspace_resources WHERE application_id=$1',[stationApp])).rows[0].n===2&&!(await db.query('SELECT enabled FROM partner_workspace_resources WHERE id=$1',[seededStation.id])).rows[0].enabled);
