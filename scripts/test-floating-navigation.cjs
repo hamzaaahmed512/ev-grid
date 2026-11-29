@@ -85,6 +85,12 @@ check('legacy multi-role grants expose only the single authorized portal', () =>
   assert.ok(markup.includes('href="/dashboard/station"'));
   for(const href of ['/dashboard/driver','/dashboard/host','/dashboard/bookings','/admin/applications'])assert.ok(!markup.includes(`href="${href}"`));
 });
+for(const [role,home] of [['driver','/dashboard/driver'],['host','/dashboard/host'],['station_operator','/dashboard/station'],['admin','/admin/applications']])check(role+' portal frame contains only its own workspace links',()=>{
+ const load=loader({'next/link':{__esModule:true,default:({children,href,...props})=>React.createElement('a',{...props,href},children)},'next/image':{__esModule:true,default:({priority,...props})=>React.createElement('img',props)},'next/navigation':{usePathname:()=>home},'@/lib/auth-context':{useAuth:()=>({roles:[role],user:{name:'Account'},logout:async()=>{}})}});
+ const html=renderToStaticMarkup(React.createElement(load('frontend/components/PortalFrame.tsx').default,{role},React.createElement('h1',null,'Workspace')));
+ assert.ok(html.includes('href="'+home+'"'));for(const other of ['/dashboard/driver','/dashboard/host','/dashboard/station','/admin/applications'])if(other!==home)assert.ok(!html.includes('href="'+other+'"'));
+ assert.ok(html.includes('Open portal navigation'));assert.ok(html.includes('aria-modal')===false);assert.ok(!html.includes('Switch workspace'));
+});
 check('auth hydration reserves account space without showing false guest controls', () => {
   const markup = renderHeader([], null, true);
   assert.ok(markup.includes('Loading account')); assert.ok(!markup.includes('href="/login?signup=1"'));

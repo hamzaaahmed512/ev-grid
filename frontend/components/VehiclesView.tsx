@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import {
   Car,
   Plus,
@@ -300,8 +300,21 @@ export default function VehiclesView({ notify, onNavigateToAuth }: VehiclesViewP
   );
   const primaryConnector = primaryVehicle ? primaryVehicle.connector_type : '—';
 
+  const dialogRoot=useRef<HTMLDivElement>(null);
+  const modalState=useRef({busy:false,remove:false});modalState.current={busy:formSubmitting||deleting,remove:!!deleteConfirmVehicle};
+  useEffect(()=>{
+    if(!modalOpen&&!deleteConfirmVehicle)return;
+    const root=dialogRoot.current,dialog=root?.querySelector<HTMLElement>('[role="dialog"],[role="alertdialog"]');if(!dialog)return;
+    const previous=document.activeElement as HTMLElement|null,overflow=document.body.style.overflow;document.body.style.overflow='hidden';
+    const siblings=Array.from(root!.children).filter(item=>!item.classList.contains('modal-backdrop')) as HTMLElement[];const oldInert=siblings.map(item=>item.inert);siblings.forEach(item=>{item.inert=true;});
+    const items=()=>Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')).filter(item=>item.getClientRects().length>0);
+    const frame=requestAnimationFrame(()=>items()[0]?.focus());
+    const key=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!modalState.current.busy){event.preventDefault();if(modalState.current.remove)setDeleteConfirmVehicle(null);else closeModal();}if(event.key==='Tab'){const nodes=items(),first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last?.focus();}else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first?.focus();}}};
+    document.addEventListener('keydown',key);return()=>{cancelAnimationFrame(frame);document.removeEventListener('keydown',key);document.body.style.overflow=overflow;siblings.forEach((item,index)=>{item.inert=oldInert[index];});previous?.focus();};
+  },[modalOpen,!!deleteConfirmVehicle]);
+
   return (
-    <div className="vehicles-container">
+    <div className="vehicles-container" ref={dialogRoot}>
       {/* Header with Title and Add Button */}
       <div className="section-title">
         <div>
@@ -626,12 +639,12 @@ export default function VehiclesView({ notify, onNavigateToAuth }: VehiclesViewP
         <div
           className="modal-backdrop"
           onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal();
+            if (e.target === e.currentTarget && !formSubmitting) closeModal();
           }}
         >
-          <div className="modal-dialog" role="dialog" aria-modal="true" style={{ maxWidth: 560 }}>
+          <div className="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="vehicle-form-title" style={{ maxWidth: 560 }}>
             <div className="modal-header">
-              <h3>{editingVehicle ? 'Edit Vehicle' : 'Add New Vehicle to Garage'}</h3>
+              <h3 id="vehicle-form-title">{editingVehicle ? 'Edit Vehicle' : 'Add New Vehicle to Garage'}</h3>
               <button
                 className="icon-button"
                 onClick={closeModal}
@@ -856,10 +869,11 @@ export default function VehiclesView({ notify, onNavigateToAuth }: VehiclesViewP
             className="modal-dialog"
             style={{ maxWidth: 440 }}
             role="alertdialog"
+            aria-labelledby="vehicle-delete-title"
             aria-modal="true"
           >
             <div className="modal-header">
-              <h3 style={{ color: '#dc2626' }}>Delete Vehicle</h3>
+              <h3 id="vehicle-delete-title" style={{ color: '#dc2626' }}>Delete Vehicle</h3>
               <button
                 className="icon-button"
                 onClick={() => setDeleteConfirmVehicle(null)}

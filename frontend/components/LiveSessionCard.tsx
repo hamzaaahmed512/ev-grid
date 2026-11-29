@@ -22,6 +22,7 @@ export default function LiveSessionCard({
   const [stopLoading, setStopLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [stopMessage, setStopMessage] = useState<string | null>(null);
+  const [refresh,setRefresh]=useState(0);
 
   const { meterStates, connectorStates } = useLiveStations();
 
@@ -64,7 +65,7 @@ export default function LiveSessionCard({
     return () => {
       alive = false;
     };
-  }, [bookingId, connectorId]);
+  }, [bookingId, connectorId,refresh]);
 
   // Handle remote stop action
   async function handleStop() {
@@ -95,100 +96,12 @@ export default function LiveSessionCard({
   const liveMeter = session ? meterStates[session.id] : undefined;
   const liveConnector = connectorStates[connectorId];
 
-  const soc = liveMeter?.soc ?? session?.soc_end ?? session?.soc_start ?? 0;
+  const soc = liveMeter?.soc ?? session?.soc_end ?? session?.soc_start ?? null;
   const kwh = liveMeter?.kwh ?? session?.kwh_delivered ?? 0.0;
-  const power = liveMeter?.power_kw ?? liveConnector?.power_kw ?? session?.peak_power_kw ?? 0.0;
+  const power = liveMeter?.power_kw ?? liveConnector?.power_kw ?? null;
   const cost = liveMeter?.cost ?? session?.cost ?? 0.0;
 
-  if (loading) {
-    return (
-      <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-5 shadow-sm text-center text-sm text-blue-700 animate-pulse">
-        Connecting to live charger telemetry...
-      </div>
-    );
-  }
-
-  return (
-    <div className="rounded-2xl border-2 border-emerald-500 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/50 p-6 shadow-md space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-emerald-100 pb-3">
-        <div className="flex items-center space-x-2">
-          <span className="relative flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-          </span>
-          <span className="text-xs font-bold tracking-wider text-emerald-800 uppercase">
-            Live Charging in Progress
-          </span>
-        </div>
-        <span className="text-xs font-mono text-gray-500">
-          Booking #{bookingId} {session ? `· Session #${session.id}` : ""}
-        </span>
-      </div>
-
-      {/* Location */}
-      <div>
-        <h3 className="text-lg font-bold text-gray-800">{stationName}</h3>
-        <p className="text-xs text-gray-500">Connector #{connectorId} (Active Telemetry)</p>
-      </div>
-
-      {/* Metrics Grid */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {/* SOC */}
-        <div className="rounded-xl bg-white p-3 border border-emerald-100 shadow-sm">
-          <span className="text-xs text-gray-500">Battery State</span>
-          <div className="text-xl font-black text-emerald-700">{soc.toFixed(1)}%</div>
-          <div className="mt-1 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-emerald-500 transition-all duration-500"
-              style={{ width: `${Math.min(100, Math.max(0, soc))}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Energy */}
-        <div className="rounded-xl bg-white p-3 border border-emerald-100 shadow-sm">
-          <span className="text-xs text-gray-500">Energy Delivered</span>
-          <div className="text-xl font-black text-gray-800">{kwh.toFixed(3)} <span className="text-xs font-normal">kWh</span></div>
-        </div>
-
-        {/* Current Power */}
-        <div className="rounded-xl bg-white p-3 border border-emerald-100 shadow-sm">
-          <span className="text-xs text-gray-500">Charging Power</span>
-          <div className="text-xl font-black text-blue-600">{power.toFixed(1)} <span className="text-xs font-normal">kW</span></div>
-        </div>
-
-        {/* Running Cost */}
-        <div className="rounded-xl bg-white p-3 border border-emerald-100 shadow-sm">
-          <span className="text-xs text-gray-500">Running Cost</span>
-          <div className="text-xl font-black text-amber-700">Rs {cost.toFixed(2)}</div>
-        </div>
-      </div>
-
-      {/* Messages */}
-      {error && (
-        <div className="rounded-lg bg-red-50 p-3 text-xs text-red-700 border border-red-200">
-          {error}
-        </div>
-      )}
-
-      {stopMessage && (
-        <div className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-700 border border-emerald-200">
-          {stopMessage}
-        </div>
-      )}
-
-      {/* Actions */}
-      <div className="flex justify-end pt-1">
-        <button
-          onClick={handleStop}
-          disabled={stopLoading}
-          className="rounded-lg bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 shadow-sm flex items-center space-x-1"
-        >
-          <span>🛑</span>
-          <span>{stopLoading ? "Sending Stop Command..." : "Stop Charging"}</span>
-        </button>
-      </div>
-    </div>
-  );
+  if (loading) return <div className="ui-loading" role="status">Connecting to the charger…</div>;
+  if(!session)return <section className="ui-live-session"><h3>Waiting for charger details</h3><p className="ui-muted">{error||'Session measurements are not available yet. Your reservation is still visible in your bookings.'}</p><button className="btn btn-outline" onClick={()=>setRefresh(v=>v+1)}>Check again</button></section>;
+  return <section className="ui-live-session"><div className="ui-card-top"><span className="ui-status positive"><i/>Charging in progress</span><span className="ui-record-id">Session {session?`#${session.id}`:'pending'}</span></div><h3>{stationName}</h3><p className="ui-muted">Booking #{bookingId} · Connector #{connectorId}</p><div className="ui-meter-grid"><div><small>Battery</small><strong>{soc===null?'—':soc.toFixed(1)}<span>%</span></strong>{soc!==null&&<meter min={0} max={100} value={Math.min(100,Math.max(0,soc))}/>}</div><div><small>Energy delivered</small><strong>{kwh.toFixed(2)}<span>kWh</span></strong></div><div><small>Charging power</small><strong>{power===null?'—':power.toFixed(1)}<span>kW</span></strong></div><div><small>Running cost</small><strong><span>PKR</span>{cost.toFixed(2)}</strong></div></div>{error&&<p className="ui-notice error" role="alert">{error}</p>}{stopMessage&&<p className="ui-notice success" role="status">{stopMessage}</p>}<div className="ui-card-actions"><button className="btn btn-danger-quiet" disabled={stopLoading||!session} onClick={handleStop}>{stopLoading?'Sending stop request…':'Stop charging'}</button></div></section>;
 }

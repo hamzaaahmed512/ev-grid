@@ -1,4 +1,5 @@
 'use client';
+import PortalFrame from './PortalFrame';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Building2, CalendarDays, CalendarClock, LayoutDashboard, PlugZap, Plus, ArrowRight, RefreshCw, ShieldCheck, Settings, LogOut, X, Camera } from 'lucide-react';
@@ -94,10 +95,7 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
     </article>;
   }
   const upcoming = (data?.operations.upcomingBookings || []).filter(booking => ['CONFIRMED', 'REQUESTED'].includes(booking.status) && new Date(booking.end_time) > new Date()).sort((a, b) => a.start_time.localeCompare(b.start_time)).slice(0, 5);
-  return <div className="workspace-shell">
-    <aside className="workspace-sidebar"><Link href="/" className="workspace-brand"><img src="/ev-grid-logo.webp" alt="EV Grid" /><span>{kind === 'host' ? 'HOST WORKSPACE' : 'STATION WORKSPACE'}</span></Link><nav aria-label="Partner workspace navigation">{(Object.keys(sections) as WorkspaceSection[]).map(key => { const Icon = icons[key]; return <Link aria-current={section === key ? 'page' : undefined} className={section === key ? 'selected' : ''} href={key === 'overview' ? base : `${base}/${key}`} key={key}><Icon size={19} />{key === 'locations' && kind === 'host' ? 'My locations' : sections[key]}</Link>; })}</nav><div className="workspace-sidebar-footer"><Link href="/application-status"><ShieldCheck size={17} /> Application & verification</Link><Link href="/profile"><Settings size={17} /> Account settings</Link>{kind === 'station' && <Link href="/business"><Building2 size={17} /> Existing station tools</Link>}<button onClick={async () => { try { await auth.logout(); window.location.assign('/'); } catch { setError('Could not log out. Please try again.'); } }}><LogOut size={17} /> Log out</button></div></aside>
-    <div className="workspace-main"><header className="workspace-topbar"><div><span>Workspace</span><strong>{sections[section]}</strong></div><WorkspaceSwitcher current={kind === 'host' ? 'host' : 'station_operator'} /></header>
-      <main className="workspace-content"><div className="workspace-page-heading"><div><span className="eyebrow">{kind === 'host' ? 'PRIVATE CHARGING HOST' : 'STATION OPERATOR'}</span><h1>{section === 'overview' ? 'Your charging workspace.' : sections[section]}</h1><p>{section === 'overview' ? 'Manage your locations and equipment, and keep every reservation organized.' : section === 'calendar' ? 'Set the hours that work for you.' : section === 'bookings' ? 'Manage real reservations across your existing locations.' : 'Keep your charging details accurate and ready for verification.'}</p></div><button className="btn btn-outline" disabled={busy || loading} onClick={reload}><RefreshCw size={16} /> Refresh</button></div>
+  return <><PortalFrame role={kind==='host'?'host':'station_operator'} title={sections[section]} active={section==='locations'&&kind==='host'?'My locations':sections[section]}><div className="workspace-content"><div className="workspace-page-heading"><div><span className="eyebrow">{kind === 'host' ? 'PRIVATE CHARGING HOST' : 'STATION OPERATOR'}</span><h1>{section === 'overview' ? 'Your charging workspace.' : sections[section]}</h1><p>{section === 'overview' ? 'Manage your locations and equipment, and keep every reservation organized.' : section === 'calendar' ? 'Set the hours that work for you.' : section === 'bookings' ? 'Manage real reservations across your existing locations.' : 'Keep your charging details accurate and ready for verification.'}</p></div><button className="btn btn-outline" disabled={busy || loading} onClick={reload}><RefreshCw size={16} /> Refresh</button></div>
         {error && <div className="partner-alert workspace-message" role="alert">{error}</div>}{success && <p className="partner-success workspace-message" role="status">{success}</p>}
         {loading ? <div className="partner-panel" role="status">Loading your workspace…</div> : data && <>
           {!editable && <div className="partner-footnote"><ShieldCheck size={24} /><div><h3>Partner application approval is needed for new resources.</h3><p>Your existing records remain available. New location and charger management opens after application approval.</p><Link className="link-button" href="/application-status">View application status <ArrowRight size={15} /></Link></div></div>}
@@ -120,8 +118,7 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
             <div className="admin-pagination"><button className="btn btn-outline" disabled={busy || page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {Math.max(1, Math.ceil(data.operations.totals.filtered / 20))}</span><button className="btn btn-outline" disabled={busy || page * 20 >= data.operations.totals.filtered} onClick={() => setPage(page + 1)}>Next</button></div>
           </section>}
         </>}
-      </main>
-    </div>
+      </div></PortalFrame>
     {preview && <div className="partner-preview" role="dialog" aria-modal="true" aria-labelledby="workspace-photo-title"><div><button ref={closeRef} className="btn btn-outline" onClick={() => setPreview(null)}><X size={16} /> Close</button><h2 id="workspace-photo-title">Private location photograph</h2><p className="small-note">This preview closes before its link expires.</p><img src={preview} alt="Private partner resource" referrerPolicy="no-referrer" /></div></div>}
-  </div>;
+  </>;
 }

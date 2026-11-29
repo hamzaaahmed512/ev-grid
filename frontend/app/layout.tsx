@@ -8,6 +8,7 @@ import './workspace.css';
 import './platform.css';
 import './public-header.css';
 import './partner-policy.css';
+import './experience.css';
 import { AuthProvider } from '../lib/auth-context';
 import { Suspense } from 'react';
 import MobileBottomNavigation from '@/components/MobileBottomNavigation';

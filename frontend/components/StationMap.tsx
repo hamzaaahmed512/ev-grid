@@ -197,18 +197,18 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
 
       {selectedStation && (
         <div className="platform-map-selection">
-          <div className="flex justify-between items-start">
+          <div className="ui-map-selection-heading">
             <div>
-              <h4 className="font-bold text-gray-800">{selectedStation.name}</h4>
-              <p className="text-xs text-gray-500">ID: #{selectedStation.id}</p>
+              <h4 className="ui-map-location-title">{selectedStation.name}</h4>
+              <p className="ui-muted">ID: #{selectedStation.id}</p>
             </div>
-            <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${badgeColorClass}`}>
+            <span className="ui-status neutral">
               {selectedStatusText}
             </span>
           </div>
 
           {hasActiveLiveTelemetry && totalLivePower > 0 && (
-            <div className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-1 rounded flex items-center space-x-1">
+            <div className="ui-map-meter">
               <span>⚡</span>
               <span>Measured power: {totalLivePower.toFixed(1)} kW</span>
             </div>

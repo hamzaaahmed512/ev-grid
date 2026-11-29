@@ -29,5 +29,18 @@ function load(env) {
   const valid = await configured.createClient().auth.signInWithOAuth({provider:'google',options:{skipBrowserRedirect:true}});
   assert.equal(new URL(valid.data.url).hostname, 'test-project.supabase.co');
   assert.equal(new URL(valid.data.url).searchParams.get('provider'),'google');
+  const callbackSource=ts.transpileModule(fs.readFileSync('frontend/app/api/auth/callback/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  for(const [roles,next,expected] of [[['driver'],'/','/dashboard/driver'],[['host'],'/','/dashboard/host'],[['station_operator'],'/dashboard/driver','/dashboard/station'],[['admin'],'/register/host','/admin/applications'],[['driver'],'/register/host','/register/host'],[['host'],'/reset-password','/reset-password'],[[],'/reset-password','/reset-password'],[['driver'],'https://untrusted.example/','/dashboard/driver']]){
+   const scope={exports:{},URL,console,process:{env:{NODE_ENV:'development'}},require:name=>{
+    if(name==='next/server')return {NextResponse:{redirect:url=>Response.redirect(url)}};
+    if(name==='@/lib/supabase/server')return {createClient:async()=>({auth:{exchangeCodeForSession:async()=>({error:null}),getUser:async()=>({data:{user:{id:'account'}}})}})};
+    if(name==='@/lib/roles')return {readRoles:async()=>roles};
+    if(name==='@/lib/navigation')return {dashboardDestination:grants=>({driver:'/dashboard/driver',host:'/dashboard/host',station_operator:'/dashboard/station',admin:'/admin/applications'}[grants[0]]||null)};
+    if(name==='@/lib/partner-return')return {collaboratorErrorReturn:()=>'/login'};
+    throw Error('Unexpected callback import '+name);
+   }};
+   vm.runInNewContext(callbackSource,scope);const response=await scope.exports.GET(new Request('https://ev-grid.example/api/auth/callback?code=test-code&next='+encodeURIComponent(next)));assert.equal(new URL(response.headers.get('location')).pathname,expected);
+  }
+  console.log('Eight OAuth/recovery callback checks passed: assigned portals, applicant returns, reset links and unsafe redirect inputs.');
   console.log('Auth configuration checks passed: missing configuration cannot redirect; configured Google URLs use the supplied project. No live sign-in was attempted.');
 })().catch(error => { console.error(error.message);process.exitCode=1; });

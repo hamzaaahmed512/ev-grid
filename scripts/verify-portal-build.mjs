@@ -6,7 +6,7 @@ const {createBrowserClient}=require('../frontend/node_modules/@supabase/ssr');
 try {
  const config=configuration();
  const origin=process.argv.includes('--origin')?process.argv[process.argv.indexOf('--origin')+1]:'http://localhost:3007';
- if(!['http://localhost:3007','https://ev-grid-eta.vercel.app'].includes(origin))throw Error('Verification origin must be the local production preview or the existing EV Grid deployment.');
+ if(!['http://localhost:3007','http://localhost:3009','https://ev-grid-eta.vercel.app'].includes(origin))throw Error('Verification origin must be the local production preview or the existing EV Grid deployment.');
  const state=JSON.parse(fs.readFileSync('.private/evgrid-testing/credentials.json','utf8'));let checks=0;
  const portals={driver1:['/dashboard/driver','/api/bookings'],wapdatown:['/dashboard/host','/api/workspaces/host'],gulberg:['/dashboard/station','/api/workspaces/station'],admin:['/admin/applications','/api/admin/applications']};
  for(const [name,[home,api]] of Object.entries(portals)){
@@ -16,7 +16,9 @@ try {
    const email=name+'@evgrid.example';
    const result=await client.auth.signInWithPassword({email,password:state.accounts[email].password});if(result.error)throw Error('Sign-in failed for '+name);
    const headers={Cookie:[...jar].map(([name,value])=>name+'='+value).join('; ')};
-   for(const route of [home,api,'/profile','/notifications',...(name==='driver1'?['/api/sessions/me']:[])]){
+   const sections=['locations','chargers','bookings','calendar','analytics','earnings','reviews'];
+   const extra=name==='driver1'?['/api/sessions/me','/dashboard/bookings','/dashboard/sessions','/dashboard/vehicles','/vehicles','/dashboard/driver?view=saved','/dashboard/driver?view=explore']:name==='admin'?['/admin/reviews','/admin/settings']:sections.map(section=>home+'/'+section).concat(name==='gulberg'?['/business','/business/stations','/business/bookings','/business/earnings','/business/stations/new']:[]);
+   for(const route of [home,api,'/profile','/notifications',...extra]){
     const r=await fetch(origin+route,{headers,redirect:'manual'});
     if(r.status!==200)throw Error(`${name} ${route} returned ${r.status}`);checks++;
     if(route==='/api/bookings'){const body=await r.json();if(!body.bookings?.length)throw Error('Driver bookings unexpectedly empty');checks++;}

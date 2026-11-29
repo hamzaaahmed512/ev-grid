@@ -1,0 +1,12 @@
+'use client';
+import {useState} from 'react';
+import Link from 'next/link';
+import {CheckCircle2,LockKeyhole} from 'lucide-react';
+import PublicSiteHeader from '@/components/PublicSiteHeader';
+import {useAuth} from '@/lib/auth-context';
+import {createClient} from '@/lib/supabase/client';
+import {ErrorNotice,LoadingState} from '@/components/Interface';
+export default function ResetPasswordPage(){
+ const auth=useAuth(),[password,setPassword]=useState(''),[confirmation,setConfirmation]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[done,setDone]=useState(false);
+ return <><PublicSiteHeader/><main id="public-content" className="container standalone-page"><section className="ui-reset-card"><span className="ui-dialog-symbol">{done?<CheckCircle2 size={27}/>:<LockKeyhole size={27}/>}</span><div className="eyebrow">ACCOUNT SECURITY</div><h1>{done?'Password updated':'Choose a new password'}</h1>{auth.loading?<LoadingState label="Checking your secure link…"/>:done?<><p>Your new password is ready. Sign in to continue to your portal.</p><Link href="/login" className="btn btn-primary">Back to sign in</Link></>:!auth.user?<><p>Open the password-reset link from your email to continue. If the link expired, request a new one.</p><Link href="/login?recovery=1" className="btn btn-primary">Request a new link</Link></>:<><p>Use at least 12 characters. Choose a password you don’t use on another account.</p>{error&&<ErrorNotice message={error}/>}<form onSubmit={async event=>{event.preventDefault();setError('');if(password!==confirmation){setError('Your passwords do not match.');return;}setBusy(true);try{const client=createClient();const {error}=await client.auth.updateUser({password});if(error)throw error;await client.auth.signOut({scope:'local'});setDone(true);}catch(e){setError((e as Error).message||'Your password could not be updated.');}finally{setBusy(false);}}}><label className="form-field"><span>New password</span><input required minLength={12} type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)}/></label><label className="form-field"><span>Confirm new password</span><input required minLength={12} type="password" autoComplete="new-password" value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label><button className="btn btn-primary full" disabled={busy}>{busy?'Updating…':'Update password'}</button></form></>}</section></main></>;
+}

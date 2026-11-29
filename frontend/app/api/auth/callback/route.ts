@@ -28,7 +28,7 @@ export async function GET(request: Request) {
       const {data:{user}}=await supabase.auth.getUser();
       const roles=user?await readRoles(supabase,user.id):[];
       const ownPortal=dashboardDestination(roles);
-      const destination=next==='/'||next==='/login'||next.startsWith('/dashboard')||roles.some(role=>role!=='driver')?ownPortal||'/application-status':next;
+      const destination=next==='/reset-password'?next:next==='/'||next==='/login'||next.startsWith('/dashboard')||roles.some(role=>role!=='driver')?ownPortal||'/application-status':next;
       const forwardedHost = request.headers.get('x-forwarded-host');
       const isLocalEnv = process.env.NODE_ENV === 'development';
       if (isLocalEnv) {

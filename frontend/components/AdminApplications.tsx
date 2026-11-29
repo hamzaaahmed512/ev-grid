@@ -10,7 +10,7 @@ export const reviewLabels: Record<string, string> = {
   approved: 'Approved', rejected: 'Rejected', suspended: 'Suspended', draft: 'Draft',
 };
 export function AdminReviewHeader() {
-  return <nav className="partner-nav"><Link href="/admin/applications"><ShieldCheck size={20} /> EV Grid · Administration</Link><WorkspaceSwitcher current="admin" /><Link href="/admin/reviews">Review reports</Link><Link href="/admin/settings">Marketplace settings</Link><Link href="/">Back to website <ArrowRight size={16} /></Link></nav>;
+  return <div className="ui-context-label"><ShieldCheck size={16}/> EV Grid administration <span>Review, manage and support your network.</span></div>;
 }
 type QueueRow = { id: string; reference: string; kind: string; status: string; submitted_at: string; legalName?: string; businessName?: string };
 const emptyFilters = { q: '', kind: '', status: '', from: '', to: '' };

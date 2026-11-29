@@ -1,3 +1,4 @@
+import PortalFrame from '@/components/PortalFrame';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
@@ -12,5 +13,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   try { allowed = (await readRoles(client, user.id)).includes('admin'); }
   catch { return <main className="partner-shell"><h1>Permissions unavailable</h1><p>Please try again shortly.</p></main>; }
   if (!allowed) redirect(dashboardDestination(await readRoles(client,user.id)) || '/application-status');
-  return children;
+  return <PortalFrame role="admin">{children}</PortalFrame>;
 }
