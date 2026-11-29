@@ -41,7 +41,7 @@ check('only granted dashboard routes are used, including saved preferences', () 
   assert.equal(model.dashboardDestination(['driver'], '/admin/applications'), '/dashboard/driver');
   assert.equal(model.dashboardDestination(['driver', 'host'], '/dashboard/host'), '/dashboard/host');
   assert.equal(model.dashboardDestination(['driver'], 'https://untrusted.example'), '/dashboard/driver');
-  assert.equal(model.authorizedDashboards(['driver', 'host', 'station_operator', 'admin']).length, 4);
+  assert.equal(model.authorizedDashboards(['driver', 'host', 'station_operator', 'admin']).length, 1);
 });
 check('avatar inputs cannot introduce unsafe URL schemes', () => {
   for (const value of ['javascript:alert(1)', 'data:image/svg+xml,test', '//untrusted.example/picture', '/\\untrusted.example', null, {}]) assert.equal(model.avatarSource(value), undefined);
@@ -80,10 +80,10 @@ check('driver navigation replaces auth CTAs with account controls', () => {
   assert.ok(!markup.includes('href="/admin/applications"'));
   assert.ok(markup.includes('inert=""'));
 });
-check('multi-role menus show only their approved dashboards', () => {
+check('legacy multi-role grants expose only the single authorized portal', () => {
   const markup = renderHeader(['driver', 'host', 'station_operator'], { name: 'Partner', profile_image_url: null });
-  for (const href of ['/dashboard/driver', '/dashboard/host', '/dashboard/station']) assert.ok(markup.includes(`href="${href}"`));
-  assert.ok(!markup.includes('href="/admin/applications"'));
+  assert.ok(markup.includes('href="/dashboard/station"'));
+  for(const href of ['/dashboard/driver','/dashboard/host','/dashboard/bookings','/admin/applications'])assert.ok(!markup.includes(`href="${href}"`));
 });
 check('auth hydration reserves account space without showing false guest controls', () => {
   const markup = renderHeader([], null, true);

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUpRight, Bell, Building2, CalendarDays, Check, ChevronDown, FileCheck2, Home, LayoutDashboard, LogOut, Settings, UserRound, Zap } from 'lucide-react';
+import { portalRole } from '@/lib/roles';
 import { useAuth } from '@/lib/auth-context';
 import { authorizedDashboards, avatarSource, dashboardDestination, publicNavigation, type NavigationData } from '@/lib/navigation';
 import { preferredWorkspace } from '@/lib/workspace-preference';
@@ -25,7 +26,8 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   const focusEdge = useRef<'first' | 'last'>('first'); const requestNumber = useRef(0);
   const id = useId(); const userId = auth.session?.user.id;
   const account = accountState?.userId === userId ? accountState : null;
-  const roles = account?.roles || (auth.rolesError ? [] : auth.roles);
+  const accountRole = portalRole(account?.roles || (auth.rolesError ? [] : auth.roles));
+  const roles = accountRole ? [accountRole] : [];
   const dashboards = authorizedDashboards(roles); const dashboard = dashboardDestination(roles, preferred);
   const applicant = !!account?.applicationCount;
   const name = typeof auth.user?.name === 'string' ? auth.user.name : 'EV Grid member';
@@ -178,7 +180,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
           <button ref={mobileTrigger} className="ev-mobile-toggle" aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} aria-controls={`${id}-mobile`} onClick={() => { setPanel(null); setMobileOpen(value => !value); }}><span className="ev-hamburger" data-open={mobileOpen} aria-hidden="true"><i/><i/></span></button>
         </div>
         {auth.user && <>
-          <div id={`${id}-profile`} ref={element => { panels.current.profile = element; }} className="ev-popover ev-profile-popover" data-open={panel === 'profile'} inert={panel !== 'profile'} aria-hidden={panel !== 'profile'} role="region" aria-label="Profile options"><div className="ev-member"><span className="ev-menu-label">YOUR EV GRID</span><strong>{name}</strong><small>One account. Every journey.</small></div>{accountLinks}{error && <p className="ev-nav-error" role="alert">{error}<button onClick={loadAccount}>Try again</button></p>}</div>
+          <div id={`${id}-profile`} ref={element => { panels.current.profile = element; }} className="ev-popover ev-profile-popover" data-open={panel === 'profile'} inert={panel !== 'profile'} aria-hidden={panel !== 'profile'} role="region" aria-label="Profile options"><div className="ev-member"><span className="ev-menu-label">YOUR EV GRID</span><strong>{name}</strong><small>Your dedicated EV Grid portal.</small></div>{accountLinks}{error && <p className="ev-nav-error" role="alert">{error}<button onClick={loadAccount}>Try again</button></p>}</div>
           <div id={`${id}-notifications`} ref={element => { panels.current.notifications = element; }} className="ev-popover ev-notifications" data-open={panel === 'notifications'} inert={panel !== 'notifications'} aria-hidden={panel !== 'notifications'} role="region" aria-label="Notifications"><div className="ev-notification-heading"><span><strong>Notifications</strong><small>{account?.unread||0} unread updates</small></span><button className="ev-icon-button" aria-label="Refresh notifications" disabled={accountLoading} onClick={loadAccount}><Bell size={17}/></button></div>{accountLoading && !account ? <p className="ev-empty-updates" role="status">Loading your updates…</p> : error || account?.updatesUnavailable ? <div className="ev-empty-updates" role="alert"><p>Your updates couldn’t be loaded.</p><button className="ev-text-button" onClick={loadAccount}>Try again</button></div> : account?.updates.length ? account.updates.map(update => <Link className="ev-update" key={update.id} href={update.href||'/application-status'} onClick={closeAll}>{!update.read_at&&<span className="ev-update-dot"/>}<span><strong>{update.message}</strong><time dateTime={update.created_at}>{new Date(update.created_at).toLocaleDateString()}</time></span><ArrowUpRight size={15}/></Link>) : <div className="ev-empty-updates"><Bell size={24}/><p>No updates yet.</p><small>Your application, reservation and review activity will appear here.</small></div>}<Link href="/notifications" className="ev-popover-footer" onClick={closeAll}>Open notification center <ArrowUpRight size={15}/></Link></div>
         </>}
         <div ref={mobilePanel} id={`${id}-mobile`} className="ev-mobile-panel" data-open={mobileOpen} inert={!mobileOpen} aria-hidden={!mobileOpen} role="dialog" aria-modal={mobileOpen ? true : undefined} aria-label="Navigation">

@@ -1,3 +1,4 @@
+import { readRoles } from '@/lib/roles';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
@@ -14,6 +15,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const roles = await readRoles(supabase,user.id);
     const metadata = user.user_metadata || {};
     return NextResponse.json({
       id: user.id,
@@ -22,7 +24,8 @@ export async function GET() {
       phone: user.phone || metadata.phone || null,
       city: metadata.city || null,
       profile_image_url: metadata.avatar_url || metadata.picture || null,
-      role: 'driver',
+      role: roles[0] || null,
+      roles,
       created_at: user.created_at,
       updated_at: user.updated_at || null,
     });
@@ -67,6 +70,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
+    const roles = await readRoles(supabase,updated.user.id);
     const metadata = updated.user.user_metadata || {};
     return NextResponse.json({
       id: updated.user.id,
@@ -75,7 +79,8 @@ export async function PATCH(request: NextRequest) {
       phone: updated.user.phone || metadata.phone || null,
       city: metadata.city || null,
       profile_image_url: metadata.avatar_url || metadata.picture || null,
-      role: 'driver',
+      role: roles[0] || null,
+      roles,
       created_at: updated.user.created_at,
       updated_at: updated.user.updated_at || null,
     });

@@ -29,7 +29,7 @@ export function configuration(){
  if(!values.SUPABASE_SERVICE_ROLE_KEY)throw Error('Add the project service role key to ignored frontend/.env.local. Never paste it into chat or commit it.');
  if(process.argv.includes('--project')&&process.argv[process.argv.indexOf('--project')+1]!==authorizedProject)throw Error('Project confirmation does not match.');
  if(!process.argv.includes('--project'))throw Error(`Pass --project ${authorizedProject} to confirm the exact authorized existing project.`);
- return {url,key:values.SUPABASE_SERVICE_ROLE_KEY,client:createClient(url,values.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}})};
+ return {url,anonKey:values.NEXT_PUBLIC_SUPABASE_ANON_KEY,key:values.SUPABASE_SERVICE_ROLE_KEY,client:createClient(url,values.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}})};
 }
 export function privateCredentials(){
  const dir=path.join(root,'.private/evgrid-testing');fs.mkdirSync(dir,{recursive:true,mode:0o700});
@@ -41,7 +41,7 @@ export function privateCredentials(){
 }
 export function saveCredentials(state){fs.writeFileSync(state.filename,JSON.stringify(state.credentials,null,2)+'\n',{mode:0o600});}
 export function writePrivateGuide(state){
- const text=['# EV Grid private account testing guide','',`Project: ${authorizedProject}`,`Dataset: ${datasetId}`,'','These are real Supabase Auth accounts. Fictional listings and financial simulations remain labelled test data. Keep this file private.','','| Account | Email | Password | Assigned access |','|---|---|---|---|',...accounts.map(a=>`| ${a.name} | ${a.email} | ${state.credentials.accounts[a.email].password} | ${a.role} + driver (partner grants require application approval) |`),'','Sign in through the existing email/password form. Google OAuth remains unchanged.','', 'Never upload this guide to a public repository or put these passwords into frontend configuration.'];
+ const text=['# EV Grid private account testing guide','',`Project: ${authorizedProject}`,`Dataset: ${datasetId}`,'','These are real Supabase Auth accounts. Fictional listings and financial simulations remain labelled test data. Keep this file private.','','| Account | Email | Password | Assigned access |','|---|---|---|---|',...accounts.map(a=>`| ${a.name} | ${a.email} | ${state.credentials.accounts[a.email].password} | ${a.key==='suspended'?'Restricted — application status only':a.role+' portal only (partner grants require application approval)'} |`),'','Sign in through the existing email/password form. Google OAuth remains unchanged.','', 'Never upload this guide to a public repository or put these passwords into frontend configuration.'];
  fs.writeFileSync(path.join(state.dir,'DEMO_TESTING.md'),text.join('\n')+'\n',{mode:0o600});
 }
 export async function provisionAccounts({client},state){
@@ -65,7 +65,8 @@ export async function provisionAccounts({client},state){
   if(state.credentials.accounts[account.email].id&&state.credentials.accounts[account.email].id!==user.id)throw Error('Stored account identity changed. No password was reset.');
   state.credentials.accounts[account.email].id=user.id;saveCredentials(state);
   if(!user.email_confirmed_at)throw Error(`The isolated created account ${account.email} is not confirmed; no global auth settings were changed.`);
-  const roles=await client.from('user_roles').upsert([{user_id:user.id,role:'driver'},...(account.role==='admin'?[{user_id:user.id,role:'admin'}]:[])],{onConflict:'user_id,role',ignoreDuplicates:true});
+  const role=account.role==='admin'?'admin':'driver';
+  const roles=await client.from('user_roles').upsert([{user_id:user.id,role}],{onConflict:'user_id,role',ignoreDuplicates:true});
   if(roles.error)throw Error(`Account exists but role provisioning failed for ${account.email}.`);
   console.log(`Account ready: ${account.email}`);
  }

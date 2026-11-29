@@ -20,6 +20,7 @@ import {
   Clock,
   Sparkles,
 } from 'lucide-react';
+import { dashboardDestination } from '@/lib/navigation';
 import { useAuth } from '../../lib/auth-context';
 import { updateProfile, type UserProfileUpdateInput, ApiError } from '../../lib/api';
 
@@ -31,7 +32,8 @@ const PRESET_AVATARS = [
 ];
 
 export default function ProfilePage() {
-  const { user, loading: authLoading, refreshUser } = useAuth();
+  const { user, roles, loading: authLoading, refreshUser } = useAuth();
+  const portal = dashboardDestination(roles) || '/application-status';
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -134,20 +136,20 @@ export default function ProfilePage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Link
-            href="/vehicles"
+          {roles.includes('driver')&&<Link
+            href={roles.includes('driver')?'/vehicles':portal}
             className="btn btn-light btn-sm"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
             <Car size={14} /> My Garage
-          </Link>
-          <Link
-            href="/dashboard/bookings"
+          </Link>}
+          {roles.includes('driver')&&<Link
+            href={roles.includes('driver')?'/dashboard/bookings':portal}
             className="btn btn-outline btn-sm"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
-            <CalendarDays size={14} /> Bookings
-          </Link>
+            <CalendarDays size={14} /> {roles.includes('driver')?'Bookings':'My portal'}
+          </Link>}
         </div>
       </header>
 
@@ -164,7 +166,7 @@ export default function ProfilePage() {
         <div className="section-title">
           <div>
             <div className="eyebrow">ACCOUNT SETTINGS</div>
-            <h2>Driver Profile & Identity</h2>
+            <h2>Account Profile & Identity</h2>
             <p>
               Manage your personal information, contact number, and avatar for charging reservations.
             </p>
@@ -475,8 +477,8 @@ export default function ProfilePage() {
 
                 {/* Submit Action */}
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', borderTop: '1px solid var(--line)', paddingTop: '1.25rem' }}>
-                  <Link href="/vehicles" className="btn btn-outline">
-                    Back to Garage
+                  <Link href={roles.includes('driver')?'/vehicles':portal} className="btn btn-outline">
+                    {roles.includes('driver')?'Back to Garage':'Back to my portal'}
                   </Link>
                   <button
                     type="submit"
@@ -498,7 +500,7 @@ export default function ProfilePage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', fontSize: '0.8125rem' }}>
                 <div>
                   <span style={{ color: 'var(--muted)', display: 'block', marginBottom: 2 }}>Account Role</span>
-                  <strong>{user.role || 'driver'}</strong>
+                  <strong>{roles[0]?.replace('_',' ') || 'Applicant'}</strong>
                 </div>
                 <div>
                   <span style={{ color: 'var(--muted)', display: 'block', marginBottom: 2 }}>Member Since</span>

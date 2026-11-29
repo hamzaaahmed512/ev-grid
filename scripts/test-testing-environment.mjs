@@ -14,8 +14,9 @@ CREATE TABLE users(id serial PRIMARY KEY,supabase_uid uuid,name text,phone text,
 CREATE TABLE stations(id serial PRIMARY KEY,owner_id integer REFERENCES users(id),name text,type text,address text,latitude numeric,longitude numeric,is_active boolean DEFAULT true,open_time time,close_time time);
 CREATE TABLE connectors(id serial PRIMARY KEY,station_id integer REFERENCES stations(id));
 CREATE TABLE vehicles(id serial PRIMARY KEY,user_id integer REFERENCES users(id),make text,model text,year integer,connector_type text,max_power_kw numeric,battery_capacity_kwh numeric,nickname text);
-CREATE TABLE bookings(vehicle_id integer REFERENCES vehicles(id),id serial PRIMARY KEY,user_id integer REFERENCES users(id),station_id integer REFERENCES stations(id),connector_id integer REFERENCES connectors(id),start_time timestamptz,end_time timestamptz,status text);
+CREATE TABLE bookings(id serial PRIMARY KEY,user_id integer REFERENCES users(id),station_id integer REFERENCES stations(id),connector_id integer REFERENCES connectors(id),start_time timestamptz,end_time timestamptz,status text);
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$SELECT nullif(current_setting('request.uid',true),'')::uuid$$;
+CREATE FUNCTION public.current_app_user_id() RETURNS integer LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$SELECT id FROM public.users WHERE supabase_uid=auth.uid() LIMIT 1$$;
 CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$SELECT nullif(current_setting('request.role',true),'')$$;
 CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 CREATE TABLE storage.objects(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),bucket_id text,name text,metadata jsonb);
@@ -34,6 +35,8 @@ for(const name of ['20261128_role_foundation','20261128_partner_onboarding','202
 }
 await db.exec(await readFile(new URL('../db/migrations/20261130_testing_environment.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../db/migrations/20261130_testing_environment.sql',import.meta.url),'utf8'));
+for(let i=0;i<2;i++)await db.exec(await readFile(new URL('../db/migrations/20261130_testing_environment_fix.sql',import.meta.url),'utf8'));
+check('vehicle link is added to legacy bookings',(await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='bookings' AND column_name='vehicle_id'")).rows.length===1);
 const datasetId='b4b4a485-455c-4dba-97f8-5aaba96a10e1';
 const roster=['admin','gulberg','dha','johartown','bahria','modeltown','wapdatown','lakecity','askari','valencia','faisaltown','driver1','driver2','pendinghost','pendingstation','rejected','suspended'].map((key,i)=>({key,email:key+'@evgrid.example',id:'20000000-0000-4000-8000-'+String(i+1).padStart(12,'0')}));
 for(const a of roster){
@@ -48,6 +51,7 @@ console.log((await db.query('SELECT seed_evgrid_testing_dataset($1) result',[{da
 
 const asUser=async uid=>{await db.exec('RESET ROLE');await db.query("SELECT set_config('request.uid',$1,false),set_config('request.role','authenticated',false)",[uid]);await db.exec('SET ROLE authenticated');};
 const denied=async(fn,label)=>{await assert.rejects(fn);check(label);};
+check('unpublished legacy stations are excluded from public discovery without being deleted',(await db.query('SELECT catalog_discovery(NULL,NULL) result')).rows[0].result.length===10&&(await db.query('SELECT count(*) n FROM stations WHERE testing_dataset_id IS NULL')).rows[0].n===2);
 check('exactly ten labelled public testing locations',(await db.query('SELECT catalog_discovery(NULL,NULL) result')).rows[0].result.filter(s=>s.is_demo).length===10);
 check('seed is idempotent',(await db.query('SELECT seed_evgrid_testing_dataset($1) result',[{datasetId,accounts:roster,locations}])).rows[0].result.alreadySeeded);
 const booking=(await db.query("SELECT id FROM bookings WHERE testing_dataset_id=$1 AND status='CONFIRMED' AND user_id=(SELECT id FROM users WHERE supabase_uid=$2) ORDER BY id LIMIT 1",[datasetId,roster[11].id])).rows[0].id;
@@ -65,5 +69,35 @@ console.log((await db.query('SELECT reset_evgrid_testing_dataset($1) result',[da
 check('reset preserves legacy stations and real accounts',(await db.query('SELECT count(*) n FROM stations')).rows[0].n===2 && (await db.query('SELECT count(*) n FROM auth.users')).rows[0].n===21);
 check('reset can run twice',(await db.query('SELECT reset_evgrid_testing_dataset($1) result',[datasetId])).rows[0].result.reset);
 check('dataset can be seeded again',(await db.query('SELECT seed_evgrid_testing_dataset($1) result',[{datasetId,accounts:roster,locations}])).rows[0].result.publicLocations===10);
+
+await db.exec(await readFile(new URL('../db/migrations/20261130_portal_separation.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../db/migrations/20261130_portal_separation.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../db/migrations/20261130_portal_identity_fix.sql',import.meta.url),'utf8'));
+check('every account has at most one active portal',(await db.query("SELECT user_id FROM user_roles WHERE revoked_at IS NULL GROUP BY user_id HAVING count(*)>1")).rows.length===0);
+await db.exec("GRANT SELECT ON users,bookings TO authenticated;ALTER TABLE users ENABLE ROW LEVEL SECURITY;CREATE POLICY fixture_booking_read ON bookings FOR SELECT TO authenticated USING(true);GRANT SELECT,INSERT,UPDATE,DELETE ON vehicles TO authenticated;GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;CREATE POLICY fixture_vehicle_owner ON vehicles FOR ALL TO authenticated USING(true) WITH CHECK(true)");
+await asUser(roster[1].id);
+check('station accounts have only the station portal',(await db.query('SELECT account_portal() portal')).rows[0].portal==='station_operator');
+check('station accounts cannot enter the host role',!(await db.query("SELECT partner_has_role('host') allowed")).rows[0].allowed);
+await denied(()=>db.query("INSERT INTO vehicles(user_id,make,model,year,connector_type,max_power_kw,battery_capacity_kwh) VALUES((SELECT id FROM users WHERE supabase_uid=auth.uid()),'x','x',2026,'Type 2',22,60)"),'station accounts cannot create driver vehicles');
+await db.exec("RESET ROLE;SELECT set_config('request.role','service_role',false)");
+await db.query("INSERT INTO user_roles(user_id,role) VALUES($1,'driver') ON CONFLICT(user_id,role) DO UPDATE SET revoked_at=NULL",[roster[1].id]);
+await asUser(roster[1].id);
+check('a stale driver grant cannot reactivate driver access',(await db.query("SELECT role FROM user_roles WHERE user_id=auth.uid() AND revoked_at IS NULL")).rows.length===1);
+check('station workspace still returns owned bookings',(await db.query("SELECT read_partner_operations('station',1,NULL,NULL) result")).rows[0]?.result!==null);
+await asUser(roster[6].id);check('host accounts have only the host portal',(await db.query('SELECT account_portal() portal')).rows[0].portal==='host');
+check('host cannot use station privileges',!(await db.query("SELECT partner_has_role('station') allowed")).rows[0].allowed);
+await asUser(roster[16].id);check('suspended partners cannot fall back to a driver portal',(await db.query('SELECT account_portal() portal')).rows[0].portal===null);
+await asUser(roster[11].id);check('driver can resolve identity without profile visibility',(await db.query('SELECT current_app_user_id() id')).rows[0].id>0&&(await db.query('SELECT id FROM users')).rows.length===0);
+check('driver booking reads survive private-profile RLS',(await db.query('SELECT id FROM bookings')).rows.length>0);
+check('driver retains only the driver portal',(await db.query('SELECT account_portal() portal')).rows[0].portal==='driver');
+await asUser(roster[0].id);check('administrator retains only the admin portal',(await db.query('SELECT account_portal() portal')).rows[0].portal==='admin');
+await denied(()=>db.query("SELECT partner_platform_report('host')"),'admin cannot impersonate a host');
+
+await asUser(roster[11].id);
+const future=(await db.query("SELECT id,station_id,connector_id,vehicle_id,user_id FROM bookings WHERE testing_dataset_id=$1 AND status='CONFIRMED' AND user_id=public.current_app_user_id() ORDER BY id LIMIT 1",[datasetId])).rows[0];
+await db.exec("RESET ROLE; SELECT set_config('request.role','service_role',false)");
+const addition=(await db.query("INSERT INTO bookings(user_id,station_id,connector_id,vehicle_id,start_time,end_time,status) VALUES($1,$2,$3,$4,now()+interval '50 days',now()+interval '50 days 1 hour','CONFIRMED') RETURNING id",[future.user_id,future.station_id,future.connector_id,future.vehicle_id])).rows[0].id;
+await asUser(roster[11].id);await db.query("SELECT simulate_testing_booking($1,'pay')",[addition]);await db.query("SELECT simulate_testing_booking($1,'start')",[addition]);await db.query("SELECT simulate_testing_booking($1,'complete')",[addition]);await db.query("SELECT write_station_review($1,5,'Driver-only lifecycle works.')",[addition]);
+check('driver payment, session and review continue working after portal separation');
 await db.close();
 

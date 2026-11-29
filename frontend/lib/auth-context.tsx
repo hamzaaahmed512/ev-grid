@@ -64,7 +64,7 @@ export function mapSupabaseUser(user: SupabaseUser | null | undefined): ApiUser 
     phone: user.phone || metadata.phone || null,
     city: metadata.city || null,
     profile_image_url: metadata.avatar_url || metadata.picture || metadata.profile_image_url || null,
-    role: 'driver',
+    role: null,
     created_at: user.created_at,
     updated_at: user.updated_at || null,
   };
@@ -82,18 +82,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [roles, setRoles] = useState<AccountRole[]>([]);
   const [rolesLoading, setRolesLoading] = useState(true);
   const [rolesError, setRolesError] = useState<string | null>(null);
+  const [rolesUser, setRolesUser] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setRoles([]);
     setRolesError(null);
-    if (!session) { setRolesLoading(false); return; }
+    if (!session) { setRolesUser(null); setRolesLoading(false); return; }
     setRolesLoading(true);
     readRoles(supabase, session.user.id).then(value => {
       if (!cancelled) setRoles(value);
     }).catch(error => {
       if (!cancelled) setRolesError(error.message);
-    }).finally(() => { if (!cancelled) setRolesLoading(false); });
+    }).finally(() => { if (!cancelled) { setRolesUser(session.user.id); setRolesLoading(false); } });
     return () => { cancelled = true; };
   }, [supabase, session]);
 
@@ -260,10 +261,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user,
+        user: user ? {...user,role:roles[0] || null,roles} : user,
         session,
         roles,
-        rolesLoading,
+        rolesLoading: rolesLoading || !!session && rolesUser !== session.user.id,
         rolesError,
         loading,
         signup,

@@ -1,3 +1,4 @@
+import { readRoles } from '@/lib/roles';
 import { createClient } from '@/lib/supabase/server';
 import { platformSession, platformFailure } from '@/lib/platform-server';
 import { json, readBody } from '@/lib/partner-server';
@@ -11,8 +12,9 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   try {
-    const { client } = await platformSession(request); const body = await readBody(request);
+    const { client,user } = await platformSession(request); const body = await readBody(request);
     if (typeof body.comment !== 'string' || body.comment.trim().length < 3 || body.comment.length > 2000) return json({ error: 'Enter 3–2000 characters.' }, 400);
+    if(body.action==='create'&&!(await readRoles(client,user.id)).includes('driver'))return json({error:'Only driver accounts can submit a reservation review.'},403);
     let result;
     if (body.action === 'create' && Number.isSafeInteger(body.booking) && body.booking > 0 && Number.isInteger(body.rating) && body.rating >= 1 && body.rating <= 5) {
       result = await client.rpc('write_station_review', { booking: body.booking, stars: body.rating, comment: body.comment });

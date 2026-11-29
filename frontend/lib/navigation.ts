@@ -1,4 +1,4 @@
-import { accountRoles, type AccountRole } from './roles';
+import { portalRole, type AccountRole } from './roles';
 import { workspaceDestinations } from './workspace-preference';
 
 export const publicNavigation = [
@@ -10,11 +10,12 @@ export const savedStationsHref = '/dashboard/driver?view=saved';
 export const dashboardLabels: Record<AccountRole, string> = { driver: 'Driver dashboard', host: 'Host dashboard', station_operator: 'Station dashboard', admin: 'Admin panel' };
 
 export function authorizedDashboards(roles: readonly string[]) {
-  return accountRoles.filter(role => roles.includes(role)).map(role => ({ role, label: dashboardLabels[role], href: workspaceDestinations[role] }));
+  const role = portalRole(roles);
+  return role ? [{ role, label: dashboardLabels[role], href: workspaceDestinations[role] }] : [];
 }
 export function dashboardDestination(roles: readonly string[], preferred?: string | null) {
   const links = authorizedDashboards(roles);
-  return links.find(link => link.href === preferred)?.href || links.find(link => link.role === 'driver')?.href || links[0]?.href || null;
+  return links[0]?.href || null;
 }
 export function avatarSource(value: unknown): string | undefined {
   if (typeof value !== 'string') return;

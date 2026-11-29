@@ -24,7 +24,7 @@ export async function GET() {
       phone: user.phone || metadata.phone || null,
       city: metadata.city || null,
       profile_image_url: metadata.avatar_url || metadata.picture || metadata.profile_image_url || null,
-      role: roles.includes('station_operator')?'business_owner':'driver',
+      role: roles[0] || null,
       roles,
       created_at: user.created_at,
       updated_at: user.updated_at || null,

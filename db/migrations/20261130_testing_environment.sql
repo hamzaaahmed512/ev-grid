@@ -1,4 +1,6 @@
 BEGIN;
+-- Legacy Supabase schemas may predate vehicle-linked reservations. Existing bookings remain valid.
+ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS vehicle_id integer REFERENCES public.vehicles(id);
 -- Additive fixture support. Real accounts are created exclusively through Supabase Auth Admin API.
 CREATE TABLE IF NOT EXISTS public.charging_sessions (
     id SERIAL PRIMARY KEY,
