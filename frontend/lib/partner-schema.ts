@@ -16,7 +16,7 @@ export const hostSteps: Step[] = [
   {title:'Review & submit',fields:[],review:true},
 ];
 export const stationSteps: Step[] = [
-  {title:'Business & verification',fields:[field('businessName','Registered business name'),field('representativeName','Authorized representative’s name'),field('phone','Contact phone','tel')],documents:['identityFront','identityBack','authorization','businessRegistration','stationOwnership','safety']},
+  {title:'Business & verification',fields:[field('businessName','Registered business name'),field('representativeName','Authorized representativeâ€™s name'),field('phone','Contact phone','tel')],documents:['identityFront','identityBack','authorization','businessRegistration','stationOwnership','safety']},
   {title:'Station location',fields:[field('stationName','Station name'),field('city','City'),...location],map:true,documents:['stationPhoto']},
   {title:'Charging units',fields:[],equipment:true},
   {title:'Review & submit',fields:[],review:true},
