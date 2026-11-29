@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
       .from('bookings')
       .select('id, start_time, end_time')
       .eq('connector_id', connector_id)
-      .eq('status', 'CONFIRMED')
+      .in('status', ['CONFIRMED','REQUESTED','ACTIVE','IN_PROGRESS'])
       .lt('start_time', endDate.toISOString())
       .gt('end_time', startDate.toISOString());
 
@@ -167,6 +167,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const preferences=await supabase.rpc('catalog_booking_preferences',{station:connector.station_id});
+    if(preferences.error)return NextResponse.json({error:'Booking preferences are unavailable. Apply the testing-environment migration.'},{status:503});
     // 5. Insert new reservation
     const { data: newBooking, error: insertError } = await supabase
       .from('bookings')
@@ -177,7 +179,7 @@ export async function POST(request: NextRequest) {
         connector_id: connector.id,
         start_time: startDate.toISOString(),
         end_time: endDate.toISOString(),
-        status: 'CONFIRMED',
+        status: preferences.data?.mode==='manual'?'REQUESTED':'CONFIRMED',
       })
       .select('*, vehicle:vehicles(*), station:stations(*), connector:connectors(*)')
       .single();

@@ -48,6 +48,9 @@ export interface ApiConnector {
 }
 
 export interface ApiStation {
+  is_demo?: boolean;
+  demo_image?: string | null;
+  booking_mode?: 'instant' | 'manual';
   id: number;
   name: string;
   city: string | null;
@@ -135,7 +138,7 @@ export interface VehicleUpdateInput {
 }
 
 // ─── Booking Types (Module 4 & 5) ────────────────────────────────────────────
-export type BookingStatus = "CONFIRMED" | "CANCELLED" | "COMPLETED" | "IN_PROGRESS";
+export type BookingStatus = "REQUESTED" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "IN_PROGRESS";
 
 export interface ApiBookingVehicle {
   id: number;
@@ -160,6 +163,7 @@ export interface ApiBookingConnector {
 }
 
 export interface ApiBooking {
+  testing_dataset_id?: string | null;
   id: number;
   status: BookingStatus;
   start_time: string;

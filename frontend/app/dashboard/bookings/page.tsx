@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { bookingApi, ApiBooking, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import TestingBookingActions from '@/components/TestingBookingActions';
 import BookingPlatformActions from '@/components/BookingPlatformActions';
 import LiveSessionCard from "@/components/LiveSessionCard";
 import { useLiveStations } from "@/lib/useLiveStations";
@@ -68,7 +69,7 @@ export default function BookingsPage() {
   });
 
   const activeBookings = effectiveBookings.filter((b) => b.status === "IN_PROGRESS");
-  const upcomingBookings = effectiveBookings.filter((b) => b.status === "CONFIRMED");
+  const upcomingBookings = effectiveBookings.filter((b) => ["CONFIRMED","REQUESTED"].includes(b.status));
   const historyBookings = effectiveBookings.filter(
     (b) => b.status === "CANCELLED" || b.status === "COMPLETED"
   );
@@ -152,13 +153,13 @@ export default function BookingsPage() {
             </div>
           ) : (
             activeBookings.map((b) => (
-              <LiveSessionCard
+              <React.Fragment key={b.id}>{b.testing_dataset_id?<div className="partner-panel"><h2>{b.station.name}</h2><TestingBookingActions booking={b.id} status={b.status} onChange={loadBookings}/></div>:<LiveSessionCard
                 key={b.id}
                 bookingId={b.id}
                 connectorId={b.connector.id}
                 stationName={b.station.name}
                 onSessionEnded={loadBookings}
-              />
+              />}</React.Fragment>
             ))
           )}
         </div>
@@ -223,8 +224,8 @@ export default function BookingsPage() {
                     </p>
                   </div>
 
-                  <BookingPlatformActions booking={b.id} status={b.status}/>
-                  {b.status === "CONFIRMED" && (
+                  {b.testing_dataset_id&&<TestingBookingActions booking={b.id} status={b.status} onChange={loadBookings}/>}<BookingPlatformActions booking={b.id} status={b.status}/>
+                  {["CONFIRMED","REQUESTED"].includes(b.status) && (
                     <div className="flex justify-end pt-2">
                       <button
                         onClick={() => handleCancel(b.id)}

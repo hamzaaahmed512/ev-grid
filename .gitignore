@@ -6,6 +6,9 @@ venv/
 # Environment
 .env
 .env.local
+.env.demo.local
+.private/
+DEMO_TESTING.private.md
 
 # Node
 node_modules/

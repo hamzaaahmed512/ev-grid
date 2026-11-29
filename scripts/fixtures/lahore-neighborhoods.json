@@ -1,0 +1,72 @@
+[
+  {
+    "neighborhood": "Gulberg III",
+    "latitude": "31.517",
+    "longitude": "74.349",
+    "source": "https://www.openstreetmap.org/#map=15/31.517/74.349",
+    "precision": "Approximate neighborhood area; not a residential address"
+  },
+  {
+    "neighborhood": "DHA Phase 5",
+    "latitude": "31.463",
+    "longitude": "74.41",
+    "source": "https://www.openstreetmap.org/way/1267594352",
+    "precision": "Approximate neighborhood area; not a residential address"
+  },
+  {
+    "neighborhood": "Johar Town",
+    "latitude": "31.471",
+    "longitude": "74.281",
+    "source": "https://www.openstreetmap.org/way/27675996",
+    "precision": "Approximate neighborhood area; not a residential address"
+  },
+  {
+    "neighborhood": "Bahria Town",
+    "latitude": "31.353",
+    "longitude": "74.168",
+    "source": "https://www.openstreetmap.org/way/1362670209",
+    "precision": "Approximate neighborhood area; not a residential address"
+  },
+  {
+    "neighborhood": "Model Town",
+    "latitude": "31.476",
+    "longitude": "74.311",
+    "source": "https://www.openstreetmap.org/way/535672362",
+    "precision": "Approximate neighborhood area; not a residential address"
+  },
+  {
+    "neighborhood": "Wapda Town",
+    "latitude": "31.437",
+    "longitude": "74.27",
+    "source": "https://www.openstreetmap.org/node/304242090",
+    "precision": "Approximate neighborhood area; not a residential address"
+  },
+  {
+    "neighborhood": "Lake City",
+    "latitude": "31.354",
+    "longitude": "74.253",
+    "source": "https://www.openstreetmap.org/node/3279634736",
+    "precision": "Approximate neighborhood area; not a residential address"
+  },
+  {
+    "neighborhood": "Askari XI",
+    "latitude": "31.452",
+    "longitude": "74.432",
+    "source": "https://secure.askaribank.com.pk/Askari/Login/GetATMLocations",
+    "precision": "Approximate neighborhood area; not a residential address"
+  },
+  {
+    "neighborhood": "Valencia Town",
+    "latitude": "31.416",
+    "longitude": "74.252",
+    "source": "https://secure.askaribank.com.pk/Askari/Login/GetATMLocations",
+    "precision": "Approximate neighborhood area; not a residential address"
+  },
+  {
+    "neighborhood": "Faisal Town",
+    "latitude": "31.477",
+    "longitude": "74.305",
+    "source": "https://www.openstreetmap.org/way/618188512",
+    "precision": "Approximate neighborhood area; not a residential address"
+  }
+]

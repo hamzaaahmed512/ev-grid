@@ -1,0 +1,238 @@
+[
+  {
+    "key": "gulberg",
+    "name": "EV Grid Gulberg Supercharge",
+    "neighborhood": "Gulberg III",
+    "kind": "station",
+    "latitude": "31.517",
+    "longitude": "74.349",
+    "power": "120",
+    "price": "65",
+    "units": [
+      {
+        "connector": "CCS2",
+        "ports": 2
+      },
+      {
+        "connector": "GB/T",
+        "ports": 1
+      },
+      {
+        "connector": "CHAdeMO",
+        "ports": 1
+      }
+    ],
+    "chargingType": "DC",
+    "bookingMode": "instant",
+    "schedule": "24h",
+    "source": "https://www.openstreetmap.org/#map=15/31.517/74.349",
+    "description": "Fictional EV Grid testing location. No actual charging business or residential address is represented.",
+    "illustration": "/illustrations/testing-charger.svg"
+  },
+  {
+    "key": "dha",
+    "name": "EV Grid DHA Power Hub",
+    "neighborhood": "DHA Phase 5",
+    "kind": "station",
+    "latitude": "31.463",
+    "longitude": "74.41",
+    "power": "60",
+    "price": "55",
+    "units": [
+      {
+        "connector": "CCS2",
+        "ports": 2
+      },
+      {
+        "connector": "GB/T",
+        "ports": 1
+      }
+    ],
+    "chargingType": "DC",
+    "bookingMode": "instant",
+    "schedule": "daytime",
+    "source": "https://www.openstreetmap.org/way/1267594352",
+    "description": "Fictional EV Grid testing location. No actual charging business or residential address is represented.",
+    "illustration": "/illustrations/testing-charger.svg"
+  },
+  {
+    "key": "johartown",
+    "name": "EV Grid Johar Town Express",
+    "neighborhood": "Johar Town",
+    "kind": "station",
+    "latitude": "31.471",
+    "longitude": "74.281",
+    "power": "50",
+    "price": "50",
+    "units": [
+      {
+        "connector": "CCS2",
+        "ports": 2
+      }
+    ],
+    "chargingType": "DC",
+    "bookingMode": "manual",
+    "schedule": "daytime",
+    "source": "https://www.openstreetmap.org/way/27675996",
+    "description": "Fictional EV Grid testing location. No actual charging business or residential address is represented.",
+    "illustration": "/illustrations/testing-charger.svg"
+  },
+  {
+    "key": "bahria",
+    "name": "EV Grid Bahria Charging Hub",
+    "neighborhood": "Bahria Town",
+    "kind": "station",
+    "latitude": "31.353",
+    "longitude": "74.168",
+    "power": "60",
+    "price": "58",
+    "units": [
+      {
+        "connector": "CCS2",
+        "ports": 2
+      },
+      {
+        "connector": "CHAdeMO",
+        "ports": 1
+      }
+    ],
+    "chargingType": "DC",
+    "bookingMode": "instant",
+    "schedule": "daytime",
+    "source": "https://www.openstreetmap.org/way/1362670209",
+    "description": "Fictional EV Grid testing location. No actual charging business or residential address is represented.",
+    "illustration": "/illustrations/testing-charger.svg"
+  },
+  {
+    "key": "modeltown",
+    "name": "EV Grid Model Town ChargePoint",
+    "neighborhood": "Model Town",
+    "kind": "station",
+    "latitude": "31.476",
+    "longitude": "74.311",
+    "power": "22",
+    "price": "40",
+    "units": [
+      {
+        "connector": "Type 2",
+        "ports": 2
+      }
+    ],
+    "chargingType": "AC",
+    "bookingMode": "manual",
+    "schedule": "daytime",
+    "source": "https://www.openstreetmap.org/way/535672362",
+    "description": "Fictional EV Grid testing location. No actual charging business or residential address is represented.",
+    "illustration": "/illustrations/testing-charger.svg"
+  },
+  {
+    "key": "wapdatown",
+    "name": "Green Home Charger",
+    "neighborhood": "Wapda Town",
+    "kind": "host",
+    "latitude": "31.437",
+    "longitude": "74.27",
+    "power": "7.4",
+    "price": "28",
+    "units": [
+      {
+        "connector": "Type 2",
+        "ports": 1
+      }
+    ],
+    "chargingType": "AC",
+    "bookingMode": "instant",
+    "schedule": "24h",
+    "source": "https://www.openstreetmap.org/node/304242090",
+    "description": "Fictional EV Grid testing location. No actual charging business or residential address is represented.",
+    "illustration": "/illustrations/testing-charger.svg"
+  },
+  {
+    "key": "lakecity",
+    "name": "Lake City Home Charging",
+    "neighborhood": "Lake City",
+    "kind": "host",
+    "latitude": "31.354",
+    "longitude": "74.253",
+    "power": "11",
+    "price": "32",
+    "units": [
+      {
+        "connector": "Type 2",
+        "ports": 2
+      }
+    ],
+    "chargingType": "AC",
+    "bookingMode": "manual",
+    "schedule": "selected-days",
+    "source": "https://www.openstreetmap.org/node/3279634736",
+    "description": "Fictional EV Grid testing location. No actual charging business or residential address is represented.",
+    "illustration": "/illustrations/testing-charger.svg"
+  },
+  {
+    "key": "askari",
+    "name": "Askari EV Home",
+    "neighborhood": "Askari XI",
+    "kind": "host",
+    "latitude": "31.452",
+    "longitude": "74.432",
+    "power": "7.4",
+    "price": "30",
+    "units": [
+      {
+        "connector": "Type 2",
+        "ports": 1
+      }
+    ],
+    "chargingType": "AC",
+    "bookingMode": "manual",
+    "schedule": "selected-days",
+    "source": "https://secure.askaribank.com.pk/Askari/Login/GetATMLocations",
+    "description": "Fictional EV Grid testing location. No actual charging business or residential address is represented.",
+    "illustration": "/illustrations/testing-charger.svg"
+  },
+  {
+    "key": "valencia",
+    "name": "Valencia Smart Charger",
+    "neighborhood": "Valencia Town",
+    "kind": "host",
+    "latitude": "31.416",
+    "longitude": "74.252",
+    "power": "22",
+    "price": "38",
+    "units": [
+      {
+        "connector": "Type 2",
+        "ports": 2
+      }
+    ],
+    "chargingType": "AC",
+    "bookingMode": "instant",
+    "schedule": "selected-days",
+    "source": "https://secure.askaribank.com.pk/Askari/Login/GetATMLocations",
+    "description": "Fictional EV Grid testing location. No actual charging business or residential address is represented.",
+    "illustration": "/illustrations/testing-charger.svg"
+  },
+  {
+    "key": "faisaltown",
+    "name": "Faisal Town Eco Charger",
+    "neighborhood": "Faisal Town",
+    "kind": "host",
+    "latitude": "31.477",
+    "longitude": "74.305",
+    "power": "7.4",
+    "price": "27",
+    "units": [
+      {
+        "connector": "Type 2",
+        "ports": 1
+      }
+    ],
+    "chargingType": "AC",
+    "bookingMode": "manual",
+    "schedule": "selected-days",
+    "source": "https://www.openstreetmap.org/way/618188512",
+    "description": "Fictional EV Grid testing location. No actual charging business or residential address is represented.",
+    "illustration": "/illustrations/testing-charger.svg"
+  }
+]
