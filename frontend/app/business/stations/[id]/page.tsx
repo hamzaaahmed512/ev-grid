@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   ownerApi,
@@ -39,7 +39,12 @@ const VALID_CONNECTOR_TYPES = [
 
 export default function StationDetailPage() {
   const params = useParams();
-  const stationId = Number(params?.id);
+  const router = useRouter();
+
+  // useParams() can return undefined for the param during the initial SSR
+  // hydration pass. Guard against that before converting to Number.
+  const rawId = params?.id;
+  const stationId = rawId ? Number(rawId) : NaN;
 
   const [station, setStation] = useState<OwnerStation | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,10 +66,14 @@ export default function StationDetailPage() {
   const [updatingStatusId, setUpdatingStatusId] = useState<number | null>(null);
   const [deletingConnectorId, setDeletingConnectorId] = useState<number | null>(null);
 
-  // Live polling state
+  // Live polling state — initialise to true so the mount check in fetchStation
+  // is consistent even if the polling effect fires before the main effect.
   const isMountedRef = useRef(true);
 
   const fetchStation = useCallback(async (silent = false) => {
+    // If the ID still hasn't resolved (params not yet hydrated), skip silently
+    if (!stationId || isNaN(stationId)) return;
+
     if (!silent) setLoading(true);
     try {
       const data = await ownerApi.getStation(stationId);
@@ -73,32 +82,54 @@ export default function StationDetailPage() {
         setError(null);
       }
     } catch (err: any) {
-      if (isMountedRef.current) {
-        if (!silent) {
-          if (err instanceof OwnerApiError) {
-            setError(err.message);
-          } else {
-            setError('Failed to load station details.');
+      if (!isMountedRef.current) return;
+      if (!silent) {
+        if (err instanceof OwnerApiError) {
+          // Redirect to login for genuine auth failures
+          if (err.status === 401) {
+            router.replace('/login');
+            return;
           }
+          setError(err.message);
+        } else {
+          setError('Failed to load station details. Please check your connection and retry.');
         }
       }
     } finally {
       if (!silent && isMountedRef.current) setLoading(false);
     }
-  }, [stationId]);
+  }, [stationId, router]);
 
   // Initial load
   useEffect(() => {
     isMountedRef.current = true;
-    if (stationId && !isNaN(stationId)) {
-      fetchStation(false);
-    } else {
+
+    // params?.id may be undefined during the first SSR hydration pass;
+    // wait until it has resolved to a valid integer.
+    if (!rawId) return; // params not hydrated yet — effect will re-run
+
+    if (!stationId || isNaN(stationId)) {
       setError('Invalid station ID.');
       setLoading(false);
+      return;
     }
+
+    fetchStation(false);
+
+    // Safety net: if the fetch hangs for 15s, surface an error instead of
+    // leaving the user stuck on the skeleton indefinitely.
+    const timeout = setTimeout(() => {
+      if (isMountedRef.current && loading) {
+        setError('Request timed out. Please check your connection and retry.');
+        setLoading(false);
+      }
+    }, 15000);
+
     return () => {
       isMountedRef.current = false;
+      clearTimeout(timeout);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stationId, fetchStation]);
 
   // Polling every 10 seconds, pausing when document is hidden
@@ -276,18 +307,32 @@ export default function StationDetailPage() {
     );
   }
 
-  if (error || !station) {
+  if (error || (!loading && !station)) {
+    const isAuthError = error?.toLowerCase().includes('session') || error?.toLowerCase().includes('log in');
     return (
       <div className="card padded" style={{ textAlign: 'center', padding: '60px 20px' }}>
         <AlertCircle size={40} color="#dc2626" style={{ margin: '0 auto 16px' }} />
-        <h3 style={{ fontSize: 20, marginBottom: 8 }}>Station not found</h3>
+        <h3 style={{ fontSize: 20, marginBottom: 8 }}>Unable to load station</h3>
         <p style={{ color: 'var(--muted)', marginBottom: 20 }}>{error || 'Unable to find this station.'}</p>
-        <Link href="/business/stations" className="btn btn-primary">
-          Back to Stations
-        </Link>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          {isAuthError ? (
+            <Link href="/login" className="btn btn-primary">Sign in again</Link>
+          ) : (
+            <button
+              onClick={() => { setError(null); setLoading(true); fetchStation(false); }}
+              className="btn btn-primary"
+            >
+              Retry
+            </button>
+          )}
+          <Link href="/business/stations" className="btn btn-light">Back to Stations</Link>
+        </div>
       </div>
     );
   }
+
+  // TypeScript narrowing: at this point loading is false and station is non-null
+  if (!station) return null;
 
   return (
     <div>

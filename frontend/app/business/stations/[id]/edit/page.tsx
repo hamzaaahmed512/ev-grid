@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import StationForm from '@/components/business/StationForm';
 import { ownerApi, OwnerStation, OwnerApiError } from '@/lib/api/owner';
 import { AlertCircle } from 'lucide-react';
@@ -9,13 +9,17 @@ import Link from 'next/link';
 
 export default function EditStationPage() {
   const params = useParams();
-  const stationId = Number(params?.id);
+  const router = useRouter();
+  const rawId = params?.id;
+  const stationId = rawId ? Number(rawId) : NaN;
 
   const [station, setStation] = useState<OwnerStation | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!rawId) return; // params not hydrated yet
+
     if (!stationId || isNaN(stationId)) {
       setError('Invalid station ID.');
       setLoading(false);
@@ -28,6 +32,10 @@ export default function EditStationPage() {
         setStation(data);
       } catch (err: any) {
         if (err instanceof OwnerApiError) {
+          if (err.status === 401) {
+            router.replace('/login');
+            return;
+          }
           setError(err.message);
         } else {
           setError('Failed to load station details.');
@@ -38,7 +46,7 @@ export default function EditStationPage() {
     }
 
     fetchStation();
-  }, [stationId]);
+  }, [stationId, rawId, router]);
 
   if (loading) {
     return (
