@@ -1,0 +1,4 @@
+import { platformSession, platformFailure } from '@/lib/platform-server';
+import { readRoles } from '@/lib/roles';
+import { json } from '@/lib/partner-server';
+export async function GET(request:Request){try{const {client,user}=await platformSession(request);if(!(await readRoles(client,user.id)).includes('admin'))return json({error:'Administrator access required.'},403);const page=Number(new URL(request.url).searchParams.get('page')||1);if(!Number.isInteger(page)||page<1||page>100000)return json({error:'Invalid page.'},400);const result=await client.from('station_review_reports').select('review_id,reason,created_at,review:station_reviews(id,rating,body,reply,hidden)',{count:'exact'}).order('created_at',{ascending:false}).range((page-1)*20,page*20-1);if(result.error)throw result.error;return json({reports:result.data,total:result.count});}catch(error){return platformFailure(error);}}

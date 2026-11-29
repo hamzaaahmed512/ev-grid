@@ -1,5 +1,5 @@
 export type WorkspaceKind = 'host' | 'station';
-export type WorkspaceSection = 'overview' | 'locations' | 'chargers' | 'calendar' | 'bookings';
+export type WorkspaceSection = 'overview' | 'locations' | 'chargers' | 'calendar' | 'bookings' | 'analytics' | 'earnings' | 'reviews';
 export type ResourceData = Record<string, string | string[]>;
 export type Resource = { id: string; application_id: string; resource_type: 'location' | 'charger'; parent_id: string | null; data: ResourceData; enabled: boolean; manual_status: string; version: number; review: { id: string; unit_key: string; status: string; safety_verified: boolean }; photos: { id: string; filename: string; mime: string; size: number }[] };
 export type WeeklyHours = { day: number; start: string; end: string }[];
@@ -7,4 +7,4 @@ export type UnavailablePeriod = { start: string; end: string; reason: string };
 export type CalendarRecord = { id: string; resource_id: string | null; station_id: number | null; week: WeeklyHours; blocks: UnavailablePeriod[]; version: number };
 export type ExistingStation = { id: number; name: string; type: string; address: string | null; is_active: boolean; open_time: string | null; close_time: string | null };
 export type PartnerBooking = { id: number; station_id: number; connector_id: number; station_name: string; driver_name: string; start_time: string; end_time: string; status: string };
-export type WorkspaceData = { resources: Resource[]; calendars: CalendarRecord[]; operations: { stations: ExistingStation[]; bookings: PartnerBooking[]; upcomingBookings: PartnerBooking[]; totals: { total: number; upcoming: number; completed: number; filtered: number }; page: number; pageSize: number }; application: { id: string; status: string; verification_documents: { id: string; kind: string; filename: string; mime: string; size: number; unit_serial?: string }[] } | null };
+export type WorkspaceData = { publications: {resource_id:string;station_id:number;published:boolean}[]; resources: Resource[]; calendars: CalendarRecord[]; operations: { stations: ExistingStation[]; bookings: PartnerBooking[]; upcomingBookings: PartnerBooking[]; totals: { total: number; upcoming: number; completed: number; filtered: number }; page: number; pageSize: number }; application: { id: string; status: string; verification_documents: { id: string; kind: string; filename: string; mime: string; size: number; unit_serial?: string }[] } | null };

@@ -40,10 +40,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 });
     }
 
-    const { data: stations, error: dbError } = await supabase
-      .from('stations')
-      .select('*, connectors(*)')
-      .eq('status', 'AVAILABLE');
+    const { data: stations, error: dbError } = await supabase.rpc('catalog_discovery', { station_filter: null, city_filter: null });
 
     if (dbError) {
       console.error('Error fetching compatible stations:', dbError);

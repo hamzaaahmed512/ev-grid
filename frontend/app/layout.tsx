@@ -5,6 +5,7 @@ import './polish.css';
 import './partner.css';
 import './admin-review.css';
 import './workspace.css';
+import './platform.css';
 import './public-header.css';
 import './partner-policy.css';
 import { AuthProvider } from '../lib/auth-context';

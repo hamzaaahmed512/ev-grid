@@ -15,6 +15,8 @@ export type Station = {
   connectors?: any[];
   liveStatus?: "AVAILABLE" | "OCCUPIED" | "OFFLINE" | "FAULTED";
   livePowerKw?: number;
+  type?: 'P2P'|'B2P';
+  statusSource?: 'manual'|'last_known';
 };
 
 type Props = {
@@ -75,7 +77,7 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
         const stationConnectors = s.connectors || [];
         const liveStatuses = stationConnectors.map((c: any) => {
           const cId = typeof c === 'object' && c !== null ? c.id : undefined;
-          const liveC = cId ? connectorStates[cId] : undefined;
+          const liveC = s.statusSource!=='manual' && cId ? connectorStates[cId] : undefined;
           const rawStatus = (typeof c === 'object' && c !== null ? c.status : undefined) || 'AVAILABLE';
           return (liveC ? liveC.status : rawStatus).toUpperCase();
         });
@@ -101,14 +103,16 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
           markerColor = '#14532d';
         }
 
+        const shape=s.type==='P2P'?'⌂':'ϟ';
+        if(markerColor==='#16a34a'&&s.type!=='P2P')markerColor='#2563eb';
         const icon = L.divIcon({
-          html: `<div style="background:${markerColor};width:44px;height:44px;border-radius:50%;border:3px solid white;box-shadow:0 4px 15px #0003;color:white;display:grid;place-items:center;font-size:17px;font-weight:800">⚡</div>`,
+          html: `<div style="background:${markerColor};width:44px;height:44px;border-radius:50%;border:3px solid white;box-shadow:0 4px 15px #0003;color:white;display:grid;place-items:center;font-size:17px;font-weight:800">${shape}</div>`,
           className: '',
           iconSize: [44, 44],
           iconAnchor: [22, 22]
         });
         let marker = L.marker([s.lat, s.lng], { icon }).addTo(map.current!);
-        marker.bindTooltip(s.name);
+        const tooltip=document.createElement('span');tooltip.textContent=s.name;marker.bindTooltip(tooltip);
         marker.on('click', () => onSelect(s.id));
         return marker;
       });
@@ -143,7 +147,7 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
     const sConns = selectedStation.connectors || [];
     const statuses = sConns.map((c: any) => {
       const cId = typeof c === 'object' && c !== null ? c.id : undefined;
-      const liveC = cId ? connectorStates[cId] : undefined;
+      const liveC = selectedStation.statusSource!=='manual' && cId ? connectorStates[cId] : undefined;
       if (liveC && liveC.power_kw > 0) {
         totalLivePower += liveC.power_kw;
         hasActiveLiveTelemetry = true;
@@ -188,11 +192,11 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
   };
 
   return (
-    <div className="relative w-full h-full min-h-[400px]">
+    <div className="platform-map-root">
       <div className="map-surface w-full h-full" ref={node} aria-label="Charging station map" />
 
       {selectedStation && (
-        <div className="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-80 bg-white rounded-xl shadow-xl p-4 z-[1000] border border-gray-100 flex flex-col space-y-2">
+        <div className="platform-map-selection">
           <div className="flex justify-between items-start">
             <div>
               <h4 className="font-bold text-gray-800">{selectedStation.name}</h4>
@@ -206,14 +210,14 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
           {hasActiveLiveTelemetry && totalLivePower > 0 && (
             <div className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-1 rounded flex items-center space-x-1">
               <span>⚡</span>
-              <span>Live Power: {totalLivePower.toFixed(1)} kW</span>
+              <span>Measured power: {totalLivePower.toFixed(1)} kW</span>
             </div>
           )}
 
           <button
             onClick={handleOpenBooking}
             disabled={loadingStation}
-            className="mt-2 w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center space-x-2 shadow-sm"
+            className="btn btn-primary"
           >
             <span>⚡</span>
             <span>{loadingStation ? "Loading..." : "Book Slot"}</span>
@@ -228,7 +232,7 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
           onClose={() => setIsBookingModalOpen(false)}
           onSuccess={() => {
             setIsBookingModalOpen(false);
-            alert("Booking confirmed successfully!");
+            window.location.assign('/dashboard/bookings');
           }}
         />
       )}

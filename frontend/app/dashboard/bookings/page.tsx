@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { bookingApi, ApiBooking, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import BookingPlatformActions from '@/components/BookingPlatformActions';
 import LiveSessionCard from "@/components/LiveSessionCard";
 import { useLiveStations } from "@/lib/useLiveStations";
 
@@ -222,6 +223,7 @@ export default function BookingsPage() {
                     </p>
                   </div>
 
+                  <BookingPlatformActions booking={b.id} status={b.status}/>
                   {b.status === "CONFIRMED" && (
                     <div className="flex justify-end pt-2">
                       <button

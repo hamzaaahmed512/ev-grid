@@ -1,0 +1,11 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '@/lib/auth-context';
+import { partnerRequest } from './PartnerOnboarding';
+type Review = { id: number; rating: number; body: string; reply: string | null; created_at: string };
+export default function StationReviews({ station }: { station: number }) {
+  const auth = useAuth(); const [items,setItems]=useState<Review[]>([]), [page,setPage]=useState(1), [error,setError]=useState(''), [busy,setBusy]=useState(false);
+  const load=useCallback(async()=>{setBusy(true);setError('');try{setItems(await partnerRequest(`/api/reviews?station=${station}&page=${page}`));}catch(e){setError((e as Error).message);}finally{setBusy(false);}},[station,page]);
+  useEffect(()=>{load();},[load]);
+  return <section className="platform-reviews"><h3>Verified reservation reviews</h3>{error&&<p role="alert">{error}</p>}{busy?<p role="status">Loading reviews…</p>:!items.length?<p>No published reviews yet.</p>:items.map(item=><article key={item.id}><strong>{item.rating} / 5 · Completed reservation</strong><p>{item.body}</p>{item.reply&&<blockquote><strong>Partner response</strong><p>{item.reply}</p></blockquote>}<small>{new Date(item.created_at).toLocaleDateString()}</small>{auth.user&&<details><summary>Report this review</summary><form onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const comment=String(new FormData(form).get('reason'));setBusy(true);try{await partnerRequest('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'report',id:item.id,comment})});form.reset();setError('Report recorded for administrator review.');}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}><label>Reason<textarea name="reason" minLength={3} maxLength={1000} required/></label><button className="btn btn-outline">Submit report</button></form></details>}</article>)}<div className="inline-actions"><button className="btn btn-outline" disabled={busy||page===1} onClick={()=>setPage(page-1)}>Previous</button><span>Page {page}</span><button className="btn btn-outline" disabled={busy||items.length<20} onClick={()=>setPage(page+1)}>Next</button></div></section>;
+}

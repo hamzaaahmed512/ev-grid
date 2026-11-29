@@ -58,7 +58,7 @@ export function useLiveStations() {
         s.connectors?.forEach((c) => {
           updates[c.id] = {
             status: c.status,
-            power_kw: c.max_power_kw || 0,
+            power_kw: 0, // Rated capacity is not measured consumption.
             ts: new Date().toISOString(),
           };
         });

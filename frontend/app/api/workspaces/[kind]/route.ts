@@ -10,14 +10,15 @@ export async function GET(request: Request, { params }: Context) {
     const station = query.get('station') ? Number(query.get('station')) : null;
     const status = query.get('status') || null;
     if (!Number.isInteger(page) || page < 1 || page > 100000 || station !== null && (!Number.isInteger(station) || station < 1) || status && !['REQUESTED', 'CONFIRMED', 'CANCELLED', 'COMPLETED', 'ACTIVE'].includes(status)) return json({ error: 'Invalid booking filters.' }, 400);
-    const [resources, calendars, operations, application] = await Promise.all([
+    const [resources, calendars, operations, application, publications] = await Promise.all([
       client.from('partner_workspace_resources').select('*,review:partner_asset_reviews(id,unit_key,status,safety_verified),photos:partner_resource_photos(id,filename,mime,size)').eq('owner_id', user.id).eq('partner_kind', kind).order('created_at'),
       client.from('partner_calendars').select('*').eq('owner_id', user.id).eq('partner_kind', kind),
       client.rpc('read_partner_operations', { partner_kind: kind, requested_page: page, station_filter: station, status_filter: status }),
       client.from('partner_applications').select('id,status,verification_documents(id,kind,filename,mime,size,unit_serial)').eq('user_id', user.id).eq('kind', kind).maybeSingle(),
+      client.from('partner_publications').select('resource_id,station_id,published'),
     ]);
-    for (const result of [resources, calendars, operations, application]) if (result.error) throw result.error;
-    return json({ resources: resources.data, calendars: calendars.data, operations: operations.data, application: application.data });
+    for (const result of [resources, calendars, operations, application, publications]) if (result.error) throw result.error;
+    return json({ publications: publications.data, resources: resources.data, calendars: calendars.data, operations: operations.data, application: application.data });
   } catch (error) { return workspaceFailure(error); }
 }
 export async function POST(request: Request, { params }: Context) {

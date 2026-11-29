@@ -5,6 +5,7 @@ VoltRelay - Stations & Compatibility Router
 from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import text
 
 from app.database import get_db
 from app.core.dependencies import get_current_user
@@ -91,6 +92,10 @@ def get_all_stations(
     status_filter: str | None = Query(None, alias="status", description="Filter by status"),
     db: Session = Depends(get_db),
 ):
+    if db.bind.dialect.name == 'postgresql':
+        # Use the same reviewed, redacted projection as the web app, including with a privileged DB connection.
+        rows = db.execute(text("SELECT public.catalog_discovery(NULL,:city)"), {"city": city}).scalar() or []
+        return [s for s in rows if not status_filter or s['status'] == status_filter.upper()]
     query = db.query(Station).options(joinedload(Station.connectors))
     query = query.filter(Station.is_active == True)
     if city:
@@ -131,6 +136,12 @@ def get_compatible_stations(
 
     target_connector = vehicle.connector_type.strip()
 
+    if db.bind.dialect.name == 'postgresql':
+        rows = db.execute(text("SELECT public.catalog_discovery(NULL,NULL)")).scalar() or []
+        normalize = lambda value: ''.join(c for c in value.lower() if c.isalnum())
+        rows = [s for s in rows if any(normalize(c['connector_type']) == normalize(target_connector) for c in s['connectors'])]
+        return {"vehicle": {"id": vehicle.id, "name": f"{vehicle.make} {vehicle.model}", "year": vehicle.year, "connector_type": target_connector}, "total_compatible": len(rows), "stations": [{**s, "is_compatible": True} for s in rows]}
+
     # 2. Join Stations and Connectors to filter compatible stations
     compatible_stations = (
         db.query(Station)
@@ -164,6 +175,11 @@ def get_compatible_stations(
     summary="Fetch station by ID"
 )
 def get_station_by_id(station_id: int, db: Session = Depends(get_db)):
+    if db.bind.dialect.name == 'postgresql':
+        rows = db.execute(text("SELECT public.catalog_discovery(:station,NULL)"), {"station": station_id}).scalar() or []
+        if not rows:
+            raise HTTPException(status_code=404, detail="Station not found")
+        return rows[0]
     s = (
         db.query(Station)
         .options(joinedload(Station.connectors))

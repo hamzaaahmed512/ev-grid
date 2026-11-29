@@ -1,34 +1,11 @@
-import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+import { json } from '@/lib/partner-server';
+import { platformFailure } from '@/lib/platform-server';
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = await params;
-    const stationId = parseInt(id, 10);
-    if (isNaN(stationId)) {
-      return NextResponse.json({ error: 'Invalid station ID' }, { status: 400 });
-    }
-
-    const supabase = await createClient();
-    const { data: station, error } = await supabase
-      .from('stations')
-      .select('*, connectors(*)')
-      .eq('id', stationId)
-      .single();
-
-    if (error || !station) {
-      return NextResponse.json({ error: 'Station not found' }, { status: 404 });
-    }
-
-    return NextResponse.json(station);
-  } catch (err: unknown) {
-    console.error('Unexpected error in /api/stations/[id]:', err);
-    return NextResponse.json(
-      { error: 'Internal server error while fetching station details' },
-      { status: 500 }
-    );
-  }
+    const station = Number((await params).id); if (!Number.isSafeInteger(station) || station < 1) return json({ error: 'Invalid station ID.' }, 400);
+    const client = await createClient(); const result = await client.rpc('catalog_discovery', { station_filter: station, city_filter: null });
+    if (result.error) throw result.error;
+    return result.data?.length ? json(result.data[0]) : json({ error: 'Station not found.' }, 404);
+  } catch (error) { return platformFailure(error); }
 }

@@ -21,5 +21,5 @@ export function avatarSource(value: unknown): string | undefined {
   if (value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')) return value;
   try { const url = new URL(value); if (url.protocol === 'https:') return url.href; } catch { /* Show initials when no usable image is available. */ }
 }
-export type NavigationUpdate = { id: number; application_id: string; status: string; message: string; created_at: string };
-export type NavigationData = { userId: string; roles: AccountRole[]; applicationCount: number | null; updates: NavigationUpdate[]; updatesUnavailable: boolean };
+export type NavigationUpdate = { id: number; application_id?: string; status?: string; href?: string; read_at?: string | null; message: string; created_at: string };
+export type NavigationData = { userId: string; roles: AccountRole[]; applicationCount: number | null; updates: NavigationUpdate[]; updatesUnavailable: boolean; unread?: number };

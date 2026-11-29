@@ -45,7 +45,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       count: bookings?.length ?? 0,
-      bookings: bookings ?? [],
+      bookings: (bookings ?? []).map(booking=>({...booking,
+        duration_minutes:Math.round((new Date(booking.end_time).getTime()-new Date(booking.start_time).getTime())/60000),
+        vehicle:booking.vehicle?{...booking.vehicle,name:booking.vehicle.nickname||`${booking.vehicle.make||''} ${booking.vehicle.model||''}`.trim()}:{name:'Vehicle unavailable'},
+        station:booking.station||{id:booking.station_id,name:'Location no longer listed'},
+        connector:booking.connector||{id:booking.connector_id,connector_type:'No longer listed',max_power_kw:0},
+      })),
     });
   } catch (err: unknown) {
     console.error('Unexpected error in GET /api/bookings:', err);
@@ -74,10 +79,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'User profile not provisioned' }, { status: 401 });
     }
 
+    const origin=request.headers.get('origin');
+    if(origin&&origin!==new URL(request.url).origin)return NextResponse.json({error:'Invalid request origin'},{status:403});
     const body = await request.json();
     const { vehicle_id, connector_id, start_time, duration_minutes } = body;
 
-    if (!vehicle_id || !connector_id || !start_time || !duration_minutes) {
+    if (!Number.isSafeInteger(vehicle_id) || vehicle_id<1 || !Number.isSafeInteger(connector_id) || connector_id<1 || typeof start_time!=='string' || !Number.isInteger(duration_minutes) || duration_minutes<1 || duration_minutes>1440) {
       return NextResponse.json(
         { error: 'Missing required fields: vehicle_id, connector_id, start_time, duration_minutes' },
         { status: 400 }
@@ -126,7 +133,7 @@ export async function POST(request: NextRequest) {
     if (
       connector.connector_type &&
       vehicle.connector_type &&
-      connector.connector_type.trim().toLowerCase() !== vehicle.connector_type.trim().toLowerCase()
+      connector.connector_type.toLowerCase().replace(/[\s_-]/g,'') !== vehicle.connector_type.toLowerCase().replace(/[\s_-]/g,'')
     ) {
       return NextResponse.json(
         {

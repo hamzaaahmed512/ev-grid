@@ -44,6 +44,7 @@ export interface ApiConnector {
   max_power_kw: number;
   price_per_kwh: number;
   status: string;
+  charging_type?: string | null;
 }
 
 export interface ApiStation {
@@ -58,6 +59,15 @@ export interface ApiStation {
   is_compatible?: boolean;
   connectors?: ApiConnector[];
   created_at: string | null;
+  type?: 'P2P' | 'B2P';
+  verified_partner?: boolean;
+  approximate_location?: boolean;
+  status_source?: 'manual' | 'last_known';
+  amenities?: string[];
+  rating?: number;
+  review_count?: number;
+  photo_id?: string | null;
+  hours?: { day: number; start: string; end: string }[];
 }
 
 export interface CompatibleVehicle {

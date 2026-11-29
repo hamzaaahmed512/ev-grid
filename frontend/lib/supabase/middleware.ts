@@ -5,7 +5,7 @@ import { readRoles, type AccountRole } from '../roles';
 export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isUnder = (prefix: string) => path === prefix || path.startsWith(prefix + '/');
-  const protectedPath = ['/dashboard', '/admin', '/profile', '/vehicles', '/business'].some(isUnder);
+  const protectedPath = ['/dashboard', '/admin', '/profile', '/vehicles', '/business', '/notifications'].some(isUnder);
   let supabaseResponse = NextResponse.next({
     request,
   });
