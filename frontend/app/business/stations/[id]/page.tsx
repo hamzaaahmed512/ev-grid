@@ -11,6 +11,7 @@ import {
   ConnectorUpdateInput,
   OwnerApiError,
 } from '@/lib/api/owner';
+import { useAuth } from '@/lib/auth-context';
 import {
   Building2,
   Plus,
@@ -40,15 +41,19 @@ const VALID_CONNECTOR_TYPES = [
 export default function StationDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const auth = useAuth();
 
   // useParams() can return undefined for the param during the initial SSR
   // hydration pass. Guard against that before converting to Number.
-  const rawId = params?.id;
+  const rawId = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const stationId = rawId ? Number(rawId) : NaN;
+  const hasValidStationId = Number.isSafeInteger(stationId) && stationId > 0;
 
   const [station, setStation] = useState<OwnerStation | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
@@ -66,81 +71,124 @@ export default function StationDetailPage() {
   const [updatingStatusId, setUpdatingStatusId] = useState<number | null>(null);
   const [deletingConnectorId, setDeletingConnectorId] = useState<number | null>(null);
 
-  // Live polling state — initialise to true so the mount check in fetchStation
-  // is consistent even if the polling effect fires before the main effect.
+  // Keep track of the latest request and whether this component is mounted so
+  // a slow response from an old station ID can never overwrite newer state.
   const isMountedRef = useRef(true);
+  const requestIdRef = useRef(0);
+  const loadingRef = useRef(false);
+  const routerRef = useRef(router);
 
-  const fetchStation = useCallback(async (silent = false) => {
-    // If the ID still hasn't resolved (params not yet hydrated), skip silently
-    if (!stationId || isNaN(stationId)) return;
+  useEffect(() => {
+    routerRef.current = router;
+  }, [router]);
 
-    if (!silent) setLoading(true);
-    try {
-      const data = await ownerApi.getStation(stationId);
-      if (isMountedRef.current) {
-        setStation(data);
-        setError(null);
-      }
-    } catch (err: any) {
-      if (!isMountedRef.current) return;
-      if (!silent) {
-        if (err instanceof OwnerApiError) {
-          // Redirect to login for genuine auth failures
-          if (err.status === 401) {
-            router.replace('/login');
-            return;
-          }
-          setError(err.message);
-        } else {
-          setError('Failed to load station details. Please check your connection and retry.');
-        }
-      }
-    } finally {
-      if (!silent && isMountedRef.current) setLoading(false);
-    }
-  }, [stationId, router]);
-
-  // Initial load
   useEffect(() => {
     isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      requestIdRef.current += 1;
+    };
+  }, []);
 
-    // params?.id may be undefined during the first SSR hydration pass;
-    // wait until it has resolved to a valid integer.
+  const fetchStation = useCallback(async (silent = false) => {
+    if (!hasValidStationId) return;
+
+    // A background poll must never race the visible initial load/retry.
+    if (silent && loadingRef.current) return;
+
+    const requestId = ++requestIdRef.current;
+    const isCurrent = () =>
+      isMountedRef.current && requestId === requestIdRef.current;
+
+    let timeout: ReturnType<typeof setTimeout> | null = null;
+
+    if (!silent) {
+      loadingRef.current = true;
+      setLoading(true);
+      setError(null);
+      setNotFound(false);
+      setRedirecting(false);
+
+      // Safety net: surface an error instead of leaving the skeleton forever.
+      timeout = setTimeout(() => {
+        if (isCurrent()) {
+          loadingRef.current = false;
+          setError('Request timed out. Please check your connection and retry.');
+          setLoading(false);
+        }
+      }, 15000);
+    }
+
+    try {
+      const data = await ownerApi.getStation(stationId);
+      if (!isCurrent()) return;
+      setStation(data);
+      setError(null);
+      setNotFound(false);
+    } catch (err: any) {
+      if (!isCurrent()) return;
+
+      if (err instanceof OwnerApiError) {
+        // The API client clears the stale local session after a failed refresh.
+        // Send the user to a clean login instead of showing a broken page.
+        if (err.status === 401) {
+          setRedirecting(true);
+          routerRef.current.replace('/login');
+          return;
+        }
+        // A real 404 is not an auth problem.
+        if (err.status === 404) {
+          setStation(null);
+          setError(null);
+          setNotFound(true);
+          return;
+        }
+        if (!silent) setError(err.message);
+      } else if (!silent) {
+        setError('Failed to load station details. Please check your connection and retry.');
+      }
+    } finally {
+      if (timeout) clearTimeout(timeout);
+      // Always leave the loading state, even after an error/redirect, so the
+      // skeleton can never trap the user indefinitely.
+      if (!silent && isCurrent()) {
+        loadingRef.current = false;
+        setLoading(false);
+      }
+    }
+  }, [hasValidStationId, stationId]);
+
+  // Initial load — wait for Supabase session hydration before requesting data.
+  useEffect(() => {
+    if (auth.loading) return; // auth provider is still restoring the session
+    if (!auth.user) return; // BusinessGuard redirects unauthenticated users
     if (!rawId) return; // params not hydrated yet — effect will re-run
 
-    if (!stationId || isNaN(stationId)) {
+    if (!hasValidStationId) {
+      // Invalidate any request still in flight for a previous station ID.
+      requestIdRef.current += 1;
+      loadingRef.current = false;
+      setStation(null);
       setError('Invalid station ID.');
+      setNotFound(false);
       setLoading(false);
       return;
     }
 
     fetchStation(false);
+  }, [auth.loading, auth.user?.id, rawId, hasValidStationId, fetchStation]);
 
-    // Safety net: if the fetch hangs for 15s, surface an error instead of
-    // leaving the user stuck on the skeleton indefinitely.
-    const timeout = setTimeout(() => {
-      if (isMountedRef.current && loading) {
-        setError('Request timed out. Please check your connection and retry.');
-        setLoading(false);
-      }
-    }, 15000);
-
-    return () => {
-      isMountedRef.current = false;
-      clearTimeout(timeout);
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stationId, fetchStation]);
-
-  // Polling every 10 seconds, pausing when document is hidden
+  // Polling every 10 seconds, pausing when document is hidden.
   useEffect(() => {
+    if (auth.loading || !auth.user || !hasValidStationId) return;
+
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
       fetchStation(true);
     }, 10000);
 
     return () => clearInterval(interval);
-  }, [fetchStation]);
+  }, [auth.loading, auth.user?.id, hasValidStationId, fetchStation]);
 
   // Connector Limit Check
   const stationType = station?.type || 'B2P';
@@ -292,6 +340,14 @@ export default function StationDetailPage() {
     }
   };
 
+  if (redirecting) {
+    return (
+      <div className="card padded" style={{ textAlign: 'center', padding: '60px 20px' }}>
+        <p style={{ color: 'var(--muted)', margin: 0 }}>Redirecting to sign in…</p>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div>
@@ -307,24 +363,31 @@ export default function StationDetailPage() {
     );
   }
 
+  if (notFound) {
+    return (
+      <div className="card padded" style={{ textAlign: 'center', padding: '60px 20px' }}>
+        <AlertCircle size={40} color="#dc2626" style={{ margin: '0 auto 16px' }} />
+        <h3 style={{ fontSize: 20, marginBottom: 8 }}>Station not found</h3>
+        <p style={{ color: 'var(--muted)', marginBottom: 20 }}>
+          This station does not exist, or it is no longer available to your account.
+        </p>
+        <Link href="/business/stations" className="btn btn-primary">
+          Back to Stations
+        </Link>
+      </div>
+    );
+  }
+
   if (error || (!loading && !station)) {
-    const isAuthError = error?.toLowerCase().includes('session') || error?.toLowerCase().includes('log in');
     return (
       <div className="card padded" style={{ textAlign: 'center', padding: '60px 20px' }}>
         <AlertCircle size={40} color="#dc2626" style={{ margin: '0 auto 16px' }} />
         <h3 style={{ fontSize: 20, marginBottom: 8 }}>Unable to load station</h3>
         <p style={{ color: 'var(--muted)', marginBottom: 20 }}>{error || 'Unable to find this station.'}</p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          {isAuthError ? (
-            <Link href="/login" className="btn btn-primary">Sign in again</Link>
-          ) : (
-            <button
-              onClick={() => { setError(null); setLoading(true); fetchStation(false); }}
-              className="btn btn-primary"
-            >
-              Retry
-            </button>
-          )}
+          <button onClick={() => fetchStation(false)} className="btn btn-primary">
+            Retry
+          </button>
           <Link href="/business/stations" className="btn btn-light">Back to Stations</Link>
         </div>
       </div>

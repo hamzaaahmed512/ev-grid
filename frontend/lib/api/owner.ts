@@ -192,6 +192,38 @@ export class OwnerApiError extends Error {
 // Core Request Handler
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Read the current Supabase access token.
+ *
+ * getSession() already refreshes the token when it is inside Supabase's expiry
+ * margin. Calling refreshSession() on every request would rotate the refresh
+ * token unnecessarily, emit TOKEN_REFRESHED for every API call, and race with
+ * the middleware/other tabs — all of which can make a valid session look
+ * expired.
+ */
+async function readAccessToken(): Promise<string | null> {
+  if (typeof window === "undefined") return null;
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.getSession();
+    if (error) return null;
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Clear a locally stale session after a genuine, post-refresh 401. */
+async function clearStaleSession(): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    const supabase = createClient();
+    await supabase.auth.signOut({ scope: "local" });
+  } catch {
+    // Best effort — the caller still gets the 401 and redirects to /login.
+  }
+}
+
 async function ownerRequest<T>(
   path: string,
   options: {
@@ -201,34 +233,7 @@ async function ownerRequest<T>(
 ): Promise<T> {
   const { method = "GET", body } = options;
 
-  /**
-   * Token acquisition strategy (most → least reliable):
-   * 1. refreshSession() — exchanges the refresh token for a fresh access token;
-   *    also updates the session in storage so subsequent calls are fast.
-   * 2. getSession() — fast path if the in-memory session is still valid;
-   *    used as fallback when refreshSession itself fails (e.g. no network).
-   *
-   * We prefer refreshSession() over getSession() because getSession() reads
-   * from localStorage and can return an already-expired access_token without
-   * realising it, causing the backend to reply 401 for a "valid" session.
-   */
-  let token: string | null = null;
-  if (typeof window !== "undefined") {
-    try {
-      const supabase = createClient();
-      // Attempt a live refresh first
-      const { data: refreshData } = await supabase.auth.refreshSession();
-      token = refreshData.session?.access_token ?? null;
-
-      // Fallback: read the cached (possibly still-valid) session
-      if (!token) {
-        const { data: sessionData } = await supabase.auth.getSession();
-        token = sessionData.session?.access_token ?? null;
-      }
-    } catch {
-      // Failed to get/refresh session — token stays null, 401 thrown below
-    }
-  }
+  const token = await readAccessToken();
 
   if (!token) {
     throw new OwnerApiError(401, "Please log in to access the Business Portal.");
@@ -263,15 +268,21 @@ async function ownerRequest<T>(
   }
 
   // ── Automatic 401 retry with a fresh token ──────────────────────────────────
-  // If the backend rejected the token, attempt one token-refresh and retry.
-  // This handles the race where the token expired between the refresh above
-  // and the actual HTTP request (clock skew, delayed requests, etc.).
+  // If the backend rejected the token, attempt one forced refresh and retry.
+  // This handles the race where the token expired between getSession() and the
+  // actual HTTP request (clock skew, delayed requests, etc.).
   if (response.status === 401 && typeof window !== "undefined") {
+    let freshToken: string | null = null;
     try {
       const supabase = createClient();
-      const { data: retryRefresh } = await supabase.auth.refreshSession();
-      const freshToken = retryRefresh.session?.access_token ?? null;
-      if (freshToken && freshToken !== token) {
+      const { data: retryRefresh, error } = await supabase.auth.refreshSession();
+      if (!error) freshToken = retryRefresh.session?.access_token ?? null;
+    } catch {
+      // Refresh failed — fall through to clearing the stale session below.
+    }
+
+    if (freshToken && freshToken !== token) {
+      try {
         const retryResponse = await fetch(url, {
           method,
           headers: buildHeaders(freshToken),
@@ -281,9 +292,18 @@ async function ownerRequest<T>(
         if (retryResponse.status !== 401) {
           response = retryResponse;
         }
+      } catch {
+        throw new OwnerApiError(
+          0,
+          "Unable to reach the server. Please check your connection and retry."
+        );
       }
-    } catch {
-      // Refresh failed — fall through to the standard 401 error below
+    }
+
+    // The refreshed token was rejected too. The local session is stale, so
+    // clear it and let the caller send the user to a clean login page.
+    if (response.status === 401) {
+      await clearStaleSession();
     }
   }
 

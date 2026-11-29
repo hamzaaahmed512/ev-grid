@@ -85,19 +85,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [rolesError, setRolesError] = useState<string | null>(null);
   const [rolesUser, setRolesUser] = useState<string | null>(null);
 
+  const sessionUserId = session?.user.id ?? null;
+
   useEffect(() => {
     let cancelled = false;
-    setRoles([]);
     setRolesError(null);
-    if (!session) { setRolesUser(null); setRolesLoading(false); return; }
+
+    if (!sessionUserId) {
+      setRoles([]);
+      setRolesUser(null);
+      setRolesLoading(false);
+      return;
+    }
+
+    // Token refreshes replace the session object but keep the same user. Do not
+    // clear/reload roles in that case: flipping rolesLoading back to true makes
+    // BusinessGuard unmount the current page, which can restart its fetch and
+    // create a fetch → refresh → remount loop.
+    if (rolesUser === sessionUserId) {
+      setRolesLoading(false);
+      return;
+    }
+
+    setRoles([]);
     setRolesLoading(true);
-    readRoles(supabase, session.user.id).then(value => {
+    readRoles(supabase, sessionUserId).then(value => {
       if (!cancelled) setRoles(value);
     }).catch(error => {
       if (!cancelled) setRolesError(error.message);
-    }).finally(() => { if (!cancelled) { setRolesUser(session.user.id); setRolesLoading(false); } });
+    }).finally(() => {
+      if (!cancelled) {
+        setRolesUser(sessionUserId);
+        setRolesLoading(false);
+      }
+    });
     return () => { cancelled = true; };
-  }, [supabase, session]);
+  }, [supabase, sessionUserId, rolesUser]);
 
   // Initial session hydration and onAuthStateChange listener
   useEffect(() => {
