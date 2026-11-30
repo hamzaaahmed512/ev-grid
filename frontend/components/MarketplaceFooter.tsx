@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { upcomingFeatures, type UpcomingFeature } from '@/lib/upcoming-features';
+import { ChargerSearch } from './MarketplaceHome';
 
 const groups = [
   { heading: 'Charging', links: [
@@ -20,10 +21,11 @@ const groups = [
   ], features: ['news', 'support-tickets', 'newsletter'] },
 ] satisfies {heading: string; links: [string, string][]; features: UpcomingFeature[]}[];
 
-export default function MarketplaceFooter() {
+export default function MarketplaceFooter({ showSearch = true }: { showSearch?: boolean }) {
   return (
-    <footer className="ev-editorial-footer">
-      <div className="container">
+    <footer className="ev-editorial-footer gs-footer" data-with-search={showSearch}>
+      <div className="gs-wrap">
+        {showSearch && <ChargerSearch id="shared-footer-search"/>}
         <div className="ev-editorial-footer-grid">
           <div>
             <Link href="/" className="brand" aria-label="EV Grid home">
@@ -31,6 +33,15 @@ export default function MarketplaceFooter() {
               <span className="brand-words"><strong>EV Grid</strong></span>
             </Link>
             <p>Charging for drivers, hosts and station operators across Pakistan.</p>
+            <section className="gs-newsletter" aria-labelledby="footer-newsletter">
+              <h2 id="footer-newsletter">Get EV Grid news and updates in your inbox.</h2>
+              <div className="gs-newsletter-fields">
+                <input aria-label="First name" placeholder="First name" disabled/>
+                <input aria-label="Email address" type="email" placeholder="Email address" disabled/>
+              </div>
+              <p>Newsletter subscriptions are in development.</p>
+              <Link className="gs-button" href="/features/newsletter">About the newsletter</Link>
+            </section>
           </div>
           {groups.map(group => (
             <nav key={group.heading} aria-label={group.heading}>

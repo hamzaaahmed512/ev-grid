@@ -4,10 +4,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowUpRight, Bell, Building2, CalendarDays, Check, ChevronDown, FileCheck2, Home, LayoutDashboard, LogOut, Settings, UserRound, Zap } from 'lucide-react';
+import { ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, FileCheck2, LayoutDashboard, LogOut, Settings, UserRound } from 'lucide-react';
 import { portalRole } from '@/lib/roles';
 import { useAuth } from '@/lib/auth-context';
-import { authorizedDashboards, avatarSource, dashboardDestination, publicNavigation, type NavigationData } from '@/lib/navigation';
+import { authorizedDashboards, avatarSource, dashboardDestination, type NavigationData } from '@/lib/navigation';
 import { preferredWorkspace } from '@/lib/workspace-preference';
 
 type Props = { active?: string; onNavigate?: (page: string) => void; onAuth?: (page: string) => void; businessAccess?: boolean };
@@ -16,6 +16,7 @@ const focusable = (root?: HTMLElement | null) => Array.from(root?.querySelectorA
 
 export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) {
   const auth = useAuth(); const pathname = usePathname(); const router = useRouter();
+  const [audience, setAudience] = useState<'drivers'|'businesses'>('drivers');
   const [panel, setPanel] = useState<Panel | null>(null); const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false); const [loggingOut, setLoggingOut] = useState(false);
   const [accountState, setAccount] = useState<NavigationData | null>(null); const [accountLoading, setAccountLoading] = useState(false); const [error, setError] = useState('');
@@ -99,7 +100,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     const gap = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden'; document.documentElement.classList.add('ev-menu-is-open');
     if (gap > 0) document.body.style.paddingRight = `${parseFloat(getComputedStyle(document.body).paddingRight) + gap}px`;
-    const background = [document.getElementById('public-content'), document.querySelector<HTMLElement>('.site-footer')].filter((item): item is HTMLElement => !!item);
+    const background = [document.getElementById('public-content'), document.querySelector<HTMLElement>('.ev-editorial-footer')].filter((item): item is HTMLElement => !!item);
     const inertValues = background.map(item => item.inert); background.forEach(item => { item.inert = true; });
     const frame = requestAnimationFrame(() => focusable(mobilePanel.current)[0]?.focus());
     return () => { cancelAnimationFrame(frame); document.body.style.overflow = previousOverflow; document.documentElement.classList.remove('ev-menu-is-open'); document.body.style.paddingRight = previousPadding; background.forEach((item, index) => { item.inert = inertValues[index]; }); };
@@ -138,11 +139,26 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     try { await auth.logout(); closeAll(); router.push('/'); }
     catch { setError('We could not sign you out. Please try again.'); setLoggingOut(false); }
   }
-  const partnerLinks = <>
-    <Link className="ev-rich-link" href="/collaborator/register?kind=host" onClick={closeAll}><span className="ev-link-icon"><Home size={20}/></span><span><strong>Become a Host</strong><small>Share your personal EV charger.</small></span><ArrowUpRight size={16}/></Link>
-    <Link className="ev-rich-link" href="/collaborator/register?kind=station" onClick={closeAll}><span className="ev-link-icon"><Building2 size={20}/></span><span><strong>Register a Station</strong><small>Register commercial charging stations.</small></span><ArrowUpRight size={16}/></Link>
-    {auth.user && applicant && <Link className="ev-rich-link" href="/application-status" onClick={closeAll}><span className="ev-link-icon"><FileCheck2 size={20}/></span><span><strong>My Applications</strong><small>Follow your partner journey.</small></span><ArrowUpRight size={16}/></Link>}
-  </>;
+  const chargingLinks = [
+    ['EV Grid App', '/features/mobile-app'],
+    ['Membership', '/features/membership'],
+    ['Charging locations', '/?section=Find+Chargers'],
+    ['Pricing', '/?section=Pricing'],
+    ['Charging receipts', '/features/receipts'],
+  ];
+  const businessLinks = [
+    ['Fleet charging', '/features/fleet-charging'],
+    ['Become a Host', '/collaborator/register?kind=host'],
+    ['Landowners', '/features/landowners'],
+    ['Register a Station', '/collaborator/register?kind=station'],
+    ['Charging partners', '/become-a-partner'],
+    ['Products', '/features/products'],
+  ];
+  const panelLinks = audience === 'drivers' ? chargingLinks : businessLinks;
+  const audienceSwitch = () => <div className="gs-audience" role="group" aria-label="Audience">
+    <button type="button" aria-pressed={audience === 'drivers'} onClick={() => { setPanel(null); setAudience('drivers'); }}>Drivers</button>
+    <button type="button" aria-pressed={audience === 'businesses'} onClick={() => { setPanel(null); setAudience('businesses'); }}>Businesses</button>
+  </div>;
   const accountLinks = <>
     <Link className="ev-account-link" href="/notifications" onClick={closeAll}><Bell size={18}/> Notifications {account?.unread ? `(${account.unread})` : ''}</Link>
     <Link className="ev-account-link" href="/profile" onClick={closeAll}><UserRound size={18}/> My profile</Link>
@@ -157,29 +173,36 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     {onAuth ? <button className="ev-login" onClick={() => authenticate('Login')}>Log in</button> : <Link className="ev-login" href="/login" onClick={closeAll}>Log in</Link>}
     {onAuth ? <button className="ev-get-started" onClick={() => authenticate('Sign Up')}>Get Started <span><ArrowUpRight size={18}/></span></button> : <Link className="ev-get-started" href="/login?signup=1" onClick={closeAll}>Get Started <span><ArrowUpRight size={18}/></span></Link>}
   </>;
-  const navItems = () => publicNavigation.map(item => onNavigate
-    ? <button key={item.label} className="ev-nav-link" data-active={selected === item.label} aria-current={selected === item.label ? 'page' : undefined} onClick={() => navigate(item.label)}>{item.label === 'Contact' ? 'Support' : item.label === 'About' ? 'About us' : item.label}</button>
-    : <Link key={item.label} className="ev-nav-link" data-active={selected === item.label} aria-current={selected === item.label ? 'page' : undefined} href={item.href} onClick={closeAll}>{item.label === 'Contact' ? 'Support' : item.label === 'About' ? 'About us' : item.label}</Link>);
+  const navItems = () => [
+    {label: 'About', href: '/?section=About'},
+    ...(audience === 'drivers' ? [{label: 'News', href: '/features/news'}, {label: 'Support', href: '/?section=Contact'}] : []),
+  ].map(({label,href}) => <Link key={href} className="ev-nav-link" href={href} onClick={closeAll}
+    aria-current={selected === label || selected === 'Contact' && label === 'Support' ? 'page' : undefined}>{label}</Link>);
 
   return <>
     <a className="skip-link" href="#public-content">Skip to content</a>
-    <header ref={header} className={`public-header ev-header ${scrolled ? 'is-scrolled' : ''} ${isHome ? 'is-home' : ''}`} data-mobile-open={mobileOpen}>
+    <header ref={header} className={`public-header ev-header gs-header ${scrolled ? 'is-scrolled' : ''} ${isHome ? 'is-home' : ''}`} data-mobile-open={mobileOpen}>
       <button type="button" className="ev-backdrop" data-open={mobileOpen} aria-hidden={!mobileOpen} inert={!mobileOpen} tabIndex={-1} aria-label="Close navigation overlay" onClick={() => { closeAll(); mobileTrigger.current?.focus(); }}/>
       <div className="ev-nav">
-        <Link href="/" className="ev-brand" aria-label="EV Grid home" onClick={onNavigate ? event => { event.preventDefault(); navigate('Home'); } : closeAll}><span className="ev-brand-mark"><Image src="/ev-grid-logo.webp" alt="" width={47} height={33} sizes="47px" priority /></span><strong>EV Grid<span aria-hidden="true">.</span></strong></Link>
+        <div className="gs-brand-group">
+          <Link href="/" className="ev-brand" aria-label="EV Grid home" onClick={onNavigate ? event => { event.preventDefault(); navigate('Home'); } : closeAll}><span className="ev-brand-mark"><Image src="/ev-grid-logo.webp" alt="" width={47} height={33} sizes="47px" priority /></span><strong>EV GRID</strong></Link>
+          <div className="gs-desktop-audience">{audienceSwitch()}</div>
+        </div>
         <nav ref={links} className="ev-desktop-links" aria-label="Main navigation" data-indicator-ready={indicator.shown}>
-          <span className="ev-active-indicator" aria-hidden="true" style={{ width: indicator.width, transform: `translateX(${indicator.left}px)`, opacity: indicator.shown ? 1 : 0 }}/>{navItems()}
-          <div className="ev-partner-anchor"><button className="ev-nav-link" ref={element => { triggers.current.partner = element; }} data-active={selected === 'Partner'} aria-expanded={panel === 'partner'} aria-controls={`${id}-partner`} onClick={() => togglePanel('partner')} onKeyDown={event => panelKeys(event, 'partner')}>Partner <ChevronDown size={14} className={panel === 'partner' ? 'ev-chevron is-open' : 'ev-chevron'}/></button>
-            <div id={`${id}-partner`} ref={element => { panels.current.partner = element; }} className="ev-popover ev-partner-popover" data-open={panel === 'partner'} inert={panel !== 'partner'} aria-hidden={panel !== 'partner'}><p className="ev-menu-label">POWER THE NETWORK</p><nav aria-label="Partner options">{partnerLinks}</nav><Link className="ev-popover-footer" href="/become-a-partner" onClick={closeAll}><Zap size={15}/> Become a Collaborator <ArrowUpRight size={15}/></Link></div>
+          <span className="ev-active-indicator" aria-hidden="true" style={{ width: indicator.width, transform: `translateX(${indicator.left}px)`, opacity: indicator.shown ? 1 : 0 }}/>
+          <div className="ev-partner-anchor"><button className="ev-nav-link" ref={element => { triggers.current.partner = element; }} data-active={selected === 'Partner'} aria-expanded={panel === 'partner'} aria-controls={`${id}-partner`} onClick={() => togglePanel('partner')} onKeyDown={event => panelKeys(event, 'partner')}>{audience === 'drivers' ? 'EV charging' : 'Charging partners'} <ChevronDown size={14} className={panel === 'partner' ? 'ev-chevron is-open' : 'ev-chevron'}/></button>
+            <div id={`${id}-partner`} ref={element => { panels.current.partner = element; }} className="ev-popover ev-partner-popover" data-open={panel === 'partner'} inert={panel !== 'partner'} aria-hidden={panel !== 'partner'}><div className="gs-mega-art"><Image src="/ev-grid-charging.webp" fill alt="" sizes="250px"/><strong>{audience === 'drivers' ? 'EV charging made easy' : 'Share your charging network'}</strong></div><nav aria-label={audience === 'drivers' ? 'EV charging' : 'Business options'}>{panelLinks.map(([label,href]) => <Link className="ev-account-link" key={href} href={href} onClick={closeAll}>{label}<ArrowUpRight size={15}/></Link>)}</nav></div>
           </div>
+          {navItems()}
         </nav>
         <div className="ev-actions">
+          <Link className="gs-button gs-header-cta" href="/?section=Find+Chargers" onClick={closeAll}>Find a charger</Link>
           <div className="ev-desktop-account">{auth.loading ? <span className="ev-account-skeleton" role="status" aria-label="Loading account"/> : !auth.user ? guestActions : <>
             <button className="ev-icon-button" aria-label="Notifications" title="Notifications" ref={element => { triggers.current.notifications = element; }} aria-expanded={panel === 'notifications'} aria-controls={`${id}-notifications`} onClick={() => togglePanel('notifications')} onKeyDown={event => panelKeys(event, 'notifications')}><Bell size={19}/>{!!account?.unread&&<span className="platform-unread-count">{account.unread>99?'99+':account.unread}</span>}</button>
             {dashboard && <Link className="ev-dashboard-link" href={dashboard} onClick={closeAll}>Dashboard <ArrowUpRight size={16}/></Link>}
             <button className="ev-profile-trigger" ref={element => { triggers.current.profile = element; }} aria-label="Open profile menu" aria-expanded={panel === 'profile'} aria-controls={`${id}-profile`} onClick={() => togglePanel('profile')} onKeyDown={event => panelKeys(event, 'profile')}>{picture && !imageFailed ? <img src={picture} alt="" referrerPolicy="no-referrer" onError={() => setImageFailed(true)}/> : <span>{initials}</span>}<ChevronDown size={13} className={panel === 'profile' ? 'ev-chevron is-open' : 'ev-chevron'}/></button>
           </>}</div>
-          <button ref={mobileTrigger} className="ev-mobile-toggle" aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} aria-controls={`${id}-mobile`} onClick={() => { setPanel(null); setMobileOpen(value => !value); }}><span className="ev-hamburger" data-open={mobileOpen} aria-hidden="true"><i/><i/></span></button>
+          <button ref={mobileTrigger} className="ev-mobile-toggle" aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} aria-controls={`${id}-mobile`} onClick={() => { setPanel(null); setMobileOpen(value => !value); }}><span aria-hidden="true">{mobileOpen ? "× Close" : "☰ Menu"}</span></button>
         </div>
         {auth.user && <>
           <div id={`${id}-profile`} ref={element => { panels.current.profile = element; }} className="ev-popover ev-profile-popover" data-open={panel === 'profile'} inert={panel !== 'profile'} aria-hidden={panel !== 'profile'} role="region" aria-label="Profile options"><div className="ev-member"><span className="ev-menu-label">YOUR EV GRID</span><strong>{name}</strong><small>Your dedicated EV Grid portal.</small></div>{accountLinks}{error && <p className="ev-nav-error" role="alert">{error}<button onClick={loadAccount}>Try again</button></p>}</div>
@@ -187,7 +210,10 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
         </>}
         <div ref={mobilePanel} id={`${id}-mobile`} className="ev-mobile-panel" data-open={mobileOpen} inert={!mobileOpen} aria-hidden={!mobileOpen} role="dialog" aria-modal={mobileOpen ? true : undefined} aria-label="Navigation">
           <div className="ev-mobile-heading"><span className="ev-menu-label">CHARGE. SHARE. GO.</span><button className="ev-icon-button" aria-label="Close mobile navigation" onClick={() => { closeAll(); mobileTrigger.current?.focus(); }}>×</button></div>
-          <nav className="ev-mobile-links" aria-label="Mobile main navigation">{navItems()}</nav><div className="ev-mobile-partners"><p className="ev-menu-label">PARTNER WITH EV GRID</p>{partnerLinks}<Link className="ev-popover-footer" href="/become-a-partner" onClick={closeAll}>Become a Collaborator <ArrowUpRight size={15}/></Link></div>
+          {audienceSwitch()}<nav className="ev-mobile-links" aria-label="Mobile main navigation">
+            {panelLinks.map(([label,href]) => <Link className="ev-nav-link" key={href} href={href} onClick={closeAll}>{label}</Link>)}
+            {navItems()}
+          </nav>
           <div className="ev-mobile-account">{auth.loading ? <p role="status">Loading account…</p> : auth.user ? <><div className="ev-member"><strong>{name}</strong><small>Your EV Grid account</small></div>{accountLinks}</> : guestActions}</div>
         </div>
       </div>

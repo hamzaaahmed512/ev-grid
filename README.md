@@ -86,3 +86,9 @@ cd backend
 .\venv\Scripts\python.exe -m pytest tests/ -q
 ```
 *Note: Run tests against the isolated SQLite test fixtures. Do not run tests against production credentials.*
+
+## Public frontend assets
+
+- The forecourt poster, street charging poster, and app concept artwork are original ImageGen assets created for EV Grid.
+- Montserrat is distributed under the [SIL Open Font License](frontend/public/fonts/Montserrat-OFL.txt).
+- The charging footage is from Kindel Media and Gustavo Fring and is used under the [Pexels license](https://www.pexels.com/license/). [Charging station clip](https://www.pexels.com/video/a-car-charging-in-the-parking-area-9790138/) and [plugging-in clip](https://www.pexels.com/video/a-woman-charging-her-electric-car-in-a-charging-outlet-4265084/).

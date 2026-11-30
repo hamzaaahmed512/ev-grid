@@ -10,6 +10,7 @@ import './public-header.css';
 import './partner-policy.css';
 import './experience.css';
 import './marketplace.css';
+import './gridserve-layout.css';
 import { AuthProvider } from '../lib/auth-context';
 import { QueryProvider } from '../lib/query-provider';
 import { Suspense } from 'react';
