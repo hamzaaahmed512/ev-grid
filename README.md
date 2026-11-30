@@ -2,6 +2,8 @@
 
 EV Grid is a community and commercial electric vehicle (EV) charging marketplace platform in Pakistan connecting EV drivers with private hosts (P2P) and commercial station operators (B2P).
 
+EV Grid is an independent university semester project. The team consulted [GRIDSERVE](https://www.gridserve.com/) as an educational design reference.
+
 ---
 
 ## Station Owner (Business Owner) Module

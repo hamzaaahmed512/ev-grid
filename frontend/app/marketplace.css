@@ -104,3 +104,10 @@
 .ev-editorial-info-links article {border-block-start:1px solid var(--ev-rule);padding-block:1rem}
 .ev-editorial-info-links h2 {font-size:clamp(1.3rem,2vw,1.85rem);letter-spacing:-.035em}
 .ev-editorial-info-links a {display:inline-flex;align-items:center;gap:.55rem;font-weight:800}
+
+.ev-development .ev-editorial-intro {gap:1rem}
+.ev-development .ev-editorial-intro > .ev-development-feature {font-weight:800;color:#315841}
+.ev-development .ev-editorial-intro > p:not(.ev-editorial-kicker) {max-width:44ch}
+.ev-development h1 {font-size:clamp(2.4rem,4.3vw,5.25rem);line-height:1.02;letter-spacing:-.055em}
+.ev-development-actions {display:flex;flex-wrap:wrap;gap:.75rem}
+.ev-development-actions .btn {min-height:44px}
