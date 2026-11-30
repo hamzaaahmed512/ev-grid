@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import StationForm from '@/components/business/StationForm';
 import { ownerApi, OwnerStation, OwnerApiError } from '@/lib/api/owner';
 import { AlertCircle } from 'lucide-react';
@@ -9,8 +9,7 @@ import Link from 'next/link';
 
 export default function EditStationPage() {
   const params = useParams();
-  const router = useRouter();
-  const rawId = params?.id;
+  const rawId = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const stationId = rawId ? Number(rawId) : NaN;
 
   const [station, setStation] = useState<OwnerStation | null>(null);
@@ -32,10 +31,9 @@ export default function EditStationPage() {
         setStation(data);
       } catch (err: any) {
         if (err instanceof OwnerApiError) {
-          if (err.status === 401) {
-            router.replace('/login');
-            return;
-          }
+          // Keep the Supabase session intact; a backend 401 can be caused by
+          // API-side token verification configuration rather than a real
+          // sign-out. The auth guard handles genuine sign-outs.
           setError(err.message);
         } else {
           setError('Failed to load station details.');
@@ -46,7 +44,7 @@ export default function EditStationPage() {
     }
 
     fetchStation();
-  }, [stationId, rawId, router]);
+  }, [stationId, rawId]);
 
   if (loading) {
     return (

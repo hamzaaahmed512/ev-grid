@@ -11,9 +11,11 @@ same-origin-allow-popups` globally in `next.config.mjs`.
 
 - The `/auth/signup`, `/auth/login` and `/auth/google` endpoints return
   **410 Gone** — authentication is now Supabase-only.
-- Set `SUPABASE_JWT_SECRET` (Supabase → Project Settings → API → JWT Secret)
-  on Render so protected endpoints verify Supabase access tokens instead of
-  trusting unverified JWT claims.
+- Set `SUPABASE_URL` on Render so protected endpoints can discover the
+  project's JWKS endpoint and verify current asymmetric (ES256/RS256) access
+  tokens. `SUPABASE_JWT_SECRET` remains an optional fallback for older projects
+  that still sign with HS256. Do not rely on the legacy secret alone: newer
+  Supabase projects reject HS256 verification of their ES256 tokens.
 - `ALLOWED_ORIGINS` still needs `https://ev-grid-eta.vercel.app` (it is
   hardcoded as a required origin in `app/config.py`).
 - Configure the Render start command as

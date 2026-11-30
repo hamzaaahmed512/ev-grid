@@ -34,9 +34,10 @@ popup flow and its custom token endpoint are removed.
 
 ## Backend (Render)
 
-- Set `SUPABASE_JWT_SECRET` (Project Settings → API → JWT Secret) so
-  `Authorization: Bearer <supabase-token>` on legacy REST endpoints is
-  verified with a real signature check instead of being trusted blindly.
+- Set `SUPABASE_URL` so `Authorization: Bearer <supabase-token>` on legacy REST
+  endpoints is verified against the project's public JWKS keys (ES256/RS256).
+  `SUPABASE_JWT_SECRET` is only a fallback for older HS256 projects; it cannot
+  verify tokens from projects that use asymmetric signing keys.
 
 ## Database
 

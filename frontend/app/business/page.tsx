@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   ownerApi,
   OwnerDashboardResponse,
@@ -21,7 +20,6 @@ import {
 } from 'lucide-react';
 
 export default function BusinessDashboardPage() {
-  const router = useRouter();
   const [data, setData] = useState<OwnerDashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -34,11 +32,8 @@ export default function BusinessDashboardPage() {
       setData(res);
     } catch (err: any) {
       if (err instanceof OwnerApiError) {
-        // On 401 redirect to login — the session is genuinely gone
-        if (err.status === 401) {
-          router.replace('/login');
-          return;
-        }
+        // A backend 401 is not proof that the Supabase session is invalid.
+        // Keep the user signed in and show a retryable error.
         setError(err.message);
       } else {
         setError('Failed to load dashboard metrics. Please try again.');

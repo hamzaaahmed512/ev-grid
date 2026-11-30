@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   ownerApi,
@@ -40,7 +40,6 @@ const VALID_CONNECTOR_TYPES = [
 
 export default function StationDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const auth = useAuth();
 
   // useParams() can return undefined for the param during the initial SSR
@@ -53,7 +52,6 @@ export default function StationDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
-  const [redirecting, setRedirecting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
@@ -76,11 +74,6 @@ export default function StationDetailPage() {
   const isMountedRef = useRef(true);
   const requestIdRef = useRef(0);
   const loadingRef = useRef(false);
-  const routerRef = useRef(router);
-
-  useEffect(() => {
-    routerRef.current = router;
-  }, [router]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -107,7 +100,6 @@ export default function StationDetailPage() {
       setLoading(true);
       setError(null);
       setNotFound(false);
-      setRedirecting(false);
 
       // Safety net: surface an error instead of leaving the skeleton forever.
       timeout = setTimeout(() => {
@@ -129,13 +121,9 @@ export default function StationDetailPage() {
       if (!isCurrent()) return;
 
       if (err instanceof OwnerApiError) {
-        // The API client clears the stale local session after a failed refresh.
-        // Send the user to a clean login instead of showing a broken page.
-        if (err.status === 401) {
-          setRedirecting(true);
-          routerRef.current.replace('/login');
-          return;
-        }
+        // A backend 401 is not proof that the Supabase session is invalid.
+        // Show a retryable error instead of signing the user out; the auth
+        // guard/middleware remain responsible for genuine sign-outs.
         // A real 404 is not an auth problem.
         if (err.status === 404) {
           setStation(null);
@@ -339,14 +327,6 @@ export default function StationDetailPage() {
         return 'gray';
     }
   };
-
-  if (redirecting) {
-    return (
-      <div className="card padded" style={{ textAlign: 'center', padding: '60px 20px' }}>
-        <p style={{ color: 'var(--muted)', margin: 0 }}>Redirecting to sign in…</p>
-      </div>
-    );
-  }
 
   if (loading) {
     return (

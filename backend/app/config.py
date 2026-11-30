@@ -69,6 +69,11 @@ class Settings:
     GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "").strip()
 
     # Supabase Auth (only verification — all sessions are issued by Supabase)
+    # SUPABASE_URL is used to discover the project's JWKS endpoint for
+    # asymmetric (ES256/RS256) tokens. SUPABASE_JWT_SECRET remains supported
+    # for older projects that still sign with a shared HS256 secret.
+    SUPABASE_URL: str = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    SUPABASE_JWKS_URL: str = os.getenv("SUPABASE_JWKS_URL", "").strip()
     SUPABASE_JWT_SECRET: str = os.getenv("SUPABASE_JWT_SECRET", "").strip()
     
     # CORS (Frontend permissions)

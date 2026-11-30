@@ -213,14 +213,26 @@ async function readAccessToken(): Promise<string | null> {
   }
 }
 
-/** Clear a locally stale session after a genuine, post-refresh 401. */
-async function clearStaleSession(): Promise<void> {
-  if (typeof window === "undefined") return;
+/**
+ * Read the JWT `exp` claim without verifying the signature.
+ *
+ * Used only to decide whether a 401 is worth retrying with a refreshed token.
+ * A backend can reject a perfectly valid, unexpired token (for example, when
+ * its JWKS/HS256 verification is misconfigured). Refreshing on every such 401
+ * would rotate the refresh token repeatedly and can eventually invalidate a
+ * healthy session, so only refresh when the token is genuinely near expiry.
+ */
+function accessTokenExpiresSoon(token: string, skewSeconds = 300): boolean {
   try {
-    const supabase = createClient();
-    await supabase.auth.signOut({ scope: "local" });
+    const payload = token.split(".")[1];
+    if (!payload) return true;
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    const claims = JSON.parse(atob(padded));
+    if (typeof claims?.exp !== "number") return true;
+    return claims.exp <= Math.floor(Date.now() / 1000) + skewSeconds;
   } catch {
-    // Best effort — the caller still gets the 401 and redirects to /login.
+    return true;
   }
 }
 
@@ -268,10 +280,15 @@ async function ownerRequest<T>(
   }
 
   // ── Automatic 401 retry with a fresh token ──────────────────────────────────
-  // If the backend rejected the token, attempt one forced refresh and retry.
-  // This handles the race where the token expired between getSession() and the
-  // actual HTTP request (clock skew, delayed requests, etc.).
-  if (response.status === 401 && typeof window !== "undefined") {
+  // If the backend rejected the token and it is genuinely near expiry, attempt
+  // one forced refresh and retry. This handles the race where the token expired
+  // between getSession() and the actual HTTP request (clock skew, delayed
+  // requests, etc.) without rotating the refresh token for every backend 401.
+  if (
+    response.status === 401 &&
+    typeof window !== "undefined" &&
+    accessTokenExpiresSoon(token)
+  ) {
     let freshToken: string | null = null;
     try {
       const supabase = createClient();
@@ -300,11 +317,13 @@ async function ownerRequest<T>(
       }
     }
 
-    // The refreshed token was rejected too. The local session is stale, so
-    // clear it and let the caller send the user to a clean login page.
-    if (response.status === 401) {
-      await clearStaleSession();
-    }
+    // The refreshed token was rejected too. Do NOT sign the user out here:
+    // a backend 401 can also mean the API's JWT verification is
+    // misconfigured (for example, a Supabase project using asymmetric signing
+    // keys while the API only knows the legacy HS256 secret). Destroying a
+    // perfectly valid Supabase session in that case causes a false logout.
+    // The caller shows a retryable error and the auth guard remains in charge
+    // of genuine sign-out decisions.
   }
 
   if (response.status === 204) {
@@ -324,7 +343,8 @@ async function ownerRequest<T>(
     const fieldErrors: Record<string, string> = {};
 
     if (response.status === 401) {
-      message = "Your session has expired. Please log in again.";
+      message =
+        "The station service could not verify your session. Please retry; if the problem continues, contact support.";
     } else if (response.status === 403) {
       message = "Business owner access required.";
     } else if (response.status === 409) {
