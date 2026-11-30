@@ -13,6 +13,7 @@ import {
   useState,
   useCallback,
   useMemo,
+  useRef,
   type ReactNode,
 } from 'react';
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
@@ -20,6 +21,7 @@ import { createClient } from './supabase/client';
 import type { ApiUser, UserProfileUpdateInput } from './api';
 import { readRoles, type AccountRole } from './roles';
 import { currentPartnerReturn } from './partner-return';
+import { ownerQueryClient } from './query-client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -84,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [rolesLoading, setRolesLoading] = useState(true);
   const [rolesError, setRolesError] = useState<string | null>(null);
   const [rolesUser, setRolesUser] = useState<string | null>(null);
+  const cachedUserId = useRef<string | null>(null);
 
   const sessionUserId = session?.user.id ?? null;
 
@@ -133,6 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } = await supabase.auth.getSession();
 
         if (mounted) {
+          cachedUserId.current = initialSession?.user.id ?? null;
           setSession(initialSession);
           setUser(initialSession ? mapSupabaseUser(initialSession.user) : undefined);
           setLoading(false);
@@ -151,8 +155,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Listen to native Supabase session events
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, currentSession) => {
+    } = supabase.auth.onAuthStateChange((event, currentSession) => {
       if (!mounted) return;
+      const nextUserId = currentSession?.user.id ?? null;
+      // Never let one account see another account's cached portal data.
+      if (event === 'SIGNED_OUT' || (nextUserId && cachedUserId.current && nextUserId !== cachedUserId.current)) {
+        ownerQueryClient.clear();
+      }
+      cachedUserId.current = nextUserId;
       setSession(currentSession);
       setUser(currentSession ? mapSupabaseUser(currentSession.user) : undefined);
       setLoading(false);
@@ -278,6 +288,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    ownerQueryClient.clear();
+    cachedUserId.current = null;
     setSession(null);
     setUser(undefined);
   }, [supabase]);

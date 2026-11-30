@@ -46,10 +46,21 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Refreshing the auth token using getUser()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Verify the JWT locally with the project's cached JWKS. getClaims() avoids
+  // an Auth-server round-trip on every navigation; getUser() always makes one.
+  // Symmetric-secret projects fall back to the Auth server inside getClaims().
+  let userId: string | null = null;
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  if (claimsData?.claims?.sub) {
+    userId = claimsData.claims.sub;
+  } else if (claimsError) {
+    // JWKS verification failed (for example, a temporary key-fetch error).
+    // Fall back to the authoritative Auth-server check rather than signing out.
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    userId = user?.id ?? null;
+  }
 
   if (protectedPath) {
     const withCookies = (response: NextResponse) => {
@@ -57,13 +68,13 @@ export async function updateSession(request: NextRequest) {
       return response;
     };
     const api = isUnder('/api');
-    if (!user) return withCookies(api ? NextResponse.json({error:'Please sign in to continue.'},{status:401}) : NextResponse.redirect(new URL('/login', request.url)));
+    if (!userId) return withCookies(api ? NextResponse.json({error:'Please sign in to continue.'},{status:401}) : NextResponse.redirect(new URL('/login', request.url)));
     const required: AccountRole | null = isUnder('/admin') || isUnder('/api/admin') ? 'admin'
       : isUnder('/dashboard/host') ? 'host'
       : isUnder('/dashboard/station') || isUnder('/business') ? 'station_operator'
       : partnerApi || (driverApi || isUnder('/dashboard') || isUnder('/vehicles') ? 'driver' : null);
     try {
-      const roles = await readRoles(supabase, user.id);
+      const roles = await readRoles(supabase, userId);
       if (required && !roles.includes(required)) return withCookies(api
         ? NextResponse.json({error:'This action belongs to a different account portal.'},{status:403})
         : NextResponse.redirect(new URL(dashboardDestination(roles) || '/application-status',request.url)));

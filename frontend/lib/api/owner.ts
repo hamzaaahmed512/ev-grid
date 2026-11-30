@@ -5,6 +5,7 @@
  */
 
 import { createClient } from "@/lib/supabase/client";
+import { ownerQueryClient, ownerQueryKeys } from "@/lib/query-client";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -159,6 +160,9 @@ export interface ConnectorUpdateInput {
   power_kw?: number;
   price_per_kwh?: number;
 }
+
+/** Force a network read instead of serving the cached response. */
+type GetOptions = { force?: boolean };
 
 export interface BackendUser {
   id: number;
@@ -375,6 +379,36 @@ async function ownerRequest<T>(
   return data as T;
 }
 
+/**
+ * Cached GET helper. TanStack Query dedupes concurrent requests for the same
+ * key and serves fresh cached data without a network round-trip.
+ */
+function cachedOwnerGet<T>(
+  queryKey: readonly unknown[],
+  path: string,
+  options: GetOptions = {},
+  staleTime = 60_000
+): Promise<T> {
+  return ownerQueryClient.fetchQuery({
+    queryKey,
+    queryFn: () => ownerRequest<T>(path),
+    staleTime: options.force ? 0 : staleTime,
+  });
+}
+
+/** Mutations must invalidate reads so the next page visit sees the new state. */
+async function mutateOwner<T>(
+  path: string,
+  options: {
+    method: "POST" | "PUT" | "PATCH" | "DELETE";
+    body?: unknown;
+  }
+): Promise<T> {
+  const result = await ownerRequest<T>(path, options);
+  await ownerQueryClient.invalidateQueries({ queryKey: ownerQueryKeys.all });
+  return result;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Owner API Methods
 // ─────────────────────────────────────────────────────────────────────────────
@@ -390,39 +424,60 @@ export const ownerApi = {
   /**
    * GET /owner/dashboard
    */
-  async getDashboard(): Promise<OwnerDashboardResponse> {
-    return ownerRequest<OwnerDashboardResponse>("/owner/dashboard");
+  async getDashboard(options: GetOptions = {}): Promise<OwnerDashboardResponse> {
+    return cachedOwnerGet<OwnerDashboardResponse>(
+      ownerQueryKeys.dashboard(),
+      "/owner/dashboard",
+      options,
+      30_000
+    );
   },
 
   /**
    * GET /owner/stations
    */
-  async getStations(page = 1, pageSize = 20): Promise<OwnerStationListResponse> {
-    return ownerRequest<OwnerStationListResponse>(
-      `/owner/stations?page=${page}&page_size=${pageSize}`
+  async getStations(
+    page = 1,
+    pageSize = 20,
+    options: GetOptions = {}
+  ): Promise<OwnerStationListResponse> {
+    return cachedOwnerGet<OwnerStationListResponse>(
+      ownerQueryKeys.stations(page, pageSize),
+      `/owner/stations?page=${page}&page_size=${pageSize}`,
+      options
     );
   },
 
-  async listStations(params: { page?: number; page_size?: number } = {}): Promise<OwnerStationListResponse> {
+  async listStations(
+    params: { page?: number; page_size?: number } = {},
+    options: GetOptions = {}
+  ): Promise<OwnerStationListResponse> {
     const page = params.page ?? 1;
     const pageSize = params.page_size ?? 20;
-    return ownerRequest<OwnerStationListResponse>(
-      `/owner/stations?page=${page}&page_size=${pageSize}`
+    return cachedOwnerGet<OwnerStationListResponse>(
+      ownerQueryKeys.stations(page, pageSize),
+      `/owner/stations?page=${page}&page_size=${pageSize}`,
+      options
     );
   },
 
   /**
    * GET /owner/stations/{id}
    */
-  async getStation(id: number): Promise<OwnerStation> {
-    return ownerRequest<OwnerStation>(`/owner/stations/${id}`);
+  async getStation(id: number, options: GetOptions = {}): Promise<OwnerStation> {
+    return cachedOwnerGet<OwnerStation>(
+      ownerQueryKeys.station(id),
+      `/owner/stations/${id}`,
+      options,
+      30_000
+    );
   },
 
   /**
    * POST /owner/stations
    */
   async createStation(payload: StationCreateInput): Promise<OwnerStation> {
-    return ownerRequest<OwnerStation>("/owner/stations", {
+    return mutateOwner<OwnerStation>("/owner/stations", {
       method: "POST",
       body: payload,
     });
@@ -432,7 +487,7 @@ export const ownerApi = {
    * PUT /owner/stations/{id}
    */
   async updateStation(id: number, payload: StationUpdateInput): Promise<OwnerStation> {
-    return ownerRequest<OwnerStation>(`/owner/stations/${id}`, {
+    return mutateOwner<OwnerStation>(`/owner/stations/${id}`, {
       method: "PUT",
       body: payload,
     });
@@ -442,7 +497,7 @@ export const ownerApi = {
    * DELETE /owner/stations/{id}
    */
   async deleteStation(id: number): Promise<{ message: string }> {
-    return ownerRequest<{ message: string }>(`/owner/stations/${id}`, {
+    return mutateOwner<{ message: string }>(`/owner/stations/${id}`, {
       method: "DELETE",
     });
   },
@@ -454,7 +509,7 @@ export const ownerApi = {
     stationId: number,
     payload: ConnectorCreateInput
   ): Promise<OwnerConnector> {
-    return ownerRequest<OwnerConnector>(`/owner/stations/${stationId}/connectors`, {
+    return mutateOwner<OwnerConnector>(`/owner/stations/${stationId}/connectors`, {
       method: "POST",
       body: payload,
     });
@@ -467,7 +522,7 @@ export const ownerApi = {
     connectorId: number,
     payload: ConnectorUpdateInput
   ): Promise<OwnerConnector> {
-    return ownerRequest<OwnerConnector>(`/owner/connectors/${connectorId}`, {
+    return mutateOwner<OwnerConnector>(`/owner/connectors/${connectorId}`, {
       method: "PUT",
       body: payload,
     });
@@ -481,7 +536,7 @@ export const ownerApi = {
     connectorId: number,
     status: "AVAILABLE" | "OFFLINE" | "DISABLED"
   ): Promise<OwnerConnector> {
-    return ownerRequest<OwnerConnector>(`/owner/connectors/${connectorId}/status`, {
+    return mutateOwner<OwnerConnector>(`/owner/connectors/${connectorId}/status`, {
       method: "PATCH",
       body: { status },
     });
@@ -491,7 +546,7 @@ export const ownerApi = {
    * DELETE /owner/connectors/{id}
    */
   async deleteConnector(connectorId: number): Promise<{ message: string }> {
-    return ownerRequest<{ message: string }>(`/owner/connectors/${connectorId}`, {
+    return mutateOwner<{ message: string }>(`/owner/connectors/${connectorId}`, {
       method: "DELETE",
     });
   },
@@ -499,15 +554,18 @@ export const ownerApi = {
   /**
    * GET /owner/bookings
    */
-  async getBookings(params: {
-    station_id?: number;
-    connector_id?: number;
-    status?: string;
-    date_from?: string;
-    date_to?: string;
-    page?: number;
-    page_size?: number;
-  } = {}): Promise<OwnerBookingListResponse> {
+  async getBookings(
+    params: {
+      station_id?: number;
+      connector_id?: number;
+      status?: string;
+      date_from?: string;
+      date_to?: string;
+      page?: number;
+      page_size?: number;
+    } = {},
+    options: GetOptions = {}
+  ): Promise<OwnerBookingListResponse> {
     const q = new URLSearchParams();
     if (params.station_id) q.set("station_id", String(params.station_id));
     if (params.connector_id) q.set("connector_id", String(params.connector_id));
@@ -518,27 +576,38 @@ export const ownerApi = {
     if (params.page_size) q.set("page_size", String(params.page_size));
 
     const qs = q.toString();
-    return ownerRequest<OwnerBookingListResponse>(
-      `/owner/bookings${qs ? `?${qs}` : ""}`
+    return cachedOwnerGet<OwnerBookingListResponse>(
+      ownerQueryKeys.bookings(qs),
+      `/owner/bookings${qs ? `?${qs}` : ""}`,
+      options,
+      30_000
     );
   },
 
   /**
    * GET /owner/bookings/upcoming
    */
-  async getUpcomingBookings(): Promise<OwnerBooking[]> {
-    return ownerRequest<OwnerBooking[]>("/owner/bookings/upcoming");
+  async getUpcomingBookings(options: GetOptions = {}): Promise<OwnerBooking[]> {
+    return cachedOwnerGet<OwnerBooking[]>(
+      ownerQueryKeys.upcoming(),
+      "/owner/bookings/upcoming",
+      options,
+      30_000
+    );
   },
 
   /**
    * GET /owner/earnings
    */
-  async getEarnings(params: {
-    date_from?: string;
-    date_to?: string;
-    group_by?: "day" | "month";
-    station_id?: number;
-  } = {}): Promise<OwnerEarningsResponse> {
+  async getEarnings(
+    params: {
+      date_from?: string;
+      date_to?: string;
+      group_by?: "day" | "month";
+      station_id?: number;
+    } = {},
+    options: GetOptions = {}
+  ): Promise<OwnerEarningsResponse> {
     const q = new URLSearchParams();
     if (params.date_from) q.set("date_from", params.date_from);
     if (params.date_to) q.set("date_to", params.date_to);
@@ -546,8 +615,10 @@ export const ownerApi = {
     if (params.station_id) q.set("station_id", String(params.station_id));
 
     const qs = q.toString();
-    return ownerRequest<OwnerEarningsResponse>(
-      `/owner/earnings${qs ? `?${qs}` : ""}`
+    return cachedOwnerGet<OwnerEarningsResponse>(
+      ownerQueryKeys.earnings(qs),
+      `/owner/earnings${qs ? `?${qs}` : ""}`,
+      options
     );
   },
 };

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { CalendarDays, Compass, Heart, UserRound } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
@@ -19,5 +20,5 @@ export default function MobileBottomNavigation() {
     { label: 'Bookings', href: '/dashboard/bookings', icon: CalendarDays },
     { label: 'Saved', href: savedStationsHref, icon: Heart },
     { label: 'Profile', href: '/profile', icon: UserRound },
-  ].map(({ label, href, icon: Icon }) => <a key={label} href={href} aria-current={selected === label ? 'page' : undefined}><Icon size={20}/><span>{label}</span></a>)}</nav>;
+  ].map(({ label, href, icon: Icon }) => <Link key={label} href={href} aria-current={selected === label ? 'page' : undefined}><Icon size={20}/><span>{label}</span></Link>)}</nav>;
 }

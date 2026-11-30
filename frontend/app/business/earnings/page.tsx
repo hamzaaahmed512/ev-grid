@@ -22,21 +22,16 @@ import {
   BarChart3,
   Layers,
 } from 'lucide-react';
-import {
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from 'recharts';
+import dynamic from 'next/dynamic';
+
+// Recharts is only needed on this route. Loading it on demand keeps the
+// charting library out of the shared portal bundle and out of other pages.
+const EarningsChart = dynamic(() => import('@/components/business/EarningsChart'), {
+  ssr: false,
+  loading: () => <div style={{ height: 320 }} />,
+});
 
 export default function BusinessEarningsPage() {
-  const [mounted, setMounted] = useState(false);
-
   // Filter States
   const todayStr = new Date().toISOString().split('T')[0];
   const thirtyDaysAgoStr = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
@@ -57,10 +52,6 @@ export default function BusinessEarningsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   // Load stations list for dropdown
   useEffect(() => {
     async function loadStations() {
@@ -75,7 +66,7 @@ export default function BusinessEarningsPage() {
   }, []);
 
   // Fetch earnings
-  const fetchEarnings = useCallback(async () => {
+  const fetchEarnings = useCallback(async (force = false) => {
     setLoading(true);
     setError(null);
 
@@ -85,7 +76,7 @@ export default function BusinessEarningsPage() {
         date_to: dateTo || undefined,
         group_by: groupBy,
         station_id: selectedStationId ? Number(selectedStationId) : undefined,
-      });
+      }, { force });
       setData(res);
     } catch (err: any) {
       if (err instanceof OwnerApiError) {
@@ -163,7 +154,7 @@ export default function BusinessEarningsPage() {
             <span>Estimated (simulated payments)</span>
           </div>
           <button
-            onClick={() => fetchEarnings()}
+            onClick={() => fetchEarnings(true)}
             className="btn btn-outline"
             style={{ display: 'flex', alignItems: 'center', gap: 6 }}
             disabled={loading}
@@ -400,7 +391,7 @@ export default function BusinessEarningsPage() {
             <span>{error}</span>
           </div>
           <button
-            onClick={() => fetchEarnings()}
+            onClick={() => fetchEarnings(true)}
             className="btn btn-primary"
             style={{ padding: '6px 14px', fontSize: 13 }}
           >
@@ -541,89 +532,8 @@ export default function BusinessEarningsPage() {
             <BarChart3 size={40} style={{ opacity: 0.4, marginBottom: 12 }} />
             <p>No activity data available in the selected date range.</p>
           </div>
-        ) : mounted ? (
-          <div style={{ width: '100%', height: 320 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              {chartMetric === 'revenue' ? (
-                <AreaChart
-                  data={chartData}
-                  margin={{ top: 10, right: 20, left: 0, bottom: 0 }}
-                >
-                  <defs>
-                    <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#15803d" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#15803d" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f3" vertical={false} />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
-                    stroke="#cbd5e1"
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: '#64748b' }}
-                    stroke="#cbd5e1"
-                    tickLine={false}
-                    tickFormatter={(val) => `Rs ${val.toLocaleString()}`}
-                  />
-                  <Tooltip
-                    formatter={(val: any) => [`Rs ${Number(val).toLocaleString()}`, 'Est. Revenue']}
-                    labelFormatter={(label) => `Period: ${label}`}
-                    contentStyle={{
-                      background: '#ffffff',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-                      fontSize: 13,
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="revenue"
-                    stroke="var(--green)"
-                    strokeWidth={2.5}
-                    fillOpacity={1}
-                    fill="url(#revenueGrad)"
-                  />
-                </AreaChart>
-              ) : (
-                <BarChart
-                  data={chartData}
-                  margin={{ top: 10, right: 20, left: 0, bottom: 0 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f3" vertical={false} />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
-                    stroke="#cbd5e1"
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: '#64748b' }}
-                    stroke="#cbd5e1"
-                    tickLine={false}
-                    tickFormatter={(val) => `${val} kWh`}
-                  />
-                  <Tooltip
-                    formatter={(val: any) => [`${Number(val).toLocaleString()} kWh`, 'Energy Delivered']}
-                    labelFormatter={(label) => `Period: ${label}`}
-                    contentStyle={{
-                      background: '#ffffff',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 8,
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-                      fontSize: 13,
-                    }}
-                  />
-                  <Bar dataKey="energy" fill="#d97706" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              )}
-            </ResponsiveContainer>
-          </div>
         ) : (
-          <div style={{ height: 320 }} />
+          <EarningsChart data={chartData} metric={chartMetric} />
         )}
       </div>
 

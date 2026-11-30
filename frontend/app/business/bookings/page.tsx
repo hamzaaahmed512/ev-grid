@@ -76,7 +76,7 @@ export default function BusinessBookingsPage() {
   }, [selectedStationId]);
 
   // Fetch bookings whenever filters or page changes
-  const fetchBookings = useCallback(async () => {
+  const fetchBookings = useCallback(async (force = false) => {
     setLoading(true);
     setError(null);
 
@@ -89,7 +89,7 @@ export default function BusinessBookingsPage() {
         date_to: dateTo || undefined,
         page,
         page_size: pageSize,
-      });
+      }, { force });
 
       setBookings(res.bookings || []);
       setTotal(res.total || 0);
@@ -188,7 +188,7 @@ export default function BusinessBookingsPage() {
         </div>
         <div className="inline-actions">
           <button
-            onClick={() => fetchBookings()}
+            onClick={() => fetchBookings(true)}
             className="btn btn-outline"
             style={{ display: 'flex', alignItems: 'center', gap: 6 }}
             disabled={loading}
@@ -453,7 +453,7 @@ export default function BusinessBookingsPage() {
             <span>{error}</span>
           </div>
           <button
-            onClick={() => fetchBookings()}
+            onClick={() => fetchBookings(true)}
             className="btn btn-primary"
             style={{ padding: '6px 14px', fontSize: 13 }}
           >

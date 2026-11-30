@@ -27,12 +27,12 @@ export default function BusinessStationsPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  async function loadStations(p = 1) {
+  async function loadStations(p = 1, force = false) {
     setLoading(true);
     setError(null);
     setActionError(null);
     try {
-      const res = await ownerApi.getStations(p, 20);
+      const res = await ownerApi.getStations(p, 20, { force });
       setStations(res.items || []);
       setTotal(res.total || 0);
       setPage(res.page || 1);
@@ -59,7 +59,7 @@ export default function BusinessStationsPage() {
     setActionError(null);
     try {
       await ownerApi.deleteStation(station.id);
-      loadStations(page);
+      loadStations(page, true);
     } catch (err: any) {
       if (err instanceof OwnerApiError) {
         setActionError(err.message);
@@ -122,7 +122,7 @@ export default function BusinessStationsPage() {
           <AlertCircle size={40} color="#dc2626" style={{ margin: '0 auto 16px' }} />
           <h3 style={{ fontSize: 20, marginBottom: 8 }}>Failed to load stations</h3>
           <p style={{ color: 'var(--muted)', marginBottom: 20 }}>{error}</p>
-          <button onClick={() => loadStations(1)} className="btn btn-primary">
+          <button onClick={() => loadStations(1, true)} className="btn btn-primary">
             Retry
           </button>
         </div>

@@ -10,6 +10,7 @@ import './public-header.css';
 import './partner-policy.css';
 import './experience.css';
 import { AuthProvider } from '../lib/auth-context';
+import { QueryProvider } from '../lib/query-provider';
 import { Suspense } from 'react';
 import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 
@@ -38,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <AuthProvider>{children}<Suspense fallback={null}><MobileBottomNavigation /></Suspense></AuthProvider>
+        <QueryProvider><AuthProvider>{children}<Suspense fallback={null}><MobileBottomNavigation /></Suspense></AuthProvider></QueryProvider>
       </body>
     </html>
   );

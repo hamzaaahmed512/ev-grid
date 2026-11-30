@@ -24,11 +24,11 @@ export default function BusinessDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadDashboard() {
+  async function loadDashboard(force = false) {
     setLoading(true);
     setError(null);
     try {
-      const res = await ownerApi.getDashboard();
+      const res = await ownerApi.getDashboard({ force });
       setData(res);
     } catch (err: any) {
       if (err instanceof OwnerApiError) {
@@ -79,7 +79,7 @@ export default function BusinessDashboardPage() {
         <AlertCircle size={40} color="#dc2626" style={{ margin: '0 auto 16px' }} />
         <h3 style={{ fontSize: 20, marginBottom: 8 }}>Unable to load dashboard</h3>
         <p style={{ color: 'var(--muted)', marginBottom: 20 }}>{error || 'Something went wrong while fetching data.'}</p>
-        <button onClick={loadDashboard} className="btn btn-primary">
+        <button onClick={() => loadDashboard(true)} className="btn btn-primary">
           Retry
         </button>
       </div>

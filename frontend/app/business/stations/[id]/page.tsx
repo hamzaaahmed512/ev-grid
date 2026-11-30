@@ -83,7 +83,7 @@ export default function StationDetailPage() {
     };
   }, []);
 
-  const fetchStation = useCallback(async (silent = false) => {
+  const fetchStation = useCallback(async (silent = false, force = false) => {
     if (!hasValidStationId) return;
 
     // A background poll must never race the visible initial load/retry.
@@ -112,7 +112,7 @@ export default function StationDetailPage() {
     }
 
     try {
-      const data = await ownerApi.getStation(stationId);
+      const data = await ownerApi.getStation(stationId, { force });
       if (!isCurrent()) return;
       setStation(data);
       setError(null);
@@ -163,7 +163,7 @@ export default function StationDetailPage() {
       return;
     }
 
-    fetchStation(false);
+    fetchStation(false, false);
   }, [auth.loading, auth.user?.id, rawId, hasValidStationId, fetchStation]);
 
   // Polling every 10 seconds, pausing when document is hidden.
@@ -172,7 +172,7 @@ export default function StationDetailPage() {
 
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      fetchStation(true);
+      fetchStation(true, true);
     }, 10000);
 
     return () => clearInterval(interval);
@@ -254,7 +254,7 @@ export default function StationDetailPage() {
       }
 
       setModalOpen(false);
-      fetchStation(true);
+      fetchStation(true, true);
     } catch (err: any) {
       if (err instanceof OwnerApiError) {
         setActionError(err.message);
@@ -277,7 +277,7 @@ export default function StationDetailPage() {
     try {
       await ownerApi.patchConnectorStatus(connectorId, newStatus);
       setActionSuccess(`Connector status updated to ${newStatus}.`);
-      fetchStation(true);
+      fetchStation(true, true);
     } catch (err: any) {
       if (err instanceof OwnerApiError) {
         setActionError(err.message);
@@ -300,7 +300,7 @@ export default function StationDetailPage() {
     try {
       await ownerApi.deleteConnector(connector.id);
       setActionSuccess('Connector deactivated successfully.');
-      fetchStation(true);
+      fetchStation(true, true);
     } catch (err: any) {
       if (err instanceof OwnerApiError) {
         setActionError(err.message);
@@ -365,7 +365,7 @@ export default function StationDetailPage() {
         <h3 style={{ fontSize: 20, marginBottom: 8 }}>Unable to load station</h3>
         <p style={{ color: 'var(--muted)', marginBottom: 20 }}>{error || 'Unable to find this station.'}</p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button onClick={() => fetchStation(false)} className="btn btn-primary">
+          <button onClick={() => fetchStation(false, true)} className="btn btn-primary">
             Retry
           </button>
           <Link href="/business/stations" className="btn btn-light">Back to Stations</Link>
