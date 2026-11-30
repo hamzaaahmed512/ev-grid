@@ -5,6 +5,9 @@ import { dashboardDestination } from '../navigation';
 
 export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  // The public catalog uses an anonymous database client and never reads session cookies.
+  if (path === '/api/stations') return NextResponse.next();
+
   const isUnder = (prefix: string) => path === prefix || path.startsWith(prefix + '/');
   const protectedPage = ['/dashboard', '/admin', '/profile', '/vehicles', '/business', '/notifications'].some(isUnder);
   const driverApi = ['/api/bookings','/api/vehicles','/api/sessions','/api/testing/booking','/api/stations/compatible'].some(isUnder);

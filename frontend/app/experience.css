@@ -217,10 +217,9 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
 .ui-data-table td:first-child>strong {font-size:12px;}
 .ui-nowrap {white-space:nowrap;}
 .ui-loading {min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--muted);font-size:13px;padding:32px;}
-.ui-loading>svg {color:var(--green);animation:ui-spin 1.3s linear infinite;}
-.ui-loading-lines {width:min(360px,90%);display:grid;gap:10px;}
-.ui-loading-lines>i {display:block;height:9px;background:#edf2ee;border-radius:9px;animation:ui-pulse 1.7s ease-in-out infinite;}
-.ui-loading-lines>i:last-child {width:65%;margin:auto;}
+.ui-loading-bar {width:min(360px,100%);height:8px;overflow:hidden;border-radius:999px;background:#e4eee6;}
+.ui-loading-bar>span {display:block;width:40%;height:100%;border-radius:inherit;background:var(--green);animation:ui-loading-sweep 1.4s ease-in-out infinite;}
+@media(prefers-reduced-motion:reduce){.ui-loading-bar>span{animation:none;transform:translateX(75%);}}
 .ui-empty {padding:64px 24px;text-align:center;border:1px dashed #cfded4;border-radius:18px;background:#ffffffb3;}
 .ui-empty>span {display:grid;place-items:center;margin:0 auto 18px;width:64px;height:64px;background:#eaf5ee;border:1px solid #dfebe2;color:#5a9570;border-radius:20px;}
 .ui-empty h2 {font-size:20px;margin:0 0 9px;}
@@ -359,8 +358,7 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
 .policy-section {scroll-margin-top:120px;}
 .partner-preview {backdrop-filter:blur(5px);}
 .partner-preview>div {border-radius:18px;max-height:90dvh;overflow-y:auto;}
-@keyframes ui-spin {to{transform:rotate(360deg)}}
-@keyframes ui-pulse {50%{opacity:.45}}
+@keyframes ui-loading-sweep {from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media(min-width:1600px){.portal-content{padding-top:44px}.portal-topbar{padding-inline:max(48px,calc((100vw - 248px - 1440px)/2))}}
 @media(max-width:1280px){.portal-secure{display:none}.ui-booking-grid{grid-template-columns:1fr}.ui-profile-layout{grid-template-columns:230px minmax(0,1fr)}.portal-topbar-end{gap:12px}.ui-heading-actions{padding-top:4px}}
 @media(max-width:1099px){
