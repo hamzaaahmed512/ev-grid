@@ -5,6 +5,9 @@ export const publicNavigation = [
   { label: 'Home', href: '/' },
   { label: 'Find Chargers', href: '/?section=Find%20Chargers' },
   { label: 'How It Works', href: '/?section=How%20It%20Works' },
+  { label: 'Pricing', href: '/?section=Pricing' },
+  { label: 'About', href: '/?section=About' },
+  { label: 'Contact', href: '/?section=Contact' },
 ] as const;
 export const savedStationsHref = '/dashboard/driver?view=saved';
 export const dashboardLabels: Record<AccountRole, string> = { driver: 'Driver dashboard', host: 'Host dashboard', station_operator: 'Station dashboard', admin: 'Admin panel' };

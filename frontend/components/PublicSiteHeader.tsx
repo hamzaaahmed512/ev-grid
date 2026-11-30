@@ -140,7 +140,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   }
   const partnerLinks = <>
     <Link className="ev-rich-link" href="/collaborator/register?kind=host" onClick={closeAll}><span className="ev-link-icon"><Home size={20}/></span><span><strong>Become a Host</strong><small>Share your personal EV charger.</small></span><ArrowUpRight size={16}/></Link>
-    <Link className="ev-rich-link" href="/collaborator/register?kind=station" onClick={closeAll}><span className="ev-link-icon"><Building2 size={20}/></span><span><strong>For Businesses</strong><small>Register commercial charging stations.</small></span><ArrowUpRight size={16}/></Link>
+    <Link className="ev-rich-link" href="/collaborator/register?kind=station" onClick={closeAll}><span className="ev-link-icon"><Building2 size={20}/></span><span><strong>Register a Station</strong><small>Register commercial charging stations.</small></span><ArrowUpRight size={16}/></Link>
     {auth.user && applicant && <Link className="ev-rich-link" href="/application-status" onClick={closeAll}><span className="ev-link-icon"><FileCheck2 size={20}/></span><span><strong>My Applications</strong><small>Follow your partner journey.</small></span><ArrowUpRight size={16}/></Link>}
   </>;
   const accountLinks = <>
@@ -158,8 +158,8 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     {onAuth ? <button className="ev-get-started" onClick={() => authenticate('Sign Up')}>Get Started <span><ArrowUpRight size={18}/></span></button> : <Link className="ev-get-started" href="/login?signup=1" onClick={closeAll}>Get Started <span><ArrowUpRight size={18}/></span></Link>}
   </>;
   const navItems = () => publicNavigation.map(item => onNavigate
-    ? <button key={item.label} className="ev-nav-link" data-active={selected === item.label} aria-current={selected === item.label ? 'page' : undefined} onClick={() => navigate(item.label)}>{item.label}</button>
-    : <Link key={item.label} className="ev-nav-link" data-active={selected === item.label} aria-current={selected === item.label ? 'page' : undefined} href={item.href} onClick={closeAll}>{item.label}</Link>);
+    ? <button key={item.label} className="ev-nav-link" data-active={selected === item.label} aria-current={selected === item.label ? 'page' : undefined} onClick={() => navigate(item.label)}>{item.label === 'Contact' ? 'Support' : item.label === 'About' ? 'About us' : item.label}</button>
+    : <Link key={item.label} className="ev-nav-link" data-active={selected === item.label} aria-current={selected === item.label ? 'page' : undefined} href={item.href} onClick={closeAll}>{item.label === 'Contact' ? 'Support' : item.label === 'About' ? 'About us' : item.label}</Link>);
 
   return <>
     <a className="skip-link" href="#public-content">Skip to content</a>
@@ -170,7 +170,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
         <nav ref={links} className="ev-desktop-links" aria-label="Main navigation" data-indicator-ready={indicator.shown}>
           <span className="ev-active-indicator" aria-hidden="true" style={{ width: indicator.width, transform: `translateX(${indicator.left}px)`, opacity: indicator.shown ? 1 : 0 }}/>{navItems()}
           <div className="ev-partner-anchor"><button className="ev-nav-link" ref={element => { triggers.current.partner = element; }} data-active={selected === 'Partner'} aria-expanded={panel === 'partner'} aria-controls={`${id}-partner`} onClick={() => togglePanel('partner')} onKeyDown={event => panelKeys(event, 'partner')}>Partner <ChevronDown size={14} className={panel === 'partner' ? 'ev-chevron is-open' : 'ev-chevron'}/></button>
-            <div id={`${id}-partner`} ref={element => { panels.current.partner = element; }} className="ev-popover ev-partner-popover" data-open={panel === 'partner'} inert={panel !== 'partner'} aria-hidden={panel !== 'partner'}><p className="ev-menu-label">POWER THE NETWORK</p><nav aria-label="Partner options">{partnerLinks}</nav><Link className="ev-popover-footer" href="/become-a-partner" onClick={closeAll}><Zap size={15}/> Explore EV Grid partnerships <ArrowUpRight size={15}/></Link></div>
+            <div id={`${id}-partner`} ref={element => { panels.current.partner = element; }} className="ev-popover ev-partner-popover" data-open={panel === 'partner'} inert={panel !== 'partner'} aria-hidden={panel !== 'partner'}><p className="ev-menu-label">POWER THE NETWORK</p><nav aria-label="Partner options">{partnerLinks}</nav><Link className="ev-popover-footer" href="/become-a-partner" onClick={closeAll}><Zap size={15}/> Become a Collaborator <ArrowUpRight size={15}/></Link></div>
           </div>
         </nav>
         <div className="ev-actions">
@@ -187,7 +187,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
         </>}
         <div ref={mobilePanel} id={`${id}-mobile`} className="ev-mobile-panel" data-open={mobileOpen} inert={!mobileOpen} aria-hidden={!mobileOpen} role="dialog" aria-modal={mobileOpen ? true : undefined} aria-label="Navigation">
           <div className="ev-mobile-heading"><span className="ev-menu-label">CHARGE. SHARE. GO.</span><button className="ev-icon-button" aria-label="Close mobile navigation" onClick={() => { closeAll(); mobileTrigger.current?.focus(); }}>×</button></div>
-          <nav className="ev-mobile-links" aria-label="Mobile main navigation">{navItems()}</nav><div className="ev-mobile-partners"><p className="ev-menu-label">PARTNER WITH EV GRID</p>{partnerLinks}</div>
+          <nav className="ev-mobile-links" aria-label="Mobile main navigation">{navItems()}</nav><div className="ev-mobile-partners"><p className="ev-menu-label">PARTNER WITH EV GRID</p>{partnerLinks}<Link className="ev-popover-footer" href="/become-a-partner" onClick={closeAll}>Become a Collaborator <ArrowUpRight size={15}/></Link></div>
           <div className="ev-mobile-account">{auth.loading ? <p role="status">Loading account…</p> : auth.user ? <><div className="ev-member"><strong>{name}</strong><small>Your EV Grid account</small></div>{accountLinks}</> : guestActions}</div>
         </div>
       </div>
