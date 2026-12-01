@@ -5,3 +5,6 @@
 .platform-map-root{position:relative;width:100%;height:100%;min-height:350px}.platform-map-selection{position:absolute;bottom:16px;left:16px;right:16px;background:white;border:1px solid #dce7df;border-radius:16px;box-shadow:0 12px 32px #03271630;padding:18px;z-index:1000;display:grid;gap:12px;color:#163525}.platform-map-selection h4{margin:0}.platform-map-selection p{margin:4px 0;font-size:.7rem}.platform-map-selection .btn{width:100%}
 .platform-filters label.workspace-check{display:flex;align-items:center;gap:10px;min-height:44px}.platform-filters input[type=checkbox]{width:18px;height:18px;min-height:18px;padding:0;accent-color:#16803c;flex-shrink:0}
 [data-theme=dark] .platform-location-specs span,.dark .platform-location-specs span{background:#103426;color:#d6f4df;border-color:#2d5a43}[data-theme=dark] .platform-dialog,.dark .platform-dialog{--surface:#0b261b;--ink:#f1fff5;--muted:#bbd6c2;--line:#31553f}
+
+.platform-photo-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:16px 0}
+.platform-photo-gallery .platform-public-photo{margin:0;object-fit:contain;background:var(--pale)}

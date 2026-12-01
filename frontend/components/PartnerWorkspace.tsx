@@ -53,17 +53,30 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
     catch (e) { setError((e as Error).message); return false; } finally { setBusy(false); }
   }
   async function reload() { setBusy(true); setError(''); try { await load(); setEditor(null); setBookingAction(null); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }
-  async function photo(resource: Resource, file?: File, photoId?: string, remove = false) {
+  async function photo(resource: Resource, action:
+    | { type: 'upload'; file: File; listing: boolean }
+    | { type: 'preview' | 'primary' | 'remove'; id: string }) {
     setBusy(true); setError(''); setSuccess('');
     try {
       const path = `${endpoint}/resources/${resource.id}/photos`;
-      if (file) {
+      if (action.type === 'upload') {
+        const { file, listing } = action;
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 4194304) throw new Error('Choose a JPG, PNG or WebP image up to 4 MB.');
         const form = new FormData(); form.set('file', file); form.set('version', String(resource.version));
-        await partnerRequest(path, { method: 'POST', body: form }); await load(); setSuccess('Photograph uploaded privately. Verification is pending.');
-      } else if (remove) {
-        await partnerRequest(`${path}?photo=${photoId}&version=${resource.version}`, { method: 'DELETE' }); await load(); setSuccess('Photograph removed. Verification is pending.');
-      } else setPreview((await partnerRequest(`${path}?photo=${photoId}`)).url);
+        if (listing) form.set('listing', 'true');
+        await partnerRequest(path, { method: 'POST', body: form });
+        await load();
+        setSuccess(listing ? 'Listing photo uploaded.' : 'Photograph uploaded privately. Verification is pending.');
+      } else {
+        const url = `${path}?photo=${action.id}&version=${resource.version}`;
+        if (action.type === 'preview') {
+          setPreview((await partnerRequest(url)).url);
+        } else {
+          await partnerRequest(url, { method: action.type === 'primary' ? 'PATCH' : 'DELETE' });
+          await load();
+          setSuccess(action.type === 'primary' ? 'Primary listing photo updated.' : 'Photograph removed.');
+        }
+      }
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
   async function originalPhoto(document:string){
@@ -80,6 +93,25 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
   const selectedResource = selectedTarget.startsWith('r:') ? selectedTarget.slice(2) : null;
   const calendar = data?.calendars.find(item => selectedStation ? item.station_id === selectedStation : item.resource_id === selectedResource);
   const editable = data?.application?.status === 'approved';
+  function photoControls(resource: Resource, listing: boolean) {
+    const photos = resource.photos.filter(item => item.is_listing_photo === listing);
+    return <>
+      <div className="workspace-photo-list">{photos.map(item => <div key={item.id}>
+        <span>{item.filename}{item.is_primary && <strong> · Primary</strong>}</span>
+        <button className="link-button" disabled={busy} onClick={() => photo(resource, { type: 'preview', id: item.id })}>Preview</button>
+        {listing && !item.is_primary && <button className="link-button" disabled={busy || !editable} onClick={() => photo(resource, { type: 'primary', id: item.id })}>Set as primary</button>}
+        <button className="link-button" disabled={busy || !editable} onClick={() => photo(resource, { type: 'remove', id: item.id })}>Remove</button>
+      </div>)}</div>
+      <label className="btn btn-outline partner-upload workspace-upload">
+        <Camera size={16} /> {listing ? 'Upload listing photo' : 'Upload verification photo'}
+        <input aria-label={`Upload ${listing ? 'listing' : 'verification'} photo for ${resource.data.name}`} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || !editable || photos.length >= 10} onChange={e => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) photo(resource, { type: 'upload', file, listing });
+        }} />
+      </label>
+    </>;
+  }
   function resourceCard(resource: Resource) {
     const parent = locations.find(location => location.id === resource.parent_id);
     const originals=resource.review.unit_key.startsWith('workspace:')?[]:(data?.application?.verification_documents||[]).filter(doc=>resource.resource_type==='location'?['stationPhoto','parkingPhoto'].includes(doc.kind):doc.kind==='chargerPhoto'&&(kind==='host'||doc.unit_serial===resource.review.unit_key));
@@ -92,8 +124,15 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
       <p className="small-note">Manually reported availability · verification gates apply</p>{resource.resource_type==='location'&&<PublicationControls resource={resource} kind={kind} publication={data?.publications?.find(p=>p.resource_id===resource.id)} stations={legacy} refresh={async()=>{await load();}}/>}
       <div className="inline-actions"><button className="btn btn-outline" disabled={busy || !editable} onClick={() => setEditor({ type: resource.resource_type, resource })}>Edit details</button><button className="btn btn-outline" disabled={busy || !editable} onClick={() => save({ action: 'resource', id: resource.id, version: resource.version, type: resource.resource_type, parent: resource.parent_id, data: resource.data, enabled: !resource.enabled, manualStatus: resource.manual_status })}>{resource.enabled ? 'Disable' : 'Enable'}</button></div>
       {originals.length>0&&<details><summary>Original application photographs</summary>{originals.map(doc=><div className="partner-file" key={doc.id}><span>{doc.filename}</span><button disabled={busy} className="link-button" onClick={()=>originalPhoto(doc.id)}>Preview</button></div>)}</details>}
-      <div className="workspace-photo-list">{resource.photos.map(item => <div key={item.id}><span>{item.filename}</span><button className="link-button" disabled={busy} onClick={() => photo(resource, undefined, item.id)}>Preview</button><button className="link-button" disabled={busy || !editable} onClick={() => photo(resource, undefined, item.id, true)}>Remove</button></div>)}</div>
-      <label className="btn btn-outline partner-upload workspace-upload"><Camera size={16} /> {busy ? 'Working…' : 'Upload photograph'}<input aria-label={`Upload photograph for ${resource.data.name}`} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || !editable} onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) photo(resource, file); }} /></label>
+      {resource.resource_type === 'location' && <section>
+        <h3>Public listing photos</h3>
+        <p className="small-note">Photos appear when this location is published. The primary photo appears in Find Chargers. Upload up to 10 JPG, PNG or WebP photos, 4 MB each. Keep addresses and other private details out of the frame.</p>
+        {photoControls(resource, true)}
+      </section>}
+      <section>
+        <h3>Private verification photos</h3>
+        {photoControls(resource, false)}
+      </section>
     </article>;
   }
   const upcoming = (data?.operations.upcomingBookings || []).filter(booking => ['CONFIRMED', 'REQUESTED'].includes(booking.status) && new Date(booking.end_time) > new Date()).sort((a, b) => a.start_time.localeCompare(b.start_time)).slice(0, 5);

@@ -267,6 +267,8 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
 .ui-readonly-field {display:flex;align-items:center;gap:9px;min-height:46px;padding:0 12px;background:#f5f8f6;border:1px solid var(--line);border-radius:10px;color:#92a296;}
 .ui-readonly-field input {padding:0!important;min-height:42px!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:12px!important;}
 .ui-field-wide {grid-column:1/-1;}
+.ui-form-grid .ui-photo-remove {display:flex;align-items:center;}
+.ui-form-grid .ui-photo-remove input {width:auto;}
 .ui-form-footer {display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);margin-top:26px;padding-top:23px;}
 .ui-form-footer>span {font-size:11px;color:var(--muted);}
 .ui-setting-row {display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px 0;}

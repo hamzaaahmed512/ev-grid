@@ -16,3 +16,16 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
   const h = Math.sin(radians(b.lat-a.lat)/2)**2 + Math.cos(radians(a.lat))*Math.cos(radians(b.lat))*Math.sin(radians(b.lng-a.lng)/2)**2;
   return 6371 * 2 * Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));
 }
+
+export function rankLocationsByDistance(stations: ApiStation[], origin: { lat: number; lng: number } | null) {
+  const results = stations.map(station => {
+    const { latitude, longitude } = station;
+    if (!origin || latitude == null || longitude == null) return { station, distance: null };
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+    const valid = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+    return { station, distance: valid ? distanceKm(origin, { lat, lng }) : null };
+  });
+  if (origin) results.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+  return results;
+}

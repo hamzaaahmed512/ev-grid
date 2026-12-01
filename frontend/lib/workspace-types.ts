@@ -1,7 +1,7 @@
 export type WorkspaceKind = 'host' | 'station';
 export type WorkspaceSection = 'overview' | 'locations' | 'chargers' | 'calendar' | 'bookings' | 'analytics' | 'earnings' | 'reviews';
 export type ResourceData = Record<string, string | string[]>;
-export type Resource = { id: string; application_id: string; resource_type: 'location' | 'charger'; parent_id: string | null; data: ResourceData; enabled: boolean; manual_status: string; version: number; review: { id: string; unit_key: string; status: string; safety_verified: boolean }; photos: { id: string; filename: string; mime: string; size: number }[] };
+export type Resource = { id: string; application_id: string; resource_type: 'location' | 'charger'; parent_id: string | null; data: ResourceData; enabled: boolean; manual_status: string; version: number; review: { id: string; unit_key: string; status: string; safety_verified: boolean }; photos: { id: string; filename: string; mime: string; size: number; is_listing_photo: boolean; is_primary: boolean }[] };
 export type WeeklyHours = { day: number; start: string; end: string }[];
 export type UnavailablePeriod = { start: string; end: string; reason: string };
 export type CalendarRecord = { id: string; resource_id: string | null; station_id: number | null; week: WeeklyHours; blocks: UnavailablePeriod[]; version: number };

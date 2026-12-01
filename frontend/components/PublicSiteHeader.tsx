@@ -185,7 +185,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
       <button type="button" className="ev-backdrop" data-open={mobileOpen} aria-hidden={!mobileOpen} inert={!mobileOpen} tabIndex={-1} aria-label="Close navigation overlay" onClick={() => { closeAll(); mobileTrigger.current?.focus(); }}/>
       <div className="ev-nav">
         <div className="gs-brand-group">
-          <Link href="/" className="ev-brand" aria-label="EV Grid home" onClick={onNavigate ? event => { event.preventDefault(); navigate('Home'); } : closeAll}><span className="ev-brand-mark"><Image src="/ev-grid-logo-teal.webp" alt="" width={47} height={33} sizes="47px" priority /></span><strong>EV GRID</strong></Link>
+          <Link href="/" className="ev-brand" aria-label="EV Grid home" onClick={onNavigate ? event => { event.preventDefault(); navigate('Home'); } : closeAll}><span className="ev-brand-mark"><Image src="/ev-grid-logo-teal.webp?v=2" alt="" width={31} height={31} sizes="31px" priority /></span><strong>EV GRID</strong></Link>
           <div className="gs-desktop-audience">{audienceSwitch()}</div>
         </div>
         <nav ref={links} className="ev-desktop-links" aria-label="Main navigation" data-indicator-ready={indicator.shown}>

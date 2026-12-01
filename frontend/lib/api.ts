@@ -70,6 +70,7 @@ export interface ApiStation {
   rating?: number;
   review_count?: number;
   photo_id?: string | null;
+  photo_ids?: string[];
   hours?: { day: number; start: string; end: string }[];
 }
 

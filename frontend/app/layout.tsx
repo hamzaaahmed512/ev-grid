@@ -19,7 +19,7 @@ import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 export const metadata: Metadata = {
   title: 'EV Grid — Power Your Journey',
   description: 'Discover, reserve, and share EV charging stations across Pakistan.',
-  icons: { icon: { url: '/favicon-teal.png', type: 'image/png', sizes: '64x64' } },
+  icons: { icon: { url: '/favicon-teal.png?v=2', type: 'image/png', sizes: '64x64' } },
 };
 
 export const viewport: Viewport = {

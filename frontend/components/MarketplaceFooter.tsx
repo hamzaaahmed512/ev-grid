@@ -29,7 +29,7 @@ export default function MarketplaceFooter({ showSearch = true }: { showSearch?: 
         <div className="ev-editorial-footer-grid">
           <div>
             <Link href="/" className="brand" aria-label="EV Grid home">
-              <Image src="/ev-grid-logo-teal.webp" alt="" width={47} height={33} className="brand-symbol"/>
+              <Image src="/ev-grid-logo-teal.webp?v=2" alt="" width={33} height={33} className="brand-symbol"/>
               <span className="brand-words"><strong>EV Grid</strong></span>
             </Link>
             <p>Charging for drivers, hosts and station operators across Pakistan.</p>

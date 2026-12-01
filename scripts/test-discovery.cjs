@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ts=require('../frontend/node_modules/typescript');
 const exportsModel={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('frontend/lib/discovery.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:exportsModel});
-const {filterLocations,distanceKm,connectorKey}=exportsModel;
+const {filterLocations,distanceKm,connectorKey,rankLocationsByDistance}=exportsModel;
 let checks=0;const check=(name,fn)=>{fn();checks++;console.log('✓ '+name);};
 const defaults={query:'',city:'',kind:'',charging:'',connector:'',minPower:0,maxPrice:null,available:false,minRating:0,amenity:''};
 const rows=[{id:1,name:'Home',city:'Lahore',address:'Approximate area',type:'P2P',rating:4.5,amenities:['Wi-Fi'],connectors:[{id:1,charging_type:'AC',connector_type:'Type2',max_power_kw:22,price_per_kwh:50,status:'AVAILABLE'}]},
@@ -17,4 +17,14 @@ check('price, power and availability filters compose correctly',()=>assert.deepE
 check('search, city, amenities and real ratings compose correctly',()=>assert.deepEqual(find({query:'home',city:'Lahore',amenity:'Wi-Fi',minRating:4}),[1]));
 check('unknown ratings do not satisfy minimum rating',()=>assert.deepEqual(find({minRating:1}),[1,2]));
 check('distance is zero for identical positions and plausible for nearby points',()=>{assert.equal(distanceKm({lat:31,lng:74},{lat:31,lng:74}),0);const d=distanceKm({lat:31,lng:74},{lat:31.01,lng:74});assert.ok(d>1&&d<1.2);});
+check('nearest locations come first and unknown coordinates go last',()=>{
+  const stations = [
+    {...rows[0],latitude:32,longitude:74},
+    {...rows[1],latitude:null,longitude:74},
+    {...rows[2],latitude:31.01,longitude:74},
+    {...rows[3],latitude:95,longitude:74},
+  ];
+  assert.deepEqual(Array.from(rankLocationsByDistance(stations,{lat:31,lng:74}),r=>r.station.id),[3,1,2,4]);
+  assert.deepEqual(Array.from(rankLocationsByDistance(stations,null),r=>r.station.id),[1,2,3,4]);
+});
 console.log(`Passed ${checks} discovery checks with test-only fixtures.`);

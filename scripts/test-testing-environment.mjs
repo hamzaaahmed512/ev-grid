@@ -36,6 +36,7 @@ for(const name of ['20261128_role_foundation','20261128_partner_onboarding','202
 await db.exec(await readFile(new URL('../db/migrations/20261130_testing_environment.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../db/migrations/20261130_testing_environment.sql',import.meta.url),'utf8'));
 for(let i=0;i<2;i++)await db.exec(await readFile(new URL('../db/migrations/20261130_testing_environment_fix.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../db/migrations/20261202_public_listing_photos.sql',import.meta.url),'utf8'));
 check('vehicle link is added to legacy bookings',(await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='bookings' AND column_name='vehicle_id'")).rows.length===1);
 const datasetId='b4b4a485-455c-4dba-97f8-5aaba96a10e1';
 const roster=['admin','gulberg','dha','johartown','bahria','modeltown','wapdatown','lakecity','askari','valencia','faisaltown','driver1','driver2','pendinghost','pendingstation','rejected','suspended'].map((key,i)=>({key,email:key+'@evgrid.example',id:'20000000-0000-4000-8000-'+String(i+1).padStart(12,'0')}));
@@ -99,5 +100,62 @@ await db.exec("RESET ROLE; SELECT set_config('request.role','service_role',false
 const addition=(await db.query("INSERT INTO bookings(user_id,station_id,connector_id,vehicle_id,start_time,end_time,status) VALUES($1,$2,$3,$4,now()+interval '50 days',now()+interval '50 days 1 hour','CONFIRMED') RETURNING id",[future.user_id,future.station_id,future.connector_id,future.vehicle_id])).rows[0].id;
 await asUser(roster[11].id);await db.query("SELECT simulate_testing_booking($1,'pay')",[addition]);await db.query("SELECT simulate_testing_booking($1,'start')",[addition]);await db.query("SELECT simulate_testing_booking($1,'complete')",[addition]);await db.query("SELECT write_station_review($1,5,'Driver-only lifecycle works.')",[addition]);
 check('driver payment, session and review continue working after portal separation');
+
+await db.exec('RESET ROLE');
+const photoLocations = (await db.query(`
+  SELECT DISTINCT ON (s.type) s.id AS station_id, s.type, r.id, r.owner_id, r.version
+  FROM stations s JOIN partner_workspace_resources r ON r.id=s.partner_location_id
+  WHERE catalog_station_visible(s.id) ORDER BY s.type,s.id
+`)).rows;
+assert.deepEqual(photoLocations.map(location => location.type), ['B2P', 'P2P']);
+for (const location of photoLocations) {
+  await db.exec('RESET ROLE');
+  const paths = ['first', 'second'].map(file => `${location.owner_id}/listing/${location.id}/${file}.webp`);
+  for (const path of paths) {
+    await db.query("INSERT INTO storage.objects(bucket_id,name,metadata) VALUES('partner-verification',$1,'{\"mimetype\":\"image/webp\",\"size\":100}')", [path]);
+  }
+  const privatePhoto = (await db.query(
+    "INSERT INTO partner_resource_photos(resource_id,path,filename,mime,size) VALUES($1,$2,'private.jpg','image/jpeg',100) RETURNING id",
+    [location.id, `private/${location.id}.jpg`],
+  )).rows[0].id;
+  await asUser(location.owner_id);
+  let version = location.version;
+  const upload = async path => (await db.query(
+    "SELECT manage_partner_listing_photo($1,$2,'upload',NULL,$3,'photo.webp','image/webp',100) AS id",
+    [location.id, version++, path],
+  )).rows[0].id;
+  const mutate = (action, photoId, expectedVersion) => db.query(
+    'SELECT manage_partner_listing_photo($1,$2,$3,$4,NULL,NULL,NULL,NULL)',
+    [location.id, expectedVersion, action, photoId],
+  );
+  const catalog = async () => (await db.query(
+    'SELECT catalog_discovery($1,NULL)->0 AS listing', [location.station_id],
+  )).rows[0].listing;
+  const first = await upload(paths[0]);
+  const second = await upload(paths[1]);
+  assert.deepEqual((await catalog()).photo_ids, [first, second]);
+  await denied(() => mutate('primary', second, version - 1), `${location.type} stale primary change is rejected`);
+  await denied(() => mutate('primary', privatePhoto, version), `${location.type} verification photo cannot become public`);
+  await asUser(roster[11].id);
+  await denied(() => mutate('primary', second, version), `${location.type} another account cannot change the primary photo`);
+  await asUser(location.owner_id);
+  await mutate('primary', second, version++);
+  assert.equal((await catalog()).photo_id, second);
+  assert.deepEqual((await catalog()).photo_ids, [second, first]);
+  await db.exec('RESET ROLE; SET ROLE service_role');
+  const photoPath = async photoId => (await db.query(
+    'SELECT catalog_listing_photo($1,$2) AS photo', [location.station_id, photoId],
+  )).rows[0].photo?.path;
+  assert.equal(await photoPath(null), paths[1]);
+  assert.equal(await photoPath(privatePhoto), undefined);
+  await asUser(location.owner_id);
+  await mutate('remove', second, version++);
+  assert.equal((await catalog()).photo_id, first);
+  await db.query('SELECT publish_partner_location($1,$2,false,NULL)', [location.id, version]);
+  assert.equal(await catalog(), null);
+  await db.exec('RESET ROLE; SET ROLE service_role');
+  assert.equal(await photoPath(first), undefined);
+  check(`${location.type} public gallery honors primary selection, deletion and unpublishing`);
+}
 await db.close();
 
