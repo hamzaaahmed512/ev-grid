@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ts=require('../frontend/node_modules/typescript');
 const exportsModel={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('frontend/lib/discovery.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:exportsModel});
-const {filterLocations,distanceKm,connectorKey,rankLocationsByDistance,drivingDestination}=exportsModel;
+const {filterLocations,distanceKm,connectorKey,rankLocationsByDistance,drivingDestination,discoveryResults}=exportsModel;
 let checks=0;const check=(name,fn)=>{fn();checks++;console.log('✓ '+name);};
 const defaults={query:'',city:'',kind:'',charging:'',connector:'',minPower:0,maxPrice:null,available:false,minRating:0,amenity:''};
 const rows=[{id:1,name:'Home',city:'Lahore',address:'Approximate area',type:'P2P',rating:4.5,amenities:['Wi-Fi'],connectors:[{id:1,charging_type:'AC',connector_type:'Type2',max_power_kw:22,price_per_kwh:50,status:'AVAILABLE'}]},
@@ -36,5 +36,18 @@ check('directions require valid public coordinates',()=>{
   assert.equal(drivingDestination({latitude:31,longitude:74,approximate_location:true}),null);
   assert.equal(drivingDestination({latitude:null,longitude:74}),null);
   assert.equal(drivingDestination({latitude:95,longitude:74}),null);
+});
+check('sorting and card metrics use matching connectors only',()=>{
+  const results = discoveryResults(rows,{...defaults,charging:'DC'},null,'price');
+  assert.deepEqual(Array.from(results,r=>r.station.id),[2,3]);
+  assert.equal(results[1].price,150);
+  assert.equal(results[1].power,180);
+  assert.equal(results[1].ports.length,1);
+  assert.deepEqual(Array.from(discoveryResults(rows,{...defaults,charging:'DC'},null,'power'),r=>r.station.id),[3,2]);
+});
+check('missing prices and unreviewed stations sort last',()=>{
+  const stations = [{...rows[0],review_count:1},{...rows[1],review_count:1},{...rows[3],rating:5}];
+  assert.deepEqual(Array.from(discoveryResults(stations,defaults,null,'price'),r=>r.station.id),[1,2,4]);
+  assert.deepEqual(Array.from(discoveryResults(stations,defaults,null,'rating'),r=>r.station.id),[1,2,4]);
 });
 console.log(`Passed ${checks} discovery checks with test-only fixtures.`);

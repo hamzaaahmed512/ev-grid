@@ -28,6 +28,8 @@ type Props = {
   route?: DrivingRoute;
   onDetails?: (id: number) => void;
   userLocation?: Coordinates | null;
+  userLocationAvatar?: string;
+  userLocationInitials?: string;
 };
 
 function resolveStationVisual(
@@ -78,7 +80,7 @@ function createStationDivIcon(L: typeof import('leaflet'), markerColor: string, 
   });
 }
 
-export default function StationMap({ stations, selected, onSelect, route, onDetails, userLocation }: Props) {
+export default function StationMap({ stations, selected, onSelect, route, onDetails, userLocation, userLocationAvatar, userLocationInitials }: Props) {
   const router = useRouter();
   const node = useRef<HTMLDivElement>(null);
   const map = useRef<import('leaflet').Map | null>(null);
@@ -181,19 +183,36 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
     let marker: import('leaflet').Marker | undefined;
     import('leaflet').then(L => {
       if (cancelled || !map.current) return;
+      const pin = document.createElement('span');
+      pin.className = 'station-map-user-pin';
+      pin.setAttribute('aria-hidden', 'true');
+      const fallback = document.createElement('span');
+      if (userLocationInitials) {
+        fallback.className = 'station-map-user-initials';
+        fallback.textContent = userLocationInitials;
+      }
+      pin.append(fallback);
+      if (userLocationAvatar) {
+        const photo = document.createElement('img');
+        photo.alt = '';
+        photo.referrerPolicy = 'no-referrer';
+        photo.addEventListener('error', () => photo.remove(), { once: true });
+        photo.src = userLocationAvatar;
+        pin.append(photo);
+      }
       const icon = L.divIcon({
         className: 'station-map-user-location',
-        html: '<span class="station-map-user-pin" aria-hidden="true"><span></span></span>',
-        iconSize: [30, 34],
-        iconAnchor: [15, 31],
-        tooltipAnchor: [0, -30],
+        html: pin,
+        iconSize: [38, 42],
+        iconAnchor: [19, 39],
+        tooltipAnchor: [0, -36],
       });
       marker = L.marker([userLocation.lat, userLocation.lng], {
         icon, title: 'Your location', alt: 'Your location', zIndexOffset: -100,
       }).bindTooltip('Your location').addTo(map.current);
     });
     return () => { cancelled = true; marker?.remove(); };
-  }, [mapReady, userLocation]);
+  }, [mapReady, userLocation, userLocationAvatar, userLocationInitials]);
 
   // Adjust map viewport only when stations or selected station change (not on live connector ticks)
   useEffect(() => {

@@ -1,16 +1,56 @@
 import type { ApiStation } from './api';
 export const connectorKey = (value: string) => value.toLowerCase().replace(/[\s_-]/g, '');
 export type DiscoveryFilters = { query: string; city: string; kind: string; charging: string; connector: string; minPower: number; maxPrice: number | null; available: boolean; minRating: number; amenity: string };
+export type DiscoverySort = 'nearest' | 'price' | 'power' | 'rating';
+
+export function matchingPorts(station: ApiStation, filters: DiscoveryFilters) {
+  const connector = connectorKey(filters.connector);
+  return (station.connectors ?? []).filter(port =>
+    (!filters.charging || port.charging_type === filters.charging)
+    && (!connector || connectorKey(port.connector_type) === connector)
+    && (!filters.minPower || Number(port.max_power_kw) >= filters.minPower)
+    && (filters.maxPrice === null || port.price_per_kwh != null && Number(port.price_per_kwh) <= filters.maxPrice)
+    && (!filters.available || port.status === 'AVAILABLE'));
+}
+
 export function filterLocations(stations: ApiStation[], filters: DiscoveryFilters) {
+  const query = filters.query.trim().toLowerCase();
+  const filtersEquipment = Boolean(filters.charging || filters.connector || filters.minPower
+    || filters.maxPrice !== null || filters.available);
   return stations.filter(station => {
-    const ports = station.connectors || [];
     const search = `${station.name} ${station.city || ''} ${station.address || ''}`.toLowerCase();
-    return (!filters.query || search.includes(filters.query.toLowerCase())) && (!filters.city || station.city === filters.city) && (!filters.kind || station.type === filters.kind) &&
-      (!filters.minRating || (station.rating || 0) >= filters.minRating) && (!filters.amenity || station.amenities?.includes(filters.amenity)) &&
-      ((!filters.charging&&!filters.connector&&!filters.minPower&&filters.maxPrice===null&&!filters.available) || ports.some(port => (!filters.charging || port.charging_type === filters.charging) && (!filters.connector || connectorKey(port.connector_type) === connectorKey(filters.connector)) &&
-        Number(port.max_power_kw) >= filters.minPower && (filters.maxPrice === null || port.price_per_kwh != null && Number(port.price_per_kwh) <= filters.maxPrice) && (!filters.available || port.status === 'AVAILABLE')));
+    return (!query || search.includes(query)) && (!filters.city || station.city === filters.city)
+      && (!filters.kind || station.type === filters.kind)
+      && (!filters.minRating || (station.rating || 0) >= filters.minRating)
+      && (!filters.amenity || station.amenities?.includes(filters.amenity))
+      && (!filtersEquipment || matchingPorts(station, filters).length > 0);
   });
 }
+
+export function discoveryResults(
+  stations: ApiStation[], filters: DiscoveryFilters, origin: Parameters<typeof rankLocationsByDistance>[1],
+  sort: DiscoverySort,
+) {
+  const rows = rankLocationsByDistance(filterLocations(stations, filters), origin).map(row => {
+    const ports = matchingPorts(row.station, filters);
+    const prices = ports.flatMap(port => {
+      const price = Number(port.price_per_kwh);
+      return port.price_per_kwh != null && Number.isFinite(price) && price >= 0 ? [price] : [];
+    });
+    const power = ports.reduce((maximum, port) => {
+      const value = Number(port.max_power_kw);
+      return Number.isFinite(value) ? Math.max(maximum, value) : maximum;
+    }, 0);
+    return { ...row, ports, price: prices.length ? Math.min(...prices) : null, power };
+  });
+  // Stable sorting keeps the nearest-first order for tied values.
+  if (sort === 'price') rows.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  if (sort === 'power') rows.sort((a, b) => b.power - a.power);
+  if (sort === 'rating') rows.sort((a, b) =>
+    (b.station.review_count ? b.station.rating ?? 0 : 0) - (a.station.review_count ? a.station.rating ?? 0 : 0));
+  return rows;
+}
+
 export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const radians = (v: number) => v * Math.PI / 180;
   const h = Math.sin(radians(b.lat-a.lat)/2)**2 + Math.cos(radians(a.lat))*Math.cos(radians(b.lat))*Math.sin(radians(b.lng-a.lng)/2)**2;
