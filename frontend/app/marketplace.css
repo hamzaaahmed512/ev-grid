@@ -111,3 +111,8 @@
 .ev-development h1 {font-size:clamp(2.4rem,4.3vw,5.25rem);line-height:1.02;letter-spacing:-.055em}
 .ev-development-actions {display:flex;flex-wrap:wrap;gap:.75rem}
 .ev-development-actions .btn {min-height:44px}
+
+.feature-signup { width: 100%; max-width: 28rem; }
+.feature-signup form { display: grid; gap: 12px; }
+.feature-signup .btn { justify-self: start; }
+.feature-signup [role="status"]:empty { margin: 0; }

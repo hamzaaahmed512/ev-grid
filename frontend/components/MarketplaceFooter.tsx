@@ -36,12 +36,7 @@ export default function MarketplaceFooter({ showSearch = true }: { showSearch?: 
             <p>Charging for drivers, hosts and station operators across Pakistan.</p>
             <section className="gs-newsletter" aria-labelledby="footer-newsletter">
               <h2 id="footer-newsletter">Get EV Grid news and updates in your inbox.</h2>
-              <div className="gs-newsletter-fields">
-                <input aria-label="First name" placeholder="First name" disabled/>
-                <input aria-label="Email address" type="email" placeholder="Email address" disabled/>
-              </div>
-              <p>Newsletter subscriptions are in development.</p>
-              <Link className="gs-button" href="/features/newsletter">About the newsletter</Link>
+              <Link className="gs-button" href="/features/newsletter">Notify me when subscriptions open</Link>
             </section>
           </div>
           {groups.map(group => (

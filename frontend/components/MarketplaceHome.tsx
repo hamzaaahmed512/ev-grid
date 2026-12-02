@@ -40,7 +40,7 @@ export function Pricing({ stations, loading, error }: {
           <Link className="gs-text-link" href={discovery}>Compare chargers <ArrowRight size={16}/></Link>
         </div>
         <div className="gs-price-cards">
-          <Link href="/features/membership" className="gs-price-member"><h3>EV Grid Membership</h3><p>Currently in development.</p><ArrowRight size={19}/></Link>
+          <Link href="/features/membership" className="gs-price-member"><h3>EV Grid Membership</h3><p>Coming soon. Get notified when memberships are available.</p><ArrowRight size={19}/></Link>
           {loading ? <LoadingState label="Loading listed rates"/> : error ? <p role="alert">{error}</p> : categories.map(({label,rate}) => (
             <article key={label}><div className="gs-rate">{rate == null ? 'Rate unavailable' : <><strong>From PKR {rate.toLocaleString('en-PK')}</strong><small> / kWh</small></>}</div><h3>{label}</h3></article>
           ))}
