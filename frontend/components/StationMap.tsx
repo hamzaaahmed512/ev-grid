@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 // @ts-ignore
 import 'leaflet/dist/leaflet.css';
 import { stationApi, ApiStation } from '../lib/api';
+import type { DrivingRoute } from '@/lib/directions';
 import BookingModal from './BookingModal';
 import { useLiveStations, type LiveConnectorState } from '../lib/useLiveStations';
 
@@ -24,6 +25,7 @@ type Props = {
   stations: Station[];
   selected: number | null;
   onSelect: (id: number) => void;
+  route?: DrivingRoute;
 };
 
 function resolveStationVisual(
@@ -74,7 +76,7 @@ function createStationDivIcon(L: typeof import('leaflet'), markerColor: string, 
   });
 }
 
-export default function StationMap({ stations, selected, onSelect }: Props) {
+export default function StationMap({ stations, selected, onSelect, route }: Props) {
   const router = useRouter();
   const node = useRef<HTMLDivElement>(null);
   const map = useRef<import('leaflet').Map | null>(null);
@@ -175,9 +177,13 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
   useEffect(() => {
     if (!mapReady) return;
     let live = true;
+    let routeLine: import('leaflet').Polyline | undefined;
     import('leaflet').then(L => {
       if (!live || !map.current) return;
-      if (selected) {
+      if (route) {
+        routeLine = L.polyline(route.path, { color: '#2563eb', weight: 5 }).addTo(map.current);
+        map.current.stop().fitBounds(routeLine.getBounds(), { padding: [35, 35], maxZoom: 16 });
+      } else if (selected) {
         const s = stations.find(st => st.id === selected);
         if (s) {
           const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -193,8 +199,9 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
     });
     return () => {
       live = false;
+      routeLine?.remove();
     };
-  }, [stations, selected, mapReady]);
+  }, [stations, selected, mapReady, route]);
 
   const selectedStation = stations.find(s => s.id === selected);
 
@@ -256,7 +263,7 @@ export default function StationMap({ stations, selected, onSelect }: Props) {
     <div className="platform-map-root">
       <div className="map-surface w-full h-full" ref={node} aria-label="Charging station map" />
 
-      {selectedStation && (
+      {selectedStation && !route && (
         <div className="platform-map-selection">
           <div className="ui-map-selection-heading">
             <div>

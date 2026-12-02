@@ -35,14 +35,6 @@ export function stationCoordinates({ latitude, longitude }: Pick<ApiStation, 'la
   return { lat, lng };
 }
 
-export function chargerDirectionsUrl(station: Pick<ApiStation, 'latitude' | 'longitude' | 'approximate_location'>) {
-  const coordinates = stationCoordinates(station);
-  if (!coordinates || station.approximate_location) return null;
-  const params = new URLSearchParams({
-    api: '1',
-    destination: `${coordinates.lat},${coordinates.lng}`,
-    travelmode: 'driving',
-    dir_action: 'navigate',
-  });
-  return `https://www.google.com/maps/dir/?${params}`;
+export function drivingDestination(station: Pick<ApiStation, 'latitude' | 'longitude' | 'approximate_location'>) {
+  return station.approximate_location ? null : stationCoordinates(station);
 }
