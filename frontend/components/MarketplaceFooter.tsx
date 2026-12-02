@@ -16,9 +16,10 @@ const groups = [
   ], features: ['fleet-charging', 'landowners', 'products'] },
   { heading: 'EV Grid', links: [
     ['About us', '/?section=About'],
+    ['News', '/features/news'],
     ['Support', '/?section=Contact'],
     ['Partner policy', '/partner-policy'],
-  ], features: ['news', 'support-tickets', 'newsletter'] },
+  ], features: ['support-tickets', 'newsletter'] },
 ] satisfies {heading: string; links: [string, string][]; features: UpcomingFeature[]}[];
 
 export default function MarketplaceFooter({ showSearch = true }: { showSearch?: boolean }) {
