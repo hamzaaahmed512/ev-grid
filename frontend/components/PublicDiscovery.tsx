@@ -134,8 +134,8 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
       {directions && <div className="platform-route-summary">
         <strong>Driving to {directions.station.name}</strong>
         <p role="status">{directions.error || (directions.route
-          ? `${(directions.route.distanceMeters / 1000).toFixed(1)} km by road · About ${Math.max(1, Math.round(directions.route.durationSeconds / 60))} min`
-          : 'Finding a driving route…')}</p>
+          ? `${(directions.route.distanceMeters / 1000).toFixed(1)} km by road Â· About ${Math.max(1, Math.round(directions.route.durationSeconds / 60))} min`
+          : 'Finding a driving routeâ€¦')}</p>
         <div className="inline-actions">
           {directions.error && <button className="link-button" onClick={() => showDirections(directions.station)}>Retry</button>}
           <button className="link-button" onClick={clearDirections}>Clear directions</button>
