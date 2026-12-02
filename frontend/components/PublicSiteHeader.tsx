@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, FileCheck2, LayoutDashboard, LogOut, Settings, UserRound } from 'lucide-react';
+import { ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, FileCheck2, LayoutDashboard, LogOut, MapPin, Menu, Newspaper, Settings, UserRound, X } from 'lucide-react';
 import { portalRole } from '@/lib/roles';
 import { useAuth } from '@/lib/auth-context';
 import { authorizedDashboards, avatarSource, dashboardDestination, type NavigationData } from '@/lib/navigation';
@@ -12,7 +12,7 @@ import { preferredWorkspace } from '@/lib/workspace-preference';
 
 type Props = { active?: string; onNavigate?: (page: string) => void; onAuth?: (page: string) => void; businessAccess?: boolean };
 type Panel = 'partner' | 'profile' | 'notifications';
-const focusable = (root?: HTMLElement | null) => Array.from(root?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),[tabindex="0"]') || []).filter(element => !element.closest('[inert]') && getComputedStyle(element).visibility !== 'hidden' && element.getClientRects().length > 0);
+const focusable = (root?: HTMLElement | null) => Array.from(root?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),summary,[tabindex="0"]') || []).filter(element => !element.closest('[inert]') && getComputedStyle(element).visibility !== 'hidden' && element.getClientRects().length > 0);
 
 export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) {
   const auth = useAuth(); const pathname = usePathname(); const router = useRouter();
@@ -202,19 +202,42 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
             {dashboard && <Link className="ev-dashboard-link" href={dashboard} onClick={closeAll}>Dashboard <ArrowUpRight size={16}/></Link>}
             <button className="ev-profile-trigger" ref={element => { triggers.current.profile = element; }} aria-label="Open profile menu" aria-expanded={panel === 'profile'} aria-controls={`${id}-profile`} onClick={() => togglePanel('profile')} onKeyDown={event => panelKeys(event, 'profile')}>{picture && !imageFailed ? <img src={picture} alt="" referrerPolicy="no-referrer" onError={() => setImageFailed(true)}/> : <span>{initials}</span>}<ChevronDown size={13} className={panel === 'profile' ? 'ev-chevron is-open' : 'ev-chevron'}/></button>
           </>}</div>
-          <button ref={mobileTrigger} className="ev-mobile-toggle" aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} aria-controls={`${id}-mobile`} onClick={() => { setPanel(null); setMobileOpen(value => !value); }}><span aria-hidden="true">{mobileOpen ? "× Close" : "☰ Menu"}</span></button>
+          <button ref={mobileTrigger} className="ev-mobile-toggle" aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} aria-controls={`${id}-mobile`} onClick={() => { setPanel(null); setMobileOpen(value => !value); }}>{mobileOpen ? <X size={22} aria-hidden="true"/> : <Menu size={22} aria-hidden="true"/>}</button>
         </div>
         {auth.user && <>
           <div id={`${id}-profile`} ref={element => { panels.current.profile = element; }} className="ev-popover ev-profile-popover" data-open={panel === 'profile'} inert={panel !== 'profile'} aria-hidden={panel !== 'profile'} role="region" aria-label="Profile options"><div className="ev-member"><span className="ev-menu-label">YOUR EV GRID</span><strong>{name}</strong><small>Your dedicated EV Grid portal.</small></div>{accountLinks}{error && <p className="ev-nav-error" role="alert">{error}<button onClick={loadAccount}>Try again</button></p>}</div>
           <div id={`${id}-notifications`} ref={element => { panels.current.notifications = element; }} className="ev-popover ev-notifications" data-open={panel === 'notifications'} inert={panel !== 'notifications'} aria-hidden={panel !== 'notifications'} role="region" aria-label="Notifications"><div className="ev-notification-heading"><span><strong>Notifications</strong><small>{account?.unread||0} unread updates</small></span><button className="ev-icon-button" aria-label="Refresh notifications" disabled={accountLoading} onClick={loadAccount}><Bell size={17}/></button></div>{accountLoading && !account ? <p className="ev-empty-updates" role="status">Loading your updates…</p> : error || account?.updatesUnavailable ? <div className="ev-empty-updates" role="alert"><p>Your updates couldn’t be loaded.</p><button className="ev-text-button" onClick={loadAccount}>Try again</button></div> : account?.updates.length ? account.updates.map(update => <Link className="ev-update" key={update.id} href={update.href||'/application-status'} onClick={closeAll}>{!update.read_at&&<span className="ev-update-dot"/>}<span><strong>{update.message}</strong><time dateTime={update.created_at}>{new Date(update.created_at).toLocaleDateString()}</time></span><ArrowUpRight size={15}/></Link>) : <div className="ev-empty-updates"><Bell size={24}/><p>No updates yet.</p><small>Your application, reservation and review activity will appear here.</small></div>}<Link href="/notifications" className="ev-popover-footer" onClick={closeAll}>Open notification center <ArrowUpRight size={15}/></Link></div>
         </>}
         <div ref={mobilePanel} id={`${id}-mobile`} className="ev-mobile-panel" data-open={mobileOpen} inert={!mobileOpen} aria-hidden={!mobileOpen} role="dialog" aria-modal={mobileOpen ? true : undefined} aria-label="Navigation">
-          <div className="ev-mobile-heading"><span className="ev-menu-label">CHARGE. SHARE. GO.</span><button className="ev-icon-button" aria-label="Close mobile navigation" onClick={() => { closeAll(); mobileTrigger.current?.focus(); }}>×</button></div>
-          {audienceSwitch()}<nav className="ev-mobile-links" aria-label="Mobile main navigation">
-            {panelLinks.map(([label,href]) => <Link className="ev-nav-link" key={href} href={href} onClick={closeAll}>{label}</Link>)}
-            {navItems()}
+          <div className="ev-mobile-heading">
+            <strong>Menu</strong>
+            <button type="button" className="ev-icon-button" aria-label="Close mobile navigation"
+              onClick={() => { closeAll(); mobileTrigger.current?.focus(); }}><X size={21} aria-hidden="true"/></button>
+          </div>
+          <nav className="ev-mobile-links" aria-label="Mobile main navigation">
+            <Link className="ev-mobile-find" href="/?section=Find+Chargers" onClick={closeAll}>
+              <MapPin size={19} aria-hidden="true"/> Find a charger <ArrowUpRight size={17} aria-hidden="true"/>
+            </Link>
+            <Link className="ev-nav-link" href="/features/news" onClick={closeAll}>
+              <Newspaper size={17} aria-hidden="true"/> News
+            </Link>
+            <Link className="ev-nav-link" href="/?section=Pricing" onClick={closeAll}>Pricing</Link>
+            <Link className="ev-nav-link" href="/?section=Contact" onClick={closeAll}>Support</Link>
+            <details className="ev-mobile-group">
+              <summary>More for drivers <ChevronDown size={17} aria-hidden="true"/></summary>
+              {chargingLinks.filter(([,href]) => href.startsWith('/features/')).map(([label,href]) =>
+                <Link className="ev-nav-link" key={href} href={href} onClick={closeAll}>{label}</Link>)}
+            </details>
+            <details className="ev-mobile-group">
+              <summary>For businesses <ChevronDown size={17} aria-hidden="true"/></summary>
+              {businessLinks.map(([label,href]) => <Link className="ev-nav-link" key={href} href={href} onClick={closeAll}>{label}</Link>)}
+            </details>
+            <Link className="ev-nav-link" href="/?section=About" onClick={closeAll}>About EV Grid</Link>
           </nav>
-          <div className="ev-mobile-account">{auth.loading ? <p role="status">Loading account…</p> : auth.user ? <><div className="ev-member"><strong>{name}</strong><small>Your EV Grid account</small></div>{accountLinks}</> : guestActions}</div>
+          <div className={`ev-mobile-account${!auth.user && !auth.loading ? ' ev-mobile-guest-actions' : ''}`}>
+            {auth.loading ? <p role="status">Loading account…</p> : auth.user
+              ? <><div className="ev-member"><strong>{name}</strong></div>{accountLinks}</> : guestActions}
+          </div>
         </div>
       </div>
     </header>

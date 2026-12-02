@@ -322,3 +322,69 @@
   from {transform:translateX(8%)}
   to {transform:translateX(-8%)}
 }
+
+.gs-header.ev-header .ev-mobile-toggle {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+.gs-header.ev-header .ev-mobile-panel {
+  inset-inline: auto 10px;
+  top: calc(var(--gs-header-height) + 6px);
+  width: min(410px, calc(100vw - 20px));
+  max-height: calc(100dvh - var(--gs-header-height) - 20px);
+  border: 1px solid #dbe5df;
+  border-radius: 18px;
+  padding: 0 16px 16px;
+  box-shadow: 0 20px 55px #0b2f2861;
+}
+.gs-header .ev-mobile-heading {
+  top: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid #e0e9e4;
+  background: var(--gs-paper);
+  color: var(--gs-dark);
+}
+.gs-header .ev-mobile-heading strong { font-size: 1.25rem; }
+.gs-header.ev-header .ev-mobile-heading .ev-icon-button {
+  background: #ebf1ed;
+  border: 0;
+  border-radius: 12px;
+}
+.gs-header .ev-mobile-panel .ev-mobile-links { margin: 8px 0 0; padding-bottom: 0; }
+.gs-header.ev-header .ev-mobile-links .ev-nav-link { padding-inline: 10px; gap: 10px; }
+.ev-mobile-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #07574c;
+  color: #fff;
+  font-weight: 750;
+}
+.ev-mobile-find > svg:last-child { margin-inline-start: auto; }
+.ev-mobile-group { border-top: 1px solid #e0e9e4; }
+.ev-mobile-group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 8px 10px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.ev-mobile-group summary::-webkit-details-marker { display: none; }
+.ev-mobile-group[open] summary svg { transform: rotate(180deg); }
+.gs-header.ev-header .ev-mobile-group > .ev-nav-link { padding-inline-start: 22px; font-size: .92rem; }
+.gs-header .ev-mobile-account { border-top: 1px solid #e0e9e4; margin-top: 10px; }
+.gs-header .ev-mobile-guest-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.gs-header.ev-header .ev-mobile-guest-actions .ev-login { border: 1px solid #d3e1d9; border-radius: 12px; }
+.gs-header .ev-mobile-guest-actions .ev-get-started { border-radius: 12px; }
+.gs-header .ev-mobile-panel a:focus-visible,
+.gs-header .ev-mobile-panel button:focus-visible,
+.gs-header .ev-mobile-panel summary:focus-visible { outline: 2px solid #087262; outline-offset: -2px; }

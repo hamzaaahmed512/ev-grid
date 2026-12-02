@@ -178,11 +178,18 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
   useEffect(() => {
     if (!mapReady || !userLocation) return;
     let cancelled = false;
-    let marker: import('leaflet').CircleMarker | undefined;
+    let marker: import('leaflet').Marker | undefined;
     import('leaflet').then(L => {
       if (cancelled || !map.current) return;
-      marker = L.circleMarker([userLocation.lat, userLocation.lng], {
-        radius: 7, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1,
+      const icon = L.divIcon({
+        className: 'station-map-user-location',
+        html: '<span class="station-map-user-pin" aria-hidden="true"><span></span></span>',
+        iconSize: [30, 34],
+        iconAnchor: [15, 31],
+        tooltipAnchor: [0, -30],
+      });
+      marker = L.marker([userLocation.lat, userLocation.lng], {
+        icon, title: 'Your location', alt: 'Your location', zIndexOffset: -100,
       }).bindTooltip('Your location').addTo(map.current);
     });
     return () => { cancelled = true; marker?.remove(); };
@@ -211,6 +218,7 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
         map.current.setView([userLocation.lat, userLocation.lng], 12);
       } else if (stations.length) {
         const bounds = L.latLngBounds(stations.map(s => [s.lat, s.lng]));
+        if (userLocation) bounds.extend([userLocation.lat, userLocation.lng]);
         map.current.fitBounds(bounds, { padding: [35, 35], maxZoom: 12 });
       }
     });

@@ -573,3 +573,43 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
   .booking-duration-stepper output { min-width: 60px; text-align: center; }
   .platform-booking button[type="submit"], .platform-booking fieldset > .btn-primary { width: 100%; }
 }
+
+.station-map-user-pin {
+  position: absolute;
+  inset: 1px auto auto 2px;
+  width: 26px;
+  height: 26px;
+  background: #1976e5;
+  border: 2px solid white;
+  border-radius: 50% 50% 0 50%;
+  transform: rotate(45deg);
+  box-shadow: 0 2px 8px #12345b66;
+  display: grid;
+  place-items: center;
+}
+.station-map-user-pin > span { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+
+@media (max-width: 700px) {
+  .platform-discovery .platform-filters { padding-block: 6px 12px; }
+  .discovery-mobile-toolbar { gap: 8px; padding: 10px 12px; }
+  .discovery-mobile-toolbar [role="group"] button { min-height: 44px; }
+  .discovery-mobile-count { margin-inline-start: auto; font-size: .8125rem; color: #40594f; }
+  .platform-discovery-toolbar { display: none; }
+  .platform-discovery:has(.discovery-filter-fields[data-open="true"]) .platform-discovery-toolbar { display: flex; justify-content: flex-end; }
+  .platform-discovery-toolbar .discovery-full-count { display: none; }
+  .platform-discovery .platform-discovery-layout:not(.no-map) > .platform-map {
+    height: max(300px, calc(100dvh - 235px));
+    margin-inline: 12px;
+    width: calc(100% - 24px);
+    border-radius: 16px;
+    border: 1px solid #d7e3db;
+    isolation: isolate;
+  }
+  html.ev-has-bottom-nav .platform-discovery .platform-discovery-layout:not(.no-map) > .platform-map {
+    height: max(290px, calc(100dvh - 250px));
+  }
+  .station-detail-dialog .station-detail { gap: 14px; }
+  .station-detail-dialog .station-detail-heading h2 { font-size: clamp(1.45rem, 5.5vw, 2rem); }
+  .station-detail-dialog .station-detail-actions { padding: 14px; }
+  .station-detail-dialog .station-detail-actions .inline-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); }
+}
