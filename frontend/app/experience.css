@@ -433,3 +433,143 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
   .portal-frame .portal-breadcrumb > span,
   .portal-frame .portal-breadcrumb > svg { display: none; }
 }
+
+.discovery-search-row { flex: 1; min-width: 180px; }
+.discovery-query { display: block; position: relative; }
+.discovery-query svg { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.platform-filters .discovery-query input { padding-inline-start: 38px; }
+.discovery-filter-fields { display: contents; }
+.discovery-mobile-toolbar,
+.platform-filters .discovery-filter-toggle,
+.booking-quick-times,
+.booking-duration-stepper { display: none; }
+
+@media (max-width: 700px) {
+  body:has(#public-content .platform-discovery) .public-header.ev-header {
+    height: 64px;
+    min-height: 64px;
+    padding-block: 4px;
+    background: #083d35;
+  }
+  body:has(#public-content .platform-discovery) .ev-header .ev-nav {
+    height: 56px;
+    border-color: transparent;
+    background: #083d35;
+    box-shadow: none;
+  }
+  .platform-discovery.container {
+    width: 100%;
+    max-width: none;
+    padding: 0 0 18px;
+    margin: 0;
+    background: #f4f8f5;
+  }
+  .platform-discovery > .section-title,
+  .platform-discovery .platform-search > span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .platform-discovery > .section-title button { display: none; }
+  .platform-discovery .platform-filters {
+    display: grid;
+    gap: 12px;
+    padding: 10px 12px;
+    margin: 0;
+    background: #083d35;
+    border: 0;
+    border-radius: 0;
+  }
+  .discovery-search-row { display: flex; align-items: center; gap: 8px; }
+  .platform-discovery .platform-search { min-width: 0; }
+  .platform-filters .discovery-query input {
+    border-radius: 12px;
+    border-color: #dce9df;
+    background: #fff;
+    color: #16332b;
+  }
+  .platform-filters .discovery-query svg { color: #40655a; }
+  .platform-filters .discovery-filter-toggle {
+    display: inline-flex;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    background: #fff;
+    color: #083d35;
+  }
+  .discovery-filter-fields { display: none; }
+  .discovery-filter-fields[data-open="true"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    background: #f4f8f5;
+    border-radius: 12px;
+  }
+  .discovery-filter-fields .platform-filter-more { grid-column: 1 / -1; }
+  .discovery-mobile-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; }
+  .discovery-mobile-toolbar [role="group"] { display: flex; gap: 4px; background: #e2eee7; border-radius: 12px; padding: 3px; }
+  .discovery-mobile-toolbar [role="group"] button {
+    min-height: 38px; min-width: 54px; border: 0; border-radius: 9px; color: #103f34; background: transparent;
+  }
+  .discovery-mobile-toolbar [role="group"] button[aria-pressed="true"] { background: #fff; font-weight: 750; }
+  .discovery-location-button { border-radius: 50%; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .platform-discovery-toolbar { margin: 0; padding: 0 12px 8px; gap: 4px; }
+  .platform-discovery-toolbar .btn { display: none; }
+  .platform-discovery-layout[data-mobile-view="map"] .platform-location-grid,
+  .platform-discovery-layout[data-mobile-view="list"] .platform-map { display: none; }
+  .platform-discovery-layout[data-mobile-view="list"] .platform-location-grid { padding-inline: 12px; }
+  .platform-discovery .platform-discovery-layout:not(.no-map) > .platform-map {
+    height: max(290px, calc(100dvh - 255px));
+    min-height: 290px;
+    border-radius: 0;
+    border: 0;
+  }
+  .platform-discovery-layout .platform-map-root,
+  .platform-discovery-layout .map-surface { height: 100%; min-height: 0; }
+  .discovery-map-selection { display: none; }
+  .platform-discovery .station-map-marker > [data-color="#2563eb"],
+  .platform-discovery .station-map-marker > [data-color="#16a34a"] { background: #07574c !important; }
+  .platform-discovery > [role="status"] { padding-inline: 12px; }
+  .platform-dialog.station-detail-dialog,
+  .platform-dialog.platform-booking {
+    width: min(100%, 560px);
+    max-width: 100%;
+    max-height: calc(100dvh - 16px);
+    margin: auto auto 0;
+    border-radius: 24px 24px 0 0;
+    overscroll-behavior: contain;
+  }
+  .platform-dialog.station-detail-dialog > div,
+  .platform-dialog.platform-booking > div {
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  }
+  .station-detail-dialog > div { position: relative; }
+  .station-detail-dialog .platform-dialog-close {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    z-index: 1;
+    background: #fff;
+  }
+  .station-detail-dialog .station-detail-photos,
+  .station-detail-dialog .station-detail-cover { grid-row: 1; }
+  .station-detail-dialog .station-detail-photos img,
+  .station-detail-dialog .station-detail-cover { height: clamp(170px, 46vw, 260px); }
+  .station-detail-dialog .station-detail-actions .inline-actions { width: 100%; }
+  .station-detail-dialog .station-detail-actions .btn { flex: 1 0 auto; }
+  .platform-booking .booking-duration-select { display: none; }
+  .booking-quick-times, .booking-duration-stepper { display: flex; gap: 6px; align-items: center; }
+  .booking-quick-times { flex-wrap: wrap; }
+  .booking-quick-times button, .booking-duration-stepper button {
+    min-height: 44px; min-width: 44px; padding: 6px 9px; border-radius: 9px;
+    background: #f1f7f3; color: #15473b; border: 1px solid #d6e5db;
+  }
+  .booking-quick-times button[aria-pressed="true"] { background: #07574c; color: white; }
+  .booking-duration-stepper > span { margin-inline-end: auto; font-weight: 700; }
+  .booking-duration-stepper output { min-width: 60px; text-align: center; }
+  .platform-booking button[type="submit"], .platform-booking fieldset > .btn-primary { width: 100%; }
+}

@@ -16,11 +16,12 @@ const statuses: Record<string, string> = {
 type Props = {
   station: ApiStation;
   headingId?: string;
+  distance?: number | null;
   onBook: () => void;
   onDirections: () => void;
 };
 
-export default function StationDetails({ station, headingId, onBook, onDirections }: Props) {
+export default function StationDetails({ station, headingId, distance, onBook, onDirections }: Props) {
   const ports = station.connectors ?? [];
   const available = ports.filter(port => port.status === 'AVAILABLE').length;
   const photos = [...new Set([station.photo_id, ...(station.photo_ids ?? [])].filter((photo): photo is string => Boolean(photo)))];
@@ -36,6 +37,8 @@ export default function StationDetails({ station, headingId, onBook, onDirection
       </p>
       <Heading id={headingId}>{station.name}</Heading>
       <p><MapPin size={17} aria-hidden="true"/> {station.address || station.city || 'Address unavailable'}</p>
+      {distance != null && <p><Navigation size={17} aria-hidden="true"/> {distance.toFixed(1)} km away
+        {station.approximate_location && ' (approximate location)'}</p>}
       <p><Star size={17} aria-hidden="true"/> {station.review_count && station.rating != null
         ? `${Number(station.rating).toFixed(1)} / 5 (${station.review_count} reviews)`
         : 'No reviews yet'}</p>

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 // @ts-ignore
 import 'leaflet/dist/leaflet.css';
 import { stationApi, ApiStation } from '../lib/api';
-import type { DrivingRoute } from '@/lib/directions';
+import type { Coordinates, DrivingRoute } from '@/lib/directions';
 import BookingModal from './BookingModal';
 import { useLiveStations, type LiveConnectorState } from '../lib/useLiveStations';
 
@@ -26,6 +26,8 @@ type Props = {
   selected: number | null;
   onSelect: (id: number) => void;
   route?: DrivingRoute;
+  onDetails?: (id: number) => void;
+  userLocation?: Coordinates | null;
 };
 
 function resolveStationVisual(
@@ -69,14 +71,14 @@ function resolveStationVisual(
 
 function createStationDivIcon(L: typeof import('leaflet'), markerColor: string, shape: string) {
   return L.divIcon({
-    html: `<div style="background:${markerColor};width:44px;height:44px;border-radius:50%;border:3px solid white;box-shadow:0 4px 15px #0003;color:white;display:grid;place-items:center;font-size:17px;font-weight:800">${shape}</div>`,
-    className: '',
+    html: `<div data-color="${markerColor}" style="background:${markerColor};width:44px;height:44px;border-radius:50%;border:3px solid white;box-shadow:0 4px 15px #0003;color:white;display:grid;place-items:center;font-size:17px;font-weight:800">${shape}</div>`,
+    className: 'station-map-marker',
     iconSize: [44, 44],
     iconAnchor: [22, 22],
   });
 }
 
-export default function StationMap({ stations, selected, onSelect, route }: Props) {
+export default function StationMap({ stations, selected, onSelect, route, onDetails, userLocation }: Props) {
   const router = useRouter();
   const node = useRef<HTMLDivElement>(null);
   const map = useRef<import('leaflet').Map | null>(null);
@@ -173,6 +175,19 @@ export default function StationMap({ stations, selected, onSelect, route }: Prop
     };
   }, [stations, selected, connectorStates, mapReady]);
 
+  useEffect(() => {
+    if (!mapReady || !userLocation) return;
+    let cancelled = false;
+    let marker: import('leaflet').CircleMarker | undefined;
+    import('leaflet').then(L => {
+      if (cancelled || !map.current) return;
+      marker = L.circleMarker([userLocation.lat, userLocation.lng], {
+        radius: 7, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1,
+      }).bindTooltip('Your location').addTo(map.current);
+    });
+    return () => { cancelled = true; marker?.remove(); };
+  }, [mapReady, userLocation]);
+
   // Adjust map viewport only when stations or selected station change (not on live connector ticks)
   useEffect(() => {
     if (!mapReady) return;
@@ -192,6 +207,8 @@ export default function StationMap({ stations, selected, onSelect, route }: Prop
             animate: !reducedMotion
           });
         }
+      } else if (userLocation && window.matchMedia('(max-width: 700px)').matches) {
+        map.current.setView([userLocation.lat, userLocation.lng], 12);
       } else if (stations.length) {
         const bounds = L.latLngBounds(stations.map(s => [s.lat, s.lng]));
         map.current.fitBounds(bounds, { padding: [35, 35], maxZoom: 12 });
@@ -201,7 +218,7 @@ export default function StationMap({ stations, selected, onSelect, route }: Prop
       live = false;
       routeLine?.remove();
     };
-  }, [stations, selected, mapReady, route]);
+  }, [stations, selected, mapReady, route, userLocation]);
 
   const selectedStation = stations.find(s => s.id === selected);
 
@@ -264,7 +281,7 @@ export default function StationMap({ stations, selected, onSelect, route }: Prop
       <div className="map-surface w-full h-full" ref={node} aria-label="Charging station map" />
 
       {selectedStation && !route && (
-        <div className="platform-map-selection">
+        <div className={`platform-map-selection${onDetails ? " discovery-map-selection" : ""}`}>
           <div className="ui-map-selection-heading">
             <div>
               <h4 className="ui-map-location-title">{selectedStation.name}</h4>
@@ -283,12 +300,12 @@ export default function StationMap({ stations, selected, onSelect, route }: Prop
           )}
 
           <button
-            onClick={handleOpenBooking}
+            onClick={() => onDetails ? onDetails(selectedStation.id) : void handleOpenBooking()}
             disabled={loadingStation}
             className="btn btn-primary"
           >
             <span>⚡</span>
-            <span>{loadingStation ? "Loading..." : "Book Slot"}</span>
+            <span>{onDetails ? "Station details" : loadingStation ? "Loading..." : "Book Slot"}</span>
           </button>
         </div>
       )}
