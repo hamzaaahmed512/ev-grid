@@ -17,6 +17,6 @@ export default async function Page({ searchParams }: {
 
   return (
     <App key={JSON.stringify([initialSection, discoveryQuery, useLocation, featuredStation])}
-      initialSection={initialSection} discoveryQuery={discoveryQuery} nearby={useLocation} featuredStation={featuredStation}/>
+      initialSection={initialSection} discoveryQuery={discoveryQuery} featuredStation={featuredStation}/>
   );
 }

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ts=require('../frontend/node_modules/typescript');
-const exportsModel={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('frontend/lib/discovery.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:exportsModel});
-const {filterLocations,distanceKm,connectorKey,rankLocationsByDistance}=exportsModel;
+const exportsModel={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('frontend/lib/discovery.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:exportsModel, URLSearchParams});
+const {filterLocations,distanceKm,connectorKey,rankLocationsByDistance,chargerDirectionsUrl}=exportsModel;
 let checks=0;const check=(name,fn)=>{fn();checks++;console.log('✓ '+name);};
 const defaults={query:'',city:'',kind:'',charging:'',connector:'',minPower:0,maxPrice:null,available:false,minRating:0,amenity:''};
 const rows=[{id:1,name:'Home',city:'Lahore',address:'Approximate area',type:'P2P',rating:4.5,amenities:['Wi-Fi'],connectors:[{id:1,charging_type:'AC',connector_type:'Type2',max_power_kw:22,price_per_kwh:50,status:'AVAILABLE'}]},
@@ -26,5 +26,19 @@ check('nearest locations come first and unknown coordinates go last',()=>{
   ];
   assert.deepEqual(Array.from(rankLocationsByDistance(stations,{lat:31,lng:74}),r=>r.station.id),[3,1,2,4]);
   assert.deepEqual(Array.from(rankLocationsByDistance(stations,null),r=>r.station.id),[1,2,3,4]);
+});
+check('directions request driving navigation to the public charger from the device location',()=>{
+  const url = new URL(chargerDirectionsUrl({latitude:31,longitude:74}));
+  assert.equal(url.origin + url.pathname,'https://www.google.com/maps/dir/');
+  assert.equal(url.searchParams.get('api'),'1');
+  assert.equal(url.searchParams.get('destination'),'31,74');
+  assert.equal(url.searchParams.get('travelmode'),'driving');
+  assert.equal(url.searchParams.get('dir_action'),'navigate');
+  assert.equal(url.searchParams.has('origin'),false);
+});
+check('directions require valid public coordinates',()=>{
+  assert.equal(chargerDirectionsUrl({latitude:31,longitude:74,approximate_location:true}),null);
+  assert.equal(chargerDirectionsUrl({latitude:null,longitude:74}),null);
+  assert.equal(chargerDirectionsUrl({latitude:95,longitude:74}),null);
 });
 console.log(`Passed ${checks} discovery checks with test-only fixtures.`);

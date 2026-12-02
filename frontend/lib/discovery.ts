@@ -19,13 +19,30 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
 
 export function rankLocationsByDistance(stations: ApiStation[], origin: { lat: number; lng: number } | null) {
   const results = stations.map(station => {
-    const { latitude, longitude } = station;
-    if (!origin || latitude == null || longitude == null) return { station, distance: null };
-    const lat = Number(latitude);
-    const lng = Number(longitude);
-    const valid = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-    return { station, distance: valid ? distanceKm(origin, { lat, lng }) : null };
+    const coordinates = stationCoordinates(station);
+    return { station, distance: origin && coordinates ? distanceKm(origin, coordinates) : null };
   });
   if (origin) results.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
   return results;
+}
+
+export function stationCoordinates({ latitude, longitude }: Pick<ApiStation, 'latitude' | 'longitude'>) {
+  if (latitude == null || longitude == null) return null;
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
+    return null;
+  return { lat, lng };
+}
+
+export function chargerDirectionsUrl(station: Pick<ApiStation, 'latitude' | 'longitude' | 'approximate_location'>) {
+  const coordinates = stationCoordinates(station);
+  if (!coordinates || station.approximate_location) return null;
+  const params = new URLSearchParams({
+    api: '1',
+    destination: `${coordinates.lat},${coordinates.lng}`,
+    travelmode: 'driving',
+    dir_action: 'navigate',
+  });
+  return `https://www.google.com/maps/dir/?${params}`;
 }
