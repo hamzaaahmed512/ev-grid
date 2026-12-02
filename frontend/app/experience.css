@@ -404,3 +404,32 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
   height: 100%;
   min-height: 0;
 }
+
+.portal-navigation { display: grid; gap: 12px; }
+.portal-navigation .portal-nav-label,
+.portal-account-nav .portal-nav-label { text-transform: uppercase; }
+.portal-frame .portal-links a:focus-visible,
+.portal-frame .portal-links button:focus-visible,
+.portal-frame .portal-account-nav a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.portal-frame .portal-topbar-start,
+.portal-frame .portal-breadcrumb { min-width: 0; }
+.portal-breadcrumb strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.portal-empty-state {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.portal-empty-state > svg { color: var(--green); }
+.portal-empty-state h2,
+.portal-empty-state p { margin: 0; }
+@media (max-width: 600px) {
+  .portal-frame .portal-breadcrumb > span,
+  .portal-frame .portal-breadcrumb > svg { display: none; }
+}

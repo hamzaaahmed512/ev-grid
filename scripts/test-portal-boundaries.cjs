@@ -22,7 +22,7 @@ async function request(pathname,roles,{signedIn=true,roleError=false}={}){
  const mod=loadModule('frontend/lib/supabase/middleware.ts',{
   'next/server':{NextResponse},
   '@supabase/ssr':{createServerClient:(_url,_key,{cookies:adapter})=>({
-   auth:{getUser:async()=>{adapter.setAll([{name:'refreshed',value:'cookie'}]);return{data:{user:signedIn?{id:'account'}:null}};}},
+   auth:{getClaims:async()=>{adapter.setAll([{name:'refreshed',value:'cookie'}]);return{data:signedIn?{claims:{sub:'account'}}:null,error:null};}},
    from:()=>({select:()=>({eq:()=>({is:async()=>({data:roles.map(role=>({role})),error:roleError?{code:'denied'}:null})})})}),
   })},
  });

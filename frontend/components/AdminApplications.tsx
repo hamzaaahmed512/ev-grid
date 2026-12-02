@@ -34,7 +34,7 @@ export default function AdminApplications() {
   }, [query, retry]);
   function search(event: FormEvent) { event.preventDefault(); setQuery({ ...filters, page: 1 }); }
   return <main className="partner-shell admin-review-shell"><AdminReviewHeader />
-    <header className="partner-form-header"><span className="eyebrow">PARTNER VERIFICATION</span><h1>Review with confidence.</h1><p>Review submitted applications, inspect private evidence, and record every decision.</p></header>
+    <header className="partner-form-header"><h1>Partner applications</h1><p>Review submitted applications, inspect private evidence, and record every decision.</p></header>
     <section className="partner-panel">
       <div className="admin-section-heading"><div><FileCheck2 size={24} /><h2>Application queue</h2></div><span className="small-note">{loading ? 'Loading…' : `${total} matching application${total === 1 ? '' : 's'}`}</span></div>
       <form className="admin-review-filters" onSubmit={search}>

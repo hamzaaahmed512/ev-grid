@@ -136,7 +136,18 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
     </article>;
   }
   const upcoming = (data?.operations.upcomingBookings || []).filter(booking => ['CONFIRMED', 'REQUESTED'].includes(booking.status) && new Date(booking.end_time) > new Date()).sort((a, b) => a.start_time.localeCompare(b.start_time)).slice(0, 5);
-  return <><PortalFrame role={kind==='host'?'host':'station_operator'} title={sections[section]} active={section==='locations'&&kind==='host'?'My locations':sections[section]}><div className="workspace-content"><div className="workspace-page-heading"><div><span className="eyebrow">{kind === 'host' ? 'PRIVATE CHARGING HOST' : 'STATION OPERATOR'}</span><h1>{section === 'overview' ? 'Your charging workspace.' : sections[section]}</h1><p>{section === 'overview' ? 'Manage your locations and equipment, and keep every reservation organized.' : section === 'calendar' ? 'Set the hours that work for you.' : section === 'bookings' ? 'Manage real reservations across your existing locations.' : 'Keep your charging details accurate and ready for verification.'}</p></div><button className="btn btn-outline" disabled={busy || loading} onClick={reload}><RefreshCw size={16} /> Refresh</button></div>
+  const descriptions: Record<WorkspaceSection, string> = {
+    overview: 'See your locations, charging equipment, and upcoming reservations.',
+    locations: 'Manage listing details, photos, and publication status.',
+    chargers: 'Manage charging equipment, connector types, power, and tariffs.',
+    bookings: 'Review and manage reservations across your locations.',
+    calendar: 'Set weekly hours and block times when charging is unavailable.',
+    analytics: 'Track booking activity and charging performance across your locations.',
+    earnings: 'Review recorded revenue and how it changes over time.',
+    reviews: 'Read driver feedback and reply to reviews.',
+  };
+
+  return <><PortalFrame role={kind==='host'?'host':'station_operator'} title={sections[section]} active={section==='locations'&&kind==='host'?'My locations':sections[section]}><div className="workspace-content"><div className="workspace-page-heading"><div><h1>{section === 'overview' ? 'Your charging workspace.' : sections[section]}</h1><p>{descriptions[section]}</p></div><button className="btn btn-outline" disabled={busy || loading} onClick={reload}><RefreshCw size={16} /> Refresh</button></div>
         {error && <div className="partner-alert workspace-message" role="alert">{error}</div>}{success && <p className="partner-success workspace-message" role="status">{success}</p>}
         {loading ? <div className="partner-panel" role="status">Loading your workspace…</div> : data && <>
           {!editable && <div className="partner-footnote"><ShieldCheck size={24} /><div><h3>Partner application approval is needed for new resources.</h3><p>Your existing records remain available. New location and charger management opens after application approval.</p><Link className="link-button" href="/application-status">View application status <ArrowRight size={15} /></Link></div></div>}
