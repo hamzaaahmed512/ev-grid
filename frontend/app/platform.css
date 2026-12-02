@@ -93,3 +93,24 @@
   .station-detail-info { grid-template-columns: 1fr; }
   .station-detail-dialog > div { padding: 16px; }
 }
+
+.booking-chat { margin-block: 10px; }
+.booking-chat summary { cursor: pointer; font-weight: 700; }
+.booking-chat summary svg { vertical-align: middle; }
+.booking-conversation { display: grid; gap: 10px; padding-top: 10px; }
+.booking-message-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.booking-message-list li { background: #f1f5f2; padding: 9px; border-radius: 8px; }
+.booking-message-list li[data-from-me="true"] { background: #e1f3e9; }
+.booking-message-list p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.booking-message-list time { font-size: .75rem; color: var(--muted); }
+.booking-conversation form { display: grid; justify-items: start; gap: 8px; }
+.booking-conversation .form-field { width: 100%; }
+.booking-conversation textarea { width: 100%; }

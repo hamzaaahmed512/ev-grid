@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
+import BookingConversation from '@/components/BookingConversation';
 import {
   ownerApi,
   OwnerBooking,
@@ -581,6 +582,7 @@ export default function BusinessBookingsPage() {
                     </td>
                     <td style={{ padding: '14px 18px' }}>
                       {renderStatusBadge(b.status)}
+                      <BookingConversation booking={b.booking_id} contact="driver"/>
                     </td>
                   </tr>
                 ))}

@@ -771,3 +771,13 @@ Future module components (Part 2 backend, Part 3 simulator, Part 4 live gateway)
 * [ ] Database table `charging_sessions` is populated upon `SESSION_START` and updated on `METER` and `SESSION_STOP`.
 * [ ] Concurrent `SESSION_START` calls for an already active connector return `ok: false` with error `SESSION_ALREADY_ACTIVE`.
 * [ ] All JSON payloads parse without syntax errors against strict JSON parsers.
+
+## Reservation messaging
+
+Drivers open a conversation from My bookings. Hosts and station operators reply from their Bookings pages. Each conversation belongs to a reservation and displays the latest 50 messages. A new message generates an in-app notification with the reservation number.
+
+The browser sends and receives JSON over the site's existing HTTPS connection. An open conversation polls every five seconds while the tab is visible. Each send includes a UUID so retrying the same request does not create duplicate messages or notifications.
+
+The server verifies the Supabase session and passes the authenticated account ID to a service-only database function. The function checks the booking's driver and station owner on each request. Rows record both participants so a future station owner cannot read messages addressed to the previous owner. The database stores message bodies as ciphertext. Node's AES-256-GCM implementation uses a random 96-bit nonce per write and authenticates the booking ID, sender ID and message ID alongside the ciphertext. EV Grid's server decrypts messages for authorized readers.
+
+Apply `db/migrations/20261202_booking_messages.sql` after the platform notifications migration. Configure `SUPABASE_SERVICE_ROLE_KEY` and a dedicated server-only `BOOKING_MESSAGE_KEY` in the frontend runtime. Generate the latter with `openssl rand -base64 32` and keep the same key across deployments. Back up the key securely. Replacing it requires re-encrypting stored messages before retiring the previous key.
