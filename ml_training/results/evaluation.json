@@ -1,0 +1,54 @@
+{
+  "nearest": {
+    "top_1_accuracy": 1.0,
+    "mean_reciprocal_rank": 1.0,
+    "scenarios": [
+      {
+        "scenario": "fast CCS2",
+        "expected": "gulberg",
+        "rank": 1
+      },
+      {
+        "scenario": "budget CCS2",
+        "expected": "johartown",
+        "rank": 1
+      },
+      {
+        "scenario": "budget residential",
+        "expected": "faisaltown",
+        "rank": 1
+      },
+      {
+        "scenario": "near Gulberg with CHAdeMO",
+        "expected": "gulberg",
+        "rank": 1
+      }
+    ]
+  },
+  "weighted": {
+    "top_1_accuracy": 1.0,
+    "mean_reciprocal_rank": 1.0,
+    "scenarios": [
+      {
+        "scenario": "fast CCS2",
+        "expected": "gulberg",
+        "rank": 1
+      },
+      {
+        "scenario": "budget CCS2",
+        "expected": "johartown",
+        "rank": 1
+      },
+      {
+        "scenario": "budget residential",
+        "expected": "faisaltown",
+        "rank": 1
+      },
+      {
+        "scenario": "near Gulberg with CHAdeMO",
+        "expected": "gulberg",
+        "rank": 1
+      }
+    ]
+  }
+}
