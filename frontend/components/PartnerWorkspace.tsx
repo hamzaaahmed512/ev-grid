@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Building2, CalendarDays, CalendarClock, LayoutDashboard, PlugZap, Plus, ArrowRight, RefreshCw, ShieldCheck, Settings, LogOut, X, Camera } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
-import { partnerRequest } from './PartnerOnboarding';
+import { partnerRequest } from '@/lib/partner-request';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
 import type { Resource, WorkspaceKind, WorkspaceSection, WorkspaceData, PartnerBooking } from '@/lib/workspace-types';
 
@@ -19,6 +19,7 @@ const icons = { overview: LayoutDashboard, locations: Building2, chargers: PlugZ
 type Editor = { type: 'location' | 'charger'; resource?: Resource };
 export default function PartnerWorkspace({ kind, section = 'overview' }: { kind: WorkspaceKind; section?: WorkspaceSection }) {
   const auth = useAuth();
+  const reportSection = section === 'analytics' || section === 'earnings' || section === 'reviews' ? section : null;
   const [data, setData] = useState<WorkspaceData | null>(null);
   const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false);
   const [error, setError] = useState(''); const [success, setSuccess] = useState('');
@@ -36,10 +37,11 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
     if (!signal?.aborted) setData(result); return result;
   }, [endpoint, page, station, status]);
   useEffect(() => {
+    if (reportSection) return;
     const controller = new AbortController(); setLoading(true); setError('');
     load(controller.signal).catch(e => { if (!controller.signal.aborted) setError(e.message); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [load]);
+  }, [load, reportSection]);
   useEffect(() => {
     if (!preview) return;
     const previous = document.activeElement as HTMLElement | null; closeRef.current?.focus();
@@ -147,12 +149,11 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
     reviews: 'Read driver feedback and reply to reviews.',
   };
 
-  return <><PortalFrame role={kind==='host'?'host':'station_operator'} title={sections[section]} active={section==='locations'&&kind==='host'?'My locations':sections[section]}><div className="workspace-content"><div className="workspace-page-heading"><div><h1>{section === 'overview' ? 'Your charging workspace.' : sections[section]}</h1><p>{descriptions[section]}</p></div><button className="btn btn-outline" disabled={busy || loading} onClick={reload}><RefreshCw size={16} /> Refresh</button></div>
+  return <><PortalFrame role={kind==='host'?'host':'station_operator'} title={sections[section]} active={section==='locations'&&kind==='host'?'My locations':sections[section]}><div className="workspace-content"><div className="workspace-page-heading"><div><h1>{section === 'overview' ? 'Your charging workspace.' : sections[section]}</h1><p>{descriptions[section]}</p></div>{!reportSection && <button className="btn btn-outline" disabled={busy || loading} onClick={reload}><RefreshCw size={16} /> Refresh</button>}</div>
         {error && <div className="partner-alert workspace-message" role="alert">{error}</div>}{success && <p className="partner-success workspace-message" role="status">{success}</p>}
-        {loading ? <div className="partner-panel" role="status">Loading your workspace…</div> : data && <>
+        {reportSection ? <PartnerPlatform kind={kind} section={reportSection}/> : loading ? <div className="partner-panel" role="status">Loading your workspace…</div> : data && <>
           {!editable && <div className="partner-footnote"><ShieldCheck size={24} /><div><h3>Partner application approval is needed for new resources.</h3><p>Your existing records remain available. New location and charger management opens after application approval.</p><Link className="link-button" href="/application-status">View application status <ArrowRight size={15} /></Link></div></div>}
           {editor && <PartnerResourceEditor key={editor.resource?.id || 'new-' + editor.type} resource={editor.resource} type={editor.type} locations={locations} busy={busy} save={save} cancel={() => setEditor(null)} />}
-          {['analytics','earnings','reviews'].includes(section)&&<PartnerPlatform kind={kind} section={section as 'analytics'|'earnings'|'reviews'}/>}
           {section === 'overview' && <>
             <div className="workspace-stats">{[[Building2, 'Workspace locations', locations.length], [PlugZap, 'Workspace chargers', chargers.length], [CalendarDays, 'Reservations', data.operations.totals.total], [CalendarClock, 'Upcoming reservations', data.operations.totals.upcoming]].map(([Icon, label, value], index) => { const I = Icon as typeof Building2; return <article className="partner-panel" key={index}><I size={22} /><span>{String(label)}</span><strong>{String(value)}</strong></article>; })}</div>
             <div className="workspace-overview-grid"><section className="partner-panel workspace-overview-intro"><span className="workspace-resource-icon"><PlugZap size={27} /></span><h2>Your next charging location starts here.</h2><p>Add a private location, configure its equipment and submit the details for verification. Publish verified locations when their details and equipment are ready.</p><Link className="btn btn-primary" href={`${base}/locations`}>Manage locations <ArrowRight size={16} /></Link><p className="small-note">Availability shown here is manually reported. No live charger connection is implied.</p></section><section className="partner-panel"><div className="workspace-section-heading"><h2>Upcoming reservations</h2><Link className="link-button" href={`${base}/bookings`}>All bookings <ArrowRight size={16} /></Link></div>{upcoming.length ? upcoming.map(booking => <article className="partner-event" key={booking.id}><strong>{booking.station_name}</strong><p>{new Date(booking.start_time).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })} · {booking.status}</p></article>) : <div className="workspace-empty"><CalendarDays size={32} /><h3>No upcoming reservations.</h3><p>Your next confirmed bookings and pending requests will appear here.</p></div>}</section></div>

@@ -8,9 +8,18 @@ export default function ChargingFilm({ src, poster }: { src: string; poster: str
   const [playing, setPlaying] = useState(false);
   const [requested, setRequested] = useState<boolean | null>(null);
   const [visible, setVisible] = useState(false);
+  const [pageLoaded, setPageLoaded] = useState(false);
+
+  useEffect(() => {
+    const finish = () => setPageLoaded(true);
+    if (document.readyState === 'complete') finish();
+    else window.addEventListener('load', finish, { once: true });
+    return () => window.removeEventListener('load', finish);
+  }, []);
 
   useEffect(() => {
     if (!video.current) return;
+    if (!window.IntersectionObserver) { setVisible(true); return; }
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {threshold:.15});
     observer.observe(video.current);
     return () => observer.disconnect();
@@ -20,17 +29,21 @@ export default function ChargingFilm({ src, poster }: { src: string; poster: str
     const element = video.current;
     if (!element) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const update = () => {
-      if (visible && (requested ?? !motion.matches)) void element.play().catch(() => {});
-      else element.pause();
+      const autoplay = pageLoaded && !motion.matches && !connection?.saveData;
+      if (visible && (requested ?? autoplay)) {
+        if (element.getAttribute('src') !== src) element.src = src;
+        void element.play().catch(() => {});
+      } else element.pause();
     };
     update();
     motion.addEventListener('change', update);
     return () => motion.removeEventListener('change', update);
-  }, [visible, requested]);
+  }, [visible, requested, pageLoaded, src]);
 
   return <>
-    <video ref={video} src={src} poster={poster} muted playsInline loop preload="none" aria-hidden="true"
+    <video ref={video} poster={poster} muted playsInline loop preload="none" aria-hidden="true"
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}/>
     <button className="gs-film-control" type="button" aria-label={playing ? 'Pause background video' : 'Play background video'}
       onClick={() => setRequested(!playing)}>{playing ? <Pause size={17}/> : <Play size={17}/>}</button>

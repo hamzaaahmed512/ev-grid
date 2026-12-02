@@ -5,8 +5,10 @@ import { dashboardDestination } from '../navigation';
 
 export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  // The public catalog uses an anonymous database client and never reads session cookies.
-  if (path === '/api/stations') return NextResponse.next();
+  // These endpoints serve the same public response regardless of session.
+  if (path === '/api/stations' || path === '/charging-station.mp4' || path === '/charging-connector.mp4') {
+    return NextResponse.next();
+  }
 
   const isUnder = (prefix: string) => path === prefix || path.startsWith(prefix + '/');
   const protectedPage = ['/dashboard', '/admin', '/profile', '/vehicles', '/business', '/notifications'].some(isUnder);

@@ -5,8 +5,6 @@ import {LoadingState} from './Interface';
 import PortalFrame from './PortalFrame';
 import PublicSiteHeader from './PublicSiteHeader';
 import MarketplaceFooter from './MarketplaceFooter';
-import PublicDiscovery from './PublicDiscovery';
-import StationDetails from './StationDetails';
 import MarketplaceHome, {MarketplaceInfo, Pricing} from './MarketplaceHome';
 import { useSavedStations } from '@/lib/use-saved-stations';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
@@ -47,6 +45,12 @@ function mapApiStation(s: ApiStation): Station {
     hours: s.hours?.length?'See weekly schedule':'Hours not listed',
   };
 }
+const PublicDiscovery = dynamic(() => import('./PublicDiscovery'), {
+  loading: () => <LoadingState label="Loading charger search"/>,
+});
+const StationDetails = dynamic(() => import('./StationDetails'), {
+  loading: () => <LoadingState label="Loading station details"/>,
+});
 const BookingModal=dynamic(()=>import('./BookingModal'),{ssr:false});
 const VehiclesView=dynamic(()=>import('./VehiclesView'),{ssr:false});
 const icons:Record<string,LucideIcon>={home:LayoutDashboard,map:MapPin,calendar:CalendarDays,heart:Heart,user:User,settings:Settings,zap:Zap,plus:Plus,clock:Clock,wallet:Wallet,chart:BarChart3,building:Building2,users:Users,car:Car};
@@ -86,21 +90,27 @@ export default function App({initialRole,initialAuth=false,initialSection='Home'
   document.addEventListener('keydown',onKey);
   return()=>{document.removeEventListener('keydown',onKey);document.body.style.overflow=previousOverflow;if(trigger?.isConnected)trigger.focus()};
  },[mobile,narrow,mode]);
+ const needsCatalog = mode === 'public'
+   ? ['Home', 'Find Chargers', 'Pricing', 'How It Works'].includes(publicPage)
+   : mode === 'app' && ['Dashboard', 'Overview', 'Find Chargers', 'Station Details', 'Favorites'].includes(page);
  const stationQuery = useQuery<ApiStation[]>({
+   enabled: needsCatalog,
    queryKey: ['public-stations'],
    queryFn: () => stationApi.list(),
    staleTime: 30_000,
  });
  const catalog: ApiStation[] = stationQuery.data ?? [];
  const stationData = useMemo<Station[]>(() => stationQuery.data?.map(mapApiStation) ?? [], [stationQuery.data]);
- const stationsLoading = stationQuery.isPending || (!stationQuery.data && stationQuery.isFetching);
+ const stationsLoading = needsCatalog && stationQuery.isPending;
  const stationsError = stationQuery.error && !stationQuery.data && !stationsLoading
    ? (stationQuery.error instanceof ApiError && stationQuery.error.detail) || 'Failed to load stations.'
    : '';
  const retryCatalog = () => { void stationQuery.refetch(); };
+ const needsBookingCounts = mode === 'app' && (page === 'Dashboard' || page === 'Overview');
+ const [bookingCountsReady, setBookingCountsReady] = useState(false);
  const [bookingStation,setBookingStation]=useState<ApiStation|null>(null);
  const [mapView,setMapView]=useState(true);const [bookingStatus,setBookingStatus]=useState('All');const [bookings,setBookings]=useState<Booking[]>([]);const [favs,setFavs]=useSavedStations(auth.user?String(auth.user.id):null);const [selected,setSelected]=useState<number|null>(null);const [query,setQuery]=useState('');const [city,setCity]=useState('All cities');const [connector,setConnector]=useState('All connectors');const [stationType,setStationType]=useState('All');const [availableOnly,setAvailableOnly]=useState(false);const [sort,setSort]=useState('Recommended');
- useEffect(()=>{let active=true;if(!auth.user){setBookings([]);return;}bookingApi.list().then(rows=>{if(active)setBookings(rows.map(b=>({id:'EG-'+b.id,stationId:b.station.id,date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(b.start_time)),time:new Date(b.start_time).toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit'}),duration:b.duration_minutes/60,status:b.status==='CANCELLED'?'Cancelled':b.status==='COMPLETED'?'Completed':'Upcoming',cost:0})));}).catch(()=>{if(active)notify('Reservation records could not be loaded. Open My Bookings to retry.');});return()=>{active=false;};},[auth.user?.id]);
+ useEffect(()=>{let active=true;if(!auth.user){setBookings([]);setBookingCountsReady(false);return;}if(!needsBookingCounts)return;setBookingCountsReady(false);bookingApi.list().then(rows=>{if(!active)return;setBookings(rows.map(b=>({id:'EG-'+b.id,stationId:b.station.id,date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(b.start_time)),time:new Date(b.start_time).toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit'}),duration:b.duration_minutes/60,status:b.status==='CANCELLED'?'Cancelled':b.status==='COMPLETED'?'Completed':'Upcoming',cost:0})));setBookingCountsReady(true);}).catch(()=>{if(active)notify('Reservation records could not be loaded. Open My Bookings to retry.');});return()=>{active=false;};},[auth.user?.id, needsBookingCounts]);
  const [toast,setToast]=useState('');const [formName,setFormName]=useState('');const [formEmail,setFormEmail]=useState('');const [formPass,setFormPass]=useState('');const [showPass,setShowPass]=useState(false);const [authRole,setAuthRole]=useState<Role>('driver');
  const notify=(s:string)=>{setToast(s);};useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),4200);return()=>clearTimeout(timer)},[toast]);
  // ── Auto-restore session on mount ────────────────────────────────────────
@@ -167,7 +177,7 @@ export default function App({initialRole,initialAuth=false,initialSection='Home'
  const toggleFav=(id:number)=>setFavs(ids=>ids.includes(id)?ids.filter(i=>i!==id):[...ids,id]);
  const reserve=async(s:{id:number})=>{if(!auth.user){startAuth('Login');return;}if(!auth.roles.includes('driver')){router.push(preferredWorkspace(auth.user.id,auth.roles)||'/application-status');return;}try{setBookingStation(await stationApi.get(s.id));}catch{notify('This location is unavailable. Refresh the listings and try again.');}};
  const ListCards=({rows=filtered}:{rows?:Station[]})=><div className={"station-grid "+(rows.length===3?"balanced-grid":"")}>{rows.map(s=><StationCard key={s.id} station={s} onDetails={()=>{setSelected(s.id);go('Station Details')}} onBook={()=>reserve(s)} isFav={favs.includes(s.id)} onFav={()=>toggleFav(s.id)}/>)}{!rows.length&&<div className="empty-state card"><Search size={30}/><h3>No stations found</h3><p>Try another city, connector or search term.</p><button className="btn btn-light" onClick={()=>{setQuery('');setCity('All cities');setConnector('All connectors');setAvailableOnly(false);setStationType('All')}}>Clear filters</button></div>}</div>;
- const Dashboard=()=> <><SectionTitle eyebrow="DRIVER PORTAL" title={`Good to see you, ${auth.user?.name||'driver'}`} desc="Ready to power your next journey?" action={<button className="btn btn-primary" onClick={()=>go('Find Chargers')}>Explore stations <ArrowRight size={16}/></button>}/><div className="stats-grid"><Stat icon={MapPin} label="Discoverable stations" value={String(stationData.length)} detail="Database listings"/><Stat icon={CalendarDays} label="Upcoming bookings" value={String(bookings.filter(b=>b.status==='Upcoming').length)} detail="Your charging schedule"/><Stat icon={Heart} label="Saved stations" value={String(favs.length)} detail="Saved on this device"/><Stat icon={CalendarDays} label="Completed reservations" value={String(bookings.filter(b=>b.status==='Completed').length)} detail="Recorded reservation status"/></div><div className="feature-banner"><div><Badge>GET MOVING</Badge><h2>Every great journey starts with a full charge.</h2><p>Explore community and commercial charging spots in one place.</p><button className="btn btn-white" onClick={()=>go('Find Chargers')}>Find a charger <ArrowRight size={16}/></button></div><div className="banner-art"><BatteryCharging size={115} strokeWidth={1.1}/></div></div><SectionTitle title="Charging locations" desc="Locations from the current database" action={<button className="link-button" onClick={()=>go('Find Chargers')}>View all <ArrowRight size={15}/></button>}/>{stationsLoading?<LoadingState label="Loading charging locations" />:stationsError?<div className="ui-notice error" role="alert">{stationsError}<button className="btn btn-outline" onClick={retryCatalog}>Try again</button></div>:ListCards({rows:stationData.slice(0,3)})}</>;
+ const Dashboard=()=> <><SectionTitle eyebrow="DRIVER PORTAL" title={`Good to see you, ${auth.user?.name||'driver'}`} desc="Ready to power your next journey?" action={<button className="btn btn-primary" onClick={()=>go('Find Chargers')}>Explore stations <ArrowRight size={16}/></button>}/><div className="stats-grid"><Stat icon={MapPin} label="Discoverable stations" value={stationsLoading || stationsError ? "—" : String(stationData.length)} detail="Database listings"/><Stat icon={CalendarDays} label="Upcoming bookings" value={bookingCountsReady ? String(bookings.filter(b=>b.status==='Upcoming').length) : '—'} detail="Your charging schedule"/><Stat icon={Heart} label="Saved stations" value={String(favs.length)} detail="Saved on this device"/><Stat icon={CalendarDays} label="Completed reservations" value={bookingCountsReady ? String(bookings.filter(b=>b.status==='Completed').length) : '—'} detail="Recorded reservation status"/></div><div className="feature-banner"><div><Badge>GET MOVING</Badge><h2>Every great journey starts with a full charge.</h2><p>Explore community and commercial charging spots in one place.</p><button className="btn btn-white" onClick={()=>go('Find Chargers')}>Find a charger <ArrowRight size={16}/></button></div><div className="banner-art"><BatteryCharging size={115} strokeWidth={1.1}/></div></div><SectionTitle title="Charging locations" desc="Locations from the current database" action={<button className="link-button" onClick={()=>go('Find Chargers')}>View all <ArrowRight size={15}/></button>}/>{stationsLoading?<LoadingState label="Loading charging locations" />:stationsError?<div className="ui-notice error" role="alert">{stationsError}<button className="btn btn-outline" onClick={retryCatalog}>Try again</button></div>:ListCards({rows:stationData.slice(0,3)})}</>;
  const [directionsStation, setDirectionsStation] = useState<number>();
  const Discover=()=> <PublicDiscovery stations={catalog} loading={stationsLoading} error={stationsError} onBook={reserve} onRetry={retryCatalog} initialDirections={directionsStation}/>;
  const detailStation = catalog.find(station => station.id === selected);
@@ -187,6 +197,15 @@ export default function App({initialRole,initialAuth=false,initialSection='Home'
    }}/>
  </>;
  const SimpleSection=()=>page==='Favorites'?<><SectionTitle title="Favorite stations" desc="Stations saved on this device for your account."/>{stationData.some(station=>favs.includes(station.id)) ? ListCards({rows:stationData.filter(station=>favs.includes(station.id))}) : <section className="card padded portal-empty-state"><Heart size={24} aria-hidden="true"/><h2>No saved stations</h2><p>Save charging locations to find them here later.</p><button className="btn btn-primary" onClick={()=>go('Find Chargers')}>Find chargers <ArrowRight size={16}/></button></section>}</>:<section className="card padded"><h2>Open your workspace</h2><p>Manage your records in the account’s authorized workspace.</p><a className="btn btn-primary" href={preferredWorkspace(auth.user?.id||'',auth.roles)||'/application-status'}>My portal</a></section>;
+ const renderDriverContent=()=>{
+   if (page === 'Favorites' || page === 'Station Details') {
+     if (stationsLoading) return <LoadingState label="Loading charging locations"/>;
+     if (stationsError) return <div className="ui-notice error" role="alert">{stationsError}
+       <button className="btn btn-outline" onClick={retryCatalog}>Try again</button>
+     </div>;
+   }
+   return appContent();
+ };
  const appContent=()=>{if(page==='Dashboard'||page==='Overview')return Dashboard();if(page==='Find Chargers')return Discover();if(page==='Station Details')return detailStation?Details(detailStation):<div className="empty-state"><h2>No location selected</h2><button className="btn btn-primary" onClick={()=>go('Find Chargers')}>Find a charger</button></div>;if(page==='My Vehicles'||page==='Vehicles')return <VehiclesView notify={notify} onNavigateToAuth={()=>startAuth('Login')}/>;return SimpleSection()};
  const publicView=()=> <><PublicSiteHeader active={publicPage} onAuth={startAuth}/>
  <main id="public-content" tabIndex={-1}>{publicPage==='Home'?<MarketplaceHome stations={catalog} loading={stationsLoading} error={stationsError}/>:publicPage==='Find Chargers'?<PublicDiscovery stations={catalog} loading={stationsLoading} error={stationsError} onBook={reserve} onRetry={retryCatalog} initialQuery={discoveryQuery} initialStation={featuredStation}/>:publicPage==='Pricing'?<><h1 className="sr-only">Charging pricing</h1><Pricing stations={catalog} loading={stationsLoading} error={stationsError}/></>:<MarketplaceInfo section={publicPage}/>}
@@ -195,7 +214,7 @@ export default function App({initialRole,initialAuth=false,initialSection='Home'
  const userInitials=auth.user?auth.user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2):'?';
  if(mode==='app'&&(auth.loading||auth.rolesLoading))return <PortalFrame role={workspaceRole(role)} title={page}><LoadingState label="Verifying your portal access…"/></PortalFrame>;
  if(mode==='app'&&(!auth.user||!auth.roles.includes(workspaceRole(role))))return <main className="container standalone-page"><h1>Workspace access required</h1><p>{auth.rolesError||'Please sign in with an approved account to continue.'}</p><button className="btn btn-primary" onClick={()=>auth.user?router.push(preferredWorkspace(auth.user.id,auth.roles)||'/application-status'):startAuth('Login')}>{auth.user?'Open my portal':'Log in'}</button><button className="btn btn-light" onClick={()=>goPublic('Home')}>Back to website</button></main>;
- return <>{mode==='public'?publicView():mode==='auth'?authView():<PortalFrame role={workspaceRole(role)} title={page} active={page} onNavigate={go}><div className="app-content">{page!=='Find Chargers'&&page!=='Station Details'&&<h1 className="sr-only">{page}</h1>}{stationsLoading&&<div style={{textAlign:'center',padding:40,color:'var(--muted)'}}><Zap size={28} style={{display:'inline-block',marginBottom:8}}/><p>Loading stations…</p></div>}{stationsError&&!stationsLoading&&<div role="alert" style={{color:'#dc2626',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:8,padding:'12px 16px',margin:'0 0 16px',display:'flex',gap:8,alignItems:'center'}}><AlertCircle size={18}/>{stationsError}</div>}{!stationsLoading&&appContent()}</div></PortalFrame>}{bookingStation&&<BookingModal station={bookingStation} isOpen={true} onClose={()=>setBookingStation(null)} onSuccess={()=>router.push('/dashboard/bookings')}/>} {toast&&<div role="status" className="toast"><Info size={19}/>{toast}<button onClick={()=>setToast('')} aria-label="Dismiss"><X size={17}/></button></div>}</>;
+ return <>{mode==='public'?publicView():mode==='auth'?authView():<PortalFrame role={workspaceRole(role)} title={page} active={page} onNavigate={go}><div className="app-content">{page!=='Find Chargers'&&page!=='Station Details'&&<h1 className="sr-only">{page}</h1>}{renderDriverContent()}</div></PortalFrame>}{bookingStation&&<BookingModal station={bookingStation} isOpen={true} onClose={()=>setBookingStation(null)} onSuccess={()=>router.push('/dashboard/bookings')}/>} {toast&&<div role="status" className="toast"><Info size={19}/>{toast}<button onClick={()=>setToast('')} aria-label="Dismiss"><X size={17}/></button></div>}</>;
 }
 
 
