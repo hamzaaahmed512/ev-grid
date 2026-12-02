@@ -3,11 +3,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname, useRouter} from 'next/navigation';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
-import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,LogOut,MapPin,Menu,PlugZap,Settings,ShieldCheck,Star,UserRound,Wallet,X} from 'lucide-react';
+import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,LogOut,MapPin,Menu,MessageCircle,PlugZap,Settings,ShieldCheck,Star,UserRound,Wallet,X} from 'lucide-react';
 import {useAuth} from '@/lib/auth-context';
 import {portalRole,type AccountRole} from '@/lib/roles';
 import {portalLinks,portalLabels,type PortalLink} from '@/lib/portal-navigation';
-const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings};
+const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,messages:MessageCircle,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings};
 type Props={children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
 export default function PortalFrame({children,role:suppliedRole,title,active,links:suppliedLinks,onNavigate}:Props){
  const auth=useAuth(),pathname=usePathname(),router=useRouter(),role=suppliedRole||portalRole(auth.roles);
@@ -37,9 +37,9 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
  }
 
  const groups = role === 'driver'
-  ? [{label:'Charging', icons:['overview','explore','bookings','saved']}, {label:'Garage', icons:['vehicles','history']}]
+  ? [{label:'Charging', icons:['overview','explore','bookings','messages','saved']}, {label:'Garage', icons:['vehicles','history']}]
   : role === 'host' || role === 'station_operator'
-   ? [{label:'Operations', icons:['overview','locations','chargers','bookings','calendar']}, {label:'Performance', icons:['analytics','earnings','reviews']}]
+   ? [{label:'Operations', icons:['overview','locations','chargers','bookings','messages','calendar']}, {label:'Performance', icons:['analytics','earnings','reviews']}]
    : [{label:'Moderation', icons:['applications','reviews']}, {label:'Configuration', icons:['settings']}];
  const usedIcons = new Set(groups.flatMap(group => group.icons));
  const navigationGroups = [

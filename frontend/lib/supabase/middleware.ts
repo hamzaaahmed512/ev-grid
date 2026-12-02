@@ -11,7 +11,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   const isUnder = (prefix: string) => path === prefix || path.startsWith(prefix + '/');
-  const protectedPage = ['/dashboard', '/admin', '/profile', '/vehicles', '/business', '/notifications'].some(isUnder);
+  const protectedPage = ['/dashboard', '/admin', '/profile', '/vehicles', '/business', '/notifications', '/messages'].some(isUnder);
   const driverApi = ['/api/bookings','/api/vehicles','/api/sessions','/api/testing/booking','/api/stations/compatible'].some(isUnder);
   const partnerApi = isUnder('/api/workspaces/host') ? 'host' : isUnder('/api/workspaces/station') ? 'station_operator' : null;
   const protectedPath = protectedPage || driverApi || !!partnerApi || isUnder('/api/admin');

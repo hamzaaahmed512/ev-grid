@@ -6,7 +6,7 @@ import { partnerRequest } from '@/lib/partner-request';
 
 type Message = { id: string; fromMe: boolean; sentAt: string; text: string };
 
-function Conversation({ booking, contact }: { booking: number; contact: string }) {
+export function Conversation({ booking, contact }: { booking: number; contact: string }) {
   const endpoint = `/api/booking-messages?booking=${booking}`;
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [draft, setDraft] = useState('');

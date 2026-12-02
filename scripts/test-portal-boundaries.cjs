@@ -43,6 +43,8 @@ const check=(label,ok)=>{assert.ok(ok,label);passed++;};
   check(role+' can read shared notifications',(await request('/notifications',[role])).status===200);
  }
  for(const roles of [['driver','host'],['driver','station_operator'],['driver','admin']])check('legacy mixed grants cannot open driver portal',(await request('/dashboard/driver',roles)).status===307);
+ for(const role of ['driver','host','station_operator'])check(role+' can open Messages',(await request('/messages',[role])).status===200);
+ check('Messages requires a signed-in account',(await request('/messages',[],{signedIn:false})).headers.get('location')==='https://ev-grid.example/login');
  check('unauthenticated API requests return 401',(await request('/api/vehicles',[],{signedIn:false})).status===401);
  check('unauthenticated pages redirect to sign-in',(await request('/dashboard/host',[],{signedIn:false})).headers.get('location')==='https://ev-grid.example/login');
  check('permission lookup failures fail closed',(await request('/api/bookings',['driver'],{roleError:true})).status===503);

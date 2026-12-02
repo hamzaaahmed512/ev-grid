@@ -114,3 +114,33 @@
 .booking-conversation form { display: grid; justify-items: start; gap: 8px; }
 .booking-conversation .form-field { width: 100%; }
 .booking-conversation textarea { width: 100%; }
+
+.messages-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+.messages-layout > section { min-width: 0; }
+.messages-reservation-list { list-style: none; padding: 0; display: grid; gap: 8px; }
+.messages-reservation-list button {
+  border: 1px solid var(--line);
+  background: var(--surface, white);
+  color: inherit;
+  width: 100%;
+  border-radius: 10px;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.messages-reservation-list button[aria-pressed="true"] { background: #e8f5ed; border-color: #73b893; }
+.messages-back { display: none; }
+@media (max-width: 650px) {
+  .messages-layout { grid-template-columns: minmax(0, 1fr); }
+  .messages-layout[data-conversation-open="false"] .messages-thread,
+  .messages-layout[data-conversation-open="true"] .messages-reservations { display: none; }
+  .messages-back { display: inline-flex; margin-bottom: 10px; }
+}
