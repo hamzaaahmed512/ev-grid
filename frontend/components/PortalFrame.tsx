@@ -4,6 +4,7 @@ import Image from 'next/image';
 import {usePathname, useRouter} from 'next/navigation';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
 import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,LogOut,MapPin,Menu,MessageCircle,PlugZap,Settings,ShieldCheck,Star,UserRound,Wallet,X} from 'lucide-react';
+import {useMessageUnread} from '@/lib/use-message-unread';
 import {useAuth} from '@/lib/auth-context';
 import {portalRole,type AccountRole} from '@/lib/roles';
 import {portalLinks,portalLabels,type PortalLink} from '@/lib/portal-navigation';
@@ -13,6 +14,21 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
  const auth=useAuth(),pathname=usePathname(),router=useRouter(),role=suppliedRole||portalRole(auth.roles);
  const links=suppliedLinks||(role?portalLinks[role]:[]),label=role?portalLabels[role]:'Your account';
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const unread = useMessageUnread(auth.user?.id, role === 'driver' || role === 'host' || role === 'station_operator');
+ const previousUnread = useRef<{ account: typeof auth.user; count: number } | null>(null);
+ const [newMessage, setNewMessage] = useState(false);
+ useEffect(() => {
+  if (unread === undefined) return;
+  const previous = previousUnread.current;
+  previousUnread.current = { account: auth.user, count: unread };
+  if (previous && previous.account?.id === auth.user?.id && unread > previous.count) setNewMessage(true);
+ }, [unread, auth.user]);
+ useEffect(() => {
+  if (!newMessage) return;
+  const timer = window.setTimeout(() => setNewMessage(false), 5000);
+  return () => window.clearTimeout(timer);
+ }, [newMessage]);
+ const unreadLabel = unread ? `${unread} unread ${unread === 1 ? 'message' : 'messages'}` : undefined;
  const drawer=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),id=useId();
  const selected=(item:PortalLink)=>active?item.action===active||item.label.toLowerCase()===active.toLowerCase():!item.href.includes('?')&&(pathname===item.href||item.href!=='/business'&&item.href!=='/dashboard/host'&&item.href!=='/dashboard/station'&&item.href!=='/dashboard/driver'&&pathname.startsWith(item.href+'/'));
  const heading=title||links.find(selected)?.label||(pathname==='/profile'?'Account settings':pathname==='/notifications'?'Notifications':pathname==='/application-status'?'Verification':label);
@@ -28,7 +44,7 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
   const Icon = icons[item.icon] || LayoutDashboard;
   const isActive = selected(item);
   const props = { className: isActive ? 'is-active' : '', 'aria-current': isActive ? 'page' as const : undefined };
-  const content = <><Icon size={19} aria-hidden="true"/><span>{item.label}</span>{isActive && <span className="portal-active-dot"/>}</>;
+  const content = <><Icon size={19} aria-hidden="true"/><span>{item.label}</span>{item.icon === 'messages' && !!unread ? <span className="message-unread-badge" aria-label={unreadLabel}>{unread > 99 ? '99+' : unread}</span> : isActive && <span className="portal-active-dot"/>}</>;
   if (onNavigate && item.action) {
    const action = item.action;
    return <button key={item.href} type="button" {...props} onClick={() => {onNavigate(action);setOpen(false);}}>{content}</button>;
@@ -70,5 +86,8 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
   </div>
  </>;
  const initials=(auth.user?.name||'EV').trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
- return <div className="portal-frame" data-portal={role||'account'}><a className="skip-link" href={`#${id}-content`}>Skip to main content</a><aside className="portal-sidebar">{nav()}</aside><dialog ref={drawer} id={`${id}-navigation`} className="portal-drawer" aria-label={`${label} menu`} onClose={()=>setOpen(false)} onCancel={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}><div><button className="icon-button portal-drawer-close" aria-label="Close navigation" onClick={()=>setOpen(false)}><X size={22}/></button>{nav()}</div></dialog><div className="portal-body"><header className="portal-topbar"><div className="portal-topbar-start"><button ref={trigger} className="icon-button portal-menu-trigger" aria-label="Open portal navigation" aria-expanded={open} aria-controls={`${id}-navigation`} onClick={()=>setOpen(true)}><Menu size={22}/></button><div className="portal-breadcrumb"><span>{label}</span><ChevronRight size={14}/><strong>{heading}</strong></div></div><div className="portal-topbar-end"><Link href="/notifications" className="portal-header-icon" aria-label="Open notifications"><Bell size={19}/></Link><Link href="/profile" className="portal-user" aria-label="Open account settings"><span className="portal-avatar">{initials}</span><span><strong>{auth.user?.name||'EV Grid account'}</strong><small>{label}</small></span></Link></div></header><main className="portal-content" id={`${id}-content`} tabIndex={-1}>{error&&<p className="ui-notice error" role="alert">{error}</p>}{children}</main><footer className="portal-footer"><span>EV Grid <span>·</span> Charge. Share. Go.</span><Link href="/partner-policy">Platform policies <ArrowUpRight size={13}/></Link></footer></div></div>;
+ return <div className="portal-frame" data-portal={role||'account'}><a className="skip-link" href={`#${id}-content`}>Skip to main content</a><aside className="portal-sidebar">{nav()}</aside><dialog ref={drawer} id={`${id}-navigation`} className="portal-drawer" aria-label={`${label} menu`} onClose={()=>setOpen(false)} onCancel={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}><div><button className="icon-button portal-drawer-close" aria-label="Close navigation" onClick={()=>setOpen(false)}><X size={22}/></button>{nav()}</div></dialog><div className="portal-body"><header className="portal-topbar"><div className="portal-topbar-start"><button ref={trigger} className="icon-button portal-menu-trigger" aria-label="Open portal navigation" aria-expanded={open} aria-controls={`${id}-navigation`} onClick={()=>setOpen(true)}><Menu size={22}/></button><div className="portal-breadcrumb"><span>{label}</span><ChevronRight size={14}/><strong>{heading}</strong></div></div><div className="portal-topbar-end"><Link href="/notifications" className="portal-header-icon" aria-label={unreadLabel ? `Open notifications, ${unreadLabel}` : "Open notifications"}><Bell size={19}/>{!!unread && <span className="message-unread-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}</Link><Link href="/profile" className="portal-user" aria-label="Open account settings"><span className="portal-avatar">{initials}</span><span><strong>{auth.user?.name||'EV Grid account'}</strong><small>{label}</small></span></Link></div></header><main className="portal-content" id={`${id}-content`} tabIndex={-1}>{newMessage && <div className="toast message-notification-toast" role="status">
+   New reservation message <Link href="/messages" onClick={() => setNewMessage(false)}>Open Messages</Link>
+   <button type="button" aria-label="Dismiss message notification" onClick={() => setNewMessage(false)}><X size={16}/></button>
+  </div>}{error&&<p className="ui-notice error" role="alert">{error}</p>}{children}</main><footer className="portal-footer"><span>EV Grid <span>·</span> Charge. Share. Go.</span><Link href="/partner-policy">Platform policies <ArrowUpRight size={13}/></Link></footer></div></div>;
 }

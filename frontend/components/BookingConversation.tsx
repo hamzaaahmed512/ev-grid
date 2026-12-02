@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { messageUnreadKey } from '@/lib/use-message-unread';
 import { MessageCircle } from 'lucide-react';
 import { partnerRequest } from '@/lib/partner-request';
 
@@ -14,6 +16,8 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
   const [readError, setReadError] = useState('');
   const [sendError, setSendError] = useState('');
   const [refresh, setRefresh] = useState(0);
+  const queryClient = useQueryClient();
+  const marked = useRef(new Set<string>());
   const pendingId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -26,8 +30,24 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
         if (!document.hidden) {
           const result = await partnerRequest(endpoint, { signal: controller.signal });
           if (!controller.signal.aborted) {
-            setMessages(result.messages);
+            const received: Message[] = result.messages;
+            setMessages(received);
             setReadError('');
+            const ids = received.filter(message => !message.fromMe && !marked.current.has(message.id))
+              .map(message => message.id);
+            if (ids.length && !document.hidden) {
+              try {
+                await partnerRequest('/api/message-unread', {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ ids }),
+                });
+                ids.forEach(id => marked.current.add(id));
+                void queryClient.invalidateQueries({ queryKey: messageUnreadKey });
+              } catch {
+                // The next refresh retries the read receipt.
+              }
+            }
           }
         }
       } catch (error) {
@@ -41,7 +61,7 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
 
     void load();
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [endpoint, refresh, sending]);
+  }, [endpoint, refresh, sending, queryClient]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

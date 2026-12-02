@@ -144,3 +144,29 @@
   .messages-layout[data-conversation-open="true"] .messages-reservations { display: none; }
   .messages-back { display: inline-flex; margin-bottom: 10px; }
 }
+
+.message-unread-badge {
+  display: inline-grid;
+  place-items: center;
+  margin-inline-start: auto;
+  min-width: 20px;
+  min-height: 20px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: #b92539;
+  color: #fff;
+  font-size: .6875rem;
+  font-weight: 750;
+  line-height: 1;
+}
+.portal-header-icon, .ev-bottom-nav a { position: relative; }
+.portal-header-icon .message-unread-badge, .ev-bottom-nav .message-unread-badge {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 3px;
+}
+
+.message-notification-toast a { color: inherit; text-decoration: underline; }
+@media (max-width: 991px) {
+  html.ev-has-bottom-nav .message-notification-toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
+}
