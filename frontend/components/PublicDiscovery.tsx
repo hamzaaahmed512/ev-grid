@@ -1,12 +1,12 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Building2, Home, MapPin, Navigation, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import { LoadingState } from './Interface';
 import type { ApiStation } from '@/lib/api';
 import { drivingDestination, stationCoordinates, filterLocations, rankLocationsByDistance, type DiscoveryFilters } from '@/lib/discovery';
 import type { Coordinates, DrivingRoute } from '@/lib/directions';
-const StationReviews=dynamic(()=>import('./StationReviews'),{ssr:false});
+import StationDetails from './StationDetails';
 const StationMap=dynamic(()=>import('./StationMap'),{ssr:false,loading:()=><p role="status">Loading map…</p>});
 function ChargerDirections({ station, onDirections }: { station: ApiStation; onDirections: (station: ApiStation) => void }) {
   if (drivingDestination(station)) {
@@ -33,8 +33,9 @@ function getLocation(): Promise<Coordinates> {
   });
 }
 const defaults:DiscoveryFilters={query:'',city:'',kind:'',charging:'',connector:'',minPower:0,maxPrice:null,available:false,minRating:0,amenity:''};
-export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,initialQuery = '',initialStation }: {stations:ApiStation[];loading:boolean;error:string;onBook:(station:ApiStation)=>void;onRetry:()=>void;initialQuery?:string;initialStation?:number}) {
+export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,initialQuery = '',initialStation, initialDirections }: {stations:ApiStation[];loading:boolean;error:string;onBook:(station:ApiStation)=>void;onRetry:()=>void;initialQuery?:string;initialStation?:number;initialDirections?:number}) {
   const [filters,setFilters]=useState({...defaults,query:initialQuery}),[mapVisible,setMap]=useState(true),[selected,setSelected]=useState<number|null>(null),[details,setDetails]=useState<ApiStation|null>(null),[location,setLocation]=useState<{lat:number;lng:number}|null>(null),[geoError,setGeoError]=useState(''),[locating,setLocating]=useState(false);
+  const headingId = useId();
   const dialog=useRef<HTMLDialogElement>(null);
   useEffect(()=>{if(details){const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();return()=>{dialog.current?.close();previous?.focus();};}},[details]);
   const [directions, setDirections] = useState<{
@@ -42,7 +43,11 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
   } | null>(null);
   const mapPanel = useRef<HTMLDivElement>(null);
   const routeRequest = useRef<AbortController | null>(null);
-  useEffect(() => () => routeRequest.current?.abort(), []);
+  const openedInitialDirections = useRef(false);
+  useEffect(() => () => {
+    routeRequest.current?.abort();
+    openedInitialDirections.current = false;
+  }, []);
   const locate = useCallback(async () => {
     setGeoError('');
     setLocating(true);
@@ -60,7 +65,7 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
     setDirections(null);
   }
 
-  async function showDirections(station: ApiStation) {
+  const showDirections = useCallback(async (station: ApiStation) => {
     const destination = drivingDestination(station);
     if (!destination) return;
     routeRequest.current?.abort();
@@ -88,7 +93,15 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
         setDirections({ station, error: error instanceof Error ? error.message : 'Driving directions are unavailable.' });
       }
     }
-  }
+  }, [location]);
+
+  useEffect(() => {
+    if (!initialDirections || openedInitialDirections.current) return;
+    const station = stations.find(item => item.id === initialDirections);
+    if (!station) return;
+    openedInitialDirections.current = true;
+    void showDirections(station);
+  }, [initialDirections, stations, showDirections]);
 
   useEffect(() => {
     if (directions && mapVisible) mapPanel.current?.scrollIntoView({ block: 'nearest' });
@@ -105,11 +118,11 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
   }, [initialStation, stations]);
   const requestedLocation = useRef(false);
   useEffect(() => {
-    if (!requestedLocation.current) {
+    if (!initialDirections && !requestedLocation.current) {
       requestedLocation.current = true;
       locate();
     }
-  }, [locate]);
+  }, [initialDirections, locate]);
   const filtered = useMemo(() => rankLocationsByDistance(filterLocations(stations, filters), location), [stations, filters, location]);
   const mapStations = useMemo(() => filtered.flatMap(({ station }) => {
     const point = stationCoordinates(station);
@@ -143,16 +156,14 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
       </div>}
       <StationMap stations={mapStations} selected={selected} onSelect={id => { clearDirections(); setSelected(id); }} route={directions?.route}/>
     </div>}</div>}
-    {details&&<dialog ref={dialog} className="platform-dialog" onCancel={()=>setDetails(null)} onClick={e=>{if(e.target===e.currentTarget)setDetails(null);}}><div><button className="btn btn-outline platform-dialog-close" aria-label="Close location details" onClick={()=>setDetails(null)}><X size={18}/></button><h2>{details.name}</h2>
-      {!!details.photo_ids?.length && <section aria-label="Location photos" className="platform-photo-gallery">
-        {details.photo_ids.map((photo, index) => <img
-          key={photo}
-          className="platform-public-photo"
-          src={`/api/stations/${details.id}/photo?photo=${photo}`}
-          alt={`${details.name} charging location, photo ${index + 1}`}
-          loading="lazy"
-        />)}
-      </section>}
-      <p>{details.address}</p><p>{details.approximate_location?'Private residential address is protected.':'Commercial charging location.'}</p><p>Amenities: {details.amenities?.join(', ')||'Not listed'}</p>{details.hours?.length?<div><h3>Weekly hours · Pakistan time</h3>{details.hours.map((slot,index)=><p key={index}>{['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][slot.day]} · {slot.start}–{slot.end}</p>)}</div>:<p>Hours are not listed. Reservation times are checked against the owner’s saved calendar.</p>}<button className="btn btn-primary" onClick={()=>{onBook(details);setDetails(null);}}>Book this location</button><ChargerDirections station={details} onDirections={showDirections}/><StationReviews station={details.id}/></div></dialog>}
+    {details && <dialog ref={dialog} className="platform-dialog station-detail-dialog" aria-labelledby={headingId}
+      onCancel={() => setDetails(null)} onClick={event => { if (event.target === event.currentTarget) setDetails(null); }}>
+      <div>
+        <button type="button" className="btn btn-outline platform-dialog-close" aria-label="Close location details"
+          onClick={() => setDetails(null)}><X size={18} aria-hidden="true"/></button>
+        <StationDetails station={details} headingId={headingId}
+          onBook={() => { onBook(details); setDetails(null); }} onDirections={() => showDirections(details)}/>
+      </div>
+    </dialog>}
   </section>;
 }
