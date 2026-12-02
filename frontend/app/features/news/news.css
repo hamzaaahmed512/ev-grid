@@ -7,7 +7,7 @@
   letter-spacing: -.055em;
   margin: 0 0 14px;
 }
-.news-heading p, .news-article header > p:last-child { color: #435b51; font-size: 1.1rem; }
+.news-heading p, .news-article-summary { color: #435b51; font-size: 1.1rem; }
 .news-feature, .news-card {
   border: 1px solid #d4e3da;
   border-radius: 20px;
@@ -34,3 +34,20 @@
 @media (max-width: 700px) {
   .news-feature, .news-grid { grid-template-columns: 1fr; }
 }
+
+.news-trending {
+  display: inline-block;
+  margin-inline-start: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fce7ce;
+  color: #813509;
+}
+.news-article-sources, .news-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.news-share { margin-top: 18px; }
+.news-share input { width: 100%; max-width: 400px; }

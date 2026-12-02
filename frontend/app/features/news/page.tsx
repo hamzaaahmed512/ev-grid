@@ -23,7 +23,9 @@ export default function NewsPage() {
           sizes="(max-width: 700px) 100vw, 50vw"/>
       </div>
       <div className="news-feature-copy">
-        <p className="news-category">{featured.category}</p>
+        <p className="news-category">{featured.category}
+          {featured.trending && <span className="news-trending">Trending now</span>}
+        </p>
         <h2><Link href={`/features/news/${featured.slug}`}>{featured.title}</Link></h2>
         <p>{featured.summary}</p>
         <Link className="gs-text-link" href={`/features/news/${featured.slug}`} aria-label={`Read ${featured.title}`}>
@@ -33,7 +35,9 @@ export default function NewsPage() {
     </article>
     <div className="news-grid">
       {posts.map(post => <article className="news-card" key={post.slug}>
-        <p className="news-category">{post.category}</p>
+        <p className="news-category">{post.category}
+          {post.trending && <span className="news-trending">Trending now</span>}
+        </p>
         <h2><Link href={`/features/news/${post.slug}`}>{post.title}</Link></h2>
         <p>{post.summary}</p>
         <Link className="gs-text-link" href={`/features/news/${post.slug}`} aria-label={`Read ${post.title}`}>

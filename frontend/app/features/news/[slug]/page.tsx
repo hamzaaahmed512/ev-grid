@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { newsPosts } from '@/lib/news-posts';
+import ShareArticleButton from '../ShareArticleButton';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,16 +31,21 @@ export default async function NewsArticle({ params }: Props) {
   return <article className="gs-wrap news-article">
     <Link className="gs-text-link" href="/features/news"><ArrowLeft size={18} aria-hidden="true"/> All articles</Link>
     <header>
-      <p className="news-category">{post.category}</p>
+      <p className="news-category">{post.category}
+        {post.trending && <span className="news-trending">Trending now</span>}
+      </p>
       <h1>{post.title}</h1>
-      <p>{post.summary}</p>
+      <p className="news-article-summary">{post.summary}</p>
+      <ShareArticleButton title={post.title}/>
     </header>
     {post.sections.map(section => <section key={section.heading}>
       <h2>{section.heading}</h2>
       <p>{section.body}</p>
     </section>)}
-    {post.source && <footer><a className="gs-text-link" href={post.source.href}>
-      {post.source.label} <ArrowUpRight size={16} aria-hidden="true"/>
-    </a></footer>}
+    {!!post.sources?.length && <footer className="news-article-sources">
+      {post.sources.map(source => <a key={source.href} className="gs-text-link" href={source.href}>
+        {source.label} <ArrowUpRight size={16} aria-hidden="true"/>
+      </a>)}
+    </footer>}
   </article>;
 }
