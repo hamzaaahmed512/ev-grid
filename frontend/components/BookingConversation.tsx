@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { messageUnreadKey } from '@/lib/use-message-unread';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Send } from 'lucide-react';
 import { partnerRequest } from '@/lib/partner-request';
 
 type Message = { id: string; fromMe: boolean; sentAt: string; text: string };
@@ -18,6 +18,14 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
   const [refresh, setRefresh] = useState(0);
   const queryClient = useQueryClient();
   const marked = useRef(new Set<string>());
+  const history = useRef<HTMLOListElement>(null);
+  const nearEnd = useRef(true);
+  const latestId = messages?.at(-1)?.id;
+  useEffect(() => {
+    const list = history.current;
+    if (list && nearEnd.current) list.scrollTop = list.scrollHeight;
+  }, [latestId]);
+
   const pendingId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -77,6 +85,7 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: pendingId.current, text }),
       });
+      nearEnd.current = true;
       setMessages(result.messages);
       setDraft('');
       pendingId.current = null;
@@ -94,7 +103,11 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
     {messages?.length === 0 && <p>No messages yet.</p>}
     {!!messages?.length && <>
       {messages.length === 50 && <p className="small-note">Showing the latest 50 messages.</p>}
-      <ol className="booking-message-list" aria-label="Reservation messages">
+      <ol className="booking-message-list" aria-label="Reservation messages" ref={history}
+        onScroll={event => {
+          const list = event.currentTarget;
+          nearEnd.current = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+        }}>
         {messages.map(message => <li key={message.id} data-from-me={message.fromMe}>
           <strong>{message.fromMe ? 'You' : contact}</strong>{' '}
           <time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleString('en-PK', {
@@ -112,7 +125,7 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
       </label>
       {sendError && <p role="alert">{sendError}</p>}
       <button type="submit" className="btn btn-primary" disabled={sending || !draft.trim()}>
-        {sending ? 'Sending…' : 'Send message'}
+        <Send size={16} aria-hidden="true"/> {sending ? 'Sending…' : 'Send message'}
       </button>
     </form>}
   </div>;

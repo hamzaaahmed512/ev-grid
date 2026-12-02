@@ -261,17 +261,17 @@ export default function BusinessDashboardPage() {
             <p style={{ fontSize: 12 }}>New driver reservations will show up here automatically.</p>
           </div>
         ) : (
-          <div className="table-wrap">
-            <table>
+          <div className="table-wrap ev-table-region" role="region" aria-label="Recent bookings" tabIndex={0}>
+            <table className="ev-data-table">
               <thead>
                 <tr>
-                  <th>Booking ID</th>
-                  <th>Station</th>
-                  <th>Connector</th>
-                  <th>Driver</th>
-                  <th>Start Time</th>
-                  <th>End Time</th>
-                  <th>Status</th>
+                  <th scope="col">Booking ID</th>
+                  <th scope="col">Station</th>
+                  <th scope="col">Connector</th>
+                  <th scope="col">Driver</th>
+                  <th scope="col">Start Time</th>
+                  <th scope="col">End Time</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>

@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Building2, Home, MapPin, Navigation, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
+import { Building2, Home, MapPin, Navigation, PlugZap, Search, ShieldCheck, SlidersHorizontal, Star, X, Zap } from 'lucide-react';
 import { LoadingState } from './Interface';
 import { useAuth } from '@/lib/auth-context';
 import { avatarSource } from '@/lib/navigation';
@@ -10,15 +10,62 @@ import { distanceKm, drivingDestination, stationCoordinates, discoveryResults, t
 import type { Coordinates, DrivingRoute } from '@/lib/directions';
 import StationDetails from './StationDetails';
 const StationMap=dynamic(()=>import('./StationMap'),{ssr:false,loading:()=><p role="status">Loading map…</p>});
-function ChargerDirections({ station, onDirections }: { station: ApiStation; onDirections: (station: ApiStation) => void }) {
-  if (drivingDestination(station)) {
-    return <button type="button" className="btn btn-outline" onClick={() => onDirections(station)}>
-      <Navigation size={16} aria-hidden="true"/> Get directions
-    </button>;
-  }
-  return <small>{station.approximate_location
-    ? 'The exact address is shared with booked drivers within 24 hours of the reservation.'
-    : 'Directions unavailable because this charger has no valid map pin.'}</small>;
+type Result = ReturnType<typeof discoveryResults>[number];
+
+function ChargerCard({ result, onDetails, onBook, onDirections }: {
+  result: Result;
+  onDetails: () => void;
+  onBook: () => void;
+  onDirections: () => void;
+}) {
+  const { station, distance, ports, price, power } = result;
+  const available = ports.filter(port => port.status === 'AVAILABLE').length;
+  const connectors = [...new Set(ports.map(port => port.connector_type).filter(Boolean))];
+  const photo = station.photo_id
+    ? `/api/stations/${station.id}/photo?photo=${encodeURIComponent(station.photo_id)}`
+    : station.demo_image;
+  const TypeIcon = station.type === 'P2P' ? Home : Building2;
+  const typeLabel = station.type === 'P2P' ? 'Private host' : station.type === 'B2P' ? 'Commercial station' : 'Charging location';
+  const canRoute = !!drivingDestination(station);
+
+  return <article className="partner-panel platform-location charger-card">
+    <div className="charger-card-media">
+      {photo ? <img src={photo} alt={station.photo_id ? station.name : ''} loading="lazy" decoding="async"/>
+        : <PlugZap size={50} strokeWidth={1.4} aria-hidden="true"/>}
+      <div className="charger-card-type"><TypeIcon size={15} aria-hidden="true"/> {typeLabel}</div>
+    </div>
+    <div className="charger-card-body">
+      <div className="charger-card-heading">
+        <h2>{station.name}</h2>
+        {station.verified_partner && <span className="charger-card-verified"><ShieldCheck size={15} aria-hidden="true"/> Verified partner</span>}
+        <p><MapPin size={15} aria-hidden="true"/> {station.address || station.city || 'Address unavailable'}</p>
+      </div>
+      <div className="charger-card-meta">
+        <span className="charger-card-availability" data-available={available > 0}>
+          {ports.length ? `${available} of ${ports.length} reported available` : 'Availability unlisted'}
+        </span>
+        {!!station.review_count && station.rating != null && <span><Star size={15} aria-hidden="true"/> {Number(station.rating).toFixed(1)} ({station.review_count})</span>}
+        {distance != null && <span><Navigation size={14} aria-hidden="true"/> {station.approximate_location ? 'Approx. ' : ''}{distance.toFixed(1)} km away</span>}
+      </div>
+      <dl className="charger-card-specs">
+        <div><dt><Zap size={15} aria-hidden="true"/> Power</dt><dd>{power ? `Up to ${power} kW` : 'Unlisted'}</dd></div>
+        <div><dt><PlugZap size={15} aria-hidden="true"/> Connectors</dt><dd>{connectors.length ? connectors.join(' / ') : 'Unlisted'}</dd></div>
+      </dl>
+      <div className="charger-card-footer">
+        <div className="charger-card-tariff">{price == null ? <strong>Tariff unlisted</strong> : <>
+          <span>From</span> <strong>PKR {price.toLocaleString('en-PK')}</strong><span> / kWh</span>
+        </>}</div>
+        {canRoute && <button type="button" className="link-button charger-card-directions" onClick={onDirections}>
+          <Navigation size={16} aria-hidden="true"/> Get directions
+        </button>}
+      </div>
+      <div className="charger-card-actions">
+        <button type="button" className="btn btn-outline" onClick={onDetails}>Details</button>
+        <button type="button" className="btn btn-primary" disabled={!available} onClick={onBook}>Book now</button>
+      </div>
+      {station.approximate_location && <small>Exact address shared with booked drivers within 24 hours of the reservation.</small>}
+    </div>
+  </article>;
 }
 
 function getLocation(): Promise<Coordinates> {
@@ -203,7 +250,10 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
         onClick={() => { clearDirections(); setSelected(null); setMobileView('map'); setMap(true); void locate(); }} aria-label="Use my location"><Navigation size={17} aria-hidden="true"/></button>
     </div>
     <div className="platform-discovery-toolbar"><span className="discovery-full-count">{filtered.length} matching locations{location && sort === 'nearest' && ' · Nearest first'} · Availability is manually reported or last known.</span><div className="inline-actions"><button className="link-button" onClick={()=>setFilters(defaults)}>Clear filters</button><button disabled={locating} className="btn btn-outline" onClick={() => locate()}><MapPin size={16}/>{locating?'Locating…':'Use my location'}</button></div></div>{geoError&&<p role="status">{geoError}</p>}
-    {error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{loading?<LoadingState label="Loading charging locations"/>:error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid">{filtered.map(({station:s,distance,ports,price,power})=>{const available=ports.filter(c=>c.status==='AVAILABLE').length,Icon=s.type==='P2P'?Home:Building2;return <article className="partner-panel platform-location" key={s.id}><div className="platform-location-heading"><span className={s.type==='P2P'?'platform-location-icon host':'platform-location-icon'}><Icon size={24}/></span><span>{s.type==='P2P'?'Private host':'Commercial station'}</span>{s.verified_partner&&<span className="platform-verified"><ShieldCheck size={15}/> Verified partner</span>}</div>{s.photo_id ? <img className="platform-public-photo" src={`/api/stations/${s.id}/photo?photo=${s.photo_id}`} alt={`${s.name} charging location`} loading="lazy"/> : s.demo_image && <img className="platform-public-photo" src={s.demo_image} alt="EV charging station illustration" loading="lazy"/>}<h2>{s.name}</h2><p>{s.address||s.city||'Address unavailable'}</p><div className="platform-location-specs"><span>{power?`${power} kW`:'Power not listed'}</span><span>{[...new Set(ports.map(c=>c.connector_type))].join(' / ')||'Connectors not listed'}</span><span>{available} / {ports.length} matching ports reported available</span></div><p className="small-note">{s.review_count?`${Number(s.rating).toFixed(1)} / 5 · ${s.review_count} reviews`:'No reviews yet'}{distance!==null?` · ${s.approximate_location?'Approx. ':''}${distance.toFixed(1)} km`:''}</p><div className="platform-location-footer"><strong>{price!==null?`From PKR ${price.toLocaleString()} / kWh`:'Price not listed'}</strong><div className="inline-actions"><button className="btn btn-outline" onClick={()=>{setSelected(s.id);setDetails(s);}}>Details</button><button className="btn btn-primary" disabled={!available} onClick={()=>onBook(s)}>Book now</button></div></div><ChargerDirections station={s} onDirections={showDirections}/></article>;})}{!filtered.length&&<div className="partner-panel workspace-empty"><MapPin size={32}/><h2>No matching locations.</h2><p>Try a broader city, connector or price filter.</p></div>}</div>{mapVisible&&<div className={`partner-panel platform-map${directions ? ' platform-map-with-directions' : ''}`} ref={mapPanel}>
+    {error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{loading?<LoadingState label="Loading charging locations"/>:error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid">{filtered.map(result => <ChargerCard key={result.station.id} result={result}
+        onDetails={() => { setSelected(result.station.id); setDetails(result.station); }}
+        onBook={() => onBook(result.station)} onDirections={() => showDirections(result.station)}/>)}
+      {!filtered.length&&<div className="partner-panel workspace-empty"><MapPin size={32}/><h2>No matching locations.</h2><p>Try a broader city, connector or price filter.</p></div>}</div>{mapVisible&&<div className={`partner-panel platform-map${directions ? ' platform-map-with-directions' : ''}`} ref={mapPanel}>
       {directions && <div className="platform-route-summary">
         <strong>Driving to {directions.station.name}</strong>
         <p role="status">{directions.error || (directions.route

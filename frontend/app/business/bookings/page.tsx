@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
+import { StatusBadge } from '@/components/Interface';
 import BookingConversation from '@/components/BookingConversation';
 import {
   ownerApi,
@@ -134,41 +135,6 @@ export default function BusinessBookingsPage() {
     } catch {
       return isoStr;
     }
-  };
-
-  const renderStatusBadge = (status: string) => {
-    const s = (status || '').toUpperCase();
-    if (s === 'CONFIRMED') {
-      return (
-        <span
-          className="badge"
-          style={{ background: 'var(--mint)', color: 'var(--green)', fontWeight: 600 }}
-        >
-          CONFIRMED
-        </span>
-      );
-    }
-    if (s === 'COMPLETED') {
-      return (
-        <span
-          className="badge"
-          style={{ background: '#dcfce7', color: '#15803d', fontWeight: 600 }}
-        >
-          COMPLETED
-        </span>
-      );
-    }
-    if (s === 'CANCELLED') {
-      return (
-        <span
-          className="badge"
-          style={{ background: '#fee2e2', color: '#b91c1c', fontWeight: 600 }}
-        >
-          CANCELLED
-        </span>
-      );
-    }
-    return <span className="badge">{status}</span>;
   };
 
   const hasActiveFilters =
@@ -508,44 +474,26 @@ export default function BusinessBookingsPage() {
             )}
           </div>
         ) : (
-          <div className="table-wrap">
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <div className="table-wrap ev-table-region" role="region" aria-label="Station reservations" tabIndex={0}>
+            <table className="ev-data-table">
               <thead>
-                <tr style={{ background: '#f8faf9', borderBottom: '1px solid var(--line)' }}>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                    ID
-                  </th>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                    Station
-                  </th>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                    Connector
-                  </th>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                    Driver
-                  </th>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                    Start Time
-                  </th>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                    End Time
-                  </th>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                    Status
-                  </th>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Station</th>
+                  <th scope="col">Connector</th>
+                  <th scope="col">Driver</th>
+                  <th scope="col">Start Time</th>
+                  <th scope="col">End Time</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {bookings.map((b) => (
-                  <tr
-                    key={b.booking_id}
-                    style={{ borderBottom: '1px solid var(--line)', transition: 'background 0.15s' }}
-                    className="hover:bg-slate-50"
-                  >
-                    <td style={{ padding: '14px 18px', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>
+                  <tr key={b.booking_id}>
+                    <td>
                       #{b.booking_id}
                     </td>
-                    <td style={{ padding: '14px 18px', fontSize: 14 }}>
+                    <td>
                       <Link
                         href={`/business/stations/${b.station_id}`}
                         style={{
@@ -561,27 +509,27 @@ export default function BusinessBookingsPage() {
                         {b.station_name || `Station #${b.station_id}`}
                       </Link>
                     </td>
-                    <td style={{ padding: '14px 18px', fontSize: 14, color: 'var(--ink)' }}>
+                    <td>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                         <PlugZap size={14} color="var(--muted)" />
                         {b.connector_label || `Connector #${b.connector_id}`}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 18px', fontSize: 14, color: 'var(--ink)' }}>
+                    <td>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                         <User size={14} color="var(--muted)" />
                         {/* Only driver_name is displayed. Driver email/phone are never revealed */}
                         {b.driver_name || 'Anonymous Driver'}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 18px', fontSize: 13, color: 'var(--muted)' }}>
+                    <td>
                       {formatDateTime(b.start_time)}
                     </td>
-                    <td style={{ padding: '14px 18px', fontSize: 13, color: 'var(--muted)' }}>
+                    <td>
                       {formatDateTime(b.end_time)}
                     </td>
-                    <td style={{ padding: '14px 18px' }}>
-                      {renderStatusBadge(b.status)}
+                    <td>
+                      <StatusBadge status={b.status}/>
                       <BookingConversation booking={b.booking_id} contact="driver"/>
                     </td>
                   </tr>

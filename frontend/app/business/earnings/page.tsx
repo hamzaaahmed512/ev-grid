@@ -570,23 +570,17 @@ export default function BusinessEarningsPage() {
             <p>No stations found under your account.</p>
           </div>
         ) : (
-          <div className="table-wrap">
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <div className="table-wrap ev-table-region" role="region" aria-label="Station earnings breakdown" tabIndex={0}>
+            <table className="ev-data-table">
               <thead>
-                <tr style={{ background: '#f8faf9', borderBottom: '1px solid var(--line)' }}>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                    Station
-                  </th>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
+                <tr>
+                  <th scope="col">Station</th>
+                  <th scope="col">
                     Completed Bookings
                   </th>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                    Energy Delivered
-                  </th>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
-                    Estimated Revenue
-                  </th>
-                  <th style={{ padding: '14px 18px', fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
+                  <th scope="col">Energy Delivered</th>
+                  <th scope="col">Estimated Revenue</th>
+                  <th scope="col">
                     Revenue Share
                   </th>
                 </tr>
@@ -599,12 +593,8 @@ export default function BusinessEarningsPage() {
                       : 0;
 
                   return (
-                    <tr
-                      key={st.station_id}
-                      style={{ borderBottom: '1px solid var(--line)', transition: 'background 0.15s' }}
-                      className="hover:bg-slate-50"
-                    >
-                      <td style={{ padding: '14px 18px', fontSize: 14 }}>
+                    <tr key={st.station_id}>
+                      <td>
                         <Link
                           href={`/business/stations/${st.station_id}`}
                           style={{
@@ -620,16 +610,16 @@ export default function BusinessEarningsPage() {
                           {st.station_name || `Station #${st.station_id}`}
                         </Link>
                       </td>
-                      <td style={{ padding: '14px 18px', fontSize: 14, color: 'var(--ink)' }}>
+                      <td>
                         <span style={{ fontWeight: 600 }}>{st.completed_bookings}</span> sessions
                       </td>
-                      <td style={{ padding: '14px 18px', fontSize: 14, color: 'var(--ink)' }}>
+                      <td>
                         {formatKWh(st.estimated_energy_kwh)}
                       </td>
-                      <td style={{ padding: '14px 18px', fontSize: 14, fontWeight: 600, color: 'var(--green)' }}>
+                      <td>
                         {formatPKR(st.estimated_revenue)}
                       </td>
-                      <td style={{ padding: '14px 18px', fontSize: 13, color: 'var(--muted)' }}>
+                      <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <div
                             style={{

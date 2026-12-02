@@ -521,17 +521,17 @@ export default function StationDetailPage() {
             </button>
           </div>
         ) : (
-          <div className="table-wrap">
-            <table>
+          <div className="table-wrap ev-table-region" role="region" aria-label="Station connectors" tabIndex={0}>
+            <table className="ev-data-table">
               <thead>
                 <tr>
-                  <th>Bay / Label</th>
-                  <th>Type</th>
-                  <th>Power (kW)</th>
-                  <th>Price / kWh</th>
-                  <th>Status</th>
-                  <th>Set Status</th>
-                  <th style={{ textAlign: 'right' }}>Actions</th>
+                  <th scope="col">Bay / Label</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Power (kW)</th>
+                  <th scope="col">Price / kWh</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Set Status</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -597,7 +597,7 @@ export default function StationDetailPage() {
                           <option value="DISABLED">Disabled</option>
                         </select>
                       </td>
-                      <td style={{ textAlign: 'right' }}>
+                      <td>
                         <div className="inline-actions" style={{ justifyContent: 'flex-end' }}>
                           <button
                             onClick={() => openEditModal(c)}
