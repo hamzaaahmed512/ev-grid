@@ -733,6 +733,27 @@ class MarketplaceBackendTests(unittest.TestCase):
         self.assertEqual(reply.status_code, 200)
         self.assertEqual(reply.json()["status"], "REPLIED")
 
+        # Own listing cannot be reported; buyer can report once (duplicate -> 409)
+        own_report = self.client.post(
+            f"/marketplace/listings/{lid}/report",
+            json={"reason": "Testing own report guard"},
+        )
+        self.assertEqual(own_report.status_code, 400)
+
+        self.act_as(self.buyer)
+        rep = self.client.post(
+            f"/marketplace/listings/{lid}/report",
+            json={"reason": "Misleading specification", "details": "Power rating mismatch"},
+        )
+        self.assertEqual(rep.status_code, 201, rep.text)
+        self.assertEqual(rep.json()["status"], "REPORTED")
+
+        dup_rep = self.client.post(
+            f"/marketplace/listings/{lid}/report",
+            json={"reason": "Duplicate report"},
+        )
+        self.assertEqual(dup_rep.status_code, 409)
+
     # ------------------------------------------------------------------
     # 6. Image validation & Supabase Storage upload/delete integration
     # ------------------------------------------------------------------
@@ -850,6 +871,7 @@ class MarketplaceBackendTests(unittest.TestCase):
             "/marketplace/inquiries/sent",
             "/marketplace/inquiries/{inquiry_id}",
             "/marketplace/listings/{listing_id}/inquiries",
+            "/marketplace/listings/{listing_id}/report",
             "/marketplace/inquiries/{inquiry_id}/reply",
             "/marketplace/inquiries/{inquiry_id}/status",
         ]

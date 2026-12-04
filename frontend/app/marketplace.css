@@ -53,7 +53,7 @@
 .ev-editorial-outro {background:var(--ev-accent);color:var(--ev-deep)}
 .ev-editorial-outro .inline-actions {flex-wrap:wrap;gap:1rem}
 .ev-editorial-footer {background:var(--ev-deep);color:#eef5ee;padding-block:3rem 1rem;content-visibility:visible}
-.ev-editorial-footer-grid {display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:2rem}
+.ev-editorial-footer-grid {display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:2rem}
 .ev-editorial-footer-grid h2 {font-size:1rem;margin:0}
 .ev-editorial-footer-grid nav {display:grid;align-content:start;gap:.8rem}
 .ev-editorial-footer-grid nav a,.ev-editorial-footer p {color:#d6e4d9}

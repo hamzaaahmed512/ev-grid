@@ -496,3 +496,27 @@ class MarketplaceInquiryResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     listing_title: Optional[str] = None
+
+
+class MarketplaceListingReportCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    reason: str = Field(
+        ...,
+        min_length=5,
+        max_length=500,
+        description="Short reason why this listing is being reported.",
+    )
+    details: Optional[str] = Field(
+        default=None,
+        max_length=1500,
+        description="Optional supporting context for marketplace moderators.",
+    )
+
+
+class MarketplaceListingReportResponse(BaseModel):
+    id: int
+    listing_id: int
+    reason: str
+    status: Literal["REPORTED"] = "REPORTED"
+    created_at: datetime

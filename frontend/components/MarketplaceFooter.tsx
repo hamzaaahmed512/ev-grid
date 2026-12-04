@@ -9,6 +9,13 @@ const groups = [
     ['How it works', '/?section=How+It+Works'],
     ['Pricing', '/?section=Pricing'],
   ], features: ['mobile-app', 'membership', 'receipts'] },
+  { heading: 'Marketplace', links: [
+    ['EV Marketplace', '/marketplace'],
+    ['Electric Vehicles', '/marketplace/vehicles'],
+    ['EV Parts & Components', '/marketplace/parts'],
+    ['Sell on EV Grid', '/marketplace/sell'],
+    ['Seller Hub', '/marketplace/seller'],
+  ], features: [] },
   { heading: 'Partners', links: [
     ['Become a host', '/collaborator/register?kind=host'],
     ['Register a station', '/collaborator/register?kind=station'],

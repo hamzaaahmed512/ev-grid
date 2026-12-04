@@ -1,6 +1,7 @@
 """Marketplace API: profiles, categories, listings, images, favorites, inquiries."""
 
 from datetime import datetime, timezone
+import json
 from math import ceil
 from typing import Any, Optional
 
@@ -23,6 +24,7 @@ from app.core.marketplace_specs import (
     validate_spec_payload,
 )
 from app.database import get_db
+from app.models.audit_log import AuditLog
 from app.models.marketplace import (
     MarketplaceCategory,
     MarketplaceFavorite,
@@ -49,6 +51,8 @@ from app.schemas.marketplace import (
     MarketplaceInquiryStatusUpdate,
     MarketplaceListingCreate,
     MarketplaceListingPage,
+    MarketplaceListingReportCreate,
+    MarketplaceListingReportResponse,
     MarketplaceListingResponse,
     MarketplaceListingUpdate,
     MarketplaceProfileCreate,
@@ -1752,3 +1756,76 @@ def update_marketplace_inquiry_status(
     db.commit()
     db.refresh(inquiry)
     return inquiry
+
+
+@router.post(
+    "/listings/{listing_id}/report",
+    response_model=MarketplaceListingReportResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Report a marketplace listing for moderator review",
+    responses={
+        400: {"description": "Cannot report your own listing"},
+        401: {"description": "Authentication required"},
+        404: {"description": "Active listing not found"},
+        409: {"description": "You have already reported this listing"},
+    },
+)
+def report_marketplace_listing(
+    listing_id: int,
+    payload: MarketplaceListingReportCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Record a listing report in the moderation audit log."""
+    listing = _load_listing(db, listing_id)
+    if (
+        listing is None
+        or listing.deleted_at is not None
+        or listing.status != "ACTIVE"
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found.")
+    if listing.seller_id == current_user.id:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "You cannot report your own listing.",
+        )
+
+    target = f"marketplace_listing:{listing.id}"
+    existing = (
+        db.query(AuditLog)
+        .filter(
+            AuditLog.actor_id == current_user.id,
+            AuditLog.action == "marketplace_listing_reported",
+            AuditLog.target == target,
+        )
+        .first()
+    )
+    if existing is not None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "You have already reported this listing.",
+        )
+
+    entry = AuditLog(
+        actor_id=current_user.id,
+        actor_email=current_user.email,
+        action="marketplace_listing_reported",
+        target=target,
+        after_state=json.dumps(
+            {
+                "listing_id": listing.id,
+                "reason": payload.reason,
+                "details": payload.details,
+            }
+        ),
+    )
+    db.add(entry)
+    db.commit()
+    db.refresh(entry)
+    return {
+        "id": entry.id,
+        "listing_id": listing.id,
+        "reason": payload.reason,
+        "status": "REPORTED",
+        "created_at": entry.timestamp or datetime.now(timezone.utc),
+    }
