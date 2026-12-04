@@ -1,4 +1,4 @@
-"""Milestone 1 marketplace and service-provider foundation tests.
+"""Marketplace and service-provider backend tests.
 
 Runs against an isolated in-memory SQLite database. No live Supabase project is
 contacted and no production data is modified.
@@ -211,7 +211,55 @@ class MarketplaceFoundationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.text)
         return response.json()
 
-    def add_image(self, listing_id, user=None, path=None):
+    def create_custom_listing(self, *, listing_type="vehicle", category=None, user=None, **overrides):
+        account = user or self.seller
+        self.create_profile(account, name=account.name)
+        category = category or (
+            self.vehicle_category if listing_type == "vehicle" else self.part_category
+        )
+        payload = {
+            "listing_type": listing_type,
+            "category_id": category.id,
+            "title": "Nissan Leaf 2021 with healthy battery",
+            "description": "Well maintained electric car with a healthy battery pack.",
+            "price": 4500000,
+            "condition": "USED",
+            "brand": "Nissan",
+            "model": "Leaf",
+            "city": "Lahore",
+            "area": "Gulberg",
+            "latitude": 31.5204,
+            "longitude": 74.3587,
+        }
+        if listing_type == "vehicle":
+            payload["vehicle_spec"] = {
+                "model_year": 2021,
+                "battery_capacity_kwh": 40,
+                "range_km": 270,
+                "mileage_km": 32000,
+                "battery_health_percent": 92,
+                "charging_type": "CCS2",
+            }
+        else:
+            payload["part_spec"] = {
+                "part_number": "BAT-40",
+                "quantity": 1,
+                "warranty_months": 6,
+            }
+        payload.update(overrides)
+        return self.client.post("/marketplace/listings", json=payload)
+
+    def create_ready_listing(self, **overrides):
+        response = self.create_custom_listing(**overrides)
+        self.assertEqual(response.status_code, 201, response.text)
+        listing = response.json()
+        image = self.add_image(listing["id"])
+        self.assertEqual(image.status_code, 201, image.text)
+        published = self.publish_listing(listing["id"])
+        self.assertEqual(published.status_code, 200, published.text)
+        return published.json()
+
+    def add_image(self, listing_id, user=None, path=None, mime_type="image/jpeg"):
         account = user or self.seller
         self.act_as(account)
         response = self.client.post(
@@ -219,7 +267,7 @@ class MarketplaceFoundationTests(unittest.TestCase):
             json={
                 "storage_path": path
                 or f"{account.supabase_uid}/{listing_id}/front.jpg",
-                "mime_type": "image/jpeg",
+                "mime_type": mime_type,
                 "size_bytes": 204800,
                 "width": 1280,
                 "height": 720,

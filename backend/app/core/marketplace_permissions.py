@@ -125,3 +125,52 @@ def ensure_storage_prefix(path: str, user: User, folder: str) -> None:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Uploaded file path is not valid for this account.",
         )
+
+
+_IMAGE_MIME_EXTENSIONS = {
+    "image/jpeg": {".jpg", ".jpeg"},
+    "image/png": {".png"},
+    "image/webp": {".webp"},
+}
+
+
+def validate_listing_image_path(
+    path: str,
+    mime_type: str,
+    user: User,
+    listing_id: int,
+) -> None:
+    """Validate ownership, file extension and MIME/path consistency."""
+
+    ensure_storage_prefix(path, user, str(listing_id))
+    normalized = path.strip().lstrip("/")
+
+    if "\\" in normalized or any(
+        character in normalized for character in ("?", "#", "\x00")
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file path is not valid for this account.",
+        )
+
+    segments = normalized.split("/")
+    if any(segment in {"", ".", ".."} for segment in segments):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file path is not valid for this account.",
+        )
+
+    filename = segments[-1]
+    if "." not in filename:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Listing images must use a .jpg, .jpeg, .png or .webp file.",
+        )
+
+    extension = "." + filename.rsplit(".", 1)[-1].lower()
+    allowed_extensions = _IMAGE_MIME_EXTENSIONS.get(mime_type, set())
+    if extension not in allowed_extensions:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The image file extension does not match its MIME type.",
+        )

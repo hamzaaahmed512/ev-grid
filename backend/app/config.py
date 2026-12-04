@@ -75,6 +75,7 @@ class Settings:
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
     SUPABASE_JWKS_URL: str = os.getenv("SUPABASE_JWKS_URL", "").strip()
     SUPABASE_JWT_SECRET: str = os.getenv("SUPABASE_JWT_SECRET", "").strip()
+    SUPABASE_SERVICE_ROLE_KEY: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
     
     # CORS (Frontend permissions)
     _configured_origins: str | None = (

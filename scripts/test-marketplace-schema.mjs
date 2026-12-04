@@ -103,14 +103,37 @@ const servicesMigration = await readFile(
   new URL('../db/migrations/20261204_service_provider_foundation.sql', import.meta.url),
   'utf8',
 );
+const discoveryMigration = await readFile(
+  new URL('../db/migrations/20261204_marketplace_discovery_indexes.sql', import.meta.url),
+  'utf8',
+);
 
 await db.exec(marketplaceMigration);
 await db.exec(servicesMigration);
-check('both migrations apply');
+await db.exec(discoveryMigration);
+check('all marketplace migrations apply');
 
 await db.exec(marketplaceMigration);
 await db.exec(servicesMigration);
-check('both migrations are idempotent');
+await db.exec(discoveryMigration);
+check('all marketplace migrations are idempotent');
+
+const discoveryIndexes = await db.query(
+  `SELECT indexname FROM pg_indexes
+   WHERE schemaname='public'
+     AND tablename='marketplace_listings'
+     AND indexname IN (
+       'marketplace_listings_discovery_idx',
+       'marketplace_listings_area_idx',
+       'marketplace_listings_views_idx',
+       'marketplace_listings_category_price_idx',
+       'marketplace_listings_published_idx',
+       'marketplace_listings_condition_idx',
+       'marketplace_listings_search_tsv_idx'
+     )`,
+);
+assert.equal(discoveryIndexes.rows.length, 7);
+check('discovery indexes exist for browse, area, views, condition, search and price sorting');
 
 const asUser = async (uid) => {
   await db.exec('RESET ROLE');

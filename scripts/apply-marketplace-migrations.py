@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FILES = (
     ROOT / "db" / "migrations" / "20261204_marketplace_foundation.sql",
     ROOT / "db" / "migrations" / "20261204_service_provider_foundation.sql",
+    ROOT / "db" / "migrations" / "20261204_marketplace_discovery_indexes.sql",
 )
 
 
