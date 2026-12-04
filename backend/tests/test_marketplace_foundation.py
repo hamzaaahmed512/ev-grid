@@ -557,7 +557,7 @@ class MarketplaceFoundationTests(unittest.TestCase):
     # Service listings
     # ------------------------------------------------------------------
     def test_service_listing_lifecycle_and_ownership(self):
-        self.create_provider()
+        provider = self.create_provider()
         response = self.client.post(
             "/services/listings",
             json={
@@ -576,6 +576,18 @@ class MarketplaceFoundationTests(unittest.TestCase):
         listing = response.json()
         self.assertEqual(listing["status"], "DRAFT")
 
+        # Unapproved provider cannot publish public services
+        blocked = self.client.post(f"/services/listings/{listing['id']}/publish")
+        self.assertEqual(blocked.status_code, 403)
+
+        self.act_as(self.admin)
+        approved = self.client.post(
+            f"/services/admin/providers/{provider['id']}/review",
+            json={"status": "APPROVED"},
+        )
+        self.assertEqual(approved.status_code, 200, approved.text)
+
+        self.act_as(self.provider_user)
         published = self.client.post(f"/services/listings/{listing['id']}/publish")
         self.assertEqual(published.status_code, 200, published.text)
         self.assertEqual(published.json()["status"], "ACTIVE")

@@ -1,6 +1,7 @@
 """SQLAlchemy models for EV service-provider profiles and listings."""
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     Column,
     DateTime,
@@ -61,8 +62,18 @@ class ServiceProviderProfile(Base):
     contact_phone = Column(String(50), nullable=True)
     contact_email = Column(String(150), nullable=True)
     website = Column(String(200), nullable=True)
+    profile_image_url = Column(Text, nullable=True)
     years_experience = Column(Integer, nullable=True)
+    skills = Column(JSON, nullable=False, default=list, server_default="[]")
+    certifications = Column(JSON, nullable=False, default=list, server_default="[]")
+    workshop_address = Column(Text, nullable=True)
+    workshop_hours = Column(String(200), nullable=True)
+    offers_workshop = Column(Boolean, nullable=False, default=True, server_default="true")
+    offers_onsite = Column(Boolean, nullable=False, default=False, server_default="false")
     is_mobile = Column(Boolean, nullable=False, default=False, server_default="false")
+    portfolio_images = Column(JSON, nullable=False, default=list, server_default="[]")
+    average_rating = Column(Numeric(3, 2), nullable=False, default=0, server_default="0")
+    reviews_count = Column(Integer, nullable=False, default=0, server_default="0")
     verification_status = Column(
         String(20),
         nullable=False,
@@ -220,7 +231,11 @@ class ServiceListing(Base):
     price = Column(Numeric(12, 2), nullable=True)
     currency = Column(String(3), nullable=False, default="PKR", server_default="PKR")
     duration_minutes = Column(Integer, nullable=True)
+    supported_ev_types = Column(JSON, nullable=False, default=list, server_default="[]")
+    offers_workshop = Column(Boolean, nullable=False, default=True, server_default="true")
+    offers_onsite = Column(Boolean, nullable=False, default=False, server_default="false")
     is_mobile = Column(Boolean, nullable=False, default=False, server_default="false")
+    images = Column(JSON, nullable=False, default=list, server_default="[]")
     city = Column(String(100), nullable=False)
     area = Column(String(120), nullable=True)
     latitude = Column(Numeric(9, 6), nullable=True)

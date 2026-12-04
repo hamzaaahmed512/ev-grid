@@ -107,15 +107,21 @@ const discoveryMigration = await readFile(
   new URL('../db/migrations/20261204_marketplace_discovery_indexes.sql', import.meta.url),
   'utf8',
 );
+const evServicesMigration = await readFile(
+  new URL('../db/migrations/20261204_ev_services_backend.sql', import.meta.url),
+  'utf8',
+);
 
 await db.exec(marketplaceMigration);
 await db.exec(servicesMigration);
 await db.exec(discoveryMigration);
+await db.exec(evServicesMigration);
 check('all marketplace migrations apply');
 
 await db.exec(marketplaceMigration);
 await db.exec(servicesMigration);
 await db.exec(discoveryMigration);
+await db.exec(evServicesMigration);
 check('all marketplace migrations are idempotent');
 
 const discoveryIndexes = await db.query(
@@ -175,8 +181,18 @@ check('anonymous users can read the 16 marketplace categories');
 const serviceCategories = await db.query(
   'SELECT slug FROM public.service_categories ORDER BY slug',
 );
-assert.equal(serviceCategories.rows.length, 12);
-check('anonymous users can read the 12 service categories');
+assert.equal(serviceCategories.rows.length, 18);
+for (const slug of [
+  'ev-mechanics',
+  'ev-battery-specialists',
+  'ev-motor-specialists',
+  'ev-diagnostic-technicians',
+  'ev-charging-specialists',
+  'ev-conversion-specialists',
+]) {
+  assert.ok(serviceCategories.rows.some((row) => row.slug === slug), `Missing ${slug}`);
+}
+check('anonymous users can read the 18 EV service categories');
 
 // ---------------------------------------------------------------------------
 // Marketplace profiles
