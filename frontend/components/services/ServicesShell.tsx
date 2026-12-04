@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Briefcase,
+  CalendarDays,
   Search,
   ShieldCheck,
   Wrench,
@@ -16,6 +17,7 @@ import '@/app/services/services-ui.css';
 
 const SUBNAV_LINKS = [
   { href: '/services', label: 'Find EV Specialists', icon: Search, exact: true },
+  { href: '/services/appointments', label: 'My Appointments', icon: CalendarDays, exact: false },
   { href: '/services/register', label: 'Become an EV Provider', icon: ShieldCheck, exact: false },
   { href: '/services/dashboard', label: 'Provider Dashboard', icon: Briefcase, exact: false },
 ];

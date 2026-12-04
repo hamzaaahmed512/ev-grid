@@ -420,6 +420,9 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
       <Link className="ev-account-link" href="/marketplace/favorites" onClick={closeAll}>
         <Heart size={18} /> Saved EV listings
       </Link>
+      <Link className="ev-account-link" href="/services/appointments" onClick={closeAll}>
+        <CalendarDays size={18} /> EV service appointments
+      </Link>
       <Link className="ev-account-link" href="/services/dashboard" onClick={closeAll}>
         <Wrench size={18} /> EV services dashboard
       </Link>

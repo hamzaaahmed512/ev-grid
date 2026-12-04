@@ -253,3 +253,191 @@ class ServiceListing(Base):
 
     provider = relationship("ServiceProviderProfile", back_populates="listings")
     category = relationship("ServiceCategory", back_populates="listings")
+    appointments = relationship("ServiceAppointment", back_populates="service")
+
+
+class ServiceProviderAvailabilityRule(Base):
+    __tablename__ = "service_provider_availability_rules"
+    __table_args__ = (
+        UniqueConstraint(
+            "provider_id",
+            "day_of_week",
+            name="service_provider_availability_rules_unique",
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    provider_id = Column(
+        Integer,
+        ForeignKey("service_provider_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    day_of_week = Column(Integer, nullable=False)  # 0=Mon .. 6=Sun (Asia/Karachi)
+    is_working = Column(Boolean, nullable=False, default=True, server_default="true")
+    start_time = Column(String(5), nullable=False, default="09:00", server_default="09:00")
+    end_time = Column(String(5), nullable=False, default="18:00", server_default="18:00")
+    slot_duration_minutes = Column(Integer, nullable=False, default=60, server_default="60")
+    buffer_minutes = Column(Integer, nullable=False, default=0, server_default="0")
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    provider = relationship("ServiceProviderProfile")
+
+
+class ServiceProviderTimeOff(Base):
+    __tablename__ = "service_provider_time_off"
+
+    id = Column(Integer, primary_key=True, index=True)
+    provider_id = Column(
+        Integer,
+        ForeignKey("service_provider_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    start_at = Column(DateTime(timezone=True), nullable=False)
+    end_at = Column(DateTime(timezone=True), nullable=False)
+    reason = Column(Text, nullable=True)
+    is_all_day = Column(Boolean, nullable=False, default=False, server_default="false")
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    provider = relationship("ServiceProviderProfile")
+
+
+class ServiceAppointment(Base):
+    __tablename__ = "service_appointments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    customer_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    provider_id = Column(
+        Integer,
+        ForeignKey("service_provider_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    service_id = Column(
+        Integer,
+        ForeignKey("service_listings.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    scheduled_start = Column(DateTime(timezone=True), nullable=False, index=True)
+    scheduled_end = Column(DateTime(timezone=True), nullable=False)
+    proposed_start = Column(DateTime(timezone=True), nullable=True)
+    proposed_end = Column(DateTime(timezone=True), nullable=True)
+    delivery_mode = Column(String(20), nullable=False, default="WORKSHOP", server_default="WORKSHOP")
+    service_address = Column(Text, nullable=True)
+    ev_make = Column(String(80), nullable=False)
+    ev_model = Column(String(80), nullable=False)
+    ev_year = Column(Integer, nullable=True)
+    ev_type = Column(String(60), nullable=True)
+    ev_registration = Column(String(40), nullable=True)
+    problem_description = Column(Text, nullable=False)
+    status = Column(String(30), nullable=False, default="REQUESTED", server_default="REQUESTED", index=True)
+    provider_notes = Column(Text, nullable=True)
+    rejection_reason = Column(Text, nullable=True)
+    cancellation_reason = Column(Text, nullable=True)
+    reschedule_note = Column(Text, nullable=True)
+    confirmed_at = Column(DateTime(timezone=True), nullable=True)
+    started_at = Column(DateTime(timezone=True), nullable=True)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+    cancelled_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    customer = relationship("User", foreign_keys=[customer_id])
+    provider = relationship("ServiceProviderProfile")
+    service = relationship("ServiceListing", back_populates="appointments")
+    review = relationship(
+        "ServiceReview",
+        back_populates="appointment",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+
+
+class ServiceReview(Base):
+    __tablename__ = "service_reviews"
+
+    id = Column(Integer, primary_key=True, index=True)
+    appointment_id = Column(
+        Integer,
+        ForeignKey("service_appointments.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+    provider_id = Column(
+        Integer,
+        ForeignKey("service_provider_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    customer_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    service_id = Column(
+        Integer,
+        ForeignKey("service_listings.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    rating = Column(Integer, nullable=False)
+    comment = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    appointment = relationship("ServiceAppointment", back_populates="review")
+    provider = relationship("ServiceProviderProfile")
+    customer = relationship("User", foreign_keys=[customer_id])
+    service = relationship("ServiceListing")
+
+
+class ServiceNotification(Base):
+    __tablename__ = "service_notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    appointment_id = Column(
+        Integer,
+        ForeignKey("service_appointments.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    event_type = Column(String(40), nullable=False)
+    title = Column(String(160), nullable=False)
+    message = Column(Text, nullable=False)
+    href = Column(String(160), nullable=False, default="/services/appointments", server_default="/services/appointments")
+    is_read = Column(Boolean, nullable=False, default=False, server_default="false")
+    read_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    user = relationship("User", foreign_keys=[user_id])
+    appointment = relationship("ServiceAppointment")

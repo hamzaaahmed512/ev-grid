@@ -717,4 +717,416 @@ export const servicesApi = {
     }
     return path;
   },
+
+  // Availability & Slots
+  getProviderAvailability(providerId: number): Promise<ProviderAvailability> {
+    return servicesRequest<ProviderAvailability>(`/services/providers/${providerId}/availability`, {
+      authMode: 'none',
+    });
+  },
+
+  getProviderSlots(providerId: number, dateStr: string, serviceId?: number): Promise<ProviderSlotsResponse> {
+    return servicesRequest<ProviderSlotsResponse>(
+      `/services/providers/${providerId}/slots${buildQuery({ date: dateStr, service_id: serviceId })}`,
+      { authMode: 'none' },
+    );
+  },
+
+  getMyAvailability(): Promise<ProviderAvailability> {
+    return servicesRequest<ProviderAvailability>('/services/providers/me/availability', {
+      authMode: 'required',
+    });
+  },
+
+  updateMyAvailabilityRules(rules: AvailabilityRuleInput[]): Promise<ProviderAvailability> {
+    return servicesRequest<ProviderAvailability>('/services/providers/me/availability/rules', {
+      method: 'PUT',
+      body: { rules },
+      authMode: 'required',
+    });
+  },
+
+  addMyTimeOff(input: TimeOffCreateInput): Promise<TimeOffBlock> {
+    return servicesRequest<TimeOffBlock>('/services/providers/me/availability/time-off', {
+      method: 'POST',
+      body: input,
+      authMode: 'required',
+    });
+  },
+
+  deleteMyTimeOff(timeOffId: number): Promise<void> {
+    return servicesRequest<void>(`/services/providers/me/availability/time-off/${timeOffId}`, {
+      method: 'DELETE',
+      authMode: 'required',
+    });
+  },
+
+  // Appointments (Customer & Provider)
+  createAppointment(input: AppointmentCreateInput): Promise<ServiceAppointment> {
+    return servicesRequest<ServiceAppointment>('/services/appointments', {
+      method: 'POST',
+      body: input,
+      authMode: 'required',
+    });
+  },
+
+  listMyCustomerAppointments(
+    bucket: 'all' | 'upcoming' | 'pending' | 'completed' | 'cancelled' = 'all',
+  ): Promise<AppointmentListResponse> {
+    return servicesRequest<AppointmentListResponse>(
+      `/services/appointments/mine${buildQuery({ bucket })}`,
+      { authMode: 'required' },
+    );
+  },
+
+  listMyProviderAppointments(
+    bucket: 'all' | 'incoming' | 'accepted' | 'upcoming' | 'completed' | 'cancelled' = 'all',
+  ): Promise<AppointmentListResponse> {
+    return servicesRequest<AppointmentListResponse>(
+      `/services/providers/me/appointments${buildQuery({ bucket })}`,
+      { authMode: 'required' },
+    );
+  },
+
+  getAppointment(appointmentId: number): Promise<ServiceAppointment> {
+    return servicesRequest<ServiceAppointment>(`/services/appointments/${appointmentId}`, {
+      authMode: 'required',
+    });
+  },
+
+  acceptAppointment(appointmentId: number, reason?: string): Promise<ServiceAppointment> {
+    return servicesRequest<ServiceAppointment>(`/services/appointments/${appointmentId}/accept`, {
+      method: 'POST',
+      body: reason ? { reason } : {},
+      authMode: 'required',
+    });
+  },
+
+  rejectAppointment(appointmentId: number, reason?: string): Promise<ServiceAppointment> {
+    return servicesRequest<ServiceAppointment>(`/services/appointments/${appointmentId}/reject`, {
+      method: 'POST',
+      body: reason ? { reason } : {},
+      authMode: 'required',
+    });
+  },
+
+  proposeReschedule(
+    appointmentId: number,
+    input: AppointmentRescheduleInput,
+  ): Promise<ServiceAppointment> {
+    return servicesRequest<ServiceAppointment>(`/services/appointments/${appointmentId}/reschedule`, {
+      method: 'POST',
+      body: input,
+      authMode: 'required',
+    });
+  },
+
+  confirmAppointment(appointmentId: number): Promise<ServiceAppointment> {
+    return servicesRequest<ServiceAppointment>(`/services/appointments/${appointmentId}/confirm`, {
+      method: 'POST',
+      authMode: 'required',
+    });
+  },
+
+  startAppointment(appointmentId: number): Promise<ServiceAppointment> {
+    return servicesRequest<ServiceAppointment>(`/services/appointments/${appointmentId}/start`, {
+      method: 'POST',
+      authMode: 'required',
+    });
+  },
+
+  completeAppointment(appointmentId: number, reason?: string): Promise<ServiceAppointment> {
+    return servicesRequest<ServiceAppointment>(`/services/appointments/${appointmentId}/complete`, {
+      method: 'POST',
+      body: reason ? { reason } : {},
+      authMode: 'required',
+    });
+  },
+
+  cancelAppointment(appointmentId: number, reason?: string): Promise<ServiceAppointment> {
+    return servicesRequest<ServiceAppointment>(`/services/appointments/${appointmentId}/cancel`, {
+      method: 'POST',
+      body: reason ? { reason } : {},
+      authMode: 'required',
+    });
+  },
+
+  // Reviews
+  submitAppointmentReview(
+    appointmentId: number,
+    rating: number,
+    comment: string,
+  ): Promise<ServiceReview> {
+    return servicesRequest<ServiceReview>(`/services/appointments/${appointmentId}/review`, {
+      method: 'POST',
+      body: { rating, comment },
+      authMode: 'required',
+    });
+  },
+
+  getProviderReviews(providerId: number): Promise<ProviderReviewsResponse> {
+    return servicesRequest<ProviderReviewsResponse>(`/services/providers/${providerId}/reviews`, {
+      authMode: 'none',
+    });
+  },
+
+  getMyProviderReviews(): Promise<ProviderReviewsResponse> {
+    return servicesRequest<ProviderReviewsResponse>('/services/providers/me/reviews', {
+      authMode: 'required',
+    });
+  },
+
+  // Notifications
+  listServiceNotifications(unreadOnly = false): Promise<ServiceNotificationListResponse> {
+    return servicesRequest<ServiceNotificationListResponse>(
+      `/services/notifications${buildQuery({ unread_only: unreadOnly ? 'true' : undefined })}`,
+      { authMode: 'required' },
+    );
+  },
+
+  markServiceNotificationRead(notificationId: number): Promise<ServiceNotification> {
+    return servicesRequest<ServiceNotification>(
+      `/services/notifications/${notificationId}/read`,
+      { method: 'POST', authMode: 'required' },
+    );
+  },
+
+  markAllServiceNotificationsRead(): Promise<{ marked_read: number }> {
+    return servicesRequest<{ marked_read: number }>('/services/notifications/read-all', {
+      method: 'POST',
+      authMode: 'required',
+    });
+  },
 };
+
+export type AppointmentStatus =
+  | 'REQUESTED'
+  | 'ACCEPTED'
+  | 'REJECTED'
+  | 'RESCHEDULE_REQUESTED'
+  | 'CONFIRMED'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
+export type ServiceDeliveryMode = 'WORKSHOP' | 'ONSITE';
+
+export interface AvailabilityRuleInput {
+  day_of_week: number;
+  is_working: boolean;
+  start_time: string;
+  end_time: string;
+  slot_duration_minutes: number;
+  buffer_minutes: number;
+}
+
+export interface AvailabilityRule extends AvailabilityRuleInput {
+  id: number;
+  provider_id: number;
+}
+
+export interface TimeOffCreateInput {
+  start_at: string;
+  end_at: string;
+  reason?: string | null;
+  is_all_day?: boolean;
+}
+
+export interface TimeOffBlock {
+  id: number;
+  provider_id: number;
+  start_at: string;
+  end_at: string;
+  start_pkt: string | null;
+  end_pkt: string | null;
+  reason: string | null;
+  is_all_day: boolean;
+  created_at: string;
+}
+
+export interface ProviderAvailability {
+  provider_id: number;
+  timezone: string;
+  rules: AvailabilityRule[];
+  time_off: TimeOffBlock[];
+}
+
+export interface ServiceSlot {
+  start_utc: string;
+  end_utc: string;
+  start_time_pkt: string;
+  end_time_pkt: string;
+  label_pkt: string;
+  available: boolean;
+  reason: string | null;
+}
+
+export interface ProviderSlotsResponse {
+  date: string;
+  timezone: string;
+  is_working_day: boolean;
+  working_hours: string | null;
+  slots: ServiceSlot[];
+}
+
+export interface AppointmentCreateInput {
+  provider_id: number;
+  service_id: number;
+  scheduled_start?: string;
+  appointment_date?: string;
+  appointment_time?: string;
+  delivery_mode: ServiceDeliveryMode;
+  service_address?: string | null;
+  ev_make: string;
+  ev_model: string;
+  ev_year?: number | null;
+  ev_type?: string | null;
+  ev_registration?: string | null;
+  problem_description: string;
+}
+
+export interface AppointmentRescheduleInput {
+  proposed_start?: string;
+  appointment_date?: string;
+  appointment_time?: string;
+  note?: string | null;
+}
+
+export interface ServiceReview {
+  id: number;
+  appointment_id: number;
+  provider_id: number;
+  customer_id: number;
+  customer_name: string;
+  service_id: number;
+  service_title: string | null;
+  rating: number;
+  comment: string;
+  created_at: string;
+  created_at_pkt: string | null;
+}
+
+export interface ProviderReviewsResponse {
+  provider_id: number;
+  average_rating: number;
+  reviews_count: number;
+  items: ServiceReview[];
+}
+
+export interface ServiceAppointment {
+  id: number;
+  customer_id: number;
+  provider_id: number;
+  service_id: number;
+  status: AppointmentStatus;
+  delivery_mode: ServiceDeliveryMode;
+  service_address: string | null;
+  scheduled_start: string;
+  scheduled_end: string;
+  scheduled_start_pkt: string;
+  scheduled_end_pkt: string;
+  timezone: string;
+  proposed_start: string | null;
+  proposed_end: string | null;
+  proposed_start_pkt: string | null;
+  proposed_end_pkt: string | null;
+  ev_make: string;
+  ev_model: string;
+  ev_year: number | null;
+  ev_type: string | null;
+  ev_registration: string | null;
+  problem_description: string;
+  provider_notes: string | null;
+  rejection_reason: string | null;
+  cancellation_reason: string | null;
+  reschedule_note: string | null;
+  confirmed_at: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  cancelled_at: string | null;
+  created_at: string;
+  updated_at: string;
+  service: {
+    id: number;
+    title: string;
+    pricing_type: string;
+    price: number | null;
+    currency: string;
+    duration_minutes: number | null;
+  };
+  provider: {
+    id: number;
+    name: string;
+    city: string | null;
+    profile_image_url: string | null;
+  };
+  customer: {
+    id: number;
+    name: string;
+    city: string | null;
+    profile_image_url: string | null;
+  };
+  review: ServiceReview | null;
+  can_review: boolean;
+}
+
+export interface AppointmentListResponse {
+  items: ServiceAppointment[];
+  total: number;
+}
+
+export interface ServiceNotification {
+  id: number;
+  appointment_id: number | null;
+  event_type: string;
+  title: string;
+  message: string;
+  href: string;
+  is_read: boolean;
+  read_at: string | null;
+  created_at: string;
+  created_at_pkt: string | null;
+}
+
+export interface ServiceNotificationListResponse {
+  unread: number;
+  total: number;
+  items: ServiceNotification[];
+}
+
+export const WEEKDAY_NAMES_PKT = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+] as const;
+
+export function formatKarachiDateTime(isoUtc: string | null | undefined): string {
+  if (!isoUtc) return '';
+  try {
+    return (
+      new Intl.DateTimeFormat('en-PK', {
+        timeZone: 'Asia/Karachi',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(isoUtc)) + ' PKT'
+    );
+  } catch {
+    return isoUtc;
+  }
+}
+
+export function todayKarachiDateString(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}

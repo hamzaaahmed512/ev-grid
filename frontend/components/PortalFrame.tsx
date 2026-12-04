@@ -78,6 +78,7 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
    <Link href="/marketplace"><Store size={18}/> EV Marketplace</Link>
    <Link href="/marketplace/favorites"><Heart size={18}/> Saved EV listings</Link>
    <Link href="/services"><Wrench size={18}/> EV Services</Link>
+   <Link href="/services/appointments"><CalendarDays size={18}/> EV Service Appointments</Link>
    <p className="portal-nav-label">Account</p>
    <Link href="/profile" aria-current={pathname==='/profile'?'page':undefined}><UserRound size={18}/> Profile & settings</Link>
    <Link href="/notifications" aria-current={pathname==='/notifications'?'page':undefined}><Bell size={18}/> Notifications</Link>

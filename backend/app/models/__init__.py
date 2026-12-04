@@ -17,12 +17,17 @@ from app.models.marketplace import (
     MarketplaceVehicleSpec,
 )
 from app.models.service_marketplace import (
+    ServiceAppointment,
     ServiceCategory,
     ServiceListing,
+    ServiceNotification,
     ServiceProviderArea,
+    ServiceProviderAvailabilityRule,
     ServiceProviderProfile,
     ServiceProviderSpecialization,
+    ServiceProviderTimeOff,
     ServiceProviderVerification,
+    ServiceReview,
 )
 
 __all__ = [
@@ -48,4 +53,9 @@ __all__ = [
     "ServiceProviderArea",
     "ServiceProviderVerification",
     "ServiceListing",
+    "ServiceProviderAvailabilityRule",
+    "ServiceProviderTimeOff",
+    "ServiceAppointment",
+    "ServiceReview",
+    "ServiceNotification",
 ]
