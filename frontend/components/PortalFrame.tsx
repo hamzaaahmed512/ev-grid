@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname, useRouter} from 'next/navigation';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
-import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,LogOut,MapPin,Menu,MessageCircle,PlugZap,Settings,ShieldCheck,Star,UserRound,Wallet,X} from 'lucide-react';
+import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,LogOut,MapPin,Menu,MessageCircle,PlugZap,Settings,ShieldCheck,Star,Store,UserRound,Wallet,X} from 'lucide-react';
 import {useMessageUnread} from '@/lib/use-message-unread';
 import {useAuth} from '@/lib/auth-context';
 import {portalRole,type AccountRole} from '@/lib/roles';
@@ -74,6 +74,9 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
    </div>)}
   </nav>
   <div className="portal-account-nav">
+   <p className="portal-nav-label">Marketplace</p>
+   <Link href="/marketplace"><Store size={18}/> EV Marketplace</Link>
+   <Link href="/marketplace/favorites"><Heart size={18}/> Saved EV listings</Link>
    <p className="portal-nav-label">Account</p>
    <Link href="/profile" aria-current={pathname==='/profile'?'page':undefined}><UserRound size={18}/> Profile & settings</Link>
    <Link href="/notifications" aria-current={pathname==='/notifications'?'page':undefined}><Bell size={18}/> Notifications</Link>
