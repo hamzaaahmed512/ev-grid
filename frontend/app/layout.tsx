@@ -12,6 +12,7 @@ import './experience.css';
 import './marketplace.css';
 import './gridserve-layout.css';
 import './data-tables.css';
+import './premium-landing.css';
 import { AuthProvider } from '../lib/auth-context';
 import { QueryProvider } from '../lib/query-provider';
 import { Suspense } from 'react';
@@ -20,7 +21,11 @@ import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 export const metadata: Metadata = {
   title: 'EV Grid — Power Your Journey',
   description: 'Discover, reserve, and share EV charging stations across Pakistan.',
-  icons: { icon: { url: '/favicon-teal.png?v=2', type: 'image/png', sizes: '64x64' } },
+  icons: {
+    icon: [{ url: '/favicon-teal.png?v=3', type: 'image/png', sizes: '64x64' }],
+    shortcut: ['/favicon-teal.png?v=3'],
+    apple: ['/favicon-teal.png?v=3'],
+  },
 };
 
 export const viewport: Viewport = {
