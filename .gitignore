@@ -32,3 +32,5 @@ obj/
 *.userosscache
 *.suo
 TestResults/
+
+.next-verify/

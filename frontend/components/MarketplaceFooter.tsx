@@ -15,6 +15,8 @@ const groups = [
     ['EV Parts & Components', '/marketplace/parts'],
     ['Sell on EV Grid', '/marketplace/sell'],
     ['Seller Hub', '/marketplace/seller'],
+    ['EV Services', '/services'],
+    ['Apply as EV Specialist', '/services/register'],
   ], features: [] },
   { heading: 'Partners', links: [
     ['Become a host', '/collaborator/register?kind=host'],

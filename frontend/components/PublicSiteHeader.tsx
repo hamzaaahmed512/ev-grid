@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, FileCheck2, Heart, LayoutDashboard, LogOut, MapPin, Menu, Newspaper, Settings, Store, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, FileCheck2, Heart, LayoutDashboard, LogOut, MapPin, Menu, Newspaper, Settings, Store, UserRound, Wrench, X } from 'lucide-react';
 import { portalRole } from '@/lib/roles';
 import { useAuth } from '@/lib/auth-context';
 import { authorizedDashboards, avatarSource, dashboardDestination, type NavigationData } from '@/lib/navigation';
@@ -34,7 +34,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   const name = typeof auth.user?.name === 'string' ? auth.user.name : 'EV Grid member';
   const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'EV';
   const picture = avatarSource(auth.user?.profile_image_url);
-  const selected = panel === 'partner' || active === 'Collaborator' || /^\/(?:become-a-partner|collaborator|register|partner-policy)/.test(pathname) ? 'Partner' : active || (pathname.startsWith('/marketplace') ? 'Marketplace' : pathname === '/' ? 'Home' : '');
+  const selected = panel === 'partner' || active === 'Collaborator' || /^\/(?:become-a-partner|collaborator|register|partner-policy)/.test(pathname) ? 'Partner' : active || (pathname.startsWith('/marketplace') ? 'Marketplace' : pathname.startsWith('/services') ? 'EV Services' : pathname === '/' ? 'Home' : '');
   const isHome = pathname === '/' && selected === 'Home';
   const closeAll = useCallback(() => { setPanel(null); setMobileOpen(false); }, []);
   const loadAccount = useCallback(async () => {
@@ -164,6 +164,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     <Link className="ev-account-link" href="/profile" onClick={closeAll}><UserRound size={18}/> My profile</Link>
     <Link className="ev-account-link" href="/marketplace/seller" onClick={closeAll}><Store size={18}/> Marketplace seller hub</Link>
     <Link className="ev-account-link" href="/marketplace/favorites" onClick={closeAll}><Heart size={18}/> Saved EV listings</Link>
+    <Link className="ev-account-link" href="/services/dashboard" onClick={closeAll}><Wrench size={18}/> EV services dashboard</Link>
     {roles.includes('driver') && <Link className="ev-account-link" href="/dashboard/bookings" onClick={closeAll}><CalendarDays size={18}/> My bookings</Link>}
     {applicant && <Link className="ev-account-link" href="/application-status" onClick={closeAll}><FileCheck2 size={18}/> My applications</Link>}
     <div className="ev-popover-divider"/>
@@ -177,6 +178,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   </>;
   const navItems = () => [
     {label: 'Marketplace', href: '/marketplace'},
+    {label: 'EV Services', href: '/services'},
     {label: 'About', href: '/?section=About'},
     ...(audience === 'drivers' ? [{label: 'News', href: '/features/news'}, {label: 'Support', href: '/?section=Contact'}] : []),
   ].map(({label,href}) => <Link key={href} className="ev-nav-link" href={href} onClick={closeAll} data-active={selected === label ? 'true' : undefined}
@@ -223,6 +225,9 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
             </Link>
             <Link className="ev-nav-link" href="/marketplace" onClick={closeAll}>
               <Store size={17} aria-hidden="true"/> EV Marketplace
+            </Link>
+            <Link className="ev-nav-link" href="/services" onClick={closeAll}>
+              <Wrench size={17} aria-hidden="true"/> EV Services
             </Link>
             <Link className="ev-nav-link" href="/features/news" onClick={closeAll}>
               <Newspaper size={17} aria-hidden="true"/> News
