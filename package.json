@@ -13,6 +13,7 @@
     "test:workspaces": "node scripts/test-workspace-preferences.cjs && node scripts/test-partner-workspaces.mjs",
     "test:navigation": "node scripts/test-floating-navigation.cjs",
     "test:platform": "node scripts/test-discovery.cjs && node scripts/test-platform-integration.mjs",
+    "test:marketplace": "node scripts/test-marketplace-schema.mjs",
     "test:portals": "node scripts/test-portal-boundaries.cjs && node scripts/test-floating-navigation.cjs && node scripts/test-workspace-preferences.cjs && node scripts/test-testing-environment.mjs"
   },
   "devDependencies": {

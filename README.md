@@ -87,6 +87,54 @@ cd backend
 ```
 *Note: Run tests against the isolated SQLite test fixtures. Do not run tests against production credentials.*
 
+#### Marketplace & Service-Provider Schema Tests
+```bash
+npm install
+npm run test:marketplace
+```
+*Applies the Milestone 1 migrations to an in-memory PostgreSQL instance and verifies RLS, storage policies and role isolation. No live database is used.*
+
+---
+
+## Marketplace & Service-Provider Foundation (Milestone 1)
+
+Milestone 1 introduces the data and API foundation for two capabilities that are
+independent of the exclusive charging portal roles:
+
+- **Vehicle & parts marketplace** — seller profiles, EV/part listings with
+  vehicle and part specifications, photographs, favourites and buyer inquiries.
+- **EV service providers** — provider profiles, specializations, service areas,
+  private verification documents and service listings.
+
+Capabilities live in dedicated tables and never overload `users.role` or
+`user_roles`, so existing driver, host, station-operator and admin access is
+preserved. Authentication reuses the existing Supabase bearer-token system and
+every authorization decision is enforced by FastAPI and PostgreSQL RLS.
+
+### Foundation Overview
+
+- **Migrations:** `db/migrations/20261204_marketplace_foundation.sql` and
+  `db/migrations/20261204_service_provider_foundation.sql` (additive and
+  idempotent; no existing table is reset).
+- **Tables:** marketplace profiles, categories, listings, vehicle/part specs,
+  images, favourites and inquiries; service categories, provider profiles,
+  specializations, areas, verification records and service listings.
+- **Seed data:** 16 vehicle/part categories and 12 service categories.
+- **Storage:** public `marketplace-listings` bucket (uploads scoped to the
+  seller's `{auth.uid()}/` folder) and private `service-provider-verification`
+  bucket (provider/admin reads only).
+- **API:** `/marketplace/*` and `/services/*` FastAPI routers, registered in
+  `backend/app/main.py`. Public catalogue reads are anonymous; all writes and
+  private records require authentication and ownership.
+- **Verification:** providers submit identity/business documents for admin
+  review; approval updates the public verification badge through a database
+  trigger.
+
+Full schema, RLS rules, endpoint list and milestone boundaries are documented in
+[`docs/marketplace-foundation.md`](docs/marketplace-foundation.md).
+
+---
+
 ## Public frontend assets
 
 - The forecourt poster, street charging poster, and app concept artwork are original ImageGen assets created for EV Grid.

@@ -15,6 +15,7 @@ from app.core.security import decode_supabase_token
 
 # OAuth2 scheme - looks for 'Authorization: Bearer <token>' in request headers
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+optional_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
 
 # Bounded LRU cache for verified JWT claims; entries are only returned while exp > now.
 _TOKEN_CACHE_MAXSIZE = 512
@@ -95,6 +96,23 @@ def get_current_user(
     user = rows[0][0]
     user._request_approved_roles = [role for _, role in rows if role is not None]
     return user
+
+
+def get_optional_current_user(
+    token: Optional[str] = Depends(optional_oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> Optional[User]:
+    """Resolve the caller when a valid bearer token is present.
+
+    Public catalogue endpoints remain readable without a session, while an
+    authenticated owner still receives their own drafts and sold listings.
+    """
+    if not token:
+        return None
+    try:
+        return get_current_user(token, db)
+    except HTTPException:
+        return None
 
 
 def approved_roles(user: User, db: Session) -> list[str]:
