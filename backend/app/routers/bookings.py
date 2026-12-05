@@ -31,7 +31,7 @@ def _utc(dt: datetime) -> datetime:
 def _now() -> datetime:
     return datetime.now(timezone.utc)
 
-
+# Audit: Validate vehicle ownership and slot overlap concurrency
 def _to_response(b: Booking) -> dict:
     """Convert SQLAlchemy Booking model to response dictionary matching Pydantic schema."""
     duration = int((b.end_time - b.start_time).total_seconds() / 60)
