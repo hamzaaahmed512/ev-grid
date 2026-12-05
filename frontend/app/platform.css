@@ -170,3 +170,19 @@
 @media (max-width: 991px) {
   html.ev-has-bottom-nav .message-notification-toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
 }
+.platform-map-gesture-hint {
+  position: absolute;
+  z-index: 800;
+  inset: 12px 12px auto 52px;
+  width: fit-content;
+  max-width: calc(100% - 64px);
+  margin: 0 auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #102a36;
+  color: #fff;
+  font-size: .8125rem;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}

@@ -1,6 +1,6 @@
 // Map telemetry integration verified
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 // @ts-ignore
 import 'leaflet/dist/leaflet.css';
@@ -83,6 +83,7 @@ function createStationDivIcon(L: typeof import('leaflet'), markerColor: string, 
 
 export default function StationMap({ stations, selected, onSelect, route, onDetails, userLocation, userLocationAvatar, userLocationInitials }: Props) {
   const router = useRouter();
+  const gestureHintId = useId();
   const node = useRef<HTMLDivElement>(null);
   const map = useRef<import('leaflet').Map | null>(null);
   const markers = useRef<Map<number, import('leaflet').Marker>>(new Map());
@@ -90,6 +91,7 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const [mapReady, setMapReady] = useState(false);
+  const [twoFingerPan, setTwoFingerPan] = useState(false);
 
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [apiStation, setApiStation] = useState<ApiStation | null>(null);
@@ -100,9 +102,22 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
 
   useEffect(() => {
     let alive = true;
+    const touchPointer = window.matchMedia('(pointer: coarse)');
+    function updateGestures() {
+      setTwoFingerPan(touchPointer.matches);
+      if (touchPointer.matches) map.current?.dragging.disable();
+      else map.current?.dragging.enable();
+    }
+
+    touchPointer.addEventListener('change', updateGestures);
     import('leaflet').then(L => {
       if (!alive || !node.current || map.current) return;
-      map.current = L.map(node.current, { scrollWheelZoom: false }).setView([31.5204, 74.3587], 11);
+      // Leaflet's touch zoom also pans when both fingers move together.
+      map.current = L.map(node.current, {
+        scrollWheelZoom: false,
+        dragging: !touchPointer.matches,
+      }).setView([31.5204, 74.3587], 11);
+      updateGestures();
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
         maxZoom: 19
@@ -112,6 +127,7 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
     });
     return () => {
       alive = false;
+      touchPointer.removeEventListener('change', updateGestures);
       markers.current.clear();
       markerMeta.current.clear();
       map.current?.remove();
@@ -306,7 +322,8 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
 // Verified component for milestone delivery
   return (
     <div className="platform-map-root">
-      <div className="map-surface w-full h-full" ref={node} aria-label="Charging station map" />
+      <div className="map-surface w-full h-full" ref={node} aria-label="Charging station map" aria-describedby={twoFingerPan ? gestureHintId : undefined} />
+      {twoFingerPan && <p className="platform-map-gesture-hint" id={gestureHintId}>Use two fingers to move the map</p>}
 
       {selectedStation && !route && (
         <div className={`platform-map-selection${onDetails ? " discovery-map-selection" : ""}`}>

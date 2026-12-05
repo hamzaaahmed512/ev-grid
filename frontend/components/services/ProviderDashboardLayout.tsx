@@ -5,14 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   AlertTriangle,
-  CalendarCheck,
   Clock,
-  LayoutDashboard,
   ShieldAlert,
   ShieldCheck,
-  Star,
-  UserCheck,
-  Wrench,
 } from 'lucide-react';
 import { LoadingState } from '@/components/Interface';
 import { useAuth } from '@/lib/auth-context';
@@ -23,15 +18,6 @@ import {
   ServicesApiError,
 } from '@/lib/api/services';
 import { ServicesAuthPrompt } from './ServicesShell';
-
-const DASHBOARD_TABS = [
-  { href: '/services/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
-  { href: '/services/dashboard/profile', label: 'Profile & Areas', icon: UserCheck, exact: false },
-  { href: '/services/dashboard/listings', label: 'EV Services', icon: Wrench, exact: false },
-  { href: '/services/dashboard/bookings', label: 'Bookings', icon: CalendarCheck, exact: false },
-  { href: '/services/dashboard/availability', label: 'Availability', icon: Clock, exact: false },
-  { href: '/services/dashboard/reviews', label: 'Reviews', icon: Star, exact: false },
-];
 
 export interface ProviderDashboardContextData {
   profile: ServiceProviderProfile;
@@ -234,7 +220,7 @@ export function ProviderDashboardLayout({
     );
   }
 
-  if (notRegistered || !profile) {
+  if (notRegistered) {
     return (
       <div className="mp-page">
         <div className="mp-wrap">
@@ -258,7 +244,7 @@ export function ProviderDashboardLayout({
     );
   }
 
-  if (error) {
+  if (error || !profile) {
     return (
       <div className="mp-page">
         <div className="mp-wrap">
@@ -277,9 +263,9 @@ export function ProviderDashboardLayout({
   return (
     <div className="mp-page">
       <div className="mp-wrap">
-        <div className="mp-section-head" style={{ marginBottom: 14 }}>
+        <div className="mp-section-head portal-page-intro">
           <div>
-            <h1 style={{ margin: '0 0 6px', fontSize: '1.65rem', color: '#0f172a' }}>{title}</h1>
+            <h1>{title}</h1>
             <p style={{ margin: 0 }}>{subtitle}</p>
           </div>
           {profile.verification_status === 'VERIFIED' ? (
@@ -288,23 +274,6 @@ export function ProviderDashboardLayout({
             </Link>
           ) : null}
         </div>
-
-        <nav className="svc-dash-tabs" aria-label="Provider dashboard sections">
-          {DASHBOARD_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                className={`svc-dash-tab${active ? ' is-active' : ''}`}
-              >
-                <Icon size={15} />
-                <span>{tab.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
 
         <ProviderStatusBanner profile={profile} verification={verification} />
 

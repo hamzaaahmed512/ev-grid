@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Wrench,
 } from 'lucide-react';
+import PortalFrame from '@/components/PortalFrame';
 import PublicSiteHeader from '@/components/PublicSiteHeader';
 import MarketplaceFooter from '@/components/MarketplaceFooter';
 import '@/app/marketplace/marketplace-ui.css';
@@ -31,6 +32,19 @@ export function ServicesShell({ children }: { children: React.ReactNode }) {
   const currentLink = SUBNAV_LINKS.find(({ href, exact }) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`),
   );
+
+  if (pathname === "/services/dashboard" || pathname.startsWith("/services/dashboard/")) {
+    return (
+      <PortalFrame workspace="provider" links={[
+        { href: "/services/dashboard", label: "Overview", icon: "overview" },
+        { href: "/services/dashboard/profile", label: "Profile & areas", icon: "profile" },
+        { href: "/services/dashboard/listings", label: "EV services", icon: "services" },
+        { href: "/services/dashboard/bookings", label: "Bookings", icon: "bookings" },
+        { href: "/services/dashboard/availability", label: "Availability", icon: "calendar" },
+        { href: "/services/dashboard/reviews", label: "Reviews", icon: "reviews" },
+      ]}>{children}</PortalFrame>
+    );
+  }
 
   return (
     <div className="mp-shell">

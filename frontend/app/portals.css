@@ -1,0 +1,130 @@
+/* Portal surfaces share the public site's teal, mint, and floating navigation. */
+.portal-frame {
+  --pale: var(--ev-bg-light);
+  --ink: var(--ev-ink-strong);
+  --line: #dce9e5;
+  --green: var(--ev-teal);
+  --portal-tint: var(--ev-mint-surface);
+  background: var(--pale);
+}
+
+.portal-frame[data-portal="host"] { --portal-tint: #e3f4df; }
+.portal-frame[data-portal="station_operator"] { --portal-tint: #dcefee; }
+.portal-frame[data-portal="admin"] { --portal-tint: #e3edf6; }
+.portal-frame[data-portal="seller"] { --portal-tint: #edf3da; }
+.portal-frame[data-portal="provider"] { --portal-tint: #dff3ef; }
+
+.portal-frame :is(.portal-sidebar, .portal-drawer) {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--ink);
+  scrollbar-color: #8cafaa transparent;
+}
+
+.portal-frame .portal-brand-row {
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.portal-frame .portal-brand > strong { color: var(--ink); }
+.portal-frame .portal-brand > strong > span { color: var(--ev-teal); }
+.portal-frame .portal-edition { color: var(--ev-teal); }
+.portal-frame .portal-nav-label { color: var(--muted); }
+.portal-frame .portal-account-nav { border-color: var(--line); }
+.portal-frame .portal-drawer-close {
+  color: var(--ev-teal-deep);
+  background: var(--ev-mint-soft);
+}
+
+.portal-frame :is(.portal-links, .portal-account-nav, .portal-sidebar-end) > :is(a, button) {
+  color: var(--ink);
+  gap: 10px;
+}
+
+.portal-frame :is(.portal-links, .portal-account-nav, .portal-sidebar-end) > :is(a, button):hover {
+  background: var(--ev-mint-soft);
+  color: var(--ev-teal-deep);
+}
+
+.portal-frame :is(.portal-links, .portal-account-nav) > [aria-current="page"] {
+  background: var(--portal-tint);
+  border-color: transparent;
+  color: var(--ev-teal-deep);
+}
+
+.portal-frame :is(a, button):focus-visible {
+  outline: 2px solid var(--ev-teal);
+  outline-offset: 2px;
+}
+
+.portal-frame .portal-topbar {
+  height: auto;
+  min-height: 64px;
+  top: 12px;
+  margin: 12px clamp(16px, 3.2vw, 48px) 0;
+  padding: 8px 12px 8px 20px;
+  border: 1px solid var(--ev-border-subtle);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: var(--ev-shadow-float);
+}
+
+.portal-frame .portal-content {
+  padding-top: clamp(22px, 3vw, 42px);
+}
+
+.portal-frame :is(
+  .ui-page-heading,
+  .workspace-page-heading,
+  .portal-page-intro,
+  .app-content > .section-title:first-of-type,
+  .business-content > div > .section-title:first-child,
+  .admin-review-shell > .partner-form-header
+) {
+  align-items: center;
+  margin: 0 0 22px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: radial-gradient(ellipse at top right, var(--portal-tint), transparent 70%), #fff;
+}
+
+.portal-frame :is(.portal-page-intro h1, .business-content > div > .section-title:first-child h2) {
+  margin: 0 0 6px;
+  font-size: clamp(1.6rem, 3.2vw, 2.75rem);
+  line-height: 1.12;
+}
+
+.portal-frame .portal-page-intro p { margin: 0; }
+.portal-frame .portal-content > .mp-wrap,
+.portal-frame .portal-content > .mp-page > .mp-wrap { width: 100%; }
+.portal-frame .portal-content > .mp-page { padding-block: 0; }
+
+.portal-frame :is(.partner-panel, .ui-booking-card, .ui-summary-strip, .mp-stat-card, .svc-panel, .business-content .card) {
+  border-color: var(--line);
+  border-radius: 18px;
+  box-shadow: var(--ev-shadow-card);
+}
+
+.portal-frame :is(.btn-primary, .mp-btn-primary) {
+  background: var(--ev-teal);
+  border-color: var(--ev-teal);
+  color: #fff;
+}
+
+.portal-frame :is(.btn-primary, .mp-btn-primary):not(:disabled):hover {
+  background: var(--ev-teal-deep);
+  border-color: var(--ev-teal-deep);
+}
+
+@media (max-width: 680px) {
+  .portal-frame .portal-topbar {
+    top: 8px;
+    margin: 8px 12px 0;
+    padding: 7px 9px;
+  }
+
+  .portal-frame .portal-breadcrumb { font-size: .775rem; }
+  .portal-frame :is(.portal-avatar, .portal-header-icon) { width: 38px; height: 38px; }
+  .portal-frame .portal-page-intro > :is(a, button) { width: 100%; }
+}

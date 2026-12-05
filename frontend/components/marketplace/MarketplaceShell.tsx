@@ -16,6 +16,7 @@ import {
   Store,
   X,
 } from 'lucide-react';
+import PortalFrame from '@/components/PortalFrame';
 import PublicSiteHeader from '@/components/PublicSiteHeader';
 import MarketplaceFooter from '@/components/MarketplaceFooter';
 import '@/app/marketplace/marketplace-ui.css';
@@ -38,6 +39,17 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
   const currentLink = NAV_LINKS.find(({ href, exact }) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`),
   );
+
+  if (pathname === "/marketplace/seller" || pathname.startsWith("/marketplace/seller/") || pathname === "/marketplace/sell") {
+    return (
+      <PortalFrame workspace="seller" links={[
+        { href: "/marketplace/seller", label: "Overview", icon: "overview" },
+        { href: "/marketplace/seller/listings", label: "My listings", icon: "listings" },
+        { href: "/marketplace/seller/inquiries", label: "Inquiries", icon: "inquiries" },
+        { href: "/marketplace/sell", label: "Sell EV or part", icon: "vehicles" },
+      ]}>{children}</PortalFrame>
+    );
+  }
 
   return (
     <>

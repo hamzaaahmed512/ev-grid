@@ -853,7 +853,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
                 <X size={21} aria-hidden="true" />
               </button>
             </div>
-            <div style={{ padding: '4px 0 12px' }}>{audienceSwitch()}</div>
+            <div className="ev-mobile-audience">{audienceSwitch()}</div>
             <nav className="ev-mobile-links" aria-label="Mobile main navigation">
               <Link className="ev-mobile-find" href="/?section=Find+Chargers" onClick={closeAll}>
                 <MapPin size={19} aria-hidden="true" /> Find a charger{' '}
@@ -873,6 +873,9 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
               </Link>
               <Link className="ev-nav-link" href="/?section=Contact" onClick={closeAll}>
                 Support
+              </Link>
+              <Link className="ev-nav-link" href="/?section=About" onClick={closeAll}>
+                About EV Grid
               </Link>
               <details className="ev-mobile-group">
                 <summary>
@@ -896,9 +899,6 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
                   </Link>
                 ))}
               </details>
-              <Link className="ev-nav-link" href="/?section=About" onClick={closeAll}>
-                About EV Grid
-              </Link>
             </nav>
             <div
               className={`ev-mobile-account${!auth.user && !auth.loading ? ' ev-mobile-guest-actions' : ''}`}
@@ -906,12 +906,10 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
               {auth.loading ? (
                 <p role="status">Loading account…</p>
               ) : auth.user ? (
-                <>
-                  <div className="ev-member">
-                    <strong>{name}</strong>
-                  </div>
+                <details className="ev-mobile-group ev-mobile-account-group">
+                  <summary>Your account <ChevronDown size={17} aria-hidden="true" /></summary>
                   {accountLinks}
-                </>
+                </details>
               ) : (
                 guestActions
               )}

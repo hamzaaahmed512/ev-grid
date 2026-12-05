@@ -13,6 +13,7 @@ import './marketplace.css';
 import './gridserve-layout.css';
 import './data-tables.css';
 import './premium-landing.css';
+import './portals.css';
 import { AuthProvider } from '../lib/auth-context';
 import { QueryProvider } from '../lib/query-provider';
 import { Suspense } from 'react';

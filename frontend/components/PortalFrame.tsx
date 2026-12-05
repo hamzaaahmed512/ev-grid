@@ -8,11 +8,12 @@ import {useMessageUnread} from '@/lib/use-message-unread';
 import {useAuth} from '@/lib/auth-context';
 import {portalRole,type AccountRole} from '@/lib/roles';
 import {portalLinks,portalLabels,type PortalLink} from '@/lib/portal-navigation';
-const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,messages:MessageCircle,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings};
-type Props={children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
-export default function PortalFrame({children,role:suppliedRole,title,active,links:suppliedLinks,onNavigate}:Props){
+const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,messages:MessageCircle,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings,listings:Store,inquiries:MessageCircle,services:Wrench,profile:UserRound};
+type PortalWorkspace = "seller" | "provider";
+type Props={workspace?:PortalWorkspace;children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
+export default function PortalFrame({children,workspace,role:suppliedRole,title,active,links:suppliedLinks,onNavigate}:Props){
  const auth=useAuth(),pathname=usePathname(),router=useRouter(),role=suppliedRole||portalRole(auth.roles);
- const links=suppliedLinks||(role?portalLinks[role]:[]),label=role?portalLabels[role]:'Your account';
+ const links=suppliedLinks||(role?portalLinks[role]:[]),label=workspace === "seller" ? "Seller portal" : workspace === "provider" ? "Provider portal" : role ? portalLabels[role] : "Your account";
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const unread = useMessageUnread(auth.user?.id, role === 'driver' || role === 'host' || role === 'station_operator');
  const previousUnread = useRef<{ account: typeof auth.user; count: number } | null>(null);
@@ -30,7 +31,7 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
  }, [newMessage]);
  const unreadLabel = unread ? `${unread} unread ${unread === 1 ? 'message' : 'messages'}` : undefined;
  const drawer=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),id=useId();
- const selected=(item:PortalLink)=>active?item.action===active||item.label.toLowerCase()===active.toLowerCase():!item.href.includes('?')&&(pathname===item.href||item.href!=='/business'&&item.href!=='/dashboard/host'&&item.href!=='/dashboard/station'&&item.href!=='/dashboard/driver'&&pathname.startsWith(item.href+'/'));
+ const selected=(item:PortalLink)=>workspace ? pathname === item.href : active?item.action===active||item.label.toLowerCase()===active.toLowerCase():!item.href.includes('?')&&(pathname===item.href||item.href!=='/business'&&item.href!=='/dashboard/host'&&item.href!=='/dashboard/station'&&item.href!=='/dashboard/driver'&&pathname.startsWith(item.href+'/'));
  const heading=title||links.find(selected)?.label||(pathname==='/profile'?'Account settings':pathname==='/notifications'?'Notifications':pathname==='/application-status'?'Verification':label);
  useEffect(()=>setOpen(false),[pathname,active]);
  useEffect(()=>{
@@ -52,7 +53,7 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
   return <Link key={item.href} {...props} href={item.href} onClick={() => setOpen(false)}>{content}</Link>;
  }
 
- const groups = role === 'driver'
+ const groups = workspace ? [{label: workspace === 'seller' ? 'Selling' : 'Services', icons: links.map(item => item.icon)}] : role === 'driver'
   ? [{label:'Charging', icons:['overview','explore','bookings','messages','saved']}, {label:'Garage', icons:['vehicles','history']}]
   : role === 'host' || role === 'station_operator'
    ? [{label:'Operations', icons:['overview','locations','chargers','bookings','messages','calendar']}, {label:'Performance', icons:['analytics','earnings','reviews']}]
@@ -87,12 +88,64 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
   </div>
   <div className="portal-sidebar-end">
    <Link href="/">Back to website <ArrowUpRight size={15}/></Link>
-   <button disabled={busy} onClick={logout}><LogOut size={17}/>{busy?'Signing out…':'Sign out'}</button>
+   {auth.user && <button disabled={busy} onClick={logout}><LogOut size={17}/>{busy?'Signing out…':'Sign out'}</button>}
   </div>
  </>;
  const initials=(auth.user?.name||'EV').trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
- return <div className="portal-frame" data-portal={role||'account'}><a className="skip-link" href={`#${id}-content`}>Skip to main content</a><aside className="portal-sidebar">{nav()}</aside><dialog ref={drawer} id={`${id}-navigation`} className="portal-drawer" aria-label={`${label} menu`} onClose={()=>setOpen(false)} onCancel={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}><div><button className="icon-button portal-drawer-close" aria-label="Close navigation" onClick={()=>setOpen(false)}><X size={22}/></button>{nav()}</div></dialog><div className="portal-body"><header className="portal-topbar"><div className="portal-topbar-start"><button ref={trigger} className="icon-button portal-menu-trigger" aria-label="Open portal navigation" aria-expanded={open} aria-controls={`${id}-navigation`} onClick={()=>setOpen(true)}><Menu size={22}/></button><div className="portal-breadcrumb"><span>{label}</span><ChevronRight size={14}/><strong>{heading}</strong></div></div><div className="portal-topbar-end"><Link href="/notifications" className="portal-header-icon" aria-label={unreadLabel ? `Open notifications, ${unreadLabel}` : "Open notifications"}><Bell size={19}/>{!!unread && <span className="message-unread-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}</Link><Link href="/profile" className="portal-user" aria-label="Open account settings"><span className="portal-avatar">{initials}</span><span><strong>{auth.user?.name||'EV Grid account'}</strong><small>{label}</small></span></Link></div></header><main className="portal-content" id={`${id}-content`} tabIndex={-1}>{newMessage && <div className="toast message-notification-toast" role="status">
-   New reservation message <Link href="/messages" onClick={() => setNewMessage(false)}>Open Messages</Link>
-   <button type="button" aria-label="Dismiss message notification" onClick={() => setNewMessage(false)}><X size={16}/></button>
-  </div>}{error&&<p className="ui-notice error" role="alert">{error}</p>}{children}</main><footer className="portal-footer"><span>EV Grid <span>·</span> Charge. Share. Go.</span><Link href="/partner-policy">Platform policies <ArrowUpRight size={13}/></Link></footer></div></div>;
+ return (
+  <div className="portal-frame" data-portal={workspace || role || 'account'}>
+   <a className="skip-link" href={`#${id}-content`}>Skip to main content</a>
+   <aside className="portal-sidebar">{nav()}</aside>
+   <dialog
+    ref={drawer}
+    id={`${id}-navigation`}
+    className="portal-drawer"
+    aria-label={`${label} menu`}
+    onClose={() => setOpen(false)}
+    onCancel={() => setOpen(false)}
+    onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}
+   >
+    <div>
+     <button className="icon-button portal-drawer-close" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={22}/></button>
+     {nav()}
+    </div>
+   </dialog>
+   <div className="portal-body">
+    <header className="portal-topbar">
+     <div className="portal-topbar-start">
+      <button ref={trigger} className="icon-button portal-menu-trigger" aria-label="Open portal navigation" aria-expanded={open} aria-controls={`${id}-navigation`} onClick={() => setOpen(true)}><Menu size={22}/></button>
+      <div className="portal-breadcrumb"><span>{label}</span><ChevronRight size={14} aria-hidden="true"/><strong>{heading}</strong></div>
+     </div>
+     <div className="portal-topbar-end">
+      {!auth.user && workspace ? (
+       <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="btn btn-primary btn-sm">Sign in</Link>
+      ) : (
+       <>
+        <Link href="/notifications" className="portal-header-icon" aria-label={unreadLabel ? `Open notifications, ${unreadLabel}` : 'Open notifications'}>
+         <Bell size={19}/>
+         {!!unread && <span className="message-unread-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
+        </Link>
+        <Link href="/profile" className="portal-user" aria-label="Open account settings">
+         <span className="portal-avatar">{initials}</span>
+         <span><strong>{auth.user?.name || 'EV Grid account'}</strong><small>{label}</small></span>
+        </Link>
+       </>
+      )}
+     </div>
+    </header>
+    <main className="portal-content" id={`${id}-content`} tabIndex={-1}>
+     {newMessage && <div className="toast message-notification-toast" role="status">
+      New reservation message <Link href="/messages" onClick={() => setNewMessage(false)}>Open Messages</Link>
+      <button type="button" aria-label="Dismiss message notification" onClick={() => setNewMessage(false)}><X size={16}/></button>
+     </div>}
+     {error && <p className="ui-notice error" role="alert">{error}</p>}
+     {children}
+    </main>
+    <footer className="portal-footer">
+     <span>EV Grid <span>·</span> Charge. Share. Go.</span>
+     <Link href="/partner-policy">Platform policies <ArrowUpRight size={13}/></Link>
+    </footer>
+   </div>
+  </div>
+ );
 }
