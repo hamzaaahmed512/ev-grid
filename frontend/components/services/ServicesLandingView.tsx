@@ -180,12 +180,11 @@ export function ServicesLandingView() {
         <section className="mp-hero svc-hero">
           <div className="svc-scope-note">
             <ShieldCheck size={14} />
-            <span>Exclusively Verified EV Specialists across Pakistan</span>
+            <span>Verified specialists across Pakistan</span>
           </div>
-          <h1>Trusted EV Mechanics, Battery &amp; Diagnostic Specialists</h1>
+          <h1>Find verified EV specialists</h1>
           <p>
-            Discover verified workshops and mobile EV technicians for electric cars, motorcycles,
-            scooters, batteries, home EV chargers, and EV conversions.
+            Find EV workshops and mobile technicians for battery repairs, diagnostics, charging, and conversions.
           </p>
 
           <form className="mp-search-bar svc-search-bar" onSubmit={handleHeroSubmit}>
@@ -210,10 +209,10 @@ export function ServicesLandingView() {
               />
             </div>
             <button type="submit" className="mp-btn-primary">
-              Find EV Specialists
+              Find specialists
             </button>
-            <Link href="/services/register" className="mp-btn-outline" style={{ background: '#ffffff' }}>
-              Apply as EV Provider
+            <Link href="/services/register" className="mp-btn-outline">
+              Apply as a provider
             </Link>
           </form>
         </section>

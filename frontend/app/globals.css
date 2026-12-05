@@ -22,9 +22,7 @@
 }
 
 @media (min-width: 1024px) {
-  .ev-mobile-toggle,
-  .ev-mobile-panel,
-  .ev-backdrop {
+  .ev-header:not(.ev-floating-saas-header) :is(.ev-mobile-toggle, .ev-mobile-panel, .ev-backdrop) {
     display: none !important;
   }
 }

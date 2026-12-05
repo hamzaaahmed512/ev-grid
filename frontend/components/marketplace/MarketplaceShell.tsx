@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   CarFront,
+  ChevronDown,
   Compass,
   Heart,
   LayoutDashboard,
@@ -31,13 +32,28 @@ const NAV_LINKS = [
 
 export function MarketplaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const linksId = useId();
+  const [openOnPath, setOpenOnPath] = useState<string | null>(null);
+  const expanded = openOnPath === pathname;
+  const currentLink = NAV_LINKS.find(({ href, exact }) =>
+    exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`),
+  );
 
   return (
     <>
       <PublicSiteHeader active="Marketplace" />
-      <nav className="mp-subnav" aria-label="Marketplace navigation">
+      <nav className="mp-subnav mp-marketplace-subnav" data-public-secondary-nav aria-label="Marketplace navigation">
         <div className="mp-wrap mp-subnav-inner">
-          <div className="mp-subnav-links">
+          <button
+            type="button"
+            className="mp-marketplace-nav-toggle"
+            aria-controls={linksId}
+            aria-expanded={expanded}
+            onClick={() => setOpenOnPath(expanded ? null : pathname)}
+          >
+            {currentLink?.label || 'Marketplace'} <ChevronDown size={16} aria-hidden="true" />
+          </button>
+          <div className="mp-subnav-links" id={linksId} data-expanded={expanded}>
             {NAV_LINKS.map(({ href, label, icon: Icon, exact }) => {
               const active = exact
                 ? pathname === href
@@ -48,6 +64,7 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
                   href={href}
                   className="mp-subnav-link"
                   aria-current={active ? 'page' : undefined}
+                  onClick={() => setOpenOnPath(null)}
                 >
                   <Icon size={16} aria-hidden="true" />
                   <span>{label}</span>
@@ -55,7 +72,7 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
               );
             })}
           </div>
-          <Link href="/marketplace/sell" className="btn btn-primary btn-sm">
+          <Link href="/marketplace/sell" className="btn btn-primary btn-sm mp-marketplace-sell">
             <PlusCircle size={16} aria-hidden="true" />
             Sell EV or Part
           </Link>

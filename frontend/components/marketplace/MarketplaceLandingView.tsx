@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   BatteryCharging,
+  Bike,
   CarFront,
   Compass,
   Cpu,
@@ -38,8 +39,26 @@ const DISCOVERY_CITIES = [
   'Peshawar',
 ] as const;
 
+const vehicleSilhouettes: Record<string, string> = {
+  'electric-motorcycles': 'M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm12 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM6 18l3-6h5l4 6m-9-6-2-2H4m10 2-1-4h3',
+  'electric-scooters': 'M5 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm14 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5 18h11l3-12h-3',
+  'electric-three-wheelers': 'M5 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3 18V9h10l5 9M4 13h12M3 18h17',
+};
+
 function CategoryIcon({ kind, slug }: { kind: MarketplaceKind; slug: string }) {
-  if (kind === 'vehicle') return <CarFront size={18} aria-hidden="true" />;
+  if (kind === 'vehicle') {
+    const silhouette = vehicleSilhouettes[slug];
+    if (silhouette) {
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={silhouette} />
+        </svg>
+      );
+    }
+    if (slug === 'electric-bicycles') return <Bike size={18} aria-hidden="true" />;
+    if (slug === 'electric-cars') return <CarFront size={18} aria-hidden="true" />;
+    return <Zap size={18} aria-hidden="true" />;
+  }
   if (slug.includes('batter') || slug === 'bms') return <BatteryCharging size={18} aria-hidden="true" />;
   if (slug.includes('charg')) return <Zap size={18} aria-hidden="true" />;
   if (slug.includes('motor') || slug.includes('controller') || slug.includes('inverter') || slug.includes('converter')) {

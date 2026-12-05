@@ -246,7 +246,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     }
     const background = [
       document.getElementById('public-content'),
-      document.querySelector<HTMLElement>('.svc-subnav'),
+      document.querySelector<HTMLElement>('[data-public-secondary-nav]'),
       document.querySelector<HTMLElement>('.ev-editorial-footer'),
     ].filter((item): item is HTMLElement => !!item);
     const inertValues = background.map((item) => item.inert);

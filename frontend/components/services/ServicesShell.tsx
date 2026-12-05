@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useId, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Briefcase,
   CalendarDays,
+  ChevronDown,
   Search,
   ShieldCheck,
   Wrench,
@@ -24,25 +25,40 @@ const SUBNAV_LINKS = [
 
 export function ServicesShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '/services';
+  const linksId = useId();
+  const [openOnPath, setOpenOnPath] = useState<string | null>(null);
+  const expanded = openOnPath === pathname;
+  const currentLink = SUBNAV_LINKS.find(({ href, exact }) =>
+    exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`),
+  );
 
   return (
     <div className="mp-shell">
       <PublicSiteHeader active="EV Services" />
 
-      <nav className="mp-subnav svc-subnav" aria-label="EV Services navigation">
+      <nav className="mp-subnav svc-subnav" data-public-secondary-nav aria-label="EV Services navigation">
         <div className="mp-subnav-inner">
-          <div className="mp-subnav-links">
+          <button
+            type="button"
+            className="svc-subnav-toggle"
+            aria-controls={linksId}
+            aria-expanded={expanded}
+            onClick={() => setOpenOnPath(expanded ? null : pathname)}
+          >
+            <span>EV Services</span>
+            <span>{currentLink?.label || 'Browse sections'}<ChevronDown size={16} aria-hidden="true" /></span>
+          </button>
+          <div className="mp-subnav-links" id={linksId} data-expanded={expanded}>
             {SUBNAV_LINKS.map((item) => {
               const Icon = item.icon;
-              const isActive = item.exact
-                ? pathname === item.href
-                : pathname.startsWith(item.href);
+              const isActive = currentLink === item;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={`mp-subnav-link${isActive ? ' is-active' : ''}`}
                   aria-current={isActive ? 'page' : undefined}
+                  onClick={() => setOpenOnPath(null)}
                 >
                   <Icon size={15} />
                   <span>{item.label}</span>

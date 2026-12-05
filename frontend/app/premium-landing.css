@@ -167,11 +167,15 @@
 }
 
 .public-header.ev-header.gs-header.ev-floating-saas-header .ev-mobile-panel {
+  display: flex;
   inset-inline: auto 0;
   top: calc(100% + 8px);
+  bottom: auto;
   width: min(410px, 100%);
   max-height: calc(100dvh - 98px - env(safe-area-inset-bottom));
 }
+
+.public-header.ev-header.gs-header.ev-floating-saas-header .ev-backdrop { display: block; }
 
 @media (max-width: 640px) {
   .public-header.ev-header.gs-header.ev-floating-saas-header {
