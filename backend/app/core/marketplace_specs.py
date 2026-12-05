@@ -84,6 +84,7 @@ _VEHICLE_FIELDS: dict[str, SpecField] = {
         "number",
         unit="kWh",
         min_value=0,
+        max_value=9999.99,
     ),
     "range_km": SpecField(
         "range_km",

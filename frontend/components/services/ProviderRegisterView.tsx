@@ -668,7 +668,7 @@ export function ProviderRegisterView() {
               <div className="mp-field">
                 <label htmlFor="apply-display-name">Technician or Workshop Name *</label>
                 <input
-                  id="apply-display-name"
+                  id="apply-display-name" minLength={2} maxLength={120}
                   className="mp-input"
                   required
                   value={displayName}
@@ -679,7 +679,7 @@ export function ProviderRegisterView() {
               <div className="mp-field">
                 <label htmlFor="apply-business-name">Legal / Workshop Brand Name</label>
                 <input
-                  id="apply-business-name"
+                  id="apply-business-name" maxLength={160}
                   className="mp-input"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
@@ -701,7 +701,7 @@ export function ProviderRegisterView() {
               <div className="mp-field">
                 <label htmlFor="apply-phone">Contact Phone</label>
                 <input
-                  id="apply-phone"
+                  id="apply-phone" maxLength={50}
                   className="mp-input"
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
@@ -723,7 +723,7 @@ export function ProviderRegisterView() {
             <div className="mp-field" style={{ marginTop: 14 }}>
               <label htmlFor="apply-bio">Professional EV Biography</label>
               <textarea
-                id="apply-bio"
+                id="apply-bio" maxLength={2000}
                 className="mp-textarea"
                 rows={4}
                 value={bio}
@@ -847,7 +847,7 @@ export function ProviderRegisterView() {
               <div className="mp-field">
                 <label htmlFor="apply-city">Primary City *</label>
                 <input
-                  id="apply-city"
+                  id="apply-city" maxLength={100}
                   className="mp-input"
                   required
                   value={city}
@@ -858,7 +858,7 @@ export function ProviderRegisterView() {
               <div className="mp-field">
                 <label htmlFor="apply-area">Neighborhood / Industrial Area</label>
                 <input
-                  id="apply-area"
+                  id="apply-area" maxLength={120}
                   className="mp-input"
                   value={area}
                   onChange={(e) => setArea(e.target.value)}
@@ -903,7 +903,7 @@ export function ProviderRegisterView() {
                   Workshop Address {offersWorkshop ? '*' : '(Optional)'}
                 </label>
                 <input
-                  id="apply-address"
+                  id="apply-address" required={offersWorkshop} maxLength={500}
                   className="mp-input"
                   value={workshopAddress}
                   onChange={(e) => setWorkshopAddress(e.target.value)}
@@ -913,7 +913,7 @@ export function ProviderRegisterView() {
               <div className="mp-field">
                 <label htmlFor="apply-hours">Workshop Hours</label>
                 <input
-                  id="apply-hours"
+                  id="apply-hours" maxLength={200}
                   className="mp-input"
                   value={workshopHours}
                   onChange={(e) => setWorkshopHours(e.target.value)}

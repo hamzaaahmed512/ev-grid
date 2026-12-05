@@ -314,6 +314,25 @@ class MarketplaceBackendTests(unittest.TestCase):
         )
         self.assertEqual(bad_spec_type.status_code, 422)
 
+        oversized_battery = self.client.post(
+            "/marketplace/listings",
+            json={
+                "listing_type": "vehicle",
+                "category_id": car_cat.id,
+                "title": "Vehicle with capacity entered in Wh",
+                "description": "Check that capacity is rejected before a draft is saved.",
+                "price": 1000000,
+                "condition": "USED",
+                "city": "Lahore",
+                "vehicle_spec": {"battery_capacity_kwh": 50000},
+            },
+        )
+        self.assertEqual(oversized_battery.status_code, 422)
+        self.assertEqual(
+            oversized_battery.json()["detail"][0]["loc"],
+            ["body", "vehicle_spec", "battery_capacity_kwh"],
+        )
+
         # Electric car requires all 6 car specs before publishing
         incomplete_car = self.client.post(
             "/marketplace/listings",

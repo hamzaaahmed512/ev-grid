@@ -179,16 +179,19 @@ class VehicleSpecBase(BaseModel):
     battery_capacity_kwh: Optional[float] = Field(
         default=None,
         ge=0,
+        le=9999.99,
         description="Battery pack energy capacity in kWh.",
     )
     range_km: Optional[int] = Field(
         default=None,
         ge=0,
+        le=2147483647,
         description="Estimated single-charge range in kilometers.",
     )
     mileage_km: Optional[int] = Field(
         default=None,
         ge=0,
+        le=2147483647,
         description="Odometer reading in kilometers.",
     )
     battery_health_percent: Optional[float] = Field(
@@ -205,16 +208,19 @@ class VehicleSpecBase(BaseModel):
     battery_voltage_v: Optional[float] = Field(
         default=None,
         ge=0,
+        le=99999.99,
         description="Nominal battery voltage in Volts (motorcycles, scooters, e-bikes).",
     )
     motor_power_kw: Optional[float] = Field(
         default=None,
         ge=0,
+        le=99999.99,
         description="Rated electric motor power in kW.",
     )
     charging_time_hours: Optional[float] = Field(
         default=None,
         ge=0,
+        le=9999.9,
         description="Typical full charge time in hours.",
     )
     extra_attributes: dict[str, Any] = Field(
@@ -357,7 +363,7 @@ class MarketplaceListingCreate(BaseModel):
     )
     title: str = Field(..., min_length=5, max_length=160)
     description: str = Field(..., min_length=20, max_length=5000)
-    price: float = Field(..., ge=0, description="Asking price in PKR.")
+    price: float = Field(..., ge=0, le=9999999999.99, description="Asking price in PKR.")
     condition: ListingCondition
     brand: Optional[str] = Field(
         default=None,
@@ -388,7 +394,7 @@ class MarketplaceListingUpdate(BaseModel):
     category_id: Optional[int] = Field(default=None, gt=0)
     title: Optional[str] = Field(default=None, min_length=5, max_length=160)
     description: Optional[str] = Field(default=None, min_length=20, max_length=5000)
-    price: Optional[float] = Field(default=None, ge=0)
+    price: Optional[float] = Field(default=None, ge=0, le=9999999999.99)
     condition: Optional[ListingCondition] = None
     brand: Optional[str] = Field(default=None, max_length=80)
     model: Optional[str] = Field(default=None, max_length=80)

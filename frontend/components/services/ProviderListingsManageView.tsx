@@ -271,7 +271,7 @@ function ServiceListingsManager({ profile }: { profile: ServiceProviderProfile }
               <div className="mp-field">
                 <label htmlFor="svc-cat">EV Specialization Category *</label>
                 <select
-                  id="svc-cat"
+                  id="svc-cat" required
                   className="mp-select"
                   value={categoryId}
                   onChange={(e) => setCategoryId(Number(e.target.value))}
@@ -286,7 +286,7 @@ function ServiceListingsManager({ profile }: { profile: ServiceProviderProfile }
               <div className="mp-field">
                 <label htmlFor="svc-title">Service Title *</label>
                 <input
-                  id="svc-title"
+                  id="svc-title" minLength={5} maxLength={160}
                   className="mp-input"
                   required
                   value={title}
@@ -311,7 +311,7 @@ function ServiceListingsManager({ profile }: { profile: ServiceProviderProfile }
                 <div className="mp-field">
                   <label htmlFor="svc-price">Price (PKR) *</label>
                   <input
-                    id="svc-price"
+                    id="svc-price" required step="0.01"
                     className="mp-input"
                     type="number"
                     min={1}
@@ -335,7 +335,7 @@ function ServiceListingsManager({ profile }: { profile: ServiceProviderProfile }
               <div className="mp-field">
                 <label htmlFor="svc-city">City *</label>
                 <input
-                  id="svc-city"
+                  id="svc-city" maxLength={100}
                   className="mp-input"
                   required
                   value={city}
@@ -347,7 +347,7 @@ function ServiceListingsManager({ profile }: { profile: ServiceProviderProfile }
             <div className="mp-field" style={{ marginTop: 12 }}>
               <label htmlFor="svc-desc">Detailed EV Scope &amp; Diagnostic Steps *</label>
               <textarea
-                id="svc-desc"
+                id="svc-desc" minLength={20} maxLength={5000}
                 className="mp-textarea"
                 rows={3}
                 required

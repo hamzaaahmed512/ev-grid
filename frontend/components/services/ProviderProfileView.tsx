@@ -719,7 +719,7 @@ export function ProviderProfileView({ providerId }: { providerId: number }) {
                     <div className="mp-field">
                       <label htmlFor="svc-ev-make">EV Make *</label>
                       <input
-                        id="svc-ev-make"
+                        id="svc-ev-make" maxLength={80}
                         className="mp-input"
                         required
                         value={evMake}
@@ -730,7 +730,7 @@ export function ProviderProfileView({ providerId }: { providerId: number }) {
                     <div className="mp-field">
                       <label htmlFor="svc-ev-model">EV Model *</label>
                       <input
-                        id="svc-ev-model"
+                        id="svc-ev-model" maxLength={80}
                         className="mp-input"
                         required
                         value={evModel}
@@ -774,7 +774,7 @@ export function ProviderProfileView({ providerId }: { providerId: number }) {
                   <div className="mp-field">
                     <label htmlFor="svc-ev-reg">Registration / Plate (Optional)</label>
                     <input
-                      id="svc-ev-reg"
+                      id="svc-ev-reg" maxLength={40}
                       className="mp-input"
                       value={evRegistration}
                       onChange={(e) => setEvRegistration(e.target.value)}
@@ -785,7 +785,7 @@ export function ProviderProfileView({ providerId }: { providerId: number }) {
                   <div className="mp-field">
                     <label htmlFor="svc-problem">Describe the EV Issue *</label>
                     <textarea
-                      id="svc-problem"
+                      id="svc-problem" minLength={5} maxLength={2500}
                       className="mp-textarea"
                       rows={3}
                       required

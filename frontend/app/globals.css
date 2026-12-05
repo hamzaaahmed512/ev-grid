@@ -246,3 +246,16 @@
 }
 /* Responsiveness added */
 /*--------------------------------------------------*/
+.inline-field-error {
+  display: block;
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  color: #b42318;
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+
+.inline-field-error[hidden] { display: none; }
+
+[data-field-invalid] { outline: 1px solid #b42318; outline-offset: -1px; }

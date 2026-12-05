@@ -17,6 +17,7 @@ import { AuthProvider } from '../lib/auth-context';
 import { QueryProvider } from '../lib/query-provider';
 import { Suspense } from 'react';
 import MobileBottomNavigation from '@/components/MobileBottomNavigation';
+import InlineFormValidation from '@/components/InlineFormValidation';
 
 export const metadata: Metadata = {
   title: 'EV Grid — Power Your Journey',
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <InlineFormValidation />
         <QueryProvider><AuthProvider>{children}<Suspense fallback={null}><MobileBottomNavigation /></Suspense></AuthProvider></QueryProvider>
       </body>
     </html>

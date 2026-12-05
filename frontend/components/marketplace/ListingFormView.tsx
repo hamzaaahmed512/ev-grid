@@ -77,7 +77,8 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
   const [queuedImages, setQueuedImages] = useState<QueuedImage[]>([]);
   const [imageError, setImageError] = useState('');
 
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [submittedFieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [touchedFields, setTouchedFields] = useState<Record<string, true>>({});
   const [submitError, setSubmitError] = useState('');
   const [submittingMode, setSubmittingMode] = useState<'draft' | 'publish' | null>(null);
   const [uploadProgress, setUploadProgress] = useState('');
@@ -333,7 +334,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
     };
   }
 
-  function validateForm(publishNow: boolean): boolean {
+  function getFieldErrors(publishNow: boolean): Record<string, string> {
     const errors: Record<string, string> = {};
 
     if (!profile && sellerDisplayName.trim().length < 2) {
@@ -351,6 +352,8 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
     const parsedPrice = Number(price);
     if (price.trim() === '' || !Number.isFinite(parsedPrice) || parsedPrice < 0) {
       errors.price = 'Enter a valid price in PKR (0 or higher).';
+    } else if (parsedPrice > 9_999_999_999.99) {
+      errors.price = 'Enter a price of PKR 9,999,999,999.99 or less.';
     }
     if (!city.trim()) {
       errors.city = 'City is required.';
@@ -397,8 +400,13 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
       errors.images = 'Add at least one photograph before publishing.';
     }
 
-    setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
+    return errors;
+  }
+
+  const liveErrors = getFieldErrors(true);
+  const fieldErrors = { ...submittedFieldErrors };
+  for (const key of Object.keys(touchedFields)) {
+    if (liveErrors[key]) fieldErrors[key] = liveErrors[key];
   }
 
   async function submitListing(publishNow: boolean) {
@@ -406,13 +414,16 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
     setImageError('');
     setSavedListing(null);
 
-    if (!validateForm(publishNow)) {
-      setSubmitError('Please fix the highlighted fields before continuing.');
+    const errors = getFieldErrors(publishNow);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      const first = Object.keys(errors)[0];
+      document.querySelector<HTMLElement>(`[data-listing-field="${CSS.escape(first)}"]`)?.focus();
       return;
     }
 
     setSubmittingMode(publishNow ? 'publish' : 'draft');
-    let stage = 'Save listing';
+    let stage = 'Save seller profile';
     try {
       // Ensure seller profile exists first
       if (!profile) {
@@ -423,6 +434,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
         setProfile(createdProfile);
       }
 
+      stage = 'Save listing';
       const specPayload = buildSpecPayload();
       let targetListing: MarketplaceListing;
       const listingId = isEditing ? editListingId : draftListingId;
@@ -498,7 +510,11 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
       if (err instanceof MarketplaceApiError) {
         setSubmitError(err.status >= 500 ? `${stage} failed. ${err.message}` : err.message);
         if (Object.keys(err.fieldErrors).length > 0) {
-          setFieldErrors(prev => ({ ...prev, ...err.fieldErrors }));
+          const errors = { ...err.fieldErrors };
+          for (const field of specFields) {
+            if (errors[field.key]) errors[`spec_${field.key}`] = errors[field.key];
+          }
+          setFieldErrors(prev => ({ ...prev, ...errors }));
         }
       } else {
         setSubmitError('Could not save your listing. Please try again.');
@@ -577,6 +593,8 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                 onClick={() => {
                   setSavedListing(null);
                   setDraftListingId(null);
+                  setTouchedFields({});
+                  setFieldErrors({});
                   setTitle('');
                   setDescription('');
                   setPrice('');
@@ -613,7 +631,20 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
         </div>
       )}
 
-      <form onSubmit={handleFormSubmit} noValidate className="mp-form-layout">
+      <form
+        onSubmit={handleFormSubmit}
+        onBlur={event => {
+          const key = event.target.dataset.listingField;
+          if (key) setTouchedFields(prev => ({ ...prev, [key]: true }));
+        }}
+        onChange={event => {
+          const key = (event.target as HTMLElement).dataset.listingField;
+          if (key) setFieldErrors(prev => ({ ...prev, [key]: '' }));
+        }}
+        noValidate
+        data-custom-field-validation
+        className="mp-form-layout"
+      >
         <div style={{ display: 'grid', gap: 22 }}>
           {!profile && (
             <section className="partner-panel">
@@ -625,7 +656,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                 <div className="mp-field">
                   <label htmlFor="sell-seller-name">Seller display name *</label>
                   <input
-                    id="sell-seller-name"
+                    id="sell-seller-name" data-listing-field="sellerDisplayName" aria-describedby={fieldErrors.sellerDisplayName ? "sell-seller-name-error" : undefined}
                     type="text"
                     value={sellerDisplayName}
                     onChange={e => setSellerDisplayName(e.target.value)}
@@ -633,7 +664,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                     placeholder="e.g. Lahore EV Motors"
                   />
                   {fieldErrors.sellerDisplayName && (
-                    <p className="mp-field-error">{fieldErrors.sellerDisplayName}</p>
+                    <p id="sell-seller-name-error" className="mp-field-error" aria-live="polite">{fieldErrors.sellerDisplayName}</p>
                   )}
                 </div>
                 <div className="mp-field">
@@ -684,7 +715,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
               <div className="mp-field">
                 <label htmlFor="sell-category">Category *</label>
                 <select
-                  id="sell-category"
+                  id="sell-category" data-listing-field="categoryId" aria-describedby={fieldErrors.categoryId ? "sell-category-error" : undefined}
                   value={categoryId || ''}
                   onChange={e => setCategoryId(Number(e.target.value))}
                   aria-invalid={Boolean(fieldErrors.categoryId)}
@@ -696,7 +727,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                     </option>
                   ))}
                 </select>
-                {fieldErrors.categoryId && <p className="mp-field-error">{fieldErrors.categoryId}</p>}
+                {fieldErrors.categoryId && <p id="sell-category-error" className="mp-field-error" aria-live="polite">{fieldErrors.categoryId}</p>}
               </div>
 
               <div className="mp-field">
@@ -717,7 +748,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
               <div className="mp-field mp-field-full">
                 <label htmlFor="sell-title">Listing title *</label>
                 <input
-                  id="sell-title"
+                  id="sell-title" data-listing-field="title" aria-describedby={fieldErrors.title ? "sell-title-error" : undefined}
                   type="text"
                   maxLength={160}
                   value={title}
@@ -729,7 +760,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                       : 'e.g. 72V 40Ah LFP Battery Pack with Smart BMS'
                   }
                 />
-                {fieldErrors.title && <p className="mp-field-error">{fieldErrors.title}</p>}
+                {fieldErrors.title && <p id="sell-title-error" className="mp-field-error" aria-live="polite">{fieldErrors.title}</p>}
               </div>
 
               <div className="mp-field">
@@ -737,7 +768,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                   Brand {listingType === 'part' ? '*' : '(optional)'}
                 </label>
                 <input
-                  id="sell-brand"
+                  id="sell-brand" data-listing-field="brand" aria-describedby={fieldErrors.brand ? "sell-brand-error" : undefined}
                   type="text"
                   maxLength={80}
                   value={brand}
@@ -745,7 +776,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                   aria-invalid={Boolean(fieldErrors.brand)}
                   placeholder={listingType === 'vehicle' ? 'Nissan, MG, BYD, Yadea…' : 'CATL, ABB, JK BMS…'}
                 />
-                {fieldErrors.brand && <p className="mp-field-error">{fieldErrors.brand}</p>}
+                {fieldErrors.brand && <p id="sell-brand-error" className="mp-field-error" aria-live="polite">{fieldErrors.brand}</p>}
               </div>
 
               <div className="mp-field">
@@ -763,7 +794,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
               <div className="mp-field">
                 <label htmlFor="sell-price">Price (PKR) *</label>
                 <input
-                  id="sell-price"
+                  id="sell-price" data-listing-field="price" aria-describedby={fieldErrors.price ? "sell-price-error" : undefined}
                   type="number"
                   min={0}
                   step="any"
@@ -772,13 +803,13 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                   aria-invalid={Boolean(fieldErrors.price)}
                   placeholder="4500000"
                 />
-                {fieldErrors.price && <p className="mp-field-error">{fieldErrors.price}</p>}
+                {fieldErrors.price && <p id="sell-price-error" className="mp-field-error" aria-live="polite">{fieldErrors.price}</p>}
               </div>
 
               <div className="mp-field">
                 <label htmlFor="sell-city">City *</label>
                 <input
-                  id="sell-city"
+                  id="sell-city" data-listing-field="city" aria-describedby={fieldErrors.city ? "sell-city-error" : undefined}
                   type="text"
                   maxLength={100}
                   value={city}
@@ -786,7 +817,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                   aria-invalid={Boolean(fieldErrors.city)}
                   placeholder="Lahore"
                 />
-                {fieldErrors.city && <p className="mp-field-error">{fieldErrors.city}</p>}
+                {fieldErrors.city && <p id="sell-city-error" className="mp-field-error" aria-live="polite">{fieldErrors.city}</p>}
               </div>
 
               <div className="mp-field mp-field-full">
@@ -804,7 +835,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
               <div className="mp-field mp-field-full">
                 <label htmlFor="sell-description">Description *</label>
                 <textarea
-                  id="sell-description"
+                  id="sell-description" data-listing-field="description" aria-describedby={fieldErrors.description ? "sell-description-error" : undefined}
                   rows={5}
                   maxLength={5000}
                   value={description}
@@ -813,7 +844,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                   placeholder="Describe condition, service history, included accessories, and pickup/inspection options (at least 20 characters)."
                 />
                 {fieldErrors.description && (
-                  <p className="mp-field-error">{fieldErrors.description}</p>
+                  <p id="sell-description-error" className="mp-field-error" aria-live="polite">{fieldErrors.description}</p>
                 )}
               </div>
             </div>
@@ -849,7 +880,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                       </label>
                       {field.options.length > 0 ? (
                         <select
-                          id={`spec-${field.key}`}
+                          id={`spec-${field.key}`} data-listing-field={errKey} aria-describedby={fieldErrors[errKey] ? `spec-${field.key}-error` : undefined}
                           value={value}
                           aria-invalid={Boolean(fieldErrors[errKey])}
                           onChange={e =>
@@ -865,7 +896,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                         </select>
                       ) : field.type === 'boolean' ? (
                         <select
-                          id={`spec-${field.key}`}
+                          id={`spec-${field.key}`} data-listing-field={errKey} aria-describedby={fieldErrors[errKey] ? `spec-${field.key}-error` : undefined}
                           value={value}
                           onChange={e =>
                             setSpecValues(prev => ({ ...prev, [field.key]: e.target.value }))
@@ -877,7 +908,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                         </select>
                       ) : (
                         <input
-                          id={`spec-${field.key}`}
+                          id={`spec-${field.key}`} data-listing-field={errKey} aria-describedby={fieldErrors[errKey] ? `spec-${field.key}-error` : undefined}
                           type={field.type === 'integer' || field.type === 'number' ? 'number' : 'text'}
                           min={field.min_value ?? undefined}
                           max={field.max_value ?? undefined}
@@ -894,8 +925,11 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                           }
                         />
                       )}
+                      {field.key === 'battery_capacity_kwh' && (
+                        <p className="small-note">Enter capacity in kWh. For example, 50,000 Wh is 50 kWh.</p>
+                      )}
                       {fieldErrors[errKey] && (
-                        <p className="mp-field-error">{fieldErrors[errKey]}</p>
+                        <p id={`spec-${field.key}-error`} className="mp-field-error" aria-live="polite">{fieldErrors[errKey]}</p>
                       )}
                     </div>
                   );

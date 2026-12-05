@@ -41,7 +41,8 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
   );
 
   // Validation & Error States
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [submittedErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [touchedFields, setTouchedFields] = useState<Record<string, true>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -117,7 +118,7 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
     }
   }, [latitude, longitude]);
 
-  function validate(): boolean {
+  function getFieldErrors(): Record<string, string> {
     const errors: Record<string, string> = {};
 
     if (!name.trim()) {
@@ -147,15 +148,26 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
       }
     }
 
-    setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
+    return errors;
+  }
+
+  const fieldErrors = { ...submittedErrors };
+  const liveErrors = getFieldErrors();
+  for (const key of Object.keys(touchedFields)) {
+    if (liveErrors[key]) fieldErrors[key] = liveErrors[key];
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setGeneralError(null);
 
-    if (!validate()) return;
+    const errors = getFieldErrors();
+    setFieldErrors(errors);
+    const first = Object.keys(errors)[0];
+    if (first) {
+      e.currentTarget.querySelector<HTMLElement>(`[data-station-field="${CSS.escape(first)}"]`)?.focus();
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -192,7 +204,21 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form
+      onSubmit={handleSubmit}
+      onBlur={event => {
+        const key = event.target.dataset.stationField;
+        if (key) setTouchedFields(prev => ({ ...prev, [key]: true }));
+      }}
+      onInvalid={event => {
+        const field = event.target;
+        if (!(field instanceof HTMLInputElement)) return;
+        const key = field.dataset.stationField;
+        if (!key) return;
+        setFieldErrors(prev => ({ ...prev, [key]: liveErrors[key] || field.validationMessage }));
+      }}
+      data-custom-field-validation
+    >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
         <Link href="/business/stations" className="back-link" style={{ marginBottom: 0 }}>
           <ArrowLeft size={16} /> Back to Stations
@@ -238,6 +264,9 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
             <label htmlFor="station-name">Station Name *</label>
             <input
               id="station-name"
+              data-station-field="name"
+              aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={fieldErrors.name ? "station-name-error" : undefined}
               type="text"
               placeholder="e.g. Gulberg Fast Hub"
               value={name}
@@ -248,7 +277,7 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
               required
             />
             {fieldErrors.name && (
-              <span style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>{fieldErrors.name}</span>
+              <span id="station-name-error" aria-live="polite" style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>{fieldErrors.name}</span>
             )}
           </div>
 
@@ -282,6 +311,9 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
             <label htmlFor="price-per-kwh">Default Tariff (Rs / kWh)</label>
             <input
               id="price-per-kwh"
+              data-station-field="price_per_kwh"
+              aria-invalid={Boolean(fieldErrors.price_per_kwh)}
+              aria-describedby={fieldErrors.price_per_kwh ? "price-per-kwh-error" : undefined}
               type="number"
               step="0.5"
               min="0"
@@ -297,7 +329,7 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
               Used as fallback price if individual connectors don't have custom tariffs.
             </small>
             {fieldErrors.price_per_kwh && (
-              <span style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>
+              <span id="price-per-kwh-error" aria-live="polite" style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>
                 {fieldErrors.price_per_kwh}
               </span>
             )}
@@ -309,6 +341,7 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
               <label htmlFor="open-time">Open Time</label>
               <input
                 id="open-time"
+                data-station-field="close_time"
                 type="time"
                 value={openTime}
                 onChange={(e) => {
@@ -322,6 +355,9 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
               <label htmlFor="close-time">Close Time</label>
               <input
                 id="close-time"
+              data-station-field="close_time"
+              aria-invalid={Boolean(fieldErrors.close_time)}
+              aria-describedby={fieldErrors.close_time ? "close-time-error" : undefined}
                 type="time"
                 value={closeTime}
                 onChange={(e) => {
@@ -330,7 +366,7 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
                 }}
               />
               {fieldErrors.close_time && (
-                <span style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>
+                <span id="close-time-error" aria-live="polite" style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>
                   {fieldErrors.close_time}
                 </span>
               )}
@@ -367,6 +403,9 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
               </label>
               <input
                 id="station-lat"
+              data-station-field="latitude"
+              aria-invalid={Boolean(fieldErrors.latitude)}
+              aria-describedby={fieldErrors.latitude ? "station-lat-error" : undefined}
                 type="number"
                 step="0.000001"
                 min="-90"
@@ -379,7 +418,7 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
                 required
               />
               {fieldErrors.latitude && (
-                <span style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>
+                <span id="station-lat-error" aria-live="polite" style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>
                   {fieldErrors.latitude}
                 </span>
               )}
@@ -392,6 +431,9 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
               </label>
               <input
                 id="station-lng"
+              data-station-field="longitude"
+              aria-invalid={Boolean(fieldErrors.longitude)}
+              aria-describedby={fieldErrors.longitude ? "station-lng-error" : undefined}
                 type="number"
                 step="0.000001"
                 min="-180"
@@ -404,7 +446,7 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
                 required
               />
               {fieldErrors.longitude && (
-                <span style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>
+                <span id="station-lng-error" aria-live="polite" style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>
                   {fieldErrors.longitude}
                 </span>
               )}
