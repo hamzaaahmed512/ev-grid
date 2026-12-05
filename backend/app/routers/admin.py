@@ -9,6 +9,7 @@ from app.database import get_db
 from app.models.user import User
 from app.models.station import Station
 from app.models.audit_log import AuditLog
+from app.models.marketplace import MarketplaceListing, MarketplaceReport
 from app.core.dependencies import require_admin
 from app.core.security import hash_password
 
@@ -29,7 +30,7 @@ def get_global_overview(
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin)
 ):
-    """Global Overview headline numbers and recent audit log feed."""
+    """Global Overview headline numbers, marketplace stats, and recent audit log feed."""
     total_users = db.query(func.count(User.id)).scalar() or 0
 
     station_counts = db.query(
@@ -39,6 +40,9 @@ def get_global_overview(
         func.count(case((func.lower(Station.status) == "suspended", 1))).label("suspended"),
         func.count(case((func.lower(Station.status) == "decommissioned", 1))).label("decommissioned"),
     ).one()
+
+    total_listings = db.query(func.count(MarketplaceListing.id)).scalar() or 0
+    reported_listings_count = db.query(func.count(MarketplaceReport.id)).filter(MarketplaceReport.status == "pending").scalar() or 0
 
     recent_logs = (
         db.query(AuditLog)
@@ -55,6 +59,10 @@ def get_global_overview(
             "pending": station_counts.pending or 0,
             "suspended": station_counts.suspended or 0,
             "decommissioned": station_counts.decommissioned or 0,
+        },
+        "marketplace": {
+            "total_listings": total_listings,
+            "pending_reports": reported_listings_count,
         },
         "recent_audit_logs": [
             {
@@ -120,7 +128,85 @@ def get_audit_logs(
 
 
 # ==========================================
-# PHASE 2: CREDENTIAL GENERATION & STATION SHELL
+# PHASE 2: MARKETPLACE MODERATION ENDPOINTS
+# ==========================================
+
+@router.get("/marketplace/reports")
+def get_marketplace_reports(
+    status_filter: Optional[str] = Query("pending", alias="status"),
+    skip: int = 0,
+    limit: int = 50,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    """View reported marketplace listings requiring admin review."""
+    query = db.query(MarketplaceReport)
+    if status_filter:
+        query = query.filter(MarketplaceReport.status == status_filter)
+    reports = query.order_by(MarketplaceReport.created_at.desc()).offset(skip).limit(limit).all()
+    return reports
+
+
+@router.post("/marketplace/listings/{listing_id}/moderate")
+def moderate_marketplace_listing(
+    listing_id: int,
+    payload: dict,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    """Take moderation action on a marketplace listing (suspend, remove, approve)."""
+    action = payload.get("action", "").strip().lower()
+    reason = payload.get("reason", "").strip()
+
+    if action not in ["suspend", "remove", "approve"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid action. Must be 'suspend', 'remove', or 'approve'."
+        )
+
+    listing = db.query(MarketplaceListing).filter(MarketplaceListing.id == listing_id).first()
+    if not listing:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Marketplace listing not found."
+        )
+
+    old_status = listing.status
+    if action == "suspend":
+        listing.status = "SUSPENDED"
+    elif action == "remove":
+        listing.status = "REMOVED"
+    elif action == "approve":
+        listing.status = "ACTIVE"
+
+    try:
+        audit_entry = AuditLog(
+            actor_id=admin.id,
+            actor_email=admin.email,
+            action=f"marketplace_listing_{action}",
+            target=f"listing_{listing_id}",
+            before_state=json.dumps({"status": old_status}),
+            after_state=json.dumps({"status": listing.status, "reason": reason})
+        )
+        db.add(audit_entry)
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to apply listing moderation: {str(e)}"
+        )
+
+    return {
+        "status": "success",
+        "message": f"Listing {listing_id} successfully {action}ed.",
+        "listing_id": listing_id,
+        "new_status": listing.status
+    }
+
+
+# ==========================================
+# PHASE 3: CREDENTIAL GENERATION & STATION SHELL
 # ==========================================
 
 @router.post("/stations/shell")
@@ -136,7 +222,7 @@ def create_station_shell(
     email = payload.get("email", "").strip().lower()
     working_title = payload.get("working_title", "").strip()
     city = payload.get("city", "").strip()
-    tier = payload.get("tier", "station_master").strip().lower() # station_master or business
+    tier = payload.get("tier", "station_master").strip().lower()
 
     if not email or not working_title or not city:
         raise HTTPException(
@@ -144,7 +230,6 @@ def create_station_shell(
             detail="Email, working_title, and city are required fields."
         )
 
-    # 1. Validate email does not already exist
     existing_user = db.query(User).filter(func.lower(User.email) == email).first()
     if existing_user:
         raise HTTPException(
@@ -152,14 +237,12 @@ def create_station_shell(
             detail="An account with this email already exists."
         )
 
-    # 2. Generate secure 16-character temporary password
     raw_password = generate_secure_password(16)
     hashed_pwd = hash_password(raw_password)
 
     account_role = "business" if tier == "business" else "station_master"
 
     try:
-        # 3. Create Owner Account record
         new_user = User(
             name=working_title,
             email=email,
@@ -167,9 +250,8 @@ def create_station_shell(
             role=account_role,
         )
         db.add(new_user)
-        db.flush() # Flush to get new_user.id
+        db.flush()
 
-        # 4. Create Station Shell record (Status: Pending)
         new_station = Station(
             name=working_title,
             city=city,
@@ -182,7 +264,6 @@ def create_station_shell(
         db.add(new_station)
         db.flush()
 
-        # 5. Record atomic entry in Audit Log
         audit_entry = AuditLog(
             actor_id=admin.id,
             actor_email=admin.email,
@@ -206,6 +287,6 @@ def create_station_shell(
         "message": "Station shell and owner credential successfully generated.",
         "station_id": new_station.id,
         "owner_email": email,
-        "temporary_password": raw_password,  # SHOWN EXACTLY ONCE TO ADMIN
+        "temporary_password": raw_password,
         "warning": "Deliver this password securely to the partner out-of-band. It will never be shown again."
     }
