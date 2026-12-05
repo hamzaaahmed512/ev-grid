@@ -1002,3 +1002,4 @@ def mark_all_service_notifications_read(
     )
     db.commit()
     return {"marked_read": int(updated or 0)}
+##---------------------------------------------------------------------------##
