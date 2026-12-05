@@ -82,6 +82,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
   const [submittingMode, setSubmittingMode] = useState<'draft' | 'publish' | null>(null);
   const [uploadProgress, setUploadProgress] = useState('');
   const [savedListing, setSavedListing] = useState<MarketplaceListing | null>(null);
+  const [draftListingId, setDraftListingId] = useState<number | null>(null);
 
   // Clean up object URLs on unmount
   useEffect(() => {
@@ -411,6 +412,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
     }
 
     setSubmittingMode(publishNow ? 'publish' : 'draft');
+    let stage = 'Save listing';
     try {
       // Ensure seller profile exists first
       if (!profile) {
@@ -423,9 +425,10 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
 
       const specPayload = buildSpecPayload();
       let targetListing: MarketplaceListing;
+      const listingId = isEditing ? editListingId : draftListingId;
 
-      if (isEditing && editListingId) {
-        targetListing = await marketplaceApi.updateListing(editListingId, {
+      if (listingId) {
+        targetListing = await marketplaceApi.updateListing(listingId, {
           category_id: categoryId,
           title: title.trim(),
           description: description.trim(),
@@ -451,30 +454,38 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
           area: area.trim() || null,
           ...specPayload,
         });
+        setDraftListingId(targetListing.id);
       }
 
       // Upload queued photographs
       if (queuedImages.length > 0) {
-        const uploadedList: ListingImage[] = [];
+        const nextSortOrder = targetListing.images.reduce(
+          (next, image) => Math.max(next, image.sort_order + 1),
+          0,
+        );
         for (let i = 0; i < queuedImages.length; i++) {
           const item = queuedImages[i];
+          stage = `Upload photo ${i + 1} of ${queuedImages.length}`;
           setUploadProgress(`Uploading photo ${i + 1} of ${queuedImages.length}…`);
           const uploaded = await marketplaceApi.uploadListingImageFile(
             targetListing.id,
             item.file,
             {
-              sort_order: existingImages.length + i,
+              sort_order: nextSortOrder + i,
               is_primary: item.isPrimary,
             },
           );
-          uploadedList.push(uploaded);
+          URL.revokeObjectURL(item.previewUrl);
+          setQueuedImages(prev => prev.filter(image => image.id !== item.id));
+          setExistingImages(prev => [
+            ...prev.map(image => uploaded.is_primary ? { ...image, is_primary: false } : image),
+            uploaded,
+          ]);
         }
         setUploadProgress('');
-        queuedImages.forEach(item => URL.revokeObjectURL(item.previewUrl));
-        setQueuedImages([]);
-        setExistingImages(prev => [...prev, ...uploadedList]);
       }
 
+      stage = publishNow ? 'Publish listing' : 'Load saved listing';
       if (publishNow && targetListing.status !== 'ACTIVE') {
         targetListing = await marketplaceApi.activateListing(targetListing.id);
       } else {
@@ -485,7 +496,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
     } catch (err) {
       setUploadProgress('');
       if (err instanceof MarketplaceApiError) {
-        setSubmitError(err.message);
+        setSubmitError(err.status >= 500 ? `${stage} failed. ${err.message}` : err.message);
         if (Object.keys(err.fieldErrors).length > 0) {
           setFieldErrors(prev => ({ ...prev, ...err.fieldErrors }));
         }
@@ -565,6 +576,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                 className="btn btn-ghost"
                 onClick={() => {
                   setSavedListing(null);
+                  setDraftListingId(null);
                   setTitle('');
                   setDescription('');
                   setPrice('');
@@ -652,7 +664,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                     type="button"
                     className={`mp-pill`}
                     aria-pressed={listingType === 'vehicle'}
-                    disabled={isEditing}
+                    disabled={isEditing || draftListingId !== null}
                     onClick={() => handleListingTypeChange('vehicle')}
                   >
                     Electric Vehicle
@@ -661,7 +673,7 @@ export default function ListingFormView({ editListingId }: { editListingId?: num
                     type="button"
                     className={`mp-pill`}
                     aria-pressed={listingType === 'part'}
-                    disabled={isEditing}
+                    disabled={isEditing || draftListingId !== null}
                     onClick={() => handleListingTypeChange('part')}
                   >
                     EV Part / Component

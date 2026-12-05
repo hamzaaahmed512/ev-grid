@@ -10,7 +10,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -758,6 +758,11 @@ class MarketplaceBackendTests(unittest.TestCase):
     # 6. Image validation & Supabase Storage upload/delete integration
     # ------------------------------------------------------------------
     def test_image_validation_and_supabase_storage_upload(self):
+        with self.engine.begin() as connection:
+            connection.execute(text(
+                "CREATE UNIQUE INDEX marketplace_listing_images_one_primary_idx "
+                "ON marketplace_listing_images (listing_id) WHERE is_primary"
+            ))
         self.ensure_profile(self.seller)
         car_cat = self.categories[("vehicle", "electric-cars")]
         res = self.client.post(
@@ -833,14 +838,27 @@ class MarketplaceBackendTests(unittest.TestCase):
             img2 = uploaded_png.json()
             self.assertFalse(img2["is_primary"])
 
-            # Delete primary image -> second image promoted to primary & storage delete invoked
-            del_res = self.client.delete(f"/marketplace/listings/{lid}/images/{img1['id']}")
+            replacement = self.client.post(
+                f"/marketplace/listings/{lid}/images/upload",
+                files={"file": ("rear.webp", VALID_WEBP_BYTES, "image/webp")},
+                data={"sort_order": "2", "is_primary": "true"},
+            )
+            self.assertEqual(replacement.status_code, 201, replacement.text)
+            img3 = replacement.json()
+            images = self.client.get(f"/marketplace/listings/{lid}").json()["images"]
+            self.assertEqual([image["id"] for image in images if image["is_primary"]], [img3["id"]])
+
+            # Deleting the replacement promotes the first photo again.
+            del_res = self.client.delete(f"/marketplace/listings/{lid}/images/{img3['id']}")
             self.assertEqual(del_res.status_code, 204)
-            mock_delete.assert_called_once_with(img1["storage_path"])
+            mock_delete.assert_called_once_with(img3["storage_path"])
 
             listing_after = self.client.get(f"/marketplace/listings/{lid}").json()
-            self.assertEqual(len(listing_after["images"]), 1)
-            self.assertTrue(listing_after["images"][0]["is_primary"])
+            self.assertEqual(len(listing_after["images"]), 2)
+            self.assertEqual(
+                [image["id"] for image in listing_after["images"] if image["is_primary"]],
+                [img1["id"]],
+            )
 
     # ------------------------------------------------------------------
     # 7. OpenAPI documentation coverage

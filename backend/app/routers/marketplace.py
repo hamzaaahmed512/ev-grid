@@ -1235,7 +1235,8 @@ async def upload_marketplace_listing_image(
     )
     upload_listing_image(storage_path, data, mime_type)
 
-    has_existing_primary = any(item.is_primary for item in listing.images)
+    # Promote after insertion so the unique primary-photo index stays valid.
+    make_primary = is_primary or not any(item.is_primary for item in listing.images)
     image = MarketplaceListingImage(
         listing_id=listing.id,
         storage_path=storage_path,
@@ -1245,12 +1246,12 @@ async def upload_marketplace_listing_image(
         width=width,
         height=height,
         sort_order=sort_order,
-        is_primary=is_primary or not has_existing_primary,
+        is_primary=False,
     )
     try:
         db.add(image)
         db.flush()
-        if image.is_primary:
+        if make_primary:
             _set_primary_image(db, listing.id, image.id)
         db.commit()
     except Exception:
