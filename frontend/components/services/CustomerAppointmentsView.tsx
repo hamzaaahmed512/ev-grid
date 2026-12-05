@@ -52,7 +52,7 @@ export function appointmentBadgeClass(status: AppointmentStatus): string {
       return 'svc-badge svc-badge-unverified';
   }
 }
-
+// Verified review rating submission handler
 export function CustomerAppointmentsView() {
   const { user, loading: authLoading } = useAuth();
   const [bucket, setBucket] = useState<CustomerBucket>('all');
