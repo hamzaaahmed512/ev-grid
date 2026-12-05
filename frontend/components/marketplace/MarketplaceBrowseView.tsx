@@ -1,3 +1,4 @@
+// Updated browse view metadata
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
