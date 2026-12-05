@@ -70,6 +70,7 @@ export function ServicesLandingView() {
   const [deliveryMode, setDeliveryMode] = useState<'' | DeliveryMode>('');
   const [sort, setSort] = useState<ProviderSort>('recommended');
   const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const [loadingBoot, setLoadingBoot] = useState(true);
   const [loadingDirectory, setLoadingDirectory] = useState(true);
@@ -173,7 +174,7 @@ export function ServicesLandingView() {
   }
 
   return (
-    <div className="mp-page">
+    <div className="mp-page svc-directory-page">
       <div className="mp-wrap">
         {/* Hero */}
         <section className="mp-hero svc-hero">
@@ -187,19 +188,19 @@ export function ServicesLandingView() {
             scooters, batteries, home EV chargers, and EV conversions.
           </p>
 
-          <form className="mp-search-bar" onSubmit={handleHeroSubmit} style={{ flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '2 1 240px', paddingLeft: 10 }}>
-              <Search size={18} color="#94a3b8" />
+          <form className="mp-search-bar svc-search-bar" onSubmit={handleHeroSubmit}>
+            <div className="svc-search-field">
+              <Search size={18} aria-hidden="true" />
               <input
                 type="text"
                 aria-label="Search EV specialists or services"
-                placeholder="Search battery repair, BMS diagnostics, EV motor tuning..."
+                placeholder="Battery repair, EV diagnostics…"
                 value={heroSearch}
                 onChange={(e) => setHeroSearch(e.target.value)}
               />
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 170px', paddingLeft: 10 }}>
-              <MapPin size={17} color="#94a3b8" />
+            <div className="svc-search-field">
+              <MapPin size={17} aria-hidden="true" />
               <input
                 type="text"
                 aria-label="Filter by city or service area"
@@ -355,13 +356,21 @@ export function ServicesLandingView() {
                 {!loadingDirectory ? `(${directoryTotal} found)` : ''}
               </p>
             </div>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <label style={{ fontSize: '0.84rem', color: '#475569', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div className="svc-directory-controls">
+              <button
+                type="button"
+                className="mp-btn-outline svc-filter-toggle"
+                aria-controls="svc-directory-filters"
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen(open => !open)}
+              >
+                <SlidersHorizontal size={16} aria-hidden="true" /> Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+              </button>
+              <label>
                 <span>Sort:</span>
                 <select
                   aria-label="Sort verified professionals"
                   className="mp-select"
-                  style={{ width: 'auto', minWidth: 165 }}
                   value={sort}
                   onChange={(e) => {
                     setSort(e.target.value as ProviderSort);
@@ -379,7 +388,7 @@ export function ServicesLandingView() {
 
           <div className="mp-browse-layout">
             {/* Filters Panel */}
-            <aside className="mp-filters-panel" aria-label="Filter EV professionals">
+            <aside className="mp-filters-panel svc-directory-filters" id="svc-directory-filters" data-open={filtersOpen} aria-label="Filter EV professionals">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                 <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <SlidersHorizontal size={16} />
@@ -502,7 +511,7 @@ export function ServicesLandingView() {
 
               <div className="mp-filter-group" style={{ marginBottom: 0 }}>
                 <label>Service Price Range (PKR)</label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div className="svc-price-range">
                   <input
                     aria-label="Minimum service price PKR"
                     className="mp-input"

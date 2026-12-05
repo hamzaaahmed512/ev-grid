@@ -29,7 +29,7 @@ export function ServicesShell({ children }: { children: React.ReactNode }) {
     <div className="mp-shell">
       <PublicSiteHeader active="EV Services" />
 
-      <div className="mp-subnav" aria-label="EV Services navigation">
+      <nav className="mp-subnav svc-subnav" aria-label="EV Services navigation">
         <div className="mp-subnav-inner">
           <div className="mp-subnav-links">
             {SUBNAV_LINKS.map((item) => {
@@ -42,6 +42,7 @@ export function ServicesShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   className={`mp-subnav-link${isActive ? ' is-active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
                 >
                   <Icon size={15} />
                   <span>{item.label}</span>
@@ -56,9 +57,9 @@ export function ServicesShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
         </div>
-      </div>
+      </nav>
 
-      <main className="mp-main">{children}</main>
+      <main className="mp-main" id="public-content" tabIndex={-1}>{children}</main>
       <MarketplaceFooter />
     </div>
   );

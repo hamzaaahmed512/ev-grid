@@ -70,6 +70,11 @@
 .ev-menu-is-open .ev-bottom-nav{visibility:hidden;pointer-events:none}
 @media(max-width:991px){html.ev-has-bottom-nav body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}}
 @media(min-width:992px){.ev-bottom-nav{display:none}}
+@media(max-width:380px){
+ .ev-bottom-nav{width:calc(100% - 16px);padding:4px;gap:0;border-radius:18px}
+ .ev-bottom-nav a{min-height:46px;gap:3px;border-radius:13px;text-align:center}
+ .ev-bottom-nav a>span:first-of-type{max-width:100%;overflow-wrap:anywhere}
+}
 @media(max-width:380px){.public-header.ev-header{padding-inline:12px}.ev-header .ev-nav{padding-left:12px;padding-right:10px}.ev-brand{gap:8px}.ev-brand-mark{width:48px;height:36px}.ev-brand-mark img{width:40px;height:28px}.ev-brand>strong{font-size:1.15rem}.ev-header .ev-rich-link{padding-inline:6px;gap:9px}.ev-rich-link small{font-size:.7rem}}
 @media(prefers-reduced-transparency:reduce){.ev-header .ev-nav,.ev-header .ev-popover,.ev-header .ev-mobile-panel,.ev-bottom-nav{background:#0b3025;backdrop-filter:none}}
 @keyframes ev-nav-enter{from{opacity:0;translate:0 -6px}to{opacity:1;translate:0 0}}

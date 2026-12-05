@@ -246,6 +246,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     }
     const background = [
       document.getElementById('public-content'),
+      document.querySelector<HTMLElement>('.svc-subnav'),
       document.querySelector<HTMLElement>('.ev-editorial-footer'),
     ].filter((item): item is HTMLElement => !!item);
     const inertValues = background.map((item) => item.inert);
@@ -253,7 +254,12 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
       item.inert = true;
     });
     const frame = requestAnimationFrame(() => focusable(mobilePanel.current)[0]?.focus());
+    const resize = new ResizeObserver(() => {
+      if (mobileTrigger.current?.getClientRects().length === 0) closeAll();
+    });
+    if (header.current) resize.observe(header.current);
     return () => {
+      resize.disconnect();
       cancelAnimationFrame(frame);
       document.body.style.overflow = previousOverflow;
       document.documentElement.classList.remove('ev-menu-is-open');
@@ -262,7 +268,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
         item.inert = inertValues[index];
       });
     };
-  }, [mobileOpen]);
+  }, [closeAll, mobileOpen]);
 
   useEffect(() => {
     if (!panel && !mobileOpen) return;
@@ -853,10 +859,10 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
                 <MapPin size={19} aria-hidden="true" /> Find a charger{' '}
                 <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
-              <Link className="ev-nav-link" href="/marketplace" onClick={closeAll}>
+              <Link className="ev-nav-link" href="/marketplace" onClick={closeAll} aria-current={pathname === '/marketplace' ? 'page' : undefined} data-active={pathname.startsWith('/marketplace')}>
                 <Store size={17} aria-hidden="true" /> EV Marketplace
               </Link>
-              <Link className="ev-nav-link" href="/services" onClick={closeAll}>
+              <Link className="ev-nav-link" href="/services" onClick={closeAll} aria-current={pathname === '/services' ? 'page' : undefined} data-active={pathname.startsWith('/services')}>
                 <Wrench size={17} aria-hidden="true" /> EV Services
               </Link>
               <Link className="ev-nav-link" href="/features/news" onClick={closeAll}>

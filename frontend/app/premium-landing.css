@@ -160,10 +160,35 @@
   color: var(--ev-ink-strong);
   border: 1px solid rgba(16, 42, 54, 0.1);
   border-radius: 999px;
-  min-width: 40px;
-  width: 40px;
-  height: 40px;
-  min-height: 40px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+
+.public-header.ev-header.gs-header.ev-floating-saas-header .ev-mobile-panel {
+  inset-inline: auto 0;
+  top: calc(100% + 8px);
+  width: min(410px, 100%);
+  max-height: calc(100dvh - 98px - env(safe-area-inset-bottom));
+}
+
+@media (max-width: 640px) {
+  .public-header.ev-header.gs-header.ev-floating-saas-header {
+    min-height: 0;
+    padding: 8px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header .ev-nav,
+  .public-header.ev-header.gs-header.ev-floating-saas-header.is-scrolled .ev-nav {
+    min-height: 56px;
+    gap: 8px;
+    padding: 5px 6px 5px 12px;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header .ev-mobile-panel {
+    max-height: calc(100dvh - 82px - env(safe-area-inset-bottom));
+  }
 }
 
 @container ev-header (min-width: 60rem) {
