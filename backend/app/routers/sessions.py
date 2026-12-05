@@ -7,7 +7,7 @@ Endpoints:
 - GET  /sessions/{id}      Single charging session detail (owner only)
 - POST /sessions/{id}/stop Remote stop command dispatch via TCP Gateway
 """
-
+#####---------------------------------------------------#######
 from datetime import datetime, timezone
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
