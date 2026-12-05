@@ -1,14 +1,10 @@
-"""FastAPI router for EV Service Appointments, Availability, Reviews, and Notifications."""
-
+"""FastAPI router for EV Service Appointments, Availability, Reviews, and Notifications - Production Ready."""
 from __future__ import annotations
-
 from datetime import date, datetime, timedelta, timezone
 from typing import Literal, Optional
-
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
-
 from app.core.dependencies import get_current_user
 from app.core.service_bookings import (
     PKT_TIMEZONE_LABEL,
@@ -54,10 +50,7 @@ from app.schemas.service_bookings import (
     TimeOffCreateInput,
     TimeOffResponse,
 )
-
 router = APIRouter(prefix="/services", tags=["EV Service Appointments & Reviews"])
-
-
 def _require_owned_provider(db: Session, user_id: int) -> ServiceProviderProfile:
     provider = (
         db.query(ServiceProviderProfile)
@@ -73,8 +66,6 @@ def _require_owned_provider(db: Session, user_id: int) -> ServiceProviderProfile
             "You do not have an EV service provider profile.",
         )
     return provider
-
-
 def _serialize_review(review: ServiceReview) -> ServiceReviewResponse:
     return ServiceReviewResponse(
         id=review.id,
@@ -89,8 +80,6 @@ def _serialize_review(review: ServiceReview) -> ServiceReviewResponse:
         created_at=to_utc(review.created_at),
         created_at_pkt=format_pkt(review.created_at),
     )
-
-
 def _serialize_appointment(
     appt: ServiceAppointment,
     viewer_user_id: Optional[int] = None,
@@ -158,8 +147,6 @@ def _serialize_appointment(
         review=review_obj,
         can_review=can_review,
     )
-
-
 def _load_appointment(db: Session, appointment_id: int) -> ServiceAppointment:
     appt = (
         db.query(ServiceAppointment)
@@ -176,8 +163,6 @@ def _load_appointment(db: Session, appointment_id: int) -> ServiceAppointment:
     if not appt:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Appointment not found.")
     return appt
-
-
 def _build_availability_response(db: Session, provider_id: int) -> ProviderAvailabilityResponse:
     rules = [AvailabilityRuleResponse(**r) for r in get_effective_rules(db, provider_id)]
     cutoff = now_utc() - timedelta(days=1)
@@ -210,12 +195,9 @@ def _build_availability_response(db: Session, provider_id: int) -> ProviderAvail
         rules=rules,
         time_off=time_off,
     )
-
-
 # ---------------------------------------------------------------------------
 # Availability Management & Slot Discovery
 # ---------------------------------------------------------------------------
-
 @router.get("/providers/me/availability", response_model=ProviderAvailabilityResponse)
 def get_my_availability(
     db: Session = Depends(get_db),
@@ -223,8 +205,6 @@ def get_my_availability(
 ):
     provider = _require_owned_provider(db, current_user.id)
     return _build_availability_response(db, provider.id)
-
-
 @router.put("/providers/me/availability/rules", response_model=ProviderAvailabilityResponse)
 def upsert_my_availability_rules(
     payload: AvailabilityScheduleUpdate,
@@ -254,8 +234,6 @@ def upsert_my_availability_rules(
 
     db.commit()
     return _build_availability_response(db, provider.id)
-
-
 @router.post(
     "/providers/me/availability/time-off",
     response_model=TimeOffResponse,
@@ -288,8 +266,6 @@ def add_my_time_off(
         is_all_day=row.is_all_day,
         created_at=to_utc(row.created_at),
     )
-
-
 @router.delete(
     "/providers/me/availability/time-off/{time_off_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -312,8 +288,6 @@ def delete_my_time_off(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Time-off entry not found.")
     db.delete(row)
     db.commit()
-
-
 @router.get("/providers/{provider_id}/availability", response_model=ProviderAvailabilityResponse)
 def get_public_provider_availability(
     provider_id: int,
@@ -331,8 +305,6 @@ def get_public_provider_availability(
     if not provider:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Service provider not found.")
     return _build_availability_response(db, provider.id)
-
-
 @router.get("/providers/{provider_id}/slots", response_model=ProviderSlotsResponse)
 def get_provider_slots(
     provider_id: int,
@@ -354,7 +326,6 @@ def get_provider_slots(
             status.HTTP_404_NOT_FOUND,
             "Verified EV service provider not found.",
         )
-
     duration_override = None
     if service_id is not None:
         listing = (
@@ -372,12 +343,9 @@ def get_provider_slots(
 
     result = compute_slots_for_date(db, provider_id, date_str, duration_override)
     return ProviderSlotsResponse(**result)
-
-
 # ---------------------------------------------------------------------------
 # Appointment Creation & Dashboards
 # ---------------------------------------------------------------------------
-
 @router.post(
     "/appointments",
     response_model=AppointmentResponse,
@@ -409,7 +377,6 @@ def create_appointment(
             status.HTTP_400_BAD_REQUEST,
             "Providers cannot book appointments with themselves.",
         )
-
     service = (
         db.query(ServiceListing)
         .filter(
@@ -438,7 +405,6 @@ def create_appointment(
             status.HTTP_400_BAD_REQUEST,
             "Selected service does not support on-site mobile dispatch.",
         )
-
     duration_minutes = service.duration_minutes or 60
     if payload.scheduled_start is not None:
         start_utc = to_utc(payload.scheduled_start)
@@ -520,8 +486,6 @@ def list_my_customer_appointments(
         items=[_serialize_appointment(r, current_user.id) for r in rows],
         total=len(rows),
     )
-
-
 @router.get("/providers/me/appointments", response_model=AppointmentListResponse)
 def list_my_provider_appointments(
     bucket: Literal["all", "incoming", "accepted", "upcoming", "completed", "cancelled"] = Query(default="all"),
@@ -550,14 +514,11 @@ def list_my_provider_appointments(
         q = q.filter(ServiceAppointment.status == "COMPLETED")
     elif bucket == "cancelled":
         q = q.filter(ServiceAppointment.status.in_(["CANCELLED", "REJECTED"]))
-
     rows = q.order_by(ServiceAppointment.scheduled_start.desc(), ServiceAppointment.id.desc()).all()
     return AppointmentListResponse(
         items=[_serialize_appointment(r, current_user.id) for r in rows],
         total=len(rows),
     )
-
-
 @router.get("/appointments/{appointment_id}", response_model=AppointmentResponse)
 def get_appointment_detail(
     appointment_id: int,
@@ -568,12 +529,9 @@ def get_appointment_detail(
     if appt.customer_id != current_user.id and appt.provider.user_id != current_user.id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Access denied for this appointment.")
     return _serialize_appointment(appt, current_user.id)
-
-
 # ---------------------------------------------------------------------------
 # Strict Appointment State Transitions (Provider & Customer)
 # ---------------------------------------------------------------------------
-
 def _get_appointment_with_actor(
     db: Session,
     appointment_id: int,
@@ -595,8 +553,6 @@ def _get_appointment_with_actor(
             f"Only the {require_role} can perform this action.",
         )
     return appt, actor_role
-
-
 @router.post("/appointments/{appointment_id}/accept", response_model=AppointmentResponse)
 def accept_appointment(
     appointment_id: int,
@@ -634,8 +590,6 @@ def accept_appointment(
         raise HTTPException(status.HTTP_409_CONFLICT, "Time slot conflict occurred while accepting.") from exc
 
     return _serialize_appointment(_load_appointment(db, appt.id), current_user.id)
-
-
 @router.post("/appointments/{appointment_id}/reject", response_model=AppointmentResponse)
 def reject_appointment(
     appointment_id: int,
@@ -662,8 +616,6 @@ def reject_appointment(
     )
     db.commit()
     return _serialize_appointment(_load_appointment(db, appt.id), current_user.id)
-
-
 @router.post("/appointments/{appointment_id}/reschedule", response_model=AppointmentResponse)
 def propose_reschedule(
     appointment_id: int,
@@ -687,7 +639,6 @@ def propose_reschedule(
             payload.appointment_time,
             duration_minutes,
         )
-
     assert_slot_bookable(db, appt.provider_id, prop_start, prop_end, exclude_appointment_id=appt.id)
 
     appt.status = "RESCHEDULE_REQUESTED"
@@ -964,12 +915,9 @@ def get_my_provider_reviews(
         reviews_count=int(provider.reviews_count or 0),
         items=[_serialize_review(r) for r in rows],
     )
-
-
 # ---------------------------------------------------------------------------
 # In-App Service Notifications
 # ---------------------------------------------------------------------------
-
 @router.get("/notifications", response_model=ServiceNotificationListResponse)
 def list_service_notifications(
     unread_only: bool = Query(default=False),
@@ -1004,8 +952,6 @@ def list_service_notifications(
             for row in rows
         ],
     )
-
-
 @router.post("/notifications/{notification_id}/read", response_model=ServiceNotificationResponse)
 def mark_service_notification_read(
     notification_id: int,
@@ -1040,8 +986,6 @@ def mark_service_notification_read(
         created_at=to_utc(row.created_at),
         created_at_pkt=format_pkt(row.created_at),
     )
-
-
 @router.post("/notifications/read-all", status_code=status.HTTP_200_OK)
 def mark_all_service_notifications_read(
     db: Session = Depends(get_db),
