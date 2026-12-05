@@ -140,3 +140,52 @@ Full schema, RLS rules, endpoint list and milestone boundaries are documented in
 - The forecourt poster, street charging poster, and app concept artwork are original ImageGen assets created for EV Grid.
 - Montserrat is distributed under the [SIL Open Font License](frontend/public/fonts/Montserrat-OFL.txt).
 - The charging footage is from Kindel Media and Gustavo Fring and is used under the [Pexels license](https://www.pexels.com/license/). [Charging station clip](https://www.pexels.com/video/a-car-charging-in-the-parking-area-9790138/) and [plugging-in clip](https://www.pexels.com/video/a-woman-charging-her-electric-car-in-a-charging-outlet-4265084/).
+# EV Grid — Unified Electric Vehicle Ecosystem for Pakistan
+
+EV Grid is a comprehensive, multi-sided digital platform designed to accelerate electric vehicle adoption across Pakistan. It unifies charging infrastructure discovery, EV & spare-parts trading, certified EV maintenance services, and administrative governance into a single role-based ecosystem.
+
+EV Grid is an independent university semester project. The team consulted [GRIDSERVE](https://www.gridserve.com/) as an educational design reference.
+
+---
+
+## 1. Platform Overview & Core Modules
+
+EV Grid operates through interconnected modules backed by unified authentication and multi-capability user profiles:
+
+1. **Charging Station Discovery & Slot Booking**
+   - Interactive geospatial map and station filtering by city, connector type, and live availability.
+   - Real-time slot reservation with concurrency protection and live session tracking.
+   - Dedicated **Business Owner / Station Master Portal** for managing stations, connectors, bookings, and revenue analytics.
+
+2. **EV Vehicle & Spare Parts Marketplace**
+   - Peer-to-peer and commercial marketplace for electric cars, electric motorcycles, batteries, chargers, and spare parts.
+   - Listing lifecycle management (draft, publish, edit, mark as sold), image galleries, favorites/saved listings, and direct buyer-seller messaging.
+
+3. **EV Services & Certified Professionals Marketplace**
+   - Directory of verified EV mechanics, battery specialists, and home-charger installation technicians.
+   - Provider onboarding with certification uploads, availability scheduling, customer appointment requests, status workflows, and post-service verified reviews.
+
+4. **Administrative Console & Moderation**
+   - Role-protected administrative dashboard providing platform-wide telemetry, user management, and immutable audit logs.
+   - Provider verification workflow (approve, reject with reasons, suspend, reinstate) with time-limited secure document previews.
+   - Marketplace moderation tools for reviewing user/listing reports and suspending or removing policy-violating listings.
+
+---
+
+## 2. System Architecture
+
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│                         Frontend (Next.js / React)                   │
+│  Public Discovery │ Marketplace │ EV Services │ Partner & Admin UI   │
+└──────────────────────────────────┬───────────────────────────────────┘
+                                   │ HTTPS / REST JSON (JWT Bearer)
+┌──────────────────────────────────▼───────────────────────────────────┐
+│                         Backend API (FastAPI)                        │
+│  Auth & RBAC │ Stations & Bookings │ Listings │ Services │ Admin     │
+└──────────────────────────────────┬───────────────────────────────────┘
+                                   │ SQLAlchemy ORM
+┌──────────────────────────────────▼───────────────────────────────────┐
+│                    Database & Storage (PostgreSQL)                   │
+│  Users & Roles │ Stations │ Bookings │ Listings │ Appointments │ Logs│
+└──────────────────────────────────────────────────────────────────────┘
