@@ -403,11 +403,6 @@ def _build_provider_filters(
         )
 
     return filters, False
-
-
-# =============================================================================
-# Categories
-# =============================================================================
 @router.get(
     "/categories",
     response_model=list[ServiceCategoryResponse],
@@ -421,10 +416,6 @@ def list_service_categories(db: Session = Depends(get_db)):
         .all()
     )
 
-
-# =============================================================================
-# Provider profiles & discovery
-# =============================================================================
 @router.get(
     "/providers",
     response_model=list[PublicServiceProviderResponse],
@@ -595,8 +586,6 @@ def browse_verified_service_providers(
         "page_size": page_size,
         "pages": ceil(total / page_size) if total else 0,
     }
-
-
 @router.get(
     "/providers/me",
     response_model=ServiceProviderProfileResponse,
@@ -613,8 +602,6 @@ def get_my_service_provider_profile(
             "Service-provider profile not found.",
         )
     return _load_provider(db, provider.id)
-
-
 @router.put(
     "/providers/me",
     response_model=ServiceProviderProfileResponse,
@@ -791,10 +778,6 @@ def get_provider_service_listings(
         "pages": ceil(total / page_size) if total else 0,
     }
 
-
-# =============================================================================
-# Specializations and service areas
-# =============================================================================
 @router.put(
     "/providers/me/specializations",
     response_model=ServiceProviderProfileResponse,
@@ -920,8 +903,6 @@ def update_my_service_area(
     db.commit()
     db.refresh(area)
     return area
-
-
 @router.delete(
     "/providers/me/areas/{area_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -958,10 +939,6 @@ def delete_my_service_area(
     db.commit()
     return None
 
-
-# =============================================================================
-# Verification
-# =============================================================================
 @router.get(
     "/providers/me/verification",
     response_model=VerificationResponse,
@@ -978,8 +955,6 @@ def get_my_verification(
             "Verification record not found.",
         )
     return verification
-
-
 @router.put(
     "/providers/me/verification",
     response_model=VerificationResponse,
@@ -1023,8 +998,6 @@ def upsert_my_verification(
     db.commit()
     db.refresh(verification)
     return verification
-
-
 @router.post(
     "/providers/me/verification/submit",
     response_model=VerificationResponse,
@@ -1109,8 +1082,6 @@ def _apply_verification_review(
     db.commit()
     db.refresh(verification)
     return verification
-
-
 @router.post(
     "/admin/verifications/{verification_id}/review",
     response_model=VerificationResponse,
@@ -1133,8 +1104,6 @@ def review_service_provider_verification(
         payload=payload,
         admin=admin,
     )
-
-
 @router.post(
     "/admin/providers/{provider_id}/review",
     response_model=VerificationResponse,
@@ -1166,11 +1135,6 @@ def review_provider_by_provider_id(
         payload=payload,
         admin=admin,
     )
-
-
-# =============================================================================
-# Service listings
-# =============================================================================
 @router.get("/listings", response_model=ServiceListingPage)
 def browse_service_listings(
     category_id: Optional[int] = Query(default=None, gt=0),
@@ -1342,8 +1306,6 @@ def browse_service_listings(
         "page_size": page_size,
         "pages": ceil(total / page_size) if total else 0,
     }
-
-
 @router.get(
     "/listings/mine",
     response_model=list[ServiceListingResponse],
@@ -1370,8 +1332,6 @@ def list_my_service_listings(
         if status_filter:
             query = query.filter(ServiceListing.status == status_filter)
     return query.order_by(ServiceListing.created_at.desc(), ServiceListing.id.desc()).all()
-
-
 @router.get(
     "/listings/{listing_id}",
     response_model=ServiceListingResponse,
@@ -1398,8 +1358,6 @@ def get_service_listing(
     ):
         return listing
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Service listing not found.")
-
-
 @router.post(
     "/listings",
     response_model=ServiceListingResponse,
@@ -1423,8 +1381,6 @@ def create_service_listing(
     db.add(listing)
     db.commit()
     return _load_service_listing(db, listing.id)
-
-
 @router.patch(
     "/listings/{listing_id}",
     response_model=ServiceListingResponse,
@@ -1461,8 +1417,6 @@ def update_service_listing(
         setattr(listing, field, value)
     db.commit()
     return _load_service_listing(db, listing.id)
-
-
 @router.delete(
     "/listings/{listing_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -1480,8 +1434,6 @@ def archive_service_listing(
     listing.deleted_at = datetime.now(timezone.utc)
     db.commit()
     return None
-
-
 @router.post(
     "/listings/{listing_id}/archive",
     response_model=ServiceListingResponse,
@@ -1537,8 +1489,6 @@ def publish_service_listing(
     listing.published_at = listing.published_at or datetime.now(timezone.utc)
     db.commit()
     return _load_service_listing(db, listing.id)
-
-
 @router.post(
     "/listings/{listing_id}/pause",
     response_model=ServiceListingResponse,
