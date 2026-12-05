@@ -9,7 +9,7 @@ from app.database import get_db
 from app.models.user import User
 from app.models.station import Station
 from app.models.audit_log import AuditLog
-from app.models.marketplace import MarketplaceListing, MarketplaceReport
+from app.models.marketplace import MarketplaceListing
 from app.core.dependencies import require_admin
 from app.core.security import hash_password
 
@@ -42,7 +42,6 @@ def get_global_overview(
     ).one()
 
     total_listings = db.query(func.count(MarketplaceListing.id)).scalar() or 0
-    reported_listings_count = db.query(func.count(MarketplaceReport.id)).filter(MarketplaceReport.status == "pending").scalar() or 0
 
     recent_logs = (
         db.query(AuditLog)
@@ -62,7 +61,6 @@ def get_global_overview(
         },
         "marketplace": {
             "total_listings": total_listings,
-            "pending_reports": reported_listings_count,
         },
         "recent_audit_logs": [
             {
@@ -130,22 +128,6 @@ def get_audit_logs(
 # ==========================================
 # PHASE 2: MARKETPLACE MODERATION ENDPOINTS
 # ==========================================
-
-@router.get("/marketplace/reports")
-def get_marketplace_reports(
-    status_filter: Optional[str] = Query("pending", alias="status"),
-    skip: int = 0,
-    limit: int = 50,
-    db: Session = Depends(get_db),
-    admin: User = Depends(require_admin)
-):
-    """View reported marketplace listings requiring admin review."""
-    query = db.query(MarketplaceReport)
-    if status_filter:
-        query = query.filter(MarketplaceReport.status == status_filter)
-    reports = query.order_by(MarketplaceReport.created_at.desc()).offset(skip).limit(limit).all()
-    return reports
-
 
 @router.post("/marketplace/listings/{listing_id}/moderate")
 def moderate_marketplace_listing(

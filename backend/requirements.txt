@@ -2,6 +2,7 @@ fastapi
 uvicorn[standard]
 SQLAlchemy
 python-dotenv
+python-multipart
 psycopg2-binary
 psycopg[binary]
 bcrypt
