@@ -1,6 +1,4 @@
-"""
-VoltRelay - Stations & Compatibility Router
-"""
+"""VoltRelay - Stations & Compatibility Router - Production Ready"""
 
 from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, status
