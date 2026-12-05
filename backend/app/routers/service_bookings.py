@@ -21,7 +21,7 @@ from app.core.service_bookings import (
     to_utc,
     validate_transition,
 )
-from app.core.service_scope import ensure_ev_service_scope
+from app.core.service_scope import validate_ev_only_text
 from app.database import get_db
 from app.models.service_marketplace import (
     ServiceAppointment,
@@ -357,7 +357,7 @@ def create_appointment(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    ensure_ev_service_scope(
+    validate_ev_only_text(
         payload.problem_description,
         f"{payload.ev_make} {payload.ev_model}",
     )
