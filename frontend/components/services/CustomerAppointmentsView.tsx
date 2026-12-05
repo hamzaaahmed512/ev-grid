@@ -33,7 +33,7 @@ const BUCKETS: { key: CustomerBucket; label: string }[] = [
   { key: 'cancelled', label: 'Cancelled & Rejected' },
   { key: 'all', label: 'All Bookings' },
 ];
-
+// Audit: Customer appointment status filter tab handler
 export function appointmentBadgeClass(status: AppointmentStatus): string {
   switch (status) {
     case 'CONFIRMED':
