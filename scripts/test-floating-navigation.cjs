@@ -58,8 +58,8 @@ check('saved station input is bounded, deduplicated and rejects invalid IDs', ()
 function renderHeader(roles, user = null, loading = false) {
   const load = loader({
     'next/link': { __esModule: true, default: ({ children, href, ...props }) => React.createElement('a', { ...props, href }, children) },
-    'next/image': { __esModule: true, default: ({ priority, ...props }) => React.createElement('img', props) },
-    'next/navigation': { usePathname: () => '/' },
+    'next/image': { __esModule: true, default: ({ priority, fill, ...props }) => React.createElement('img', props) },
+    'next/navigation': { usePathname: () => '/', useRouter: () => ({}) },
     '@/lib/auth-context': { useAuth: () => ({ user, session: user ? { user: { id: 'test-user' } } : null, roles, rolesError: null, rolesLoading: false, loading, logout: async () => {} }) },
   });
   return renderToStaticMarkup(React.createElement(load('frontend/components/PublicSiteHeader.tsx').default));
@@ -86,7 +86,7 @@ check('legacy multi-role grants expose only the single authorized portal', () =>
   for(const href of ['/dashboard/driver','/dashboard/host','/dashboard/bookings','/admin/applications'])assert.ok(!markup.includes(`href="${href}"`));
 });
 for(const [role,home] of [['driver','/dashboard/driver'],['host','/dashboard/host'],['station_operator','/dashboard/station'],['admin','/admin/applications']])check(role+' portal frame contains only its own workspace links',()=>{
- const load=loader({'next/link':{__esModule:true,default:({children,href,...props})=>React.createElement('a',{...props,href},children)},'next/image':{__esModule:true,default:({priority,...props})=>React.createElement('img',props)},'next/navigation':{usePathname:()=>home},'@/lib/auth-context':{useAuth:()=>({roles:[role],user:{name:'Account'},logout:async()=>{}})}});
+ const load=loader({'next/link':{__esModule:true,default:({children,href,...props})=>React.createElement('a',{...props,href},children)},'next/image':{__esModule:true,default:({priority,...props})=>React.createElement('img',props)},'next/navigation':{usePathname:()=>home,useRouter:()=>({})},'@/lib/auth-context':{useAuth:()=>({roles:[role],user:{name:'Account'},logout:async()=>{}})},'@/lib/use-message-unread':{useMessageUnread:()=>0}});
  const html=renderToStaticMarkup(React.createElement(load('frontend/components/PortalFrame.tsx').default,{role},React.createElement('h1',null,'Workspace')));
  assert.ok(html.includes('href="'+home+'"'));for(const other of ['/dashboard/driver','/dashboard/host','/dashboard/station','/admin/applications'])if(other!==home)assert.ok(!html.includes('href="'+other+'"'));
  assert.ok(html.includes('Open portal navigation'));assert.ok(html.includes('aria-modal')===false);assert.ok(!html.includes('Switch workspace'));
@@ -103,15 +103,20 @@ function renderShortcuts(roles, pathname = '/', query = '', signedIn = true) {
   });
   return renderToStaticMarkup(React.createElement(load('frontend/components/MobileBottomNavigation.tsx').default));
 }
-check('mobile shortcuts use existing driver destinations and mark the saved view active', () => {
+check('mobile tabs let drivers switch modules and keep saved stations in Charging', () => {
   const markup = renderShortcuts(['driver'], '/dashboard/driver', 'view=saved');
-  for (const href of ['/?section=Find%20Chargers', '/dashboard/bookings', '/dashboard/driver?view=saved', '/profile']) assert.ok(markup.includes(`href="${href}"`));
-  assert.match(markup, /href="\/dashboard\/driver\?view=saved" aria-current="page"/);
+  for (const href of ['/dashboard/driver?view=explore', '/marketplace', '/services', '/profile']) assert.ok(markup.includes(`href="${href}"`));
+  assert.match(markup, /aria-current="location" href="\/dashboard\/driver\?view=explore"/);
+  assert.match(renderShortcuts(['driver'], '/marketplace/favorites'), /aria-current="location" href="\/marketplace"/);
+  assert.match(renderShortcuts(['driver'], '/services/appointments'), /aria-current="location" href="\/services"/);
 });
-check('mobile shortcuts stay hidden for guests, accounts without driver access and auth pages', () => {
-  assert.equal(renderShortcuts([], '/', '', false), '');
+check('guest tabs support public browsing and stay hidden on authentication screens', () => {
+  const markup = renderShortcuts([], '/', 'section=Find+Chargers', false);
+  assert.match(markup, /aria-current="location" href="\/\?section=Find%20Chargers"/);
+  assert.ok(markup.includes('href="/login"'));
   assert.equal(renderShortcuts(['host']), '');
   assert.equal(renderShortcuts(['driver'], '/login'), '');
+  assert.equal(renderShortcuts([], '/login', '', false), '');
   assert.equal(renderShortcuts(['driver'], '/collaborator/register'), '');
 });
 

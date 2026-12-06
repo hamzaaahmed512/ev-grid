@@ -1,0 +1,17 @@
+export const modules = [
+  { id: 'charging', label: 'Charging', href: '/?section=Find%20Chargers' },
+  { id: 'marketplace', label: 'Marketplace', href: '/marketplace' },
+  { id: 'services', label: 'Services', href: '/services' },
+] as const;
+
+export function activeModule(pathname: string, section?: string | null) {
+  if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return 'marketplace';
+  if (pathname === '/services' || pathname.startsWith('/services/')) return 'services';
+  if (
+    /^\/dashboard\/(driver|bookings|sessions|vehicles)(\/|$)/.test(pathname) ||
+    pathname === '/vehicles' ||
+    pathname === '/messages' ||
+    (pathname === '/' && section === 'Find Chargers')
+  ) return 'charging';
+  return undefined;
+}

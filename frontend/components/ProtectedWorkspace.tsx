@@ -6,7 +6,11 @@ import { getServerRoles, getServerUser } from '@/lib/server-auth';
 import type { AccountRole } from '@/lib/roles';
 import type { WorkspaceSection } from '@/lib/workspace-types';
 
-export default async function ProtectedWorkspace({ role, section }: { role: AccountRole; section?: WorkspaceSection }) {
+export default async function ProtectedWorkspace({ role, section, driverView }: {
+  role: AccountRole;
+  section?: WorkspaceSection;
+  driverView?: 'explore' | 'saved';
+}) {
   const user = await getServerUser();
   if (!user) redirect('/login');
   let roles: AccountRole[];
@@ -15,5 +19,5 @@ export default async function ProtectedWorkspace({ role, section }: { role: Acco
   if (!roles.includes(role)) redirect(dashboardDestination(roles) || '/application-status');
   if (role === 'host' || role === 'station_operator') return <PartnerWorkspace kind={role === 'host' ? 'host' : 'station'} section={section} />;
   if (role === 'admin') redirect('/admin/applications');
-  return <App initialRole={role} />;
+  return <App key={driverView ?? 'overview'} initialRole={role} driverView={driverView} />;
 }

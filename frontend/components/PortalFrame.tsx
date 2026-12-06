@@ -8,6 +8,7 @@ import {useMessageUnread} from '@/lib/use-message-unread';
 import {useAuth} from '@/lib/auth-context';
 import {portalRole,type AccountRole} from '@/lib/roles';
 import {portalLinks,portalLabels,type PortalLink} from '@/lib/portal-navigation';
+import {activeModule,modules} from '@/lib/module-navigation';
 const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,messages:MessageCircle,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings,listings:Store,inquiries:MessageCircle,services:Wrench,profile:UserRound};
 type PortalWorkspace = "seller" | "provider";
 type Props={workspace?:PortalWorkspace;children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
@@ -63,11 +64,20 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
   ...groups.map(group => ({label:group.label, links:links.filter(item => group.icons.includes(item.icon))})),
   {label:'Workspace', links:links.filter(item => !usedIcons.has(item.icon))},
  ].filter(group => group.links.length);
+ const currentModule = activeModule(pathname);
+ const moduleIcons = { charging: PlugZap, marketplace: Store, services: Wrench };
  const nav = () => <>
   <div className="portal-brand-row">
    <Link className="portal-brand" href="/" aria-label="EV Grid home"><span><Image src="/ev-grid-logo-teal.webp?v=2" width={39} height={39} sizes="39px" alt=""/></span><strong>EV Grid<span>.</span></strong></Link>
    <span className="portal-edition">{label}</span>
   </div>
+  <nav className="portal-account-nav" aria-label="Main sections">
+   {modules.map(({id,href,label:moduleLabel}) => {
+    const Icon = moduleIcons[id];
+    const destination = id === 'charging' && role === 'driver' ? '/dashboard/driver?view=explore' : href;
+    return <Link key={id} href={destination} aria-current={currentModule === id ? 'location' : undefined} onClick={() => setOpen(false)}><Icon size={18} aria-hidden="true"/> {moduleLabel}</Link>;
+   })}
+  </nav>
   <nav className="portal-navigation" aria-label={`${label} navigation`}>
    {navigationGroups.map(group => <div key={group.label}>
     <p className="portal-nav-label">{group.label}</p>
@@ -75,11 +85,6 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
    </div>)}
   </nav>
   <div className="portal-account-nav">
-   <p className="portal-nav-label">Marketplace</p>
-   <Link href="/marketplace"><Store size={18}/> EV Marketplace</Link>
-   <Link href="/marketplace/favorites"><Heart size={18}/> Saved EV listings</Link>
-   <Link href="/services"><Wrench size={18}/> EV Services</Link>
-   <Link href="/services/appointments"><CalendarDays size={18}/> EV Service Appointments</Link>
    <p className="portal-nav-label">Account</p>
    <Link href="/profile" aria-current={pathname==='/profile'?'page':undefined}><UserRound size={18}/> Profile & settings</Link>
    <Link href="/notifications" aria-current={pathname==='/notifications'?'page':undefined}><Bell size={18}/> Notifications</Link>

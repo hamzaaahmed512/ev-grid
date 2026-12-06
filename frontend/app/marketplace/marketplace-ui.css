@@ -46,47 +46,20 @@
 }
 
 .mp-subnav-link svg { flex: none; }
-.mp-marketplace-nav-toggle { display: none; }
-
 @media (max-width: 900px) {
   .mp-marketplace-subnav .mp-subnav-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    min-height: 0;
-    gap: 6px 8px;
-    padding-block: 5px;
+    gap: 4px 8px;
   }
 
-  .mp-marketplace-nav-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    min-height: 44px;
-    padding: 6px 10px;
-    border: 1px solid #c7dcd6;
-    border-radius: 10px;
-    background: #fff;
-    color: var(--ev-teal-deep, #004d49);
-    font-size: .8125rem;
-    font-weight: 750;
-    text-align: left;
-  }
-
-  .mp-marketplace-nav-toggle svg { flex: none; }
-  .mp-marketplace-nav-toggle[aria-expanded='true'] svg { rotate: 180deg; }
   .mp-marketplace-subnav .mp-subnav-links {
-    grid-area: 2 / 1 / auto / -1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
+    flex-wrap: wrap;
     overflow: visible;
   }
 
-  .mp-marketplace-subnav .mp-subnav-links[data-expanded='false'] { display: none; }
-  .mp-marketplace-subnav .mp-subnav-link { min-height: 44px; padding: 6px 8px; white-space: normal; }
-  .mp-marketplace-subnav .mp-marketplace-sell { grid-area: 1 / 2; min-height: 44px; }
+  .mp-marketplace-subnav .mp-subnav-link {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
 }
 
 .mp-subnav-link:hover {

@@ -46,7 +46,7 @@
   color: var(--ev-teal-deep);
 }
 
-.portal-frame :is(.portal-links, .portal-account-nav) > [aria-current="page"] {
+.portal-frame :is(.portal-links, .portal-account-nav) > :is([aria-current="page"], [aria-current="location"]) {
   background: var(--portal-tint);
   border-color: transparent;
   color: var(--ev-teal-deep);

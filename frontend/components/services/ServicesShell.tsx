@@ -1,12 +1,10 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Briefcase,
   CalendarDays,
-  ChevronDown,
   Search,
   ShieldCheck,
   Wrench,
@@ -18,17 +16,12 @@ import '@/app/marketplace/marketplace-ui.css';
 import '@/app/services/services-ui.css';
 
 const SUBNAV_LINKS = [
-  { href: '/services', label: 'Find EV Specialists', icon: Search, exact: true },
-  { href: '/services/appointments', label: 'My Appointments', icon: CalendarDays, exact: false },
-  { href: '/services/register', label: 'Become an EV Provider', icon: ShieldCheck, exact: false },
-  { href: '/services/dashboard', label: 'Provider Dashboard', icon: Briefcase, exact: false },
+  { href: '/services', label: 'Find specialists', icon: Search, exact: true },
+  { href: '/services/appointments', label: 'My appointments', icon: CalendarDays, exact: false },
 ];
 
-export function ServicesShell({ children }: { children: React.ReactNode }) {
+export function ServicesShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() || '/services';
-  const linksId = useId();
-  const [openOnPath, setOpenOnPath] = useState<string | null>(null);
-  const expanded = openOnPath === pathname;
   const currentLink = SUBNAV_LINKS.find(({ href, exact }) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`),
   );
@@ -48,21 +41,11 @@ export function ServicesShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="mp-shell">
-      <PublicSiteHeader active="EV Services" />
+      <PublicSiteHeader active="Services" />
 
       <nav className="mp-subnav svc-subnav" data-public-secondary-nav aria-label="EV Services navigation">
         <div className="mp-subnav-inner">
-          <button
-            type="button"
-            className="svc-subnav-toggle"
-            aria-controls={linksId}
-            aria-expanded={expanded}
-            onClick={() => setOpenOnPath(expanded ? null : pathname)}
-          >
-            <span>EV Services</span>
-            <span>{currentLink?.label || 'Browse sections'}<ChevronDown size={16} aria-hidden="true" /></span>
-          </button>
-          <div className="mp-subnav-links" id={linksId} data-expanded={expanded}>
+          <div className="mp-subnav-links">
             {SUBNAV_LINKS.map((item) => {
               const Icon = item.icon;
               const isActive = currentLink === item;
@@ -72,7 +55,6 @@ export function ServicesShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   className={`mp-subnav-link${isActive ? ' is-active' : ''}`}
                   aria-current={isActive ? 'page' : undefined}
-                  onClick={() => setOpenOnPath(null)}
                 >
                   <Icon size={15} />
                   <span>{item.label}</span>
@@ -83,7 +65,7 @@ export function ServicesShell({ children }: { children: React.ReactNode }) {
           <div className="mp-subnav-actions">
             <Link href="/services/dashboard/listings" className="mp-btn-outline">
               <Wrench size={14} />
-              <span>Manage EV Services</span>
+              <span>Provider dashboard</span>
             </Link>
           </div>
         </div>

@@ -13,18 +13,14 @@ import {
   Check,
   ChevronDown,
   FileCheck2,
-  Heart,
   LayoutDashboard,
   LogOut,
-  MapPin,
   Menu,
   Newspaper,
   Settings,
   Store,
   UserRound,
-  Wrench,
   X,
-  Zap,
 } from 'lucide-react';
 import { portalRole } from '@/lib/roles';
 import { useAuth } from '@/lib/auth-context';
@@ -36,6 +32,7 @@ import {
   type NavigationData,
 } from '@/lib/navigation';
 import { preferredWorkspace } from '@/lib/workspace-preference';
+import { modules } from '@/lib/module-navigation';
 
 type Props = {
   active?: string;
@@ -115,6 +112,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
               ? 'Home'
               : '');
   const isHome = pathname === '/' && selected === 'Home';
+  const selectedModule = selected === 'Find Chargers' ? 'Charging' : selected;
 
   const closeAll = useCallback(() => {
     setPanel(null);
@@ -421,16 +419,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
         <UserRound size={18} /> My profile
       </Link>
       <Link className="ev-account-link" href="/marketplace/seller" onClick={closeAll}>
-        <Store size={18} /> Marketplace seller hub
-      </Link>
-      <Link className="ev-account-link" href="/marketplace/favorites" onClick={closeAll}>
-        <Heart size={18} /> Saved EV listings
-      </Link>
-      <Link className="ev-account-link" href="/services/appointments" onClick={closeAll}>
-        <CalendarDays size={18} /> EV service appointments
-      </Link>
-      <Link className="ev-account-link" href="/services/dashboard" onClick={closeAll}>
-        <Wrench size={18} /> EV services dashboard
+        <Store size={18} /> Seller hub
       </Link>
       {roles.includes('driver') && (
         <Link className="ev-account-link" href="/dashboard/bookings" onClick={closeAll}>
@@ -490,24 +479,14 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   );
 
   const navItems = () =>
-    [
-      { label: 'Marketplace', href: '/marketplace' },
-      { label: 'Services', href: '/services' },
-      { label: 'About', href: '/?section=About' },
-      { label: 'News', href: '/features/news' },
-      { label: 'Support', href: '/?section=Contact' },
-    ].map(({ label, href }) => (
+    modules.map(({ label, href }) => (
       <Link
         key={href}
         className="ev-nav-link"
         href={href}
         onClick={closeAll}
-        data-active={selected === label ? 'true' : undefined}
-        aria-current={
-          selected === label || (selected === 'Contact' && label === 'Support')
-            ? 'page'
-            : undefined
-        }
+        data-active={selectedModule === label ? 'true' : undefined}
+        aria-current={selectedModule === label ? 'location' : undefined}
       >
         {label}
       </Link>
@@ -525,15 +504,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
         <ArrowRight size={15} aria-hidden="true" />
       </Link>
     ) : (
-      <Link
-        className="gs-button gs-header-cta ev-primary-pill"
-        href="/?section=Find+Chargers"
-        onClick={closeAll}
-      >
-        <Zap size={15} aria-hidden="true" />
-        <span>Find a Charger</span>
-        <ArrowRight size={15} aria-hidden="true" />
-      </Link>
+      null
     );
 
   return (
@@ -597,6 +568,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
                 opacity: indicator.shown ? 1 : 0,
               }}
             />
+            {navItems()}
             <div className="ev-partner-anchor">
               <button
                 className="ev-nav-link"
@@ -609,7 +581,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
                 onClick={() => togglePanel('partner')}
                 onKeyDown={(event) => panelKeys(event, 'partner')}
               >
-                {audience === 'drivers' ? 'EV Charging' : 'Charging Partners'}{' '}
+                {audience === 'drivers' ? 'Charging tools' : 'For businesses'}{' '}
                 <ChevronDown
                   size={14}
                   className={panel === 'partner' ? 'ev-chevron is-open' : 'ev-chevron'}
@@ -643,7 +615,6 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
                 </nav>
               </div>
             </div>
-            {navItems()}
           </nav>
 
           <div className="ev-actions">
@@ -855,16 +826,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
             </div>
             <div className="ev-mobile-audience">{audienceSwitch()}</div>
             <nav className="ev-mobile-links" aria-label="Mobile main navigation">
-              <Link className="ev-mobile-find" href="/?section=Find+Chargers" onClick={closeAll}>
-                <MapPin size={19} aria-hidden="true" /> Find a charger{' '}
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-              <Link className="ev-nav-link" href="/marketplace" onClick={closeAll} aria-current={pathname === '/marketplace' ? 'page' : undefined} data-active={pathname.startsWith('/marketplace')}>
-                <Store size={17} aria-hidden="true" /> EV Marketplace
-              </Link>
-              <Link className="ev-nav-link" href="/services" onClick={closeAll} aria-current={pathname === '/services' ? 'page' : undefined} data-active={pathname.startsWith('/services')}>
-                <Wrench size={17} aria-hidden="true" /> EV Services
-              </Link>
+              {navItems()}
               <Link className="ev-nav-link" href="/features/news" onClick={closeAll}>
                 <Newspaper size={17} aria-hidden="true" /> News
               </Link>

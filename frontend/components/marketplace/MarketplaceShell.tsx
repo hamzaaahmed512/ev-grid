@@ -1,19 +1,15 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   CarFront,
-  ChevronDown,
   Compass,
   Heart,
-  LayoutDashboard,
   Lock,
-  MessageSquare,
   Package,
   PlusCircle,
-  Store,
   X,
 } from 'lucide-react';
 import PortalFrame from '@/components/PortalFrame';
@@ -22,23 +18,14 @@ import MarketplaceFooter from '@/components/MarketplaceFooter';
 import '@/app/marketplace/marketplace-ui.css';
 
 const NAV_LINKS = [
-  { href: '/marketplace', label: 'Marketplace', icon: Compass, exact: true },
+  { href: '/marketplace', label: 'Browse', icon: Compass, exact: true },
   { href: '/marketplace/vehicles', label: 'Vehicles', icon: CarFront, exact: false },
   { href: '/marketplace/parts', label: 'Parts', icon: Package, exact: false },
   { href: '/marketplace/favorites', label: 'Favorites', icon: Heart, exact: false },
-  { href: '/marketplace/seller', label: 'Seller Hub', icon: Store, exact: true },
-  { href: '/marketplace/seller/listings', label: 'My Listings', icon: LayoutDashboard, exact: false },
-  { href: '/marketplace/seller/inquiries', label: 'Inquiries', icon: MessageSquare, exact: false },
 ] as const;
 
 export function MarketplaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const linksId = useId();
-  const [openOnPath, setOpenOnPath] = useState<string | null>(null);
-  const expanded = openOnPath === pathname;
-  const currentLink = NAV_LINKS.find(({ href, exact }) =>
-    exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`),
-  );
 
   if (pathname === "/marketplace/seller" || pathname.startsWith("/marketplace/seller/") || pathname === "/marketplace/sell") {
     return (
@@ -56,16 +43,7 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
       <PublicSiteHeader active="Marketplace" />
       <nav className="mp-subnav mp-marketplace-subnav" data-public-secondary-nav aria-label="Marketplace navigation">
         <div className="mp-wrap mp-subnav-inner">
-          <button
-            type="button"
-            className="mp-marketplace-nav-toggle"
-            aria-controls={linksId}
-            aria-expanded={expanded}
-            onClick={() => setOpenOnPath(expanded ? null : pathname)}
-          >
-            {currentLink?.label || 'Marketplace'} <ChevronDown size={16} aria-hidden="true" />
-          </button>
-          <div className="mp-subnav-links" id={linksId} data-expanded={expanded}>
+          <div className="mp-subnav-links">
             {NAV_LINKS.map(({ href, label, icon: Icon, exact }) => {
               const active = exact
                 ? pathname === href
@@ -76,7 +54,6 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
                   href={href}
                   className="mp-subnav-link"
                   aria-current={active ? 'page' : undefined}
-                  onClick={() => setOpenOnPath(null)}
                 >
                   <Icon size={16} aria-hidden="true" />
                   <span>{label}</span>
