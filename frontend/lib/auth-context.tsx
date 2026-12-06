@@ -243,6 +243,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const googleLogin = useCallback(async (): Promise<string | null> => {
     try {
       const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const callback = new URL('/api/auth/callback', origin);
+      const partnerReturn = currentPartnerReturn();
+      if (/\bEVGridAndroid\/2\b/.test(window.navigator.userAgent)) {
+        callback.searchParams.set('android', '1');
+      }
+      if (partnerReturn) callback.searchParams.set('next', partnerReturn);
       // NOTE: do NOT pass access_type:'offline' / prompt:'consent'.
       // prompt:'consent' forces Google to re-issue consent every time and is a
       // known contributor to Supabase's "Unable to exchange external code"
@@ -251,7 +257,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${origin}/api/auth/callback${currentPartnerReturn()?`?next=${encodeURIComponent(currentPartnerReturn()!)}`:''}`,
+          redirectTo: callback.toString(),
         },
       });
 

@@ -6,6 +6,23 @@ import { collaboratorErrorReturn } from '@/lib/partner-return';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
+  if (searchParams.get('android') === '1') {
+    // The original WebView has the PKCE verifier cookie. Let it exchange the
+    // code after Android opens the app from this browser page.
+    const returnParams = new URLSearchParams(searchParams);
+    returnParams.delete('android');
+    const query = returnParams.toString().replaceAll('&', '&amp;');
+    const intent = `intent://auth/callback?${query}#Intent;scheme=evgrid;package=com.evgrid.mobile;end`;
+    return new Response(
+      `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Return to EV Grid</title><main><h1>Return to EV Grid</h1><p>Open the app to finish signing in.</p><a href="${intent}">Open EV Grid</a></main></html>`,
+      { headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+        'Content-Security-Policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      } },
+    );
+  }
   const code = searchParams.get('code');
   const requestedNext = searchParams.get('next') ?? '/';
   const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') && !requestedNext.includes('\\') ? requestedNext : '/';
