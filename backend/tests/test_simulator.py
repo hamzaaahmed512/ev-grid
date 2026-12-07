@@ -11,11 +11,11 @@ import sys
 import unittest
 from unittest.mock import AsyncMock, MagicMock
 
-# Add repository root to import simulators
+# Add repository root to import simulator from subjects/cn/simulators
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from simulators.charger_sim import SimulatedCharger
+from subjects.cn.simulators.charger_sim import SimulatedCharger
 
 
 class SimulatorLogicTests(unittest.IsolatedAsyncioTestCase):

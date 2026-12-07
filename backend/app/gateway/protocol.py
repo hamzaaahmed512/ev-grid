@@ -1,6 +1,6 @@
 """
 VoltRelay — TCP Live Gateway Protocol Specification & Parsing
-Complies with docs/protocol.md (Protocol Version 1.0.0).
+Complies with subjects/cn/docs/protocol.md (Protocol Version 1.0.0).
 """
 
 import json

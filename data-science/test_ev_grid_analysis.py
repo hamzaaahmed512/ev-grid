@@ -1,9 +1,12 @@
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
-from ml_training.ev_grid_analysis import evaluate, load_stations, recommend, summarize
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from ev_grid_analysis import evaluate, load_stations, recommend, summarize
 
 
 class AnalysisTests(unittest.TestCase):

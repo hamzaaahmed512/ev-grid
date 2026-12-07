@@ -3,9 +3,9 @@
 Run from the repository root with Python 3.10 or later. Matplotlib is needed only when generating the plot.
 
 ```sh
-python -m ml_training.ev_grid_analysis --output ml_training/results
-python -m ml_training.ev_grid_analysis --output ml_training/results --plot
-python -m unittest ml_training.test_ev_grid_analysis
+python data-science/ev_grid_analysis.py --output data-science/results
+python data-science/ev_grid_analysis.py --output data-science/results --plot
+python -m unittest discover -s data-science -p "test_*.py"
 ```
 
 The source is the repository's seeded [Lahore demo catalog](../scripts/fixtures/lahore-locations.json). The pipeline validates numeric fields and coordinate pairs, normalizes connector names, and counts the seeded ports. Missing or invalid numeric values become JSON null. Power and tariff apply at listing level. The fixture has no observed usage, operational availability, or booking outcomes.

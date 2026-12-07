@@ -1,6 +1,6 @@
 """
 VoltRelay — Protocol Unit Tests
-Tests protocol framing, parsing, envelope validation, and payload validation according to docs/protocol.md.
+Tests protocol framing, parsing, envelope validation, and payload validation according to subjects/cn/docs/protocol.md.
 """
 
 import json

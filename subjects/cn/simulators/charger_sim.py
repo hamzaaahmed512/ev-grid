@@ -16,7 +16,7 @@ import random
 import sys
 from typing import Optional, Dict, Any
 
-# Protocol definitions per docs/protocol.md
+# Protocol definitions per subjects/cn/docs/protocol.md
 MSG_BOOT = "BOOT"
 MSG_HEARTBEAT = "HEARTBEAT"
 MSG_STATUS = "STATUS"

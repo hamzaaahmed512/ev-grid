@@ -3,7 +3,7 @@
 Run the reference checks from the repository root with the .NET 8 SDK or later.
 
 ```sh
-dotnet run --project dsa/EvGrid.Dsa.Checks
+dotnet run --project subjects/dsa/EvGrid.Dsa.Checks
 ```
 
 - **Station search** scans names and cities for a case-insensitive substring. It examines O(n) stations, plus the cost of matching the strings.
