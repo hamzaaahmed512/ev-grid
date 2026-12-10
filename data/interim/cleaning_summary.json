@@ -1,0 +1,30 @@
+{
+  "split_date_local": "2018-07-04 00:00:00-07:00",
+  "acn_cleaning": {
+    "raw_rows": 6000,
+    "dropped_missing_core_fields": 0,
+    "dropped_invalid_timestamps": 0,
+    "dropped_non_positive_duration": 0,
+    "dropped_non_positive_kwh": 0,
+    "dropped_duplicate_session_id": 0,
+    "clean_rows": 6000,
+    "sessions_over_12h": 402,
+    "sessions_over_24h": 74,
+    "unique_stations": 53,
+    "min_connection_local": "2018-04-25 04:08:04-07:00",
+    "max_connection_local": "2018-08-01 15:28:21-07:00"
+  },
+  "acn_split_sessions": {
+    "train": 4065,
+    "test": 1935
+  },
+  "pakistan_cleaning": {
+    "pakistan_stations_raw": 179,
+    "pakistan_stations_clean": 179,
+    "pakistan_stations_real_count": 169,
+    "pakistan_stations_synthetic_count": 10,
+    "pakistan_sessions_raw": 2000,
+    "pakistan_sessions_clean": 1974,
+    "pakistan_sessions_all_synthetic": true
+  }
+}

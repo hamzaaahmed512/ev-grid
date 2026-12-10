@@ -12,6 +12,7 @@ import {
   OwnerApiError,
 } from '@/lib/api/owner';
 import { useAuth } from '@/lib/auth-context';
+import SuggestedPriceHint from '@/components/SuggestedPriceHint';
 import {
   Building2,
   Plus,
@@ -72,6 +73,7 @@ export default function StationDetailPage() {
   // Keep track of the latest request and whether this component is mounted so
   // a slow response from an old station ID can never overwrite newer state.
   const isMountedRef = useRef(true);
+  const connPriceInputRef = useRef<HTMLInputElement>(null);
   const requestIdRef = useRef(0);
   const loadingRef = useRef(false);
 
@@ -715,6 +717,7 @@ export default function StationDetailPage() {
               <div className="form-field">
                 <label htmlFor="conn-price">Custom Tariff (Rs / kWh)</label>
                 <input
+                  ref={connPriceInputRef}
                   id="conn-price"
                   type="number"
                   step="0.5"
@@ -723,6 +726,13 @@ export default function StationDetailPage() {
                   placeholder={`Leave blank to use station tariff (Rs ${station.price_per_kwh ?? 0})`}
                   value={modalPrice}
                   onChange={(e) => setModalPrice(e.target.value)}
+                />
+                <SuggestedPriceHint
+                  stationId={station.id}
+                  baseTariff={modalPrice}
+                  fallbackTariff={station.price_per_kwh ?? 95}
+                  onAccept={(suggested) => setModalPrice(String(suggested))}
+                  onEdit={() => connPriceInputRef.current?.focus()}
                 />
                 {modalFieldErrors.price_per_kwh && (
                   <span style={{ color: '#dc2626', fontSize: 11, marginTop: 4 }}>

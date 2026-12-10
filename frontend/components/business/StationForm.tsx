@@ -11,6 +11,7 @@ import {
 } from '@/lib/api/owner';
 import { MapPin, AlertCircle, Save, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import SuggestedPriceHint from '@/components/SuggestedPriceHint';
 
 interface StationFormProps {
   initialData?: OwnerStation | null;
@@ -47,6 +48,7 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
   const [submitting, setSubmitting] = useState(false);
 
   // Leaflet Map Refs
+  const priceInputRef = useRef<HTMLInputElement>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
@@ -310,6 +312,7 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
           <div className="form-field">
             <label htmlFor="price-per-kwh">Default Tariff (Rs / kWh)</label>
             <input
+              ref={priceInputRef}
               id="price-per-kwh"
               data-station-field="price_per_kwh"
               aria-invalid={Boolean(fieldErrors.price_per_kwh)}
@@ -324,6 +327,15 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
                 setPricePerKwh(e.target.value);
                 setFieldErrors((prev) => ({ ...prev, price_per_kwh: '' }));
               }}
+            />
+            <SuggestedPriceHint
+              stationId={initialData?.id ?? 'new-station'}
+              baseTariff={pricePerKwh}
+              onAccept={(suggested) => {
+                setPricePerKwh(String(suggested));
+                setFieldErrors((prev) => ({ ...prev, price_per_kwh: '' }));
+              }}
+              onEdit={() => priceInputRef.current?.focus()}
             />
             <small style={{ color: 'var(--muted)', fontSize: 11, marginTop: 4 }}>
               Used as fallback price if individual connectors don't have custom tariffs.

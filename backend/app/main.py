@@ -1,7 +1,13 @@
 import logging
+import sys
 from contextlib import asynccontextmanager
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from app.config import settings
 from app.routers import (
@@ -16,10 +22,12 @@ from app.routers import (
     marketplace,
     service_bookings,
     services,
+    recommendations,
     settings as settings_router,
 )
 from app.realtime import router as realtime_router
 from app.gateway import tcp_server
+from ml.predict import load_models
 
 logger = logging.getLogger("app.main")
 
@@ -27,6 +35,8 @@ logger = logging.getLogger("app.main")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Manage application startup and shutdown lifecycle events."""
+    # Load trained ML artifacts once at startup; fail loudly if missing/corrupt.
+    app.state.ml_models = load_models()
     try:
         await tcp_server.start()
     except Exception as exc:
@@ -64,6 +74,7 @@ app.include_router(admin.router)
 app.include_router(marketplace.router)
 app.include_router(services.router)
 app.include_router(service_bookings.router)
+app.include_router(recommendations.router)
 app.include_router(settings_router.router)
 
 # =============================================================================

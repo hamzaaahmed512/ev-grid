@@ -1,19 +1,31 @@
 'use client';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Building2, Home, MapPin, Navigation, PlugZap, Search, ShieldCheck, SlidersHorizontal, Star, X, Zap } from 'lucide-react';
+import { Building2, Clock, Home, MapPin, Navigation, PlugZap, Search, ShieldCheck, SlidersHorizontal, Sparkles, Star, X, Zap } from 'lucide-react';
 import { LoadingState } from './Interface';
 import { useAuth } from '@/lib/auth-context';
 import { avatarSource } from '@/lib/navigation';
 import type { ApiStation } from '@/lib/api';
+import { recommendationsApi, type RankingPreset, type RecommendedStation } from '@/lib/api/recommendations';
 import { distanceKm, drivingDestination, stationCoordinates, discoveryResults, type DiscoveryFilters, type DiscoverySort } from '@/lib/discovery';
 import type { Coordinates, DrivingRoute } from '@/lib/directions';
 import StationDetails from './StationDetails';
 const StationMap=dynamic(()=>import('./StationMap'),{ssr:false,loading:()=><p role="status">Loading map…</p>});
 type Result = ReturnType<typeof discoveryResults>[number];
 
-function ChargerCard({ result, onDetails, onBook, onDirections }: {
+const PRESET_CHIPS: { key: RankingPreset; label: string }[] = [
+  { key: 'balanced', label: 'Balanced' },
+  { key: 'fastest', label: 'Fastest' },
+  { key: 'cheapest', label: 'Cheapest' },
+  { key: 'availability_first', label: 'Most available' },
+];
+const FALLBACK_ORIGIN = { lat: 31.517, lng: 74.349 };
+
+function ChargerCard({ result, isBestMatch = false, mlInfo, estimatedMinutes, onDetails, onBook, onDirections }: {
   result: Result;
+  isBestMatch?: boolean;
+  mlInfo?: RecommendedStation;
+  estimatedMinutes?: number;
   onDetails: () => void;
   onBook: () => void;
   onDirections: () => void;
@@ -27,6 +39,7 @@ function ChargerCard({ result, onDetails, onBook, onDirections }: {
   const TypeIcon = station.type === 'P2P' ? Home : Building2;
   const typeLabel = station.type === 'P2P' ? 'Private host' : station.type === 'B2P' ? 'Commercial station' : 'Charging location';
   const canRoute = !!drivingDestination(station);
+  const shownDistance = distance ?? mlInfo?.distance_km ?? null;
 
   return <article className="partner-panel platform-location charger-card">
     <div className="charger-card-media">
@@ -36,7 +49,27 @@ function ChargerCard({ result, onDetails, onBook, onDirections }: {
     </div>
     <div className="charger-card-body">
       <div className="charger-card-heading">
-        <h2>{station.name}</h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <h2>{station.name}</h2>
+          {isBestMatch && (
+            <span
+              className="charger-card-best-match"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                padding: '2px 8px',
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 700,
+                background: '#0f766e',
+                color: '#ffffff',
+              }}
+            >
+              <Sparkles size={12} aria-hidden="true" /> Best match
+            </span>
+          )}
+        </div>
         {station.verified_partner && <span className="charger-card-verified"><ShieldCheck size={15} aria-hidden="true"/> Verified partner</span>}
         <p><MapPin size={15} aria-hidden="true"/> {station.address || station.city || 'Address unavailable'}</p>
       </div>
@@ -44,8 +77,27 @@ function ChargerCard({ result, onDetails, onBook, onDirections }: {
         <span className="charger-card-availability" data-available={available > 0}>
           {ports.length ? `${available} of ${ports.length} reported available` : 'Availability unlisted'}
         </span>
+        {mlInfo && (
+          <span
+            style={{
+              borderRadius: 999,
+              background: '#ecfdf5',
+              color: '#065f46',
+              padding: '2px 8px',
+              fontSize: 12,
+              fontWeight: 600,
+            }}
+          >
+            {Math.round(mlInfo.chance_of_being_free * 100)}% likely free
+          </span>
+        )}
+        {estimatedMinutes != null && (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600 }}>
+            <Clock size={13} aria-hidden="true" /> ~{Math.round(estimatedMinutes)} min charge
+          </span>
+        )}
         {!!station.review_count && station.rating != null && <span><Star size={15} aria-hidden="true"/> {Number(station.rating).toFixed(1)} ({station.review_count})</span>}
-        {distance != null && <span><Navigation size={14} aria-hidden="true"/> {station.approximate_location ? 'Approx. ' : ''}{distance.toFixed(1)} km away</span>}
+        {shownDistance != null && <span><Navigation size={14} aria-hidden="true"/> {station.approximate_location ? 'Approx. ' : ''}{shownDistance.toFixed(1)} km away</span>}
       </div>
       <dl className="charger-card-specs">
         <div><dt><Zap size={15} aria-hidden="true"/> Power</dt><dd>{power ? `Up to ${power} kW` : 'Unlisted'}</dd></div>
@@ -90,6 +142,12 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
     : undefined;
   const [filters,setFilters]=useState({...defaults,query:initialQuery}),[mapVisible,setMap]=useState(true),[selected,setSelected]=useState<number|null>(null),[details,setDetails]=useState<ApiStation|null>(null),[location,setLocation]=useState<{lat:number;lng:number}|null>(null),[geoError,setGeoError]=useState(''),[locating,setLocating]=useState(false);
   const [sort, setSort] = useState<DiscoverySort>('nearest');
+  const [preset, setPreset] = useState<RankingPreset>('balanced');
+  const [mlOrder, setMlOrder] = useState<number[] | null>(null);
+  const [mlById, setMlById] = useState<Record<number, RecommendedStation>>({});
+  const [mlLoading, setMlLoading] = useState(false);
+  const [slotEstimates, setSlotEstimates] = useState<Record<number, number>>({});
+  const slotEstimatesRef = useRef<Record<number, number>>({});
   const [showFilters, setShowFilters] = useState(false);
   const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
   const effectiveMobileView = mapVisible ? mobileView : 'list';
@@ -183,7 +241,93 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
       locate();
     }
   }, [initialDirections, locate]);
-  const filtered = useMemo(() => discoveryResults(stations, filters, location, sort), [stations, filters, location, sort]);
+  useEffect(() => {
+    const controller = new AbortController();
+    const origin = location ?? FALLBACK_ORIGIN;
+    setMlLoading(true);
+    recommendationsApi
+      .stations({
+        lat: origin.lat,
+        lon: origin.lng,
+        preset,
+        limit: 50,
+        signal: controller.signal,
+      })
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        const map: Record<number, RecommendedStation> = {};
+        const order: number[] = [];
+        for (const item of res.recommendations) {
+          map[item.id] = item;
+          order.push(item.id);
+        }
+        setMlById(map);
+        setMlOrder(order);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setMlById({});
+          setMlOrder(null);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setMlLoading(false);
+      });
+    return () => controller.abort();
+  }, [location, preset]);
+
+  const filtered = useMemo(() => {
+    const base = discoveryResults(stations, filters, location, sort);
+    if (!mlOrder || sort !== 'nearest') return base;
+    const rankIndex = new Map(mlOrder.map((id, idx) => [id, idx]));
+    return [...base].sort((a, b) => {
+      const ia = rankIndex.get(a.station.id);
+      const ib = rankIndex.get(b.station.id);
+      if (ia != null && ib != null) return ia - ib;
+      if (ia != null) return -1;
+      if (ib != null) return 1;
+      return 0;
+    });
+  }, [stations, filters, location, sort, mlOrder]);
+
+  const topSlotCandidates = useMemo(
+    () => filtered.slice(0, 6).map((r) => ({ id: r.station.id, power: r.power && r.power > 0 ? r.power : 50 })),
+    [filtered]
+  );
+  const topSlotKey = topSlotCandidates.map((c) => `${c.id}:${c.power}`).join(',');
+
+  useEffect(() => {
+    const missing = topSlotCandidates.filter((c) => slotEstimatesRef.current[c.id] == null);
+    if (!missing.length || mlLoading) return;
+    const controller = new AbortController();
+    Promise.allSettled(
+      missing.map((c) =>
+        recommendationsApi
+          .slotDuration(
+            {
+              kwh_requested: 24,
+              charger_power_kw: c.power,
+              vehicle_max_kw: 11,
+            },
+            controller.signal
+          )
+          .then((res) => ({ id: c.id, minutes: res.predicted_minutes }))
+      )
+    ).then((settled) => {
+      if (controller.signal.aborted) return;
+      const updates: Record<number, number> = {};
+      for (const item of settled) {
+        if (item.status === 'fulfilled') {
+          updates[item.value.id] = item.value.minutes;
+        }
+      }
+      if (Object.keys(updates).length > 0) {
+        slotEstimatesRef.current = { ...slotEstimatesRef.current, ...updates };
+        setSlotEstimates(slotEstimatesRef.current);
+      }
+    });
+    return () => controller.abort();
+  }, [topSlotKey, mlLoading, topSlotCandidates]);
   const mapStations = useMemo(() => filtered.flatMap(({ station }) => {
     const point = stationCoordinates(station);
     return point ? [{
@@ -249,8 +393,30 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
       <button type="button" className="btn btn-outline discovery-location-button" disabled={locating}
         onClick={() => { clearDirections(); setSelected(null); setMobileView('map'); setMap(true); void locate(); }} aria-label="Use my location"><Navigation size={17} aria-hidden="true"/></button>
     </div>
-    <div className="platform-discovery-toolbar"><span className="discovery-full-count">{filtered.length} matching locations{location && sort === 'nearest' && ' · Nearest first'} · Availability is manually reported or last known.</span><div className="inline-actions"><button className="link-button" onClick={()=>setFilters(defaults)}>Clear filters</button><button disabled={locating} className="btn btn-outline" onClick={() => locate()}><MapPin size={16}/>{locating?'Locating…':'Use my location'}</button></div></div>{geoError&&<p role="status">{geoError}</p>}
-    {error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{loading?<LoadingState label="Loading charging locations"/>:error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid">{filtered.map(result => <ChargerCard key={result.station.id} result={result}
+    <div className="platform-discovery-toolbar"><span className="discovery-full-count">{filtered.length} matching locations{mlOrder && sort === 'nearest' ? ' · Smart ranked' : location && sort === 'nearest' ? ' · Nearest first' : ''} · Availability is manually reported or last known.</span><div className="inline-actions"><button className="link-button" onClick={()=>setFilters(defaults)}>Clear filters</button><button disabled={locating} className="btn btn-outline" onClick={() => locate()}><MapPin size={16}/>{locating?'Locating…':'Use my location'}</button></div></div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }} role="group" aria-label="Smart ranking presets">
+      {PRESET_CHIPS.map((chip) => {
+        const active = preset === chip.key && sort === 'nearest';
+        return (
+          <button
+            key={chip.key}
+            type="button"
+            aria-pressed={active}
+            onClick={() => { setPreset(chip.key); setSort('nearest'); }}
+            className={active ? 'btn btn-primary' : 'btn btn-outline'}
+            style={{ padding: '6px 12px', fontSize: 13, borderRadius: 999 }}
+          >
+            {chip.label}
+          </button>
+        );
+      })}
+      {mlLoading && <span role="status" style={{ fontSize: 12, color: 'var(--muted)' }}>Ranking chargers…</span>}
+    </div>
+    {geoError&&<p role="status">{geoError}</p>}
+    {error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{loading?<LoadingState label="Loading charging locations"/>:error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid">{filtered.map((result, idx) => <ChargerCard key={result.station.id} result={result}
+        isBestMatch={Boolean(mlOrder && sort === 'nearest' && idx === 0 && mlById[result.station.id])}
+        mlInfo={mlById[result.station.id]}
+        estimatedMinutes={slotEstimates[result.station.id]}
         onDetails={() => { setSelected(result.station.id); setDetails(result.station); }}
         onBook={() => onBook(result.station)} onDirections={() => showDirections(result.station)}/>)}
       {!filtered.length&&<div className="partner-panel workspace-empty"><MapPin size={32}/><h2>No matching locations.</h2><p>Try a broader city, connector or price filter.</p></div>}</div>{mapVisible&&<div className={`partner-panel platform-map${directions ? ' platform-map-with-directions' : ''}`} ref={mapPanel}>

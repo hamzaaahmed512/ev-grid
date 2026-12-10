@@ -1,0 +1,291 @@
+{
+  "trained_at_utc": "2026-12-10T19:21:54.704865+00:00",
+  "split_date_local": "2018-07-04 00:00:00-07:00",
+  "split_policy": "time_based_no_shuffle",
+  "data_provenance": {
+    "acn_us_real": "Caltech ACN-Data REST API (real charging sessions)",
+    "pakistan_catalog": "db/seeds/007Seedstations.sql (real) + scripts/fixtures/lahore-locations.json (synthetic)",
+    "pakistan_sessions": "Synthetic simulation (excluded from occupancy evaluation)",
+    "clustering_searches": "Simulated demand points (not real user search logs)"
+  },
+  "ranking_weights_default": {
+    "proximity": 0.45,
+    "power": 0.2,
+    "affordability": 0.15,
+    "availability": 0.2
+  },
+  "price_suggestion_defaults": {
+    "margin_band_pkr": 25.0,
+    "hard_cap_pkr": 250.0,
+    "floor_pkr": 25.0
+  },
+  "cleaning_summary": {
+    "split_date_local": "2018-07-04 00:00:00-07:00",
+    "acn_cleaning": {
+      "raw_rows": 6000,
+      "dropped_missing_core_fields": 0,
+      "dropped_invalid_timestamps": 0,
+      "dropped_non_positive_duration": 0,
+      "dropped_non_positive_kwh": 0,
+      "dropped_duplicate_session_id": 0,
+      "clean_rows": 6000,
+      "sessions_over_12h": 402,
+      "sessions_over_24h": 74,
+      "unique_stations": 53,
+      "min_connection_local": "2018-04-25 04:08:04-07:00",
+      "max_connection_local": "2018-08-01 15:28:21-07:00"
+    },
+    "acn_split_sessions": {
+      "train": 4065,
+      "test": 1935
+    },
+    "pakistan_cleaning": {
+      "pakistan_stations_raw": 179,
+      "pakistan_stations_clean": 179,
+      "pakistan_stations_real_count": 169,
+      "pakistan_stations_synthetic_count": 10,
+      "pakistan_sessions_raw": 2000,
+      "pakistan_sessions_clean": 1974,
+      "pakistan_sessions_all_synthetic": true
+    }
+  },
+  "occupancy": {
+    "champion": "random_forest",
+    "champion_threshold": 0.55,
+    "train_rows": 88828,
+    "test_rows": 37100,
+    "test_busy_rate": 0.3478436657681941,
+    "models": {
+      "baseline_same_hour_last_week": {
+        "recall_busy": 0.6428516079039132,
+        "precision_busy": 0.6662383552842917,
+        "f1_busy": 0.6543360807666522,
+        "accuracy": 0.7637466307277628,
+        "confusion_matrix": {
+          "tn": 20039,
+          "fp": 4156,
+          "fn": 4609,
+          "tp": 8296
+        },
+        "busy_shown_as_free_fn": 4609
+      },
+      "logistic_regression": {
+        "recall_busy": 0.7793103448275862,
+        "precision_busy": 0.7011782751167817,
+        "f1_busy": 0.7381826189078098,
+        "accuracy": 0.8077088948787062,
+        "confusion_matrix": {
+          "tn": 19909,
+          "fp": 4286,
+          "fn": 2848,
+          "tp": 10057
+        },
+        "busy_shown_as_free_fn": 2848,
+        "threshold": 0.55,
+        "val_f1_busy": 0.7273
+      },
+      "decision_tree": {
+        "recall_busy": 0.7557535838822161,
+        "precision_busy": 0.7055121527777778,
+        "f1_busy": 0.7297691645777994,
+        "accuracy": 0.8053099730458221,
+        "confusion_matrix": {
+          "tn": 20124,
+          "fp": 4071,
+          "fn": 3152,
+          "tp": 9753
+        },
+        "busy_shown_as_free_fn": 3152,
+        "threshold": 0.55,
+        "val_f1_busy": 0.7257
+      },
+      "random_forest": {
+        "recall_busy": 0.7640449438202247,
+        "precision_busy": 0.7273532015343759,
+        "f1_busy": 0.7452477230641321,
+        "accuracy": 0.8183018867924529,
+        "confusion_matrix": {
+          "tn": 20499,
+          "fp": 3696,
+          "fn": 3045,
+          "tp": 9860
+        },
+        "busy_shown_as_free_fn": 3045,
+        "threshold": 0.55,
+        "val_f1_busy": 0.7308
+      }
+    }
+  },
+  "duration": {
+    "champion": "random_forest_regressor",
+    "train_rows": 4065,
+    "test_rows": 1935,
+    "test_over_12h_count": 118,
+    "models": {
+      "baseline_physics": {
+        "mae_minutes": 264.585,
+        "rmse_minutes": 468.741,
+        "rmse_minus_mae": 204.157,
+        "r2": -0.3593
+      },
+      "linear_regression": {
+        "mae_minutes": 189.37,
+        "rmse_minutes": 376.889,
+        "rmse_minus_mae": 187.519,
+        "r2": 0.1212
+      },
+      "random_forest_regressor": {
+        "mae_minutes": 164.5,
+        "rmse_minutes": 365.633,
+        "rmse_minus_mae": 201.133,
+        "r2": 0.1729
+      }
+    }
+  },
+  "clustering": {
+    "scope": "Lahore metro (intra-city hotspot analysis)",
+    "searches_count": 783,
+    "total_simulated_searches_all_cities": 1200,
+    "searches_are_simulated": true,
+    "kmeans_best_k": 6,
+    "kmeans_best_silhouette": 0.6246,
+    "kmeans_sweep": [
+      {
+        "k": 2,
+        "inertia": 570.95,
+        "silhouette": 0.5463
+      },
+      {
+        "k": 3,
+        "inertia": 306.9,
+        "silhouette": 0.536
+      },
+      {
+        "k": 4,
+        "inertia": 180.21,
+        "silhouette": 0.5418
+      },
+      {
+        "k": 5,
+        "inertia": 123.32,
+        "silhouette": 0.5832
+      },
+      {
+        "k": 6,
+        "inertia": 68.0,
+        "silhouette": 0.6246
+      },
+      {
+        "k": 7,
+        "inertia": 58.69,
+        "silhouette": 0.5684
+      },
+      {
+        "k": 8,
+        "inertia": 51.04,
+        "silhouette": 0.5052
+      },
+      {
+        "k": 9,
+        "inertia": 46.48,
+        "silhouette": 0.4768
+      },
+      {
+        "k": 10,
+        "inertia": 42.68,
+        "silhouette": 0.476
+      }
+    ],
+    "dbscan_comparisons": [
+      {
+        "eps": 0.22,
+        "min_samples": 10,
+        "clusters": 4,
+        "noise_pct": 1.28,
+        "silhouette": 0.5335
+      },
+      {
+        "eps": 0.35,
+        "min_samples": 12,
+        "clusters": 3,
+        "noise_pct": 0.0,
+        "silhouette": 0.3823
+      },
+      {
+        "eps": 0.5,
+        "min_samples": 15,
+        "clusters": 1,
+        "noise_pct": 0.0,
+        "silhouette": null
+      }
+    ],
+    "clusters": [
+      {
+        "cluster_id": 0,
+        "city": "Lahore",
+        "top_area_hint": "Johar Town",
+        "center_lat": 31.47418,
+        "center_lon": 74.29563,
+        "simulated_searches": 211,
+        "nearest_station_km": 0.94
+      },
+      {
+        "cluster_id": 5,
+        "city": "Lahore",
+        "top_area_hint": "DHA Phase 5",
+        "center_lat": 31.45908,
+        "center_lon": 74.42025,
+        "simulated_searches": 163,
+        "nearest_station_km": 1.07
+      },
+      {
+        "cluster_id": 4,
+        "city": "Lahore",
+        "top_area_hint": "Valencia Town",
+        "center_lat": 31.42734,
+        "center_lon": 74.2585,
+        "simulated_searches": 129,
+        "nearest_station_km": 1.4
+      },
+      {
+        "cluster_id": 1,
+        "city": "Lahore",
+        "top_area_hint": "Bahria Town",
+        "center_lat": 31.35223,
+        "center_lon": 74.16804,
+        "simulated_searches": 94,
+        "nearest_station_km": 0.09
+      },
+      {
+        "cluster_id": 3,
+        "city": "Lahore",
+        "top_area_hint": "Lake City",
+        "center_lat": 31.35585,
+        "center_lon": 74.25286,
+        "simulated_searches": 94,
+        "nearest_station_km": 0.21
+      },
+      {
+        "cluster_id": 2,
+        "city": "Lahore",
+        "top_area_hint": "Gulberg III",
+        "center_lat": 31.5137,
+        "center_lon": 74.34705,
+        "simulated_searches": 92,
+        "nearest_station_km": 0.11
+      }
+    ]
+  },
+  "anomaly_v2": {
+    "optional_v2": true,
+    "algorithm": "IsolationForest",
+    "contamination": 0.02,
+    "features": [
+      "duration_minutes",
+      "kwh_delivered",
+      "implied_power_kw"
+    ],
+    "train_anomaly_rate_pct": 2.02,
+    "test_anomaly_rate_pct": 2.33
+  }
+}

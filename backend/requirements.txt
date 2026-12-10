@@ -13,3 +13,12 @@ google-auth[requests]>=2.0,<3
 requests
 pytest
 httpx
+joblib
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+pyarrow
+ipykernel
+jupyter_client

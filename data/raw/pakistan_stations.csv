@@ -1,0 +1,180 @@
+station_id,name,city,latitude,longitude,address,status,price_per_kwh,power_kw,connector_types,source_file,is_synthetic
+pk_seed_001,Abdul Hakeem M3 Toll Plaza,Abdul Hakeem,30.57,72.73,"M3 Motorway Toll Plaza, Abdul Hakeem",AVAILABLE,200.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_002,Bahawalnagar Private Raza Home AC Charger,Bahawalnagar,29.99,73.25,"Wukal Colony, Near MC Girls High School",AVAILABLE,90.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_003,Five Star EV Charging Bahawalpur,Bahawalpur,29.4,71.68,"Chowk Baluchan, By Pass Road",AVAILABLE,140.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_004,Balakot EV Hub,Balakot,34.55,73.35,Near Shell Pump,AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_005,Pine View Hotel and Restaurant,Balakot,34.553,73.353,"Tarrana, Balakot",AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_006,Malik Petroleum Balkasar M2,Balkasar,32.68,72.53,"11 km from Balkasar Interchange, M-2",AVAILABLE,,,,db/seeds/007Seedstations.sql,False
+pk_seed_007,Bhera Service Area M2,Bhera,32.48,72.9,"M-2 Motorway, Bhera",AVAILABLE,150.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_008,Chan EV Charging Station Bhera,Bhera,32.483,72.903,"FV7M+6HW Interchange, Bhera",AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_009,Dewan A-Charge Bhera North,Bhera North,32.49,72.91,Bhera North,AVAILABLE,150.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_010,Bhurban AC Charger,Bhurban,33.95,73.38,Behind Kundan Bazar Bhurban,AVAILABLE,150.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_011,CNG Station Chakri North Bound M2,Chakri,33.55,72.82,"M-2 Motorway, Chakri Service Area",AVAILABLE,,,,db/seeds/007Seedstations.sql,False
+pk_seed_012,Thal Rice Mill Chowk Azam,Chowk Azam,30.97,70.95,"Chowk Azam, Layyah District",AVAILABLE,70.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_013,Din Mahar EV Charger,Daharki,28.03,69.8,8 No Din Muhammad Mahar,AVAILABLE,,,,db/seeds/007Seedstations.sql,False
+pk_seed_014,Shakir Petroleum Service EV Charger,Depalpur,30.67,73.65,"Rizvi Chowk, Depalpur-Kasur Road",AVAILABLE,,,,db/seeds/007Seedstations.sql,False
+pk_seed_015,PSO Charger Faisalabad,Faisalabad,31.42,73.08,"94R9+RGR, Rachna Town",AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_016,PSO Rehmat EV Charger,Faisalabad,31.423,73.083,"Chen One Rd, D Ground Block B",AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_017,Shell Recharge Lyallpur Galleria,Faisalabad,31.426,73.075,Near Lyallpur Galleria Mall,AVAILABLE,160.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_018,Total Al Quraish Filling Station,Faisalabad,31.418,73.09,Chak No. 155,AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_019,Bin Rashid AC Charger,Faisalabad,31.415,73.07,"Park 4, Ayesha Block, Abdullah Gardens",AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_020,JSE Home AC Charger,Faisalabad,31.41,73.085,"JSE House, 194-A, Peoples Colony 1",AVAILABLE,50.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_021,Zainab Engineering EV Station,Faisalabad,31.43,73.065,"2-KM Jhang Road, Gulfishan Colony",AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_022,Centre Point Hotel M4 Gojra,Gojra,31.15,72.68,"M-4 Motorway, outside Gojra Toll Plaza",AVAILABLE,140.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_023,Suzuki Gujar Khan Motors,Gujar Khan,33.26,73.3,"Main G.T. Rd, near Majeed Morh",AVAILABLE,,,,db/seeds/007Seedstations.sql,False
+pk_seed_024,Attock Petrol Sialkot Bypass,Gujranwala,32.16,74.19,"Attock Pump, Jinnah Road, Sialkot Bypass",AVAILABLE,125.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_025,Sunny Star CNG Gujranwala,Gujranwala,32.163,74.185,"Jinnah Rd, Allah Rakha Town",AVAILABLE,125.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_026,BYD Charger Gujranwala,Gujranwala,32.158,74.195,"Tariq Colony, Mughal Street",AVAILABLE,90.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_027,Canal View 7KWH AC Gujranwala,Gujranwala,32.155,74.18,Sector 2,AVAILABLE,60.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_028,Hyundai Gujrat Electric Charger,Gujrat,32.57,74.08,"Gujrat Bypass, opposite Murarian Shareef",AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_029,Haval BAIC Kaira Motors,Gujrat,32.573,74.075,"GT Rd, opposite Pace Shopping Mall",AVAILABLE,,,,db/seeds/007Seedstations.sql,False
+pk_seed_030,Hubco Green Attock Petroleum Hakla North,Hakla,33.65,72.78,607 Street 13G,AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_031,Hubco Green Attock Petroleum Hakla South,Hakla,33.647,72.783,Islamabad-Peshawar Motorway,AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_032,Harro Rest Area North Bound,Harro,33.8,72.7,"M-1 Motorway, Harro Rest Area",AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_033,Harro Rest Area South Bound,Harro,33.797,72.703,"M-1 Motorway, Harro Rest Area",AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_034,Hubco Green PSO Al Falah Hyderabad,Hyderabad,25.39,68.37,"Hyderabad Bypass, Bhittai Town Gate",AVAILABLE,150.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_035,Islamabad Club EV Station,Islamabad,33.72,73.06,"Islamabad Club, Murree Road",AVAILABLE,100.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_036,PSO Neon Filling Station G-13,Islamabad,33.69,73.01,"St 101, G-13/1",AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_037,Elite Charging Station G-6 Aramco,Islamabad,33.71,73.05,"G-6/4, Aramco",AVAILABLE,125.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_038,EV Charging Station Blue Area,Islamabad,33.705,73.055,"Attock Petroleum, Jinnah Avenue",AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_039,Go Green Avenue I-9,Islamabad,33.68,73.03,I-9/3,AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_040,Mall VIII Mumtaz City,Islamabad,33.65,73.02,"Plot 8, Mumtaz City",AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_041,EV Charging Station Centaurus Mall,Islamabad,33.695,73.04,"Centaurus Mall, Basement Parking",AVAILABLE,115.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_042,EV Charging Station I-10 Tesla Industries,Islamabad,33.675,73.025,"I-10/3, Tesla Industries",AVAILABLE,125.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_043,Hubco Green Attock F11 Markaz,Islamabad,33.7,73.035,"Hilal Rd, F-11 Markaz",AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_044,Hubco Green PSO Marwat I-8,Islamabad,33.685,73.045,"Rehman Baba Rd, I-8 Markaz",AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_045,Hubco Green ZETA 1 Mall,Islamabad,33.66,73.06,"Main G.T. Rd, opposite DHA 2",AVAILABLE,130.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_046,Go Green Avenue Centaurus Mall B2,Islamabad,33.694,73.041,"Centaurus Mall, basement parking B2",AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_047,Haval Experience I-9,Islamabad,33.681,73.031,"Plot 295-296, I-9/3",AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_048,F-8 Islamabad Home Charger,Islamabad,33.715,73.045,"H#8A, St 4, F-8/3",AVAILABLE,90.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_049,AC Home Charger Bahria Town,Islamabad,33.64,73.01,"Executive Lodge No-10, Bahria Town Phase 3",AVAILABLE,100.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_050,CITA Home Charger Islamabad,Islamabad,33.67,73.015,"House 158, Street 10, Block B",AVAILABLE,150.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_051,D12 Home Charger Islamabad,Islamabad,33.71,72.99,"1267, Street 74, D12/1",AVAILABLE,140.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_052,G16 Home Charger Islamabad,Islamabad,33.665,72.98,G-16/4,AVAILABLE,150.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_053,Awan House EV Charger,Jhelum,32.93,73.73,"Islampura, Jhelum",AVAILABLE,80.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_054,Kallar Kahar Service Area North Bound,Kallar Kahar,32.78,72.7,"M-2 Motorway, Kallar Kahar",AVAILABLE,130.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_055,Kallar Kahar Service Area South Bound,Kallar Kahar,32.777,72.703,"M-2 Motorway, Kallar Kahar",AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_056,EV Station North Karachi Industrial,Karachi,24.95,67.05,"Sector 12-D, North Karachi Industrial Area",AVAILABLE,,,,db/seeds/007Seedstations.sql,False
+pk_seed_057,Shell Recharge DHA Phase 5 Karachi,Karachi,24.81,67.06,DHA Phase 5,AVAILABLE,105.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_058,GO Petroleum Libra Autos,Karachi,24.85,67.02,Civil Lines,AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_059,Bilal Petroleum EV Charger,Karachi,24.88,67.1,"Karachi-Hyderabad Motorway, Malir Cantonment",AVAILABLE,109.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_060,Caltex EV Charger Karachi,Karachi,24.87,66.98,Sindh Industrial Trading Estate,AVAILABLE,110.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_061,EV Station North Nazimabad KDA,Karachi,24.93,67.03,"Block A, KDA Apartment, St-08",AVAILABLE,,,,db/seeds/007Seedstations.sql,False
+pk_seed_062,Hubco Green PSO Q-Star Karachi,Karachi,24.82,67.07,"Q Star, Main Korangi Rd, DHA Phase 1",AVAILABLE,120.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_063,Inverex Showroom Karachi,Karachi,24.86,67.04,"Main Shahrah-e-Faisal, near EOBI House",AVAILABLE,115.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_064,Shell Recharge Askari 4,Karachi,24.91,67.08,"Gulistan-e-Johar, Rashid Minhas Rd",AVAILABLE,101.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_065,Shell Recharge Karachi Hyderabad M9,Karachi,24.89,67.12,"Shell Station, near Karachi Toll Plaza, M-9",AVAILABLE,109.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_066,Shell Recharge Creek Vista DHA 8,Karachi,24.8,67.05,"Shell Creek Vista, DHA Phase 8",AVAILABLE,105.0,,,db/seeds/007Seedstations.sql,False
+pk_seed_067,EV Charging Metro Safari Store,Karachi,24.84,67.01,Metro Safari Store,AVAILABLE,,30.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_068,Haval Flagship Motors Karachi,Karachi,24.83,67.09,"3, Sector 27 Landhi Town",AVAILABLE,110.0,30.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_069,Hubco Green Ocean Mall Karachi,Karachi,24.845,67.055,"3 Road, Askari 2 Block 9 Cantonment",AVAILABLE,130.0,30.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_070,Dolmen Mall Clifton,Karachi,24.815,67.03,"Dolmen Mall, Clifton",AVAILABLE,,22.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_071,Bufferzone 15-A5 Home Charger,Karachi,24.94,67.04,A96 Sector 15-A/5 Bufferzone,AVAILABLE,55.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_072,DOHS Phase 1 EV Charger Karachi,Karachi,24.875,67.11,"House 713, St.4, Phase 1, Malir Cantt",AVAILABLE,120.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_073,Hascol Pump BMW Destination,Karachi,24.855,67.035,Shahrah-e-Faisal,AVAILABLE,150.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_074,KDA Scheme Home Charger,Karachi,24.835,67.025,"A-10, KDA Scheme No 1, Amir Khusro Road",AVAILABLE,100.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_075,Urban Energy Karachi,Karachi,24.865,67.105,Edhi Shopping Complex X20 Malir Cantt,AVAILABLE,130.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_076,Bahria Paradise EV Charging,Karachi,24.825,67.015,"Villa 17, Street 24, Bahria Paradise",AVAILABLE,125.0,3.5,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_077,MK Home Charger Karor,Karor Lal Eason,31.22,70.95,"Lalazar Colony Ward No 5, Near Zeeshan School",AVAILABLE,90.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_078,Kasur Home Charger,Kasur,31.12,74.45,"Chowk Masjid Noor, Shahbaz Khan Road",AVAILABLE,130.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_079,Aziz Light and Solar EV Charger,Khairpur,27.53,68.76,"Main Bypass, Shah Hussain",AVAILABLE,90.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_080,Petropak CNG Kharian,Kharian,32.82,73.89,"Next to Mall of Kharian, GT Road",AVAILABLE,,160.0,Type 2;CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_081,AL-Ghani Petroleum 1 North Bound,Kharian,32.823,73.885,"Chak Pirana, Kharian",AVAILABLE,120.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_082,AL-Ghani Petroleum 2 South Bound,Kharian,32.817,73.895,"Chak Pirana, Kharian",AVAILABLE,120.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_083,Shell Amanat and Hassan Zahid,Khurrianwala,31.45,73.18,G73C+J97,AVAILABLE,100.0,30.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_084,EURO Express 18 Lahore,Lahore,31.48,74.4,"Euro Pump, Bedian Road, near Askari 11",AVAILABLE,100.0,180.0,CCS2;CHAdeMO;CCS1;Tesla,db/seeds/007Seedstations.sql,False
+pk_seed_085,Mall of Lahore EV Station,Lahore,31.53,74.37,"172 Tufail Rd, Cantt",AVAILABLE,120.0,180.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_086,Shell Recharge Ghazi Road,Lahore,31.49,74.39,"FCV9+Q68, Ghazi Rd, DHA Phase 2",AVAILABLE,90.0,180.0,CCS2;CHAdeMO;Tesla,db/seeds/007Seedstations.sql,False
+pk_seed_087,Shell Recharge Shami Road,Lahore,31.52,74.38,"Shell Station, Lahore Cantt",AVAILABLE,105.0,180.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_088,Aramco EV Charger Lahore,Lahore,31.46,74.28,"Sher Ali Rd, opposite Expo Center, Johar Town",AVAILABLE,110.0,120.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_089,BYD Pine Avenue Lahore,Lahore,31.44,74.26,"BYD, Pine Avenue, Near Valencia Town",AVAILABLE,110.0,120.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_090,Go Green Charging Packages Mall,Lahore,31.532,74.341,"Packages Mall, Walton Road",AVAILABLE,120.0,120.0,Type 2;CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_091,Hubco Green PGL Jasmine Gulberg,Lahore,31.516,74.344,"Plot 22, B1-C MM Alam Road Gulberg III",AVAILABLE,120.0,120.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_092,Total Wash Iqbal Filling Station,Lahore,31.514,74.346,"Plot 22, B1-C MM Alam Rd, Gulberg III",AVAILABLE,120.0,120.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_093,EV Charging Station Metro Thokar,Lahore,31.47,74.25,Metro Thokar,AVAILABLE,100.0,60.0,CCS2;CHAdeMO;Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_094,EV Charging Station PSO Girja Chowk,Lahore,31.54,74.32,"Girja Chowk, PSO",AVAILABLE,90.0,60.0,CCS2;CHAdeMO,db/seeds/007Seedstations.sql,False
+pk_seed_095,Hubco Green PSO BTL Bahria Town,Lahore,31.43,74.22,"Plot 103/A Canal Gardens, Bahria Town",AVAILABLE,120.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_096,Hubco Green PSO Magic River,Lahore,31.56,74.3,"River Ravi Bridge, M-2",AVAILABLE,120.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_097,Inverex EV Charger Lahore,Lahore,31.455,74.275,"Plot 801 Faisal, Block C Town",AVAILABLE,100.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_098,Contra Coffee Canal Bank Road,Lahore,31.51,74.35,"Vital Petrol Pump, Mohlanwal Rd",AVAILABLE,90.0,40.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_099,Vital Canal Filling Station,Lahore,31.508,74.352,"Mohlanwal Rd, near Doctors Society",AVAILABLE,110.0,40.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_100,Dongfeng Chawla Green Motors,Lahore,31.518,74.345,Main Boulevard Gulberg,AVAILABLE,110.0,30.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_101,Go Green Charging Main Boulevard,Lahore,31.517,74.343,Main Boulevard Gulberg,AVAILABLE,,22.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_102,Shah Home EV Charger Bahria,Lahore,31.425,74.215,"30/5, Canal View Residency, Bahria Town",AVAILABLE,70.0,21.0,CCS2;CHAdeMO,db/seeds/007Seedstations.sql,False
+pk_seed_103,Basilico by Sara Gulberg,Lahore,31.515,74.347,"57-T, Block T Gulberg 2",AVAILABLE,100.0,11.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_104,7kW Home Charger Tech Society,Lahore,31.45,74.29,"189B, Tech Society",AVAILABLE,110.0,7.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_105,Ahmad House EV Charger,Lahore,31.5,74.33,"Shaukat Ali Street No 90, Chaman Nagh Raj Garh",AVAILABLE,300.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_106,Al Rakeeb Mansion,Lahore,31.525,74.375,"Plot 231, Block F Punjab Cooperative Housing Society",AVAILABLE,100.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_107,DHA Phase 4 Home Charger Free,Lahore,31.495,74.385,"33HH, Phase 4, DHA",AVAILABLE,,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_108,GAC Home Charger Bahria Town,Lahore,31.42,74.21,"490, Tulip Block, Bahria Town",AVAILABLE,100.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_109,Habib House EV Charger Free,Lahore,31.513,74.348,"Habib House, 27-C, Gulberg 2",AVAILABLE,,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_110,Home Charger Shabaz Block,Lahore,31.465,74.265,"Shabaz Block, Mustafa Town",AVAILABLE,110.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_111,National Filling Station AC Charger,Lahore,31.535,74.355,GT Road Islam Park Station,AVAILABLE,100.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_112,OKLA West EVs,Lahore,31.505,74.335,404-E PIA Main Boulevard,AVAILABLE,100.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_113,Premier Inn Grand Gulberg,Lahore,31.5175,74.3455,"33/A Block G, Gulberg III",AVAILABLE,115.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_114,Tayyab Home EV Charger,Lahore,31.475,74.255,"N Block, Sabzazar Scheme",AVAILABLE,100.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_115,Ibtisam Home Charger,Lahore,31.485,74.31,"Madina Street, Ahmad Block, Garden Town",AVAILABLE,120.0,3.3,Type 1;Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_116,Electric Bike Charging Point,Lahore,31.498,74.325,Main Maulana Shaukat Ali Road,AVAILABLE,,2.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_117,Basilico by Sara Lake City,Lahore,31.41,74.2,"Downtown, Block M2A Lake City",AVAILABLE,108.0,,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_118,EV Charging Packages Mall 2nd,Lahore,31.533,74.342,Packages Mall,AVAILABLE,120.0,,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_119,PSO N-95 Alladhand Dheri,Landakay,34.65,72.25,"N95, Landakay, Khyber Pakhtunkhwa",AVAILABLE,120.0,90.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_120,Green Filling Station Total Parco,Mandi Bahauddin,32.59,73.49,"Sohawa Diloana, Sargodha Rd",AVAILABLE,110.0,80.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_121,Omoda 11kW Charger Mangla,Mangla Cantt,33.13,73.63,2nd Avenue Mangla Cantt,AVAILABLE,150.0,11.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_122,Hubco Green PSO New Ali Moro,Moro,26.66,68.0,"New Ali Trucking Station PSO, National Highway",AVAILABLE,150.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_123,PSO Multan,Multan,30.2,71.47,Multan,AVAILABLE,100.0,120.0,CCS2;CHAdeMO,db/seeds/007Seedstations.sql,False
+pk_seed_124,PSO DHA Multan,Multan,30.18,71.49,"Main Jinnah Ave, DHA Multan",AVAILABLE,120.0,120.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_125,Hubco Green PSO Multan North Bound,Multan,30.22,71.45,Shershah PSO Petrol Pump M5,AVAILABLE,150.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_126,Hubco Green PSO Multan South Bound,Multan,30.19,71.46,Multan Sukkur Motorway,AVAILABLE,150.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_127,9 Star Arcade Multan,Multan,30.21,71.48,"Bosan Road, opposite DHA Gate",AVAILABLE,90.0,30.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_128,Multan Cantt Home Charger,Multan,30.195,71.475,48/2 Qasim Road Multan Cantt,AVAILABLE,90.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_129,Murree EV Charger,Murree,33.91,73.39,Musiari Link Road,AVAILABLE,125.0,50.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_130,Shangrila Hotel and Resort Murree,Murree,33.913,73.385,"Lawrence College Road, Murree Bypass",AVAILABLE,120.0,7.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_131,Shangrila Hotel and Resort 2,Murree,33.911,73.387,Murree,AVAILABLE,120.0,7.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_132,Pearl Continental Hotel Bhurban,Murree,33.95,73.38,Bhurban,AVAILABLE,300.0,3.0,Socket,db/seeds/007Seedstations.sql,False
+pk_seed_133,Khattak Lodge Murree,Murree,33.908,73.392,48 Bank Road,AVAILABLE,,,Socket,db/seeds/007Seedstations.sql,False
+pk_seed_134,Luxus Naran,Naran,34.9,73.65,"WM43+W22, bypass, Naran",AVAILABLE,200.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_135,PSO Petrol Pump Damthal,Narowal,32.1,74.87,"Zafarwal Road, Damthal",AVAILABLE,130.0,120.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_136,Hubco Green Alpine Hotel Nathia Gali,Nathia Gali,34.07,73.38,Alpine Hotel and Resort,AVAILABLE,150.0,30.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_137,Hotel Elites NathiaGali,Nathia Gali,34.073,73.383,"Nathia Gali Rd, adjacent MCB Bank",AVAILABLE,130.0,20.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_138,DoubleTree by Hilton Nathiagali,Nathia Gali,34.071,73.381,"Main Road, Nathia Gali",AVAILABLE,,,Socket,db/seeds/007Seedstations.sql,False
+pk_seed_139,Ali Baba CNG Filling Station,Nooriabad,25.13,67.62,"Karachi-Hyderabad Motorway, Nooriabad",AVAILABLE,130.0,120.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_140,Al-Madina CNG Station M9 Nooriabad,Nooriabad,25.133,67.623,"M-9 Motorway, Nooriabad",AVAILABLE,,50.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_141,Hubco Green Painsra M4 North,Painsra,31.2,72.95,"Dandewal North, Faisalabad-Multan Motorway M-4",AVAILABLE,110.0,120.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_142,Hubco Green Painsra M4 South,Painsra,31.197,72.953,"Dandewal South, M-4",AVAILABLE,110.0,120.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_143,Moon Charging Station,Pakpattan,30.35,73.39,"Malkahans, Near Mozum Chowk",AVAILABLE,90.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_144,PSO Gas Centre 2 Peshawar,Peshawar,34.01,71.58,Peshawar Ring Road,AVAILABLE,100.0,120.0,CCS2;CHAdeMO,db/seeds/007Seedstations.sql,False
+pk_seed_145,EV Charging Peshawar Cantt,Peshawar,34.0,71.57,"AH1, Defence Colony",AVAILABLE,140.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_146,Amin Hotel EV Charger Peshawar,Peshawar,34.005,71.59,"Amin Hotel, GT Rd, Hashtnagri",AVAILABLE,110.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_147,EV Charging Station Pindi Bhattian,Pindi Bhattian,31.9,73.28,Pindi Bhattian,AVAILABLE,120.0,150.0,CCS2;CHAdeMO,db/seeds/007Seedstations.sql,False
+pk_seed_148,Changan Auto Rahim Yar Khan,Rahim Yar Khan,28.42,70.3,Shahbaz Pur Road,AVAILABLE,200.0,30.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_149,Rashakai Service Area South M1,Rashakai,34.03,71.78,"M-1 Motorway, Rashakai service area",AVAILABLE,110.0,50.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_150,Giga Mall EV Station,Rawalpindi,33.6,73.07,"Giga Mall, DHA Phase 2",AVAILABLE,110.0,120.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_151,Attock Fuel Pump Old Airport Road,Rawalpindi,33.61,73.08,Old Airport Road,AVAILABLE,100.0,50.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_152,Root Charging Point Bahria Town,Rawalpindi,33.59,73.06,"House 82, St 04, Phase 5, Bahria Town",AVAILABLE,95.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_153,SN Home Charger Bahria Town,Rawalpindi,33.585,73.055,"H# 75, St 7, Executive Lodges, Bahria Ph3",AVAILABLE,100.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_154,Sun Power Solar EV Charger,Sahiwal,30.67,73.11,"M3MF+HPG, Ganj Shakar Colony",AVAILABLE,140.0,22.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_155,Sahiwal Tractor House AC Charger,Sahiwal,30.673,73.105,Green Agri Mall,AVAILABLE,,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_156,Skyline Tower AC and DC Charger,Sargodha,32.08,72.67,3P33+2H,AVAILABLE,120.0,20.0,CCS2;CHAdeMO;CCS1;Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_157,Eagle City Home Charger Sargodha,Sargodha,32.083,72.665,2PW3+3C4,AVAILABLE,100.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_158,Mian Home EV Charger Sargodha,Sargodha,32.077,72.675,House 114 National Town Faisalabad Road,AVAILABLE,90.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_159,Usmani House EV Charger Sargodha,Sargodha,32.085,72.672,3M9J+9CJ,AVAILABLE,90.0,7.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_160,Cedarwood Hotel and Resort Shogran,Shogran,34.52,73.48,Shogran,AVAILABLE,150.0,7.0,Type 2;Socket,db/seeds/007Seedstations.sql,False
+pk_seed_161,Sial Service Area North Bound M2,Sial,32.7,72.75,"M-2 Motorway, Sial Service Area",AVAILABLE,130.0,360.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_162,PSO Fuel Station Sialkot,Sialkot,32.5,74.53,"F8GC+2WG, Sialkot-Wazirabad Dual Carriageway",AVAILABLE,125.0,160.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_163,JAC Sialkot City Motors,Sialkot,32.503,74.525,"Novel More, Wazirabad Road",AVAILABLE,130.0,30.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_164,Sialkot AC Home Charger,Sialkot,32.497,74.535,"Mirza Abdul Rauf Road, Sialkot Cantt",AVAILABLE,130.0,11.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_165,Hubco Green PSO Bedal Sukkur,Sukkur,27.7,68.86,"Saleh Pat Rd, near Police Post Aliwahn",AVAILABLE,200.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_166,Tehzeeb EV Charging Point,Toba Tek Singh,30.97,72.48,"Tehzeeb Marquee, Main Jhang-Toba Tek Singh Road",AVAILABLE,120.0,22.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_167,Defense VIP Block AC Charger,Vehari,30.05,72.35,"House 761, Defense VIP Block",AVAILABLE,80.0,7.0,Type 2,db/seeds/007Seedstations.sql,False
+pk_seed_168,Hubco Green PSO Zahir Pir North,Zahir Pir,28.82,70.52,"Zahir Pir Service Area North, M-5",AVAILABLE,200.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_seed_169,Hubco Green PSO Zahir Pir South,Zahir Pir,28.817,70.523,Service Area,AVAILABLE,200.0,60.0,CCS2,db/seeds/007Seedstations.sql,False
+pk_fixture_gulberg,EV Grid Gulberg Supercharge,Lahore,31.517,74.349,Gulberg III,AVAILABLE,65.0,120.0,CCS2x2;GB/Tx1;CHAdeMOx1,scripts/fixtures/lahore-locations.json,True
+pk_fixture_dha,EV Grid DHA Power Hub,Lahore,31.463,74.41,DHA Phase 5,AVAILABLE,55.0,60.0,CCS2x2;GB/Tx1,scripts/fixtures/lahore-locations.json,True
+pk_fixture_johartown,EV Grid Johar Town Express,Lahore,31.471,74.281,Johar Town,AVAILABLE,50.0,50.0,CCS2x2,scripts/fixtures/lahore-locations.json,True
+pk_fixture_bahria,EV Grid Bahria Charging Hub,Lahore,31.353,74.168,Bahria Town,AVAILABLE,58.0,60.0,CCS2x2;CHAdeMOx1,scripts/fixtures/lahore-locations.json,True
+pk_fixture_modeltown,EV Grid Model Town ChargePoint,Lahore,31.476,74.311,Model Town,AVAILABLE,40.0,22.0,Type 2x2,scripts/fixtures/lahore-locations.json,True
+pk_fixture_wapdatown,Green Home Charger,Lahore,31.437,74.27,Wapda Town,AVAILABLE,28.0,7.4,Type 2x1,scripts/fixtures/lahore-locations.json,True
+pk_fixture_lakecity,Lake City Home Charging,Lahore,31.354,74.253,Lake City,AVAILABLE,32.0,11.0,Type 2x2,scripts/fixtures/lahore-locations.json,True
+pk_fixture_askari,Askari EV Home,Lahore,31.452,74.432,Askari XI,AVAILABLE,30.0,7.4,Type 2x1,scripts/fixtures/lahore-locations.json,True
+pk_fixture_valencia,Valencia Smart Charger,Lahore,31.416,74.252,Valencia Town,AVAILABLE,38.0,22.0,Type 2x2,scripts/fixtures/lahore-locations.json,True
+pk_fixture_faisaltown,Faisal Town Eco Charger,Lahore,31.477,74.305,Faisal Town,AVAILABLE,27.0,7.4,Type 2x1,scripts/fixtures/lahore-locations.json,True

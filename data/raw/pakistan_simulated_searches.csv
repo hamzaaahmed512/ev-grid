@@ -1,0 +1,1201 @@
+search_id,city,area_hint,latitude,longitude,search_hour,is_weekend,requested_connector,is_simulated
+sim_search_00001,Lahore,Model Town,31.459935,74.305766,18,0,CHAdeMO,True
+sim_search_00002,Lahore,Johar Town,31.47214,74.2638,17,0,CCS2,True
+sim_search_00003,Karachi,Shahrah-e-Faisal,24.860197,67.058753,6,1,CCS2,True
+sim_search_00004,Lahore,Johar Town,31.480829,74.297241,8,1,GB/T,True
+sim_search_00005,Karachi,DHA Phase 6,24.782933,67.078438,12,0,CCS2,True
+sim_search_00006,Lahore,Askari XI,31.446471,74.436234,17,0,Type 2,True
+sim_search_00007,Lahore,Lake City,31.36192,74.248072,8,1,CCS2,True
+sim_search_00008,Lahore,Gulberg III,31.517541,74.35249,19,1,Type 2,True
+sim_search_00009,Karachi,DHA Phase 6,24.806829,67.076013,21,0,CHAdeMO,True
+sim_search_00010,Lahore,Gulberg III,31.499161,74.349872,18,0,CCS2,True
+sim_search_00011,Lahore,Gulberg III,31.521058,74.364338,16,1,CCS2,True
+sim_search_00012,Lahore,Valencia Town,31.421776,74.247724,12,1,CCS2,True
+sim_search_00013,Karachi,Shahrah-e-Faisal,24.8585,67.08,18,0,Type 2,True
+sim_search_00014,Karachi,Clifton Block 4,24.813488,67.037815,18,0,CHAdeMO,True
+sim_search_00015,Lahore,DHA Phase 5,31.479053,74.412939,11,0,CHAdeMO,True
+sim_search_00016,Lahore,Bahria Town,31.348666,74.171704,8,0,Type 2,True
+sim_search_00017,Lahore,Bahria Town,31.352611,74.145302,16,0,GB/T,True
+sim_search_00018,Lahore,Wapda Town,31.426101,74.258947,6,0,GB/T,True
+sim_search_00019,Lahore,Bahria Town,31.375507,74.169751,5,0,Type 2,True
+sim_search_00020,Lahore,Askari XI,31.449509,74.418957,18,0,Type 2,True
+sim_search_00021,Karachi,Shahrah-e-Faisal,24.843963,67.052799,14,0,Type 2,True
+sim_search_00022,Lahore,DHA Phase 5,31.466021,74.410005,8,1,CCS2,True
+sim_search_00023,Karachi,DHA Phase 6,24.796124,67.079105,21,0,Type 2,True
+sim_search_00024,Lahore,DHA Phase 5,31.443557,74.384681,12,0,GB/T,True
+sim_search_00025,Lahore,DHA Phase 5,31.483383,74.412887,13,0,GB/T,True
+sim_search_00026,Lahore,Johar Town,31.502263,74.266824,14,0,CCS2,True
+sim_search_00027,Karachi,Shahrah-e-Faisal,24.860262,67.062289,18,0,CHAdeMO,True
+sim_search_00028,Lahore,Johar Town,31.468915,74.267939,8,0,GB/T,True
+sim_search_00029,Lahore,Model Town,31.456699,74.313472,18,1,CCS2,True
+sim_search_00030,Lahore,Wapda Town,31.449426,74.272955,12,0,Type 2,True
+sim_search_00031,Karachi,DHA Phase 6,24.804165,67.069183,16,0,GB/T,True
+sim_search_00032,Islamabad,Blue Area,33.710472,73.059149,18,0,Type 2,True
+sim_search_00033,Lahore,Bahria Town,31.370391,74.168213,14,0,CHAdeMO,True
+sim_search_00034,Lahore,Valencia Town,31.420959,74.233629,18,0,GB/T,True
+sim_search_00035,Lahore,Wapda Town,31.423938,74.273683,16,1,GB/T,True
+sim_search_00036,Islamabad,Blue Area,33.700334,73.065574,16,0,CHAdeMO,True
+sim_search_00037,Lahore,Wapda Town,31.437736,74.263257,22,0,CHAdeMO,True
+sim_search_00038,Islamabad,Blue Area,33.712653,73.048874,13,1,Type 2,True
+sim_search_00039,Lahore,Model Town,31.456353,74.31519,12,0,Type 2,True
+sim_search_00040,Karachi,Shahrah-e-Faisal,24.891279,67.048212,12,1,GB/T,True
+sim_search_00041,Lahore,Valencia Town,31.427579,74.270101,19,1,Type 2,True
+sim_search_00042,Karachi,Clifton Block 4,24.824818,67.007742,13,0,CCS2,True
+sim_search_00043,Lahore,Askari XI,31.45155,74.447168,16,0,Type 2,True
+sim_search_00044,Islamabad,Blue Area,33.697075,73.050823,19,0,GB/T,True
+sim_search_00045,Lahore,Valencia Town,31.409381,74.242007,13,0,CHAdeMO,True
+sim_search_00046,Islamabad,Blue Area,33.71031,73.067146,23,1,Type 2,True
+sim_search_00047,Islamabad,Blue Area,33.728828,73.045971,20,0,CCS2,True
+sim_search_00048,Islamabad,Blue Area,33.708071,73.039914,11,1,CCS2,True
+sim_search_00049,Karachi,DHA Phase 6,24.809997,67.069022,9,1,CCS2,True
+sim_search_00050,Lahore,DHA Phase 5,31.48419,74.429638,14,0,CCS2,True
+sim_search_00051,Islamabad,Blue Area,33.701453,73.055419,11,0,CHAdeMO,True
+sim_search_00052,Lahore,Faisal Town,31.4628,74.275252,16,0,GB/T,True
+sim_search_00053,Lahore,Gulberg III,31.524594,74.339958,18,0,CCS2,True
+sim_search_00054,Lahore,Lake City,31.37543,74.233037,16,0,CCS2,True
+sim_search_00055,Lahore,Wapda Town,31.437291,74.264894,21,1,CCS2,True
+sim_search_00056,Lahore,DHA Phase 5,31.457184,74.383504,18,0,GB/T,True
+sim_search_00057,Lahore,Bahria Town,31.363094,74.170213,22,0,CHAdeMO,True
+sim_search_00058,Lahore,Bahria Town,31.359278,74.168407,13,0,CCS2,True
+sim_search_00059,Karachi,Shahrah-e-Faisal,24.848116,67.064826,14,0,CHAdeMO,True
+sim_search_00060,Karachi,Clifton Block 4,24.812327,67.020849,15,1,CHAdeMO,True
+sim_search_00061,Lahore,Johar Town,31.473072,74.278278,14,0,CHAdeMO,True
+sim_search_00062,Lahore,DHA Phase 5,31.467173,74.403178,8,0,CCS2,True
+sim_search_00063,Lahore,Wapda Town,31.432751,74.263842,18,0,GB/T,True
+sim_search_00064,Lahore,Johar Town,31.461526,74.25983,12,1,CHAdeMO,True
+sim_search_00065,Karachi,Clifton Block 4,24.819163,67.034694,21,1,CCS2,True
+sim_search_00066,Lahore,Lake City,31.353229,74.25068,12,0,GB/T,True
+sim_search_00067,Lahore,Faisal Town,31.467428,74.306599,8,0,CHAdeMO,True
+sim_search_00068,Lahore,DHA Phase 5,31.475761,74.397677,7,0,Type 2,True
+sim_search_00069,Karachi,Shahrah-e-Faisal,24.86667,67.069917,20,0,Type 2,True
+sim_search_00070,Lahore,Lake City,31.347441,74.259699,23,1,Type 2,True
+sim_search_00071,Lahore,Valencia Town,31.423821,74.253995,8,0,CHAdeMO,True
+sim_search_00072,Lahore,Gulberg III,31.518391,74.343298,7,0,CCS2,True
+sim_search_00073,Lahore,Model Town,31.472205,74.319126,19,0,Type 2,True
+sim_search_00074,Lahore,Johar Town,31.465568,74.28173,14,0,CCS2,True
+sim_search_00075,Lahore,Johar Town,31.447199,74.279522,8,1,CCS2,True
+sim_search_00076,Lahore,Valencia Town,31.416493,74.229041,10,0,Type 2,True
+sim_search_00077,Karachi,Clifton Block 4,24.813853,67.026346,13,0,CHAdeMO,True
+sim_search_00078,Lahore,Gulberg III,31.527835,74.343966,17,0,Type 2,True
+sim_search_00079,Islamabad,F-10 Markaz,33.678077,72.99798,8,0,Type 2,True
+sim_search_00080,Lahore,Bahria Town,31.34826,74.168085,15,0,CHAdeMO,True
+sim_search_00081,Lahore,Gulberg III,31.522231,74.344764,7,0,GB/T,True
+sim_search_00082,Lahore,Model Town,31.455301,74.282447,10,0,GB/T,True
+sim_search_00083,Karachi,Shahrah-e-Faisal,24.847867,67.067609,19,0,Type 2,True
+sim_search_00084,Lahore,Askari XI,31.441036,74.432712,7,0,CCS2,True
+sim_search_00085,Lahore,Bahria Town,31.351681,74.177822,10,0,GB/T,True
+sim_search_00086,Karachi,Shahrah-e-Faisal,24.86202,67.072802,11,0,Type 2,True
+sim_search_00087,Karachi,Clifton Block 4,24.80582,67.034857,15,0,Type 2,True
+sim_search_00088,Islamabad,F-10 Markaz,33.707184,73.02779,20,0,GB/T,True
+sim_search_00089,Islamabad,Blue Area,33.711475,73.062932,16,0,CCS2,True
+sim_search_00090,Islamabad,Blue Area,33.702453,73.04387,20,0,GB/T,True
+sim_search_00091,Lahore,Johar Town,31.461992,74.281172,17,0,GB/T,True
+sim_search_00092,Karachi,Shahrah-e-Faisal,24.856501,67.072726,14,1,CCS2,True
+sim_search_00093,Karachi,DHA Phase 6,24.800966,67.067902,19,1,GB/T,True
+sim_search_00094,Karachi,Shahrah-e-Faisal,24.877358,67.064088,14,1,CHAdeMO,True
+sim_search_00095,Lahore,Johar Town,31.440498,74.295894,6,0,CHAdeMO,True
+sim_search_00096,Lahore,Lake City,31.357926,74.257729,11,0,CCS2,True
+sim_search_00097,Lahore,Gulberg III,31.528595,74.358285,7,1,CCS2,True
+sim_search_00098,Karachi,Shahrah-e-Faisal,24.86857,67.089273,17,0,CCS2,True
+sim_search_00099,Lahore,DHA Phase 5,31.461135,74.400366,22,1,Type 2,True
+sim_search_00100,Lahore,Faisal Town,31.475403,74.320136,16,0,Type 2,True
+sim_search_00101,Lahore,Gulberg III,31.517571,74.341653,16,0,CHAdeMO,True
+sim_search_00102,Lahore,Bahria Town,31.358034,74.166519,17,0,GB/T,True
+sim_search_00103,Karachi,Clifton Block 4,24.814093,67.042152,8,1,Type 2,True
+sim_search_00104,Karachi,Shahrah-e-Faisal,24.861324,67.06594,20,0,CHAdeMO,True
+sim_search_00105,Lahore,Valencia Town,31.409705,74.257431,16,1,CCS2,True
+sim_search_00106,Lahore,Lake City,31.368714,74.273355,14,0,CHAdeMO,True
+sim_search_00107,Lahore,Gulberg III,31.521994,74.366241,18,0,GB/T,True
+sim_search_00108,Lahore,Model Town,31.45888,74.295785,15,0,GB/T,True
+sim_search_00109,Lahore,Johar Town,31.480453,74.265451,7,1,CHAdeMO,True
+sim_search_00110,Lahore,Bahria Town,31.34549,74.173097,11,0,Type 2,True
+sim_search_00111,Lahore,Wapda Town,31.454722,74.265528,20,0,CCS2,True
+sim_search_00112,Lahore,Lake City,31.345542,74.260099,19,0,CHAdeMO,True
+sim_search_00113,Lahore,Lake City,31.342565,74.258905,14,0,GB/T,True
+sim_search_00114,Lahore,Wapda Town,31.429775,74.270981,23,0,Type 2,True
+sim_search_00115,Karachi,Clifton Block 4,24.80042,67.045159,22,1,Type 2,True
+sim_search_00116,Lahore,DHA Phase 5,31.467637,74.411509,17,0,CHAdeMO,True
+sim_search_00117,Lahore,Johar Town,31.448657,74.29052,8,1,CHAdeMO,True
+sim_search_00118,Lahore,Model Town,31.476602,74.316246,15,1,Type 2,True
+sim_search_00119,Lahore,Model Town,31.469553,74.314374,14,1,Type 2,True
+sim_search_00120,Lahore,Faisal Town,31.478359,74.295597,7,0,CCS2,True
+sim_search_00121,Islamabad,F-10 Markaz,33.688879,73.017527,16,0,Type 2,True
+sim_search_00122,Lahore,Bahria Town,31.365583,74.151863,1,0,CCS2,True
+sim_search_00123,Lahore,Askari XI,31.446302,74.436489,20,0,Type 2,True
+sim_search_00124,Lahore,Bahria Town,31.338909,74.183546,16,0,CHAdeMO,True
+sim_search_00125,Lahore,Johar Town,31.471192,74.298155,8,0,CCS2,True
+sim_search_00126,Karachi,DHA Phase 6,24.79659,67.082323,8,0,CHAdeMO,True
+sim_search_00127,Lahore,Valencia Town,31.426301,74.243346,18,0,GB/T,True
+sim_search_00128,Islamabad,F-10 Markaz,33.7004,73.001576,16,1,CHAdeMO,True
+sim_search_00129,Lahore,Johar Town,31.473293,74.283329,19,1,GB/T,True
+sim_search_00130,Karachi,Clifton Block 4,24.823512,67.023225,8,0,CCS2,True
+sim_search_00131,Lahore,Model Town,31.488768,74.312291,9,0,Type 2,True
+sim_search_00132,Lahore,Lake City,31.354362,74.246423,16,0,CHAdeMO,True
+sim_search_00133,Lahore,Bahria Town,31.354852,74.180769,3,0,CHAdeMO,True
+sim_search_00134,Islamabad,Blue Area,33.709482,73.056189,12,0,Type 2,True
+sim_search_00135,Karachi,DHA Phase 6,24.808882,67.063315,20,1,CHAdeMO,True
+sim_search_00136,Karachi,Shahrah-e-Faisal,24.86486,67.061516,20,0,CHAdeMO,True
+sim_search_00137,Lahore,Gulberg III,31.519577,74.345317,22,0,GB/T,True
+sim_search_00138,Karachi,Shahrah-e-Faisal,24.868232,67.064666,9,0,GB/T,True
+sim_search_00139,Lahore,Gulberg III,31.509122,74.340539,15,0,GB/T,True
+sim_search_00140,Karachi,Clifton Block 4,24.806711,67.023093,14,1,CCS2,True
+sim_search_00141,Karachi,Shahrah-e-Faisal,24.848329,67.070857,18,0,CCS2,True
+sim_search_00142,Karachi,DHA Phase 6,24.80486,67.05842,8,0,GB/T,True
+sim_search_00143,Lahore,Johar Town,31.476499,74.296686,18,1,Type 2,True
+sim_search_00144,Lahore,Gulberg III,31.524559,74.34673,11,0,CHAdeMO,True
+sim_search_00145,Karachi,Clifton Block 4,24.79986,67.036793,20,0,Type 2,True
+sim_search_00146,Lahore,Gulberg III,31.522956,74.341693,7,0,CCS2,True
+sim_search_00147,Lahore,Bahria Town,31.36207,74.18347,20,1,CHAdeMO,True
+sim_search_00148,Karachi,Clifton Block 4,24.812199,67.018434,12,0,GB/T,True
+sim_search_00149,Lahore,Valencia Town,31.432079,74.240521,16,0,GB/T,True
+sim_search_00150,Lahore,Askari XI,31.460186,74.41823,17,0,Type 2,True
+sim_search_00151,Lahore,Bahria Town,31.342356,74.169115,4,0,CHAdeMO,True
+sim_search_00152,Karachi,DHA Phase 6,24.815235,67.073087,23,0,GB/T,True
+sim_search_00153,Lahore,DHA Phase 5,31.466463,74.430704,8,0,Type 2,True
+sim_search_00154,Lahore,Lake City,31.366213,74.26171,8,0,CHAdeMO,True
+sim_search_00155,Lahore,Lake City,31.360237,74.256487,11,0,CCS2,True
+sim_search_00156,Islamabad,F-10 Markaz,33.705472,73.016286,21,0,CHAdeMO,True
+sim_search_00157,Lahore,Askari XI,31.457563,74.4297,5,1,CHAdeMO,True
+sim_search_00158,Karachi,Shahrah-e-Faisal,24.864352,67.077402,13,1,Type 2,True
+sim_search_00159,Lahore,Faisal Town,31.48277,74.31399,9,0,CCS2,True
+sim_search_00160,Lahore,DHA Phase 5,31.46246,74.403179,7,0,CCS2,True
+sim_search_00161,Karachi,Shahrah-e-Faisal,24.859264,67.058485,19,1,CHAdeMO,True
+sim_search_00162,Lahore,Johar Town,31.482411,74.279827,8,0,GB/T,True
+sim_search_00163,Lahore,Faisal Town,31.482247,74.313901,7,1,CCS2,True
+sim_search_00164,Karachi,DHA Phase 6,24.803402,67.060935,17,1,CHAdeMO,True
+sim_search_00165,Karachi,Clifton Block 4,24.812718,67.039802,15,0,CCS2,True
+sim_search_00166,Karachi,Clifton Block 4,24.828837,67.036401,11,1,CCS2,True
+sim_search_00167,Lahore,Askari XI,31.449479,74.443731,9,0,Type 2,True
+sim_search_00168,Islamabad,Blue Area,33.698665,73.061197,19,0,CHAdeMO,True
+sim_search_00169,Lahore,Lake City,31.360384,74.230636,21,0,Type 2,True
+sim_search_00170,Lahore,Bahria Town,31.355739,74.172042,8,0,CCS2,True
+sim_search_00171,Lahore,Johar Town,31.484497,74.294686,23,0,GB/T,True
+sim_search_00172,Islamabad,Blue Area,33.705188,73.037519,16,1,GB/T,True
+sim_search_00173,Karachi,Shahrah-e-Faisal,24.858396,67.065527,9,1,Type 2,True
+sim_search_00174,Lahore,Wapda Town,31.44873,74.251801,6,0,CHAdeMO,True
+sim_search_00175,Lahore,Lake City,31.359028,74.229627,22,0,GB/T,True
+sim_search_00176,Islamabad,F-10 Markaz,33.677551,72.986645,18,0,Type 2,True
+sim_search_00177,Lahore,Gulberg III,31.528932,74.345475,18,0,GB/T,True
+sim_search_00178,Lahore,Johar Town,31.472023,74.2973,20,0,Type 2,True
+sim_search_00179,Islamabad,Blue Area,33.709916,73.033288,13,0,GB/T,True
+sim_search_00180,Lahore,Wapda Town,31.441279,74.23862,8,1,Type 2,True
+sim_search_00181,Lahore,Model Town,31.474798,74.29682,17,0,Type 2,True
+sim_search_00182,Lahore,Lake City,31.358107,74.240434,21,0,GB/T,True
+sim_search_00183,Lahore,Valencia Town,31.426372,74.254979,18,0,CCS2,True
+sim_search_00184,Lahore,Askari XI,31.47599,74.420536,20,0,Type 2,True
+sim_search_00185,Karachi,Shahrah-e-Faisal,24.863095,67.074274,19,0,CCS2,True
+sim_search_00186,Karachi,Clifton Block 4,24.803245,67.024135,17,1,Type 2,True
+sim_search_00187,Lahore,Gulberg III,31.505539,74.352784,21,0,CCS2,True
+sim_search_00188,Karachi,Clifton Block 4,24.819744,67.016028,10,0,GB/T,True
+sim_search_00189,Islamabad,F-10 Markaz,33.678193,73.012334,17,0,GB/T,True
+sim_search_00190,Islamabad,F-10 Markaz,33.704635,73.006634,19,0,Type 2,True
+sim_search_00191,Lahore,Valencia Town,31.41406,74.247511,9,0,CHAdeMO,True
+sim_search_00192,Lahore,Gulberg III,31.516966,74.339726,8,0,GB/T,True
+sim_search_00193,Lahore,Lake City,31.356042,74.259884,20,1,GB/T,True
+sim_search_00194,Lahore,Model Town,31.471686,74.309638,16,0,CCS2,True
+sim_search_00195,Karachi,Clifton Block 4,24.815167,67.050696,0,0,GB/T,True
+sim_search_00196,Karachi,DHA Phase 6,24.794177,67.06984,8,0,CHAdeMO,True
+sim_search_00197,Lahore,Askari XI,31.43615,74.418138,14,0,CCS2,True
+sim_search_00198,Lahore,Wapda Town,31.447756,74.29682,12,0,CCS2,True
+sim_search_00199,Karachi,DHA Phase 6,24.792025,67.080208,9,0,Type 2,True
+sim_search_00200,Lahore,Askari XI,31.450001,74.429829,21,0,CHAdeMO,True
+sim_search_00201,Lahore,DHA Phase 5,31.46614,74.402326,15,1,CHAdeMO,True
+sim_search_00202,Islamabad,F-10 Markaz,33.728523,73.027431,18,1,CHAdeMO,True
+sim_search_00203,Lahore,Valencia Town,31.410954,74.262348,14,0,CCS2,True
+sim_search_00204,Lahore,Lake City,31.33212,74.281054,0,0,GB/T,True
+sim_search_00205,Lahore,Lake City,31.377448,74.248463,19,1,CCS2,True
+sim_search_00206,Lahore,Valencia Town,31.420822,74.256332,16,0,GB/T,True
+sim_search_00207,Lahore,DHA Phase 5,31.466852,74.393331,19,1,CHAdeMO,True
+sim_search_00208,Lahore,Model Town,31.485542,74.314429,19,0,Type 2,True
+sim_search_00209,Islamabad,Blue Area,33.71744,73.050056,19,0,CCS2,True
+sim_search_00210,Karachi,DHA Phase 6,24.780343,67.068212,12,0,CCS2,True
+sim_search_00211,Karachi,DHA Phase 6,24.794243,67.044477,11,0,CCS2,True
+sim_search_00212,Lahore,Wapda Town,31.436036,74.280772,7,0,Type 2,True
+sim_search_00213,Lahore,Valencia Town,31.419349,74.25381,16,0,CCS2,True
+sim_search_00214,Karachi,Clifton Block 4,24.797551,67.021315,16,0,GB/T,True
+sim_search_00215,Lahore,DHA Phase 5,31.47241,74.405629,13,0,CCS2,True
+sim_search_00216,Lahore,Faisal Town,31.481289,74.306455,10,0,CCS2,True
+sim_search_00217,Lahore,DHA Phase 5,31.451852,74.412183,14,0,GB/T,True
+sim_search_00218,Lahore,Johar Town,31.478153,74.275454,21,0,Type 2,True
+sim_search_00219,Lahore,Faisal Town,31.488338,74.292412,16,1,Type 2,True
+sim_search_00220,Islamabad,Blue Area,33.706001,73.027863,8,0,Type 2,True
+sim_search_00221,Karachi,DHA Phase 6,24.790511,67.066621,0,0,Type 2,True
+sim_search_00222,Lahore,Askari XI,31.437046,74.439069,10,0,GB/T,True
+sim_search_00223,Lahore,Wapda Town,31.414796,74.255757,13,0,Type 2,True
+sim_search_00224,Lahore,Faisal Town,31.474537,74.296128,20,0,CCS2,True
+sim_search_00225,Karachi,DHA Phase 6,24.803311,67.076545,13,1,Type 2,True
+sim_search_00226,Karachi,Clifton Block 4,24.822684,67.028041,16,0,Type 2,True
+sim_search_00227,Karachi,DHA Phase 6,24.797859,67.04991,18,1,Type 2,True
+sim_search_00228,Lahore,Model Town,31.484243,74.311146,8,1,CCS2,True
+sim_search_00229,Lahore,Lake City,31.347604,74.255209,12,0,CCS2,True
+sim_search_00230,Karachi,Clifton Block 4,24.798861,67.039233,11,0,CHAdeMO,True
+sim_search_00231,Lahore,Faisal Town,31.484249,74.314457,19,1,Type 2,True
+sim_search_00232,Lahore,Askari XI,31.443551,74.435503,21,0,Type 2,True
+sim_search_00233,Lahore,Gulberg III,31.529375,74.353863,20,0,CHAdeMO,True
+sim_search_00234,Lahore,DHA Phase 5,31.461437,74.417327,11,0,CHAdeMO,True
+sim_search_00235,Islamabad,F-10 Markaz,33.684503,73.006263,15,0,CHAdeMO,True
+sim_search_00236,Lahore,Bahria Town,31.369458,74.141873,20,1,CHAdeMO,True
+sim_search_00237,Lahore,Bahria Town,31.36172,74.168943,20,0,Type 2,True
+sim_search_00238,Karachi,DHA Phase 6,24.795785,67.06278,16,1,GB/T,True
+sim_search_00239,Lahore,Askari XI,31.449597,74.449421,17,0,CHAdeMO,True
+sim_search_00240,Lahore,Gulberg III,31.523681,74.343095,16,0,Type 2,True
+sim_search_00241,Islamabad,F-10 Markaz,33.678464,73.006301,17,0,Type 2,True
+sim_search_00242,Lahore,Faisal Town,31.50728,74.305641,22,0,CHAdeMO,True
+sim_search_00243,Lahore,Valencia Town,31.418001,74.257391,0,0,CHAdeMO,True
+sim_search_00244,Lahore,Bahria Town,31.338522,74.159291,19,0,GB/T,True
+sim_search_00245,Lahore,DHA Phase 5,31.465979,74.418486,14,1,GB/T,True
+sim_search_00246,Lahore,Wapda Town,31.423301,74.267164,18,0,CCS2,True
+sim_search_00247,Islamabad,Blue Area,33.714608,73.044805,8,0,Type 2,True
+sim_search_00248,Lahore,Askari XI,31.451601,74.42643,15,0,CHAdeMO,True
+sim_search_00249,Islamabad,Blue Area,33.710253,73.061367,9,1,CCS2,True
+sim_search_00250,Karachi,Shahrah-e-Faisal,24.878698,67.064061,13,0,Type 2,True
+sim_search_00251,Lahore,DHA Phase 5,31.458941,74.406565,21,1,Type 2,True
+sim_search_00252,Lahore,Gulberg III,31.50002,74.344518,17,0,CCS2,True
+sim_search_00253,Karachi,Shahrah-e-Faisal,24.882862,67.06396,15,0,CCS2,True
+sim_search_00254,Lahore,DHA Phase 5,31.471619,74.405596,16,0,GB/T,True
+sim_search_00255,Karachi,Shahrah-e-Faisal,24.854755,67.06251,18,0,CCS2,True
+sim_search_00256,Islamabad,Blue Area,33.711548,73.042223,9,1,Type 2,True
+sim_search_00257,Lahore,Johar Town,31.479969,74.290873,9,0,Type 2,True
+sim_search_00258,Lahore,Faisal Town,31.474077,74.285966,5,0,GB/T,True
+sim_search_00259,Karachi,Clifton Block 4,24.805158,67.00888,13,1,CHAdeMO,True
+sim_search_00260,Lahore,Gulberg III,31.499165,74.345245,12,0,CCS2,True
+sim_search_00261,Lahore,DHA Phase 5,31.474135,74.415517,8,0,Type 2,True
+sim_search_00262,Lahore,Bahria Town,31.336022,74.161888,15,0,GB/T,True
+sim_search_00263,Karachi,Shahrah-e-Faisal,24.876303,67.064741,8,0,CHAdeMO,True
+sim_search_00264,Lahore,Lake City,31.356692,74.243671,16,1,Type 2,True
+sim_search_00265,Karachi,Shahrah-e-Faisal,24.865565,67.058188,19,0,CHAdeMO,True
+sim_search_00266,Karachi,Shahrah-e-Faisal,24.875336,67.077252,20,0,Type 2,True
+sim_search_00267,Islamabad,Blue Area,33.717291,73.038079,15,0,Type 2,True
+sim_search_00268,Lahore,Gulberg III,31.532275,74.333878,9,1,CCS2,True
+sim_search_00269,Lahore,Askari XI,31.458671,74.426075,16,0,GB/T,True
+sim_search_00270,Lahore,Askari XI,31.450941,74.447105,7,0,CCS2,True
+sim_search_00271,Lahore,Lake City,31.359994,74.273779,19,1,CCS2,True
+sim_search_00272,Lahore,Askari XI,31.469273,74.440319,17,0,GB/T,True
+sim_search_00273,Lahore,Lake City,31.364882,74.252504,17,1,CCS2,True
+sim_search_00274,Islamabad,F-10 Markaz,33.685318,72.98971,18,0,CCS2,True
+sim_search_00275,Lahore,Model Town,31.481676,74.296112,18,1,Type 2,True
+sim_search_00276,Lahore,Askari XI,31.428408,74.441516,19,0,CCS2,True
+sim_search_00277,Islamabad,F-10 Markaz,33.678878,73.00029,18,0,GB/T,True
+sim_search_00278,Lahore,Wapda Town,31.451836,74.261132,8,0,GB/T,True
+sim_search_00279,Lahore,Johar Town,31.481662,74.295283,16,0,GB/T,True
+sim_search_00280,Lahore,Askari XI,31.458613,74.435454,20,0,CCS2,True
+sim_search_00281,Lahore,Model Town,31.462546,74.310396,14,1,CCS2,True
+sim_search_00282,Lahore,Gulberg III,31.517304,74.360042,10,0,GB/T,True
+sim_search_00283,Islamabad,Blue Area,33.714573,73.059554,10,1,CHAdeMO,True
+sim_search_00284,Lahore,Johar Town,31.472467,74.29147,10,0,GB/T,True
+sim_search_00285,Lahore,Model Town,31.45881,74.301991,9,0,CCS2,True
+sim_search_00286,Lahore,Faisal Town,31.480223,74.316902,6,0,CHAdeMO,True
+sim_search_00287,Lahore,Faisal Town,31.493698,74.30679,19,0,Type 2,True
+sim_search_00288,Lahore,DHA Phase 5,31.471837,74.383919,7,0,GB/T,True
+sim_search_00289,Karachi,Clifton Block 4,24.799965,67.024841,8,1,GB/T,True
+sim_search_00290,Karachi,DHA Phase 6,24.787005,67.064004,17,0,Type 2,True
+sim_search_00291,Lahore,Askari XI,31.453279,74.417344,12,1,GB/T,True
+sim_search_00292,Lahore,Bahria Town,31.360644,74.177419,17,0,Type 2,True
+sim_search_00293,Lahore,Askari XI,31.446874,74.423081,17,0,CCS2,True
+sim_search_00294,Lahore,Bahria Town,31.350632,74.156746,13,0,CHAdeMO,True
+sim_search_00295,Lahore,Bahria Town,31.353879,74.163109,11,0,CHAdeMO,True
+sim_search_00296,Lahore,Model Town,31.467351,74.318166,22,0,GB/T,True
+sim_search_00297,Karachi,Clifton Block 4,24.806694,67.034843,6,0,GB/T,True
+sim_search_00298,Lahore,Valencia Town,31.424613,74.27444,9,0,CCS2,True
+sim_search_00299,Lahore,Askari XI,31.458256,74.408902,11,0,CCS2,True
+sim_search_00300,Islamabad,F-10 Markaz,33.683645,73.023255,18,0,Type 2,True
+sim_search_00301,Karachi,Clifton Block 4,24.812812,67.023533,10,0,CCS2,True
+sim_search_00302,Islamabad,Blue Area,33.703471,73.066702,12,0,GB/T,True
+sim_search_00303,Lahore,Bahria Town,31.358211,74.187748,20,0,GB/T,True
+sim_search_00304,Lahore,Valencia Town,31.429942,74.265456,20,0,CCS2,True
+sim_search_00305,Lahore,DHA Phase 5,31.450089,74.413773,18,0,CCS2,True
+sim_search_00306,Lahore,Valencia Town,31.421107,74.267266,16,0,Type 2,True
+sim_search_00307,Lahore,Askari XI,31.423302,74.395466,8,1,CHAdeMO,True
+sim_search_00308,Karachi,Clifton Block 4,24.839637,67.022606,18,0,CHAdeMO,True
+sim_search_00309,Islamabad,F-10 Markaz,33.683745,73.020556,11,0,CHAdeMO,True
+sim_search_00310,Islamabad,F-10 Markaz,33.692461,73.011762,18,0,Type 2,True
+sim_search_00311,Karachi,Clifton Block 4,24.819405,67.030947,23,0,CCS2,True
+sim_search_00312,Lahore,Valencia Town,31.414072,74.251709,19,0,GB/T,True
+sim_search_00313,Lahore,Askari XI,31.451146,74.441764,18,0,CCS2,True
+sim_search_00314,Karachi,DHA Phase 6,24.821497,67.055589,20,0,CHAdeMO,True
+sim_search_00315,Lahore,Wapda Town,31.439763,74.273092,19,0,CCS2,True
+sim_search_00316,Karachi,Clifton Block 4,24.803739,67.017849,20,1,GB/T,True
+sim_search_00317,Lahore,Bahria Town,31.330333,74.171248,13,0,CHAdeMO,True
+sim_search_00318,Lahore,Johar Town,31.475583,74.287995,19,0,Type 2,True
+sim_search_00319,Lahore,DHA Phase 5,31.456629,74.420744,14,1,CCS2,True
+sim_search_00320,Islamabad,Blue Area,33.703738,73.064082,19,0,CCS2,True
+sim_search_00321,Karachi,Clifton Block 4,24.815707,67.019179,17,0,CHAdeMO,True
+sim_search_00322,Lahore,Lake City,31.35343,74.238486,22,1,Type 2,True
+sim_search_00323,Lahore,Lake City,31.380699,74.242205,19,0,CCS2,True
+sim_search_00324,Lahore,Askari XI,31.432729,74.447823,9,1,CCS2,True
+sim_search_00325,Lahore,Wapda Town,31.462572,74.282563,17,1,Type 2,True
+sim_search_00326,Islamabad,F-10 Markaz,33.691886,73.015306,10,0,Type 2,True
+sim_search_00327,Lahore,Lake City,31.344306,74.243137,8,0,Type 2,True
+sim_search_00328,Lahore,Faisal Town,31.481865,74.296332,22,0,CCS2,True
+sim_search_00329,Lahore,Bahria Town,31.367693,74.168458,20,0,Type 2,True
+sim_search_00330,Lahore,Wapda Town,31.454254,74.249884,10,0,Type 2,True
+sim_search_00331,Lahore,Lake City,31.343856,74.239899,9,1,CCS2,True
+sim_search_00332,Islamabad,Blue Area,33.702055,73.034733,14,1,GB/T,True
+sim_search_00333,Karachi,DHA Phase 6,24.809107,67.07193,16,0,CCS2,True
+sim_search_00334,Islamabad,Blue Area,33.706983,73.071866,14,0,CHAdeMO,True
+sim_search_00335,Islamabad,F-10 Markaz,33.679142,73.026697,16,0,CHAdeMO,True
+sim_search_00336,Lahore,DHA Phase 5,31.475848,74.426603,15,0,Type 2,True
+sim_search_00337,Lahore,Johar Town,31.465314,74.300845,16,0,Type 2,True
+sim_search_00338,Karachi,DHA Phase 6,24.817827,67.08244,20,0,Type 2,True
+sim_search_00339,Lahore,Model Town,31.487983,74.308645,8,0,CCS2,True
+sim_search_00340,Lahore,Lake City,31.367555,74.252149,18,0,CCS2,True
+sim_search_00341,Lahore,Lake City,31.367362,74.242172,13,1,Type 2,True
+sim_search_00342,Lahore,Model Town,31.473672,74.296649,21,1,GB/T,True
+sim_search_00343,Lahore,Faisal Town,31.45958,74.302776,20,0,CCS2,True
+sim_search_00344,Karachi,Clifton Block 4,24.825852,67.007315,22,0,CCS2,True
+sim_search_00345,Karachi,DHA Phase 6,24.788288,67.062821,20,1,Type 2,True
+sim_search_00346,Lahore,Lake City,31.347505,74.251135,18,0,CCS2,True
+sim_search_00347,Islamabad,F-10 Markaz,33.685149,73.020492,12,1,Type 2,True
+sim_search_00348,Lahore,Gulberg III,31.500986,74.357039,14,0,Type 2,True
+sim_search_00349,Islamabad,F-10 Markaz,33.689762,73.022017,19,0,CCS2,True
+sim_search_00350,Lahore,Bahria Town,31.351398,74.182899,9,1,GB/T,True
+sim_search_00351,Karachi,Clifton Block 4,24.832778,67.015927,10,0,Type 2,True
+sim_search_00352,Lahore,Askari XI,31.475446,74.43296,9,0,CHAdeMO,True
+sim_search_00353,Karachi,Shahrah-e-Faisal,24.86748,67.064942,13,0,CHAdeMO,True
+sim_search_00354,Lahore,Askari XI,31.441188,74.412817,7,0,CCS2,True
+sim_search_00355,Lahore,Gulberg III,31.500737,74.346129,7,1,GB/T,True
+sim_search_00356,Lahore,Faisal Town,31.476691,74.301001,7,0,Type 2,True
+sim_search_00357,Karachi,Clifton Block 4,24.834114,67.008763,15,0,Type 2,True
+sim_search_00358,Lahore,Gulberg III,31.510816,74.341759,12,0,CHAdeMO,True
+sim_search_00359,Lahore,Lake City,31.363944,74.269185,10,0,Type 2,True
+sim_search_00360,Islamabad,Blue Area,33.702317,73.053438,18,1,CCS2,True
+sim_search_00361,Lahore,Valencia Town,31.429414,74.238149,7,0,CHAdeMO,True
+sim_search_00362,Karachi,Shahrah-e-Faisal,24.835959,67.053867,22,1,GB/T,True
+sim_search_00363,Lahore,Gulberg III,31.512727,74.340661,21,0,Type 2,True
+sim_search_00364,Lahore,Bahria Town,31.380512,74.156552,10,0,Type 2,True
+sim_search_00365,Lahore,Bahria Town,31.342041,74.175825,20,0,CHAdeMO,True
+sim_search_00366,Lahore,Gulberg III,31.522792,74.344742,19,1,Type 2,True
+sim_search_00367,Lahore,Gulberg III,31.517019,74.340153,8,0,GB/T,True
+sim_search_00368,Lahore,DHA Phase 5,31.453116,74.405086,15,1,Type 2,True
+sim_search_00369,Lahore,Lake City,31.344133,74.250121,20,0,Type 2,True
+sim_search_00370,Karachi,Clifton Block 4,24.821426,67.039219,11,0,CCS2,True
+sim_search_00371,Lahore,Lake City,31.366436,74.257293,11,0,CCS2,True
+sim_search_00372,Lahore,Wapda Town,31.460397,74.258571,15,0,CHAdeMO,True
+sim_search_00373,Islamabad,Blue Area,33.708481,73.051958,9,1,CCS2,True
+sim_search_00374,Karachi,Shahrah-e-Faisal,24.842435,67.053069,20,1,Type 2,True
+sim_search_00375,Lahore,Bahria Town,31.339297,74.175548,21,0,CHAdeMO,True
+sim_search_00376,Islamabad,F-10 Markaz,33.675307,73.019684,17,0,Type 2,True
+sim_search_00377,Karachi,Shahrah-e-Faisal,24.878142,67.048698,15,1,GB/T,True
+sim_search_00378,Lahore,Lake City,31.34222,74.247236,12,0,CHAdeMO,True
+sim_search_00379,Islamabad,F-10 Markaz,33.691557,72.99954,16,0,CCS2,True
+sim_search_00380,Lahore,Lake City,31.330818,74.269258,18,1,CHAdeMO,True
+sim_search_00381,Lahore,Askari XI,31.453351,74.430369,19,0,CHAdeMO,True
+sim_search_00382,Lahore,Valencia Town,31.420084,74.245625,7,0,GB/T,True
+sim_search_00383,Islamabad,Blue Area,33.688576,73.065253,7,0,GB/T,True
+sim_search_00384,Lahore,Valencia Town,31.423443,74.257766,14,0,CCS2,True
+sim_search_00385,Lahore,Askari XI,31.46756,74.462169,18,1,CHAdeMO,True
+sim_search_00386,Karachi,DHA Phase 6,24.814713,67.063715,18,0,GB/T,True
+sim_search_00387,Lahore,Bahria Town,31.332734,74.162544,17,0,Type 2,True
+sim_search_00388,Lahore,DHA Phase 5,31.475718,74.392695,20,0,Type 2,True
+sim_search_00389,Lahore,Faisal Town,31.493006,74.302466,16,0,GB/T,True
+sim_search_00390,Lahore,Faisal Town,31.458708,74.290701,11,0,CCS2,True
+sim_search_00391,Lahore,Faisal Town,31.46261,74.30949,10,0,CCS2,True
+sim_search_00392,Islamabad,Blue Area,33.703008,73.055999,14,0,CHAdeMO,True
+sim_search_00393,Lahore,Lake City,31.322865,74.245158,14,1,CHAdeMO,True
+sim_search_00394,Lahore,Model Town,31.480232,74.310013,18,0,CHAdeMO,True
+sim_search_00395,Lahore,Askari XI,31.446885,74.43654,15,0,CHAdeMO,True
+sim_search_00396,Lahore,Askari XI,31.464912,74.450724,18,0,Type 2,True
+sim_search_00397,Lahore,Askari XI,31.455726,74.417686,18,0,CCS2,True
+sim_search_00398,Lahore,Wapda Town,31.430759,74.263744,9,1,GB/T,True
+sim_search_00399,Karachi,Shahrah-e-Faisal,24.875083,67.050126,17,0,GB/T,True
+sim_search_00400,Islamabad,Blue Area,33.713782,73.051285,16,1,Type 2,True
+sim_search_00401,Islamabad,F-10 Markaz,33.687565,73.018473,12,0,CHAdeMO,True
+sim_search_00402,Lahore,Lake City,31.368277,74.270337,13,0,Type 2,True
+sim_search_00403,Lahore,Faisal Town,31.486921,74.315986,17,0,GB/T,True
+sim_search_00404,Islamabad,F-10 Markaz,33.698956,73.040082,19,0,CCS2,True
+sim_search_00405,Lahore,Wapda Town,31.452907,74.278694,9,0,GB/T,True
+sim_search_00406,Islamabad,Blue Area,33.720351,73.076088,21,0,Type 2,True
+sim_search_00407,Lahore,Lake City,31.359759,74.246737,16,0,GB/T,True
+sim_search_00408,Lahore,DHA Phase 5,31.468282,74.407893,19,0,GB/T,True
+sim_search_00409,Lahore,Wapda Town,31.427648,74.27061,21,0,GB/T,True
+sim_search_00410,Lahore,Gulberg III,31.498936,74.350391,11,0,Type 2,True
+sim_search_00411,Lahore,Gulberg III,31.499406,74.331803,11,0,CCS2,True
+sim_search_00412,Karachi,Shahrah-e-Faisal,24.847787,67.066626,8,1,GB/T,True
+sim_search_00413,Lahore,Valencia Town,31.438278,74.257377,10,1,GB/T,True
+sim_search_00414,Lahore,DHA Phase 5,31.480558,74.424071,11,1,Type 2,True
+sim_search_00415,Islamabad,Blue Area,33.724404,73.035577,12,0,CCS2,True
+sim_search_00416,Lahore,Bahria Town,31.355189,74.165049,13,0,GB/T,True
+sim_search_00417,Karachi,DHA Phase 6,24.814215,67.051724,8,0,CCS2,True
+sim_search_00418,Lahore,Gulberg III,31.501016,74.353466,12,0,CCS2,True
+sim_search_00419,Islamabad,Blue Area,33.692548,73.043937,15,0,CHAdeMO,True
+sim_search_00420,Lahore,Gulberg III,31.518356,74.363357,12,0,GB/T,True
+sim_search_00421,Lahore,Lake City,31.368068,74.24693,20,0,CHAdeMO,True
+sim_search_00422,Lahore,Lake City,31.364432,74.241022,21,0,CHAdeMO,True
+sim_search_00423,Lahore,Valencia Town,31.420254,74.247025,10,0,GB/T,True
+sim_search_00424,Karachi,DHA Phase 6,24.79686,67.084679,20,0,CHAdeMO,True
+sim_search_00425,Karachi,DHA Phase 6,24.79222,67.085281,19,0,Type 2,True
+sim_search_00426,Lahore,Askari XI,31.44746,74.428029,11,1,CHAdeMO,True
+sim_search_00427,Karachi,DHA Phase 6,24.801226,67.067447,5,1,Type 2,True
+sim_search_00428,Karachi,Clifton Block 4,24.816018,67.047083,12,1,Type 2,True
+sim_search_00429,Lahore,DHA Phase 5,31.479683,74.394931,20,0,GB/T,True
+sim_search_00430,Lahore,DHA Phase 5,31.461315,74.412657,0,1,CHAdeMO,True
+sim_search_00431,Lahore,Valencia Town,31.424239,74.258015,9,0,CHAdeMO,True
+sim_search_00432,Lahore,Wapda Town,31.435611,74.263452,17,0,Type 2,True
+sim_search_00433,Lahore,Lake City,31.358621,74.234436,20,0,CHAdeMO,True
+sim_search_00434,Lahore,Johar Town,31.461361,74.291755,0,0,Type 2,True
+sim_search_00435,Karachi,Shahrah-e-Faisal,24.865832,67.063583,11,1,Type 2,True
+sim_search_00436,Islamabad,Blue Area,33.712759,73.054068,19,0,Type 2,True
+sim_search_00437,Lahore,Bahria Town,31.353776,74.166797,8,0,CCS2,True
+sim_search_00438,Lahore,Gulberg III,31.527929,74.339424,18,0,CHAdeMO,True
+sim_search_00439,Lahore,Johar Town,31.468413,74.281609,18,1,CHAdeMO,True
+sim_search_00440,Lahore,Lake City,31.350194,74.24655,18,1,GB/T,True
+sim_search_00441,Lahore,Askari XI,31.451773,74.420602,11,0,CHAdeMO,True
+sim_search_00442,Lahore,Johar Town,31.468211,74.279661,8,1,CCS2,True
+sim_search_00443,Lahore,Askari XI,31.445629,74.420448,18,0,Type 2,True
+sim_search_00444,Islamabad,Blue Area,33.700464,73.04778,13,0,CCS2,True
+sim_search_00445,Lahore,Faisal Town,31.468949,74.307221,9,0,Type 2,True
+sim_search_00446,Karachi,Shahrah-e-Faisal,24.89091,67.05874,17,0,GB/T,True
+sim_search_00447,Lahore,Johar Town,31.496277,74.27369,8,1,CHAdeMO,True
+sim_search_00448,Karachi,Shahrah-e-Faisal,24.859181,67.043616,21,0,CCS2,True
+sim_search_00449,Lahore,Faisal Town,31.468628,74.302241,10,1,GB/T,True
+sim_search_00450,Islamabad,Blue Area,33.685215,73.038176,10,1,GB/T,True
+sim_search_00451,Lahore,Model Town,31.473889,74.297785,8,0,CHAdeMO,True
+sim_search_00452,Lahore,Bahria Town,31.345908,74.195735,19,0,GB/T,True
+sim_search_00453,Karachi,Clifton Block 4,24.827283,67.025806,16,0,CCS2,True
+sim_search_00454,Lahore,Johar Town,31.481798,74.259765,14,0,Type 2,True
+sim_search_00455,Lahore,Valencia Town,31.421647,74.261161,14,0,CHAdeMO,True
+sim_search_00456,Islamabad,F-10 Markaz,33.692375,73.003827,20,0,GB/T,True
+sim_search_00457,Lahore,Johar Town,31.484684,74.276152,21,1,CCS2,True
+sim_search_00458,Karachi,Clifton Block 4,24.83115,67.042266,18,0,CCS2,True
+sim_search_00459,Lahore,Valencia Town,31.423004,74.245696,9,0,CHAdeMO,True
+sim_search_00460,Lahore,Askari XI,31.441902,74.427332,15,1,GB/T,True
+sim_search_00461,Islamabad,Blue Area,33.708931,73.064899,12,0,CCS2,True
+sim_search_00462,Lahore,Bahria Town,31.344272,74.193701,10,0,GB/T,True
+sim_search_00463,Lahore,DHA Phase 5,31.466651,74.403842,7,1,CCS2,True
+sim_search_00464,Lahore,Gulberg III,31.498547,74.339276,8,0,GB/T,True
+sim_search_00465,Lahore,Faisal Town,31.480055,74.314174,7,0,Type 2,True
+sim_search_00466,Lahore,Gulberg III,31.53037,74.340709,19,0,CCS2,True
+sim_search_00467,Lahore,Bahria Town,31.379199,74.185311,16,1,CCS2,True
+sim_search_00468,Lahore,Faisal Town,31.482252,74.309663,18,0,CHAdeMO,True
+sim_search_00469,Lahore,Lake City,31.357794,74.257565,18,0,CCS2,True
+sim_search_00470,Lahore,DHA Phase 5,31.484019,74.426199,12,1,CCS2,True
+sim_search_00471,Lahore,Lake City,31.339595,74.229751,18,0,Type 2,True
+sim_search_00472,Lahore,Johar Town,31.47058,74.277731,17,0,CHAdeMO,True
+sim_search_00473,Lahore,Wapda Town,31.444506,74.270634,9,0,GB/T,True
+sim_search_00474,Islamabad,F-10 Markaz,33.69488,73.002271,8,1,GB/T,True
+sim_search_00475,Lahore,Gulberg III,31.505445,74.357988,16,0,CCS2,True
+sim_search_00476,Lahore,Valencia Town,31.426717,74.2641,11,0,CCS2,True
+sim_search_00477,Karachi,Clifton Block 4,24.810298,67.018977,16,0,CHAdeMO,True
+sim_search_00478,Karachi,Clifton Block 4,24.812933,67.012411,7,0,Type 2,True
+sim_search_00479,Islamabad,Blue Area,33.69595,73.067333,16,0,CCS2,True
+sim_search_00480,Islamabad,F-10 Markaz,33.68764,73.013903,10,1,GB/T,True
+sim_search_00481,Lahore,Valencia Town,31.400537,74.265229,15,1,CCS2,True
+sim_search_00482,Lahore,Bahria Town,31.352677,74.161014,7,1,CHAdeMO,True
+sim_search_00483,Karachi,Shahrah-e-Faisal,24.85689,67.070444,13,1,CHAdeMO,True
+sim_search_00484,Lahore,Model Town,31.466503,74.302146,9,0,CCS2,True
+sim_search_00485,Lahore,Lake City,31.362552,74.254211,20,1,GB/T,True
+sim_search_00486,Lahore,Askari XI,31.460235,74.438559,21,0,Type 2,True
+sim_search_00487,Karachi,Clifton Block 4,24.808467,67.023282,17,0,GB/T,True
+sim_search_00488,Lahore,Gulberg III,31.528336,74.350205,7,0,CHAdeMO,True
+sim_search_00489,Lahore,Valencia Town,31.403992,74.255779,18,0,CCS2,True
+sim_search_00490,Lahore,Wapda Town,31.438969,74.259077,16,0,Type 2,True
+sim_search_00491,Karachi,DHA Phase 6,24.803543,67.062538,10,0,CHAdeMO,True
+sim_search_00492,Lahore,Lake City,31.334664,74.246047,8,0,CCS2,True
+sim_search_00493,Lahore,Gulberg III,31.535074,74.337762,5,0,CCS2,True
+sim_search_00494,Lahore,Lake City,31.367029,74.248143,10,0,CCS2,True
+sim_search_00495,Lahore,Valencia Town,31.422823,74.23548,15,0,Type 2,True
+sim_search_00496,Lahore,Valencia Town,31.42455,74.25891,20,1,CCS2,True
+sim_search_00497,Lahore,Johar Town,31.462363,74.28363,6,0,Type 2,True
+sim_search_00498,Lahore,Model Town,31.479811,74.301879,22,0,GB/T,True
+sim_search_00499,Lahore,Askari XI,31.447205,74.435455,9,1,CCS2,True
+sim_search_00500,Lahore,Valencia Town,31.401584,74.249091,9,0,CHAdeMO,True
+sim_search_00501,Islamabad,Blue Area,33.699584,73.050295,16,0,GB/T,True
+sim_search_00502,Lahore,Johar Town,31.476573,74.275226,17,0,CHAdeMO,True
+sim_search_00503,Karachi,Shahrah-e-Faisal,24.871389,67.056781,19,1,GB/T,True
+sim_search_00504,Lahore,Valencia Town,31.425035,74.235733,15,0,CCS2,True
+sim_search_00505,Lahore,Gulberg III,31.512258,74.351812,10,0,CCS2,True
+sim_search_00506,Islamabad,F-10 Markaz,33.709191,73.016997,19,0,CCS2,True
+sim_search_00507,Karachi,Shahrah-e-Faisal,24.861442,67.055632,6,1,CCS2,True
+sim_search_00508,Karachi,Clifton Block 4,24.807978,67.012007,16,0,CCS2,True
+sim_search_00509,Lahore,Model Town,31.473251,74.300895,17,1,GB/T,True
+sim_search_00510,Lahore,Faisal Town,31.480585,74.295572,15,0,CHAdeMO,True
+sim_search_00511,Karachi,Shahrah-e-Faisal,24.832973,67.042552,13,0,CCS2,True
+sim_search_00512,Lahore,Johar Town,31.462283,74.260803,16,0,GB/T,True
+sim_search_00513,Lahore,DHA Phase 5,31.469538,74.408121,20,0,CCS2,True
+sim_search_00514,Lahore,Askari XI,31.45225,74.454623,16,0,CHAdeMO,True
+sim_search_00515,Lahore,Johar Town,31.488481,74.277327,18,0,CCS2,True
+sim_search_00516,Karachi,DHA Phase 6,24.81884,67.06974,14,0,Type 2,True
+sim_search_00517,Karachi,Shahrah-e-Faisal,24.867827,67.063194,19,1,CCS2,True
+sim_search_00518,Lahore,Askari XI,31.444876,74.430145,19,1,CCS2,True
+sim_search_00519,Karachi,Clifton Block 4,24.804657,67.015639,17,0,GB/T,True
+sim_search_00520,Lahore,DHA Phase 5,31.489526,74.398819,21,0,Type 2,True
+sim_search_00521,Lahore,Wapda Town,31.426215,74.260467,18,0,CHAdeMO,True
+sim_search_00522,Karachi,Shahrah-e-Faisal,24.872761,67.071517,20,1,GB/T,True
+sim_search_00523,Karachi,Shahrah-e-Faisal,24.870849,67.043514,15,0,CHAdeMO,True
+sim_search_00524,Karachi,Shahrah-e-Faisal,24.874553,67.080428,11,0,GB/T,True
+sim_search_00525,Lahore,Askari XI,31.455619,74.466029,18,0,GB/T,True
+sim_search_00526,Lahore,Lake City,31.364255,74.27239,1,1,CCS2,True
+sim_search_00527,Lahore,Lake City,31.342717,74.233481,11,1,Type 2,True
+sim_search_00528,Lahore,Wapda Town,31.432665,74.267026,7,0,CCS2,True
+sim_search_00529,Karachi,Shahrah-e-Faisal,24.839379,67.065044,15,1,Type 2,True
+sim_search_00530,Lahore,Valencia Town,31.421638,74.248106,13,0,CHAdeMO,True
+sim_search_00531,Lahore,Valencia Town,31.428373,74.246198,23,0,GB/T,True
+sim_search_00532,Lahore,Gulberg III,31.514883,74.339961,12,0,CHAdeMO,True
+sim_search_00533,Lahore,DHA Phase 5,31.447806,74.410539,13,1,CHAdeMO,True
+sim_search_00534,Lahore,Model Town,31.470437,74.296706,20,0,CHAdeMO,True
+sim_search_00535,Lahore,Wapda Town,31.416208,74.275305,18,0,CHAdeMO,True
+sim_search_00536,Lahore,Johar Town,31.491526,74.26285,17,0,GB/T,True
+sim_search_00537,Karachi,Clifton Block 4,24.795466,67.024348,12,0,CHAdeMO,True
+sim_search_00538,Lahore,Gulberg III,31.515322,74.353058,14,1,GB/T,True
+sim_search_00539,Lahore,DHA Phase 5,31.474171,74.408676,8,0,CHAdeMO,True
+sim_search_00540,Lahore,Model Town,31.507437,74.311068,16,0,Type 2,True
+sim_search_00541,Lahore,Bahria Town,31.350162,74.159848,13,1,CHAdeMO,True
+sim_search_00542,Lahore,Johar Town,31.434643,74.285704,10,0,CHAdeMO,True
+sim_search_00543,Lahore,Faisal Town,31.499487,74.308136,7,1,CCS2,True
+sim_search_00544,Lahore,Bahria Town,31.335731,74.157567,19,0,GB/T,True
+sim_search_00545,Lahore,Faisal Town,31.472437,74.299477,23,0,Type 2,True
+sim_search_00546,Islamabad,Blue Area,33.712069,73.068734,8,0,GB/T,True
+sim_search_00547,Lahore,Johar Town,31.480204,74.275815,10,0,CHAdeMO,True
+sim_search_00548,Lahore,Model Town,31.483152,74.311992,19,0,GB/T,True
+sim_search_00549,Islamabad,F-10 Markaz,33.69273,73.02856,15,0,CCS2,True
+sim_search_00550,Karachi,Clifton Block 4,24.810679,67.050795,18,0,CCS2,True
+sim_search_00551,Lahore,Askari XI,31.474115,74.415194,18,1,Type 2,True
+sim_search_00552,Islamabad,Blue Area,33.694176,73.043397,16,1,CCS2,True
+sim_search_00553,Karachi,Clifton Block 4,24.80866,67.028189,14,1,GB/T,True
+sim_search_00554,Lahore,Lake City,31.360809,74.258253,19,0,Type 2,True
+sim_search_00555,Karachi,Shahrah-e-Faisal,24.875756,67.060088,17,0,Type 2,True
+sim_search_00556,Islamabad,Blue Area,33.702699,73.035794,16,0,CHAdeMO,True
+sim_search_00557,Lahore,Valencia Town,31.423154,74.244062,17,0,GB/T,True
+sim_search_00558,Karachi,Clifton Block 4,24.818391,67.03444,6,0,Type 2,True
+sim_search_00559,Lahore,Gulberg III,31.505748,74.350583,17,0,CHAdeMO,True
+sim_search_00560,Karachi,Shahrah-e-Faisal,24.871801,67.073898,6,0,CCS2,True
+sim_search_00561,Lahore,Bahria Town,31.35326,74.152727,16,0,CHAdeMO,True
+sim_search_00562,Lahore,Model Town,31.474428,74.30498,13,0,GB/T,True
+sim_search_00563,Lahore,Model Town,31.47492,74.312027,16,1,GB/T,True
+sim_search_00564,Karachi,Clifton Block 4,24.822759,67.028265,11,1,CHAdeMO,True
+sim_search_00565,Karachi,DHA Phase 6,24.79611,67.09363,17,0,CHAdeMO,True
+sim_search_00566,Lahore,Lake City,31.348037,74.26437,13,1,GB/T,True
+sim_search_00567,Lahore,Model Town,31.463041,74.311813,20,0,CCS2,True
+sim_search_00568,Lahore,Valencia Town,31.412219,74.261815,18,1,CCS2,True
+sim_search_00569,Lahore,Lake City,31.355865,74.243917,10,0,CHAdeMO,True
+sim_search_00570,Islamabad,F-10 Markaz,33.699013,73.023451,19,0,CCS2,True
+sim_search_00571,Lahore,DHA Phase 5,31.454188,74.403284,17,0,CCS2,True
+sim_search_00572,Islamabad,Blue Area,33.711823,73.056621,17,1,GB/T,True
+sim_search_00573,Lahore,Johar Town,31.441418,74.290217,18,0,CHAdeMO,True
+sim_search_00574,Lahore,Model Town,31.474195,74.315101,8,1,CCS2,True
+sim_search_00575,Lahore,Johar Town,31.480376,74.287805,18,0,GB/T,True
+sim_search_00576,Lahore,Valencia Town,31.412778,74.254726,15,0,CCS2,True
+sim_search_00577,Lahore,DHA Phase 5,31.47666,74.408447,16,0,Type 2,True
+sim_search_00578,Lahore,Johar Town,31.449079,74.269333,7,0,CCS2,True
+sim_search_00579,Karachi,Shahrah-e-Faisal,24.87414,67.079321,10,0,Type 2,True
+sim_search_00580,Lahore,Faisal Town,31.4805,74.309648,13,1,Type 2,True
+sim_search_00581,Lahore,Askari XI,31.452836,74.418328,10,1,GB/T,True
+sim_search_00582,Islamabad,Blue Area,33.71758,73.039089,18,0,GB/T,True
+sim_search_00583,Karachi,DHA Phase 6,24.793623,67.074921,17,0,GB/T,True
+sim_search_00584,Lahore,DHA Phase 5,31.460028,74.40179,17,0,GB/T,True
+sim_search_00585,Lahore,Wapda Town,31.440547,74.268848,18,0,CHAdeMO,True
+sim_search_00586,Lahore,Bahria Town,31.350045,74.181138,17,0,Type 2,True
+sim_search_00587,Karachi,Clifton Block 4,24.818819,67.035963,7,0,CHAdeMO,True
+sim_search_00588,Lahore,Model Town,31.477873,74.291645,15,0,CCS2,True
+sim_search_00589,Lahore,Lake City,31.347457,74.257871,20,0,Type 2,True
+sim_search_00590,Lahore,Askari XI,31.462286,74.420711,5,0,Type 2,True
+sim_search_00591,Karachi,Clifton Block 4,24.812641,67.031421,20,0,CCS2,True
+sim_search_00592,Lahore,Faisal Town,31.477067,74.308502,12,0,Type 2,True
+sim_search_00593,Lahore,Gulberg III,31.519304,74.340646,16,0,Type 2,True
+sim_search_00594,Lahore,Model Town,31.471777,74.318567,20,0,CCS2,True
+sim_search_00595,Karachi,Clifton Block 4,24.818441,67.010749,20,0,CHAdeMO,True
+sim_search_00596,Lahore,Lake City,31.34955,74.252602,15,0,Type 2,True
+sim_search_00597,Lahore,Model Town,31.470545,74.301074,10,1,CCS2,True
+sim_search_00598,Karachi,Clifton Block 4,24.802706,67.027414,9,1,Type 2,True
+sim_search_00599,Lahore,Lake City,31.367443,74.263722,19,0,GB/T,True
+sim_search_00600,Lahore,Bahria Town,31.360984,74.178576,16,0,GB/T,True
+sim_search_00601,Karachi,Shahrah-e-Faisal,24.866665,67.050338,18,0,Type 2,True
+sim_search_00602,Karachi,Shahrah-e-Faisal,24.853158,67.05903,18,0,CHAdeMO,True
+sim_search_00603,Lahore,Valencia Town,31.406473,74.253244,8,0,Type 2,True
+sim_search_00604,Lahore,Bahria Town,31.361821,74.145813,10,0,CHAdeMO,True
+sim_search_00605,Islamabad,Blue Area,33.713163,73.056081,9,0,Type 2,True
+sim_search_00606,Lahore,Valencia Town,31.417418,74.267483,9,1,CCS2,True
+sim_search_00607,Karachi,DHA Phase 6,24.788031,67.068002,17,0,Type 2,True
+sim_search_00608,Karachi,DHA Phase 6,24.796197,67.067648,15,0,Type 2,True
+sim_search_00609,Lahore,Johar Town,31.47184,74.279098,8,1,CCS2,True
+sim_search_00610,Lahore,Gulberg III,31.507347,74.35741,17,1,CCS2,True
+sim_search_00611,Lahore,Askari XI,31.444736,74.418493,17,0,CHAdeMO,True
+sim_search_00612,Islamabad,Blue Area,33.686544,73.043556,8,1,CHAdeMO,True
+sim_search_00613,Karachi,Clifton Block 4,24.821428,67.025535,11,0,GB/T,True
+sim_search_00614,Lahore,Faisal Town,31.489341,74.312304,17,1,CHAdeMO,True
+sim_search_00615,Lahore,Model Town,31.477564,74.295909,18,1,GB/T,True
+sim_search_00616,Lahore,Model Town,31.456762,74.299011,20,0,CCS2,True
+sim_search_00617,Lahore,Gulberg III,31.530255,74.348549,18,0,Type 2,True
+sim_search_00618,Lahore,Gulberg III,31.515059,74.359551,19,0,CHAdeMO,True
+sim_search_00619,Lahore,Lake City,31.372203,74.255247,7,0,CHAdeMO,True
+sim_search_00620,Lahore,Lake City,31.371266,74.254418,7,0,GB/T,True
+sim_search_00621,Karachi,Clifton Block 4,24.806599,67.005639,18,0,GB/T,True
+sim_search_00622,Lahore,Gulberg III,31.511577,74.359823,14,0,GB/T,True
+sim_search_00623,Islamabad,F-10 Markaz,33.691932,73.011702,14,0,Type 2,True
+sim_search_00624,Lahore,Lake City,31.352187,74.259358,16,0,CHAdeMO,True
+sim_search_00625,Lahore,Johar Town,31.4742,74.266649,16,0,CCS2,True
+sim_search_00626,Lahore,Askari XI,31.44462,74.420304,23,0,GB/T,True
+sim_search_00627,Lahore,Gulberg III,31.506726,74.353933,19,0,CHAdeMO,True
+sim_search_00628,Karachi,Shahrah-e-Faisal,24.856331,67.061502,4,0,Type 2,True
+sim_search_00629,Lahore,Lake City,31.367177,74.252026,18,0,Type 2,True
+sim_search_00630,Lahore,Wapda Town,31.457752,74.281182,11,0,GB/T,True
+sim_search_00631,Karachi,Shahrah-e-Faisal,24.863906,67.053897,21,0,CCS2,True
+sim_search_00632,Lahore,Lake City,31.349123,74.235785,14,1,GB/T,True
+sim_search_00633,Lahore,Wapda Town,31.450374,74.276775,9,0,Type 2,True
+sim_search_00634,Lahore,Model Town,31.452184,74.295415,16,0,Type 2,True
+sim_search_00635,Lahore,Johar Town,31.456764,74.283024,16,1,CCS2,True
+sim_search_00636,Karachi,Clifton Block 4,24.821845,67.025033,20,0,GB/T,True
+sim_search_00637,Karachi,Shahrah-e-Faisal,24.844377,67.059011,8,0,CCS2,True
+sim_search_00638,Lahore,Model Town,31.492236,74.327528,18,1,GB/T,True
+sim_search_00639,Lahore,Askari XI,31.42674,74.419225,0,1,CHAdeMO,True
+sim_search_00640,Lahore,Bahria Town,31.347732,74.176056,18,1,Type 2,True
+sim_search_00641,Lahore,Bahria Town,31.360783,74.156943,8,1,Type 2,True
+sim_search_00642,Karachi,Shahrah-e-Faisal,24.880489,67.048767,16,1,CCS2,True
+sim_search_00643,Lahore,DHA Phase 5,31.483817,74.402553,15,1,GB/T,True
+sim_search_00644,Islamabad,Blue Area,33.715905,73.059555,10,0,GB/T,True
+sim_search_00645,Lahore,Gulberg III,31.523494,74.321023,7,0,CCS2,True
+sim_search_00646,Lahore,DHA Phase 5,31.47927,74.407394,16,0,CCS2,True
+sim_search_00647,Karachi,DHA Phase 6,24.794969,67.07963,17,0,CCS2,True
+sim_search_00648,Islamabad,F-10 Markaz,33.702709,72.99253,10,1,Type 2,True
+sim_search_00649,Lahore,Johar Town,31.482486,74.286483,5,0,CCS2,True
+sim_search_00650,Lahore,Gulberg III,31.535767,74.336426,14,0,GB/T,True
+sim_search_00651,Lahore,Valencia Town,31.410151,74.2731,11,1,CHAdeMO,True
+sim_search_00652,Lahore,Lake City,31.359408,74.276061,16,0,GB/T,True
+sim_search_00653,Lahore,Model Town,31.493072,74.326159,14,1,Type 2,True
+sim_search_00654,Karachi,DHA Phase 6,24.794433,67.081844,9,1,CCS2,True
+sim_search_00655,Lahore,Gulberg III,31.528781,74.366041,11,0,CHAdeMO,True
+sim_search_00656,Lahore,Bahria Town,31.34313,74.169994,9,0,GB/T,True
+sim_search_00657,Lahore,Lake City,31.360561,74.246939,15,0,Type 2,True
+sim_search_00658,Lahore,Lake City,31.375592,74.227572,7,0,CHAdeMO,True
+sim_search_00659,Lahore,Lake City,31.357691,74.271727,16,1,GB/T,True
+sim_search_00660,Karachi,Shahrah-e-Faisal,24.831432,67.05582,15,0,Type 2,True
+sim_search_00661,Lahore,Wapda Town,31.46347,74.252673,22,0,Type 2,True
+sim_search_00662,Lahore,Valencia Town,31.436874,74.259231,11,0,CCS2,True
+sim_search_00663,Lahore,Wapda Town,31.43449,74.274211,14,0,Type 2,True
+sim_search_00664,Lahore,Bahria Town,31.360284,74.153627,9,0,GB/T,True
+sim_search_00665,Karachi,Shahrah-e-Faisal,24.877798,67.069459,11,0,CCS2,True
+sim_search_00666,Lahore,Faisal Town,31.481227,74.30148,16,1,CCS2,True
+sim_search_00667,Lahore,Lake City,31.341604,74.263534,15,0,Type 2,True
+sim_search_00668,Lahore,Model Town,31.492989,74.304572,11,1,Type 2,True
+sim_search_00669,Lahore,Johar Town,31.468628,74.269692,5,1,GB/T,True
+sim_search_00670,Islamabad,Blue Area,33.707891,73.050488,7,1,Type 2,True
+sim_search_00671,Lahore,Johar Town,31.476608,74.255861,20,0,CCS2,True
+sim_search_00672,Lahore,Gulberg III,31.518116,74.330422,19,1,GB/T,True
+sim_search_00673,Lahore,DHA Phase 5,31.461545,74.402508,9,0,GB/T,True
+sim_search_00674,Lahore,Lake City,31.347111,74.263888,20,1,CHAdeMO,True
+sim_search_00675,Lahore,DHA Phase 5,31.465276,74.415886,14,0,CCS2,True
+sim_search_00676,Karachi,Shahrah-e-Faisal,24.85182,67.058867,18,1,Type 2,True
+sim_search_00677,Lahore,Faisal Town,31.509599,74.315174,19,0,Type 2,True
+sim_search_00678,Karachi,DHA Phase 6,24.818313,67.069407,18,0,CCS2,True
+sim_search_00679,Lahore,Model Town,31.484177,74.312636,8,1,GB/T,True
+sim_search_00680,Lahore,Gulberg III,31.498604,74.330169,16,0,GB/T,True
+sim_search_00681,Karachi,Shahrah-e-Faisal,24.868403,67.078395,17,0,Type 2,True
+sim_search_00682,Karachi,Shahrah-e-Faisal,24.859524,67.068093,17,0,CCS2,True
+sim_search_00683,Lahore,Gulberg III,31.502719,74.342346,22,0,CHAdeMO,True
+sim_search_00684,Lahore,Valencia Town,31.4287,74.243809,21,1,CHAdeMO,True
+sim_search_00685,Islamabad,Blue Area,33.725499,73.055161,14,1,CHAdeMO,True
+sim_search_00686,Lahore,Askari XI,31.469785,74.449854,17,1,Type 2,True
+sim_search_00687,Lahore,Valencia Town,31.389077,74.236966,11,0,Type 2,True
+sim_search_00688,Lahore,Gulberg III,31.497448,74.35422,13,0,GB/T,True
+sim_search_00689,Lahore,Model Town,31.460876,74.294298,9,1,Type 2,True
+sim_search_00690,Karachi,DHA Phase 6,24.808183,67.076715,11,0,CHAdeMO,True
+sim_search_00691,Lahore,Valencia Town,31.423154,74.254892,9,0,Type 2,True
+sim_search_00692,Lahore,Bahria Town,31.350383,74.172688,9,1,CCS2,True
+sim_search_00693,Lahore,Valencia Town,31.433883,74.237645,17,1,Type 2,True
+sim_search_00694,Lahore,Gulberg III,31.491325,74.342233,18,0,Type 2,True
+sim_search_00695,Lahore,Gulberg III,31.52578,74.356904,20,0,Type 2,True
+sim_search_00696,Lahore,Faisal Town,31.485615,74.298437,0,0,CHAdeMO,True
+sim_search_00697,Lahore,Wapda Town,31.417418,74.261878,20,0,GB/T,True
+sim_search_00698,Karachi,Clifton Block 4,24.827515,67.038331,19,0,CHAdeMO,True
+sim_search_00699,Lahore,Model Town,31.478759,74.333933,13,0,Type 2,True
+sim_search_00700,Karachi,Clifton Block 4,24.821071,67.038856,20,0,CCS2,True
+sim_search_00701,Lahore,Bahria Town,31.367242,74.156207,22,1,CHAdeMO,True
+sim_search_00702,Lahore,DHA Phase 5,31.467683,74.402808,19,0,CCS2,True
+sim_search_00703,Lahore,Johar Town,31.476284,74.279552,13,0,Type 2,True
+sim_search_00704,Lahore,DHA Phase 5,31.456885,74.409054,20,0,CHAdeMO,True
+sim_search_00705,Islamabad,Blue Area,33.695972,73.044977,17,0,CHAdeMO,True
+sim_search_00706,Lahore,Bahria Town,31.348295,74.166463,12,0,GB/T,True
+sim_search_00707,Lahore,Valencia Town,31.42316,74.250765,14,0,CHAdeMO,True
+sim_search_00708,Lahore,Valencia Town,31.451635,74.263664,6,0,Type 2,True
+sim_search_00709,Lahore,Askari XI,31.444582,74.409477,18,1,CHAdeMO,True
+sim_search_00710,Lahore,Faisal Town,31.488516,74.297551,8,1,GB/T,True
+sim_search_00711,Lahore,Model Town,31.487716,74.297916,20,0,Type 2,True
+sim_search_00712,Lahore,Johar Town,31.473088,74.284409,18,0,GB/T,True
+sim_search_00713,Lahore,Valencia Town,31.420573,74.244661,17,0,Type 2,True
+sim_search_00714,Lahore,Gulberg III,31.510624,74.383916,7,0,Type 2,True
+sim_search_00715,Karachi,Shahrah-e-Faisal,24.861438,67.060565,19,0,GB/T,True
+sim_search_00716,Lahore,Valencia Town,31.410573,74.234895,18,0,CCS2,True
+sim_search_00717,Lahore,DHA Phase 5,31.472578,74.408709,17,0,Type 2,True
+sim_search_00718,Lahore,Bahria Town,31.350094,74.154214,8,0,Type 2,True
+sim_search_00719,Islamabad,Blue Area,33.702201,73.055744,8,0,Type 2,True
+sim_search_00720,Lahore,Askari XI,31.461272,74.423963,13,0,CCS2,True
+sim_search_00721,Islamabad,Blue Area,33.69579,73.067759,19,1,CHAdeMO,True
+sim_search_00722,Lahore,Lake City,31.358421,74.249917,12,0,Type 2,True
+sim_search_00723,Islamabad,F-10 Markaz,33.672764,72.98208,17,1,CCS2,True
+sim_search_00724,Lahore,Askari XI,31.433467,74.417033,12,1,Type 2,True
+sim_search_00725,Lahore,DHA Phase 5,31.461022,74.432973,19,0,GB/T,True
+sim_search_00726,Lahore,DHA Phase 5,31.471143,74.423232,12,0,Type 2,True
+sim_search_00727,Karachi,Shahrah-e-Faisal,24.865554,67.065357,13,0,GB/T,True
+sim_search_00728,Karachi,DHA Phase 6,24.811779,67.065731,13,0,CCS2,True
+sim_search_00729,Lahore,Wapda Town,31.44155,74.267854,18,0,CHAdeMO,True
+sim_search_00730,Lahore,Wapda Town,31.418811,74.259819,7,0,GB/T,True
+sim_search_00731,Lahore,Faisal Town,31.446555,74.318981,14,0,Type 2,True
+sim_search_00732,Islamabad,Blue Area,33.702041,73.058565,16,0,Type 2,True
+sim_search_00733,Lahore,Lake City,31.357147,74.258636,8,0,CCS2,True
+sim_search_00734,Lahore,DHA Phase 5,31.462242,74.431053,22,0,GB/T,True
+sim_search_00735,Karachi,DHA Phase 6,24.792298,67.084219,16,1,CCS2,True
+sim_search_00736,Lahore,Valencia Town,31.445301,74.249477,15,0,CHAdeMO,True
+sim_search_00737,Lahore,Johar Town,31.462663,74.301626,10,1,CHAdeMO,True
+sim_search_00738,Lahore,Bahria Town,31.348298,74.175531,9,1,GB/T,True
+sim_search_00739,Karachi,DHA Phase 6,24.804437,67.078554,22,1,Type 2,True
+sim_search_00740,Lahore,Bahria Town,31.35951,74.18907,10,0,Type 2,True
+sim_search_00741,Lahore,DHA Phase 5,31.451137,74.423313,18,0,CCS2,True
+sim_search_00742,Lahore,Wapda Town,31.427799,74.279824,18,0,GB/T,True
+sim_search_00743,Lahore,Askari XI,31.436584,74.442998,19,0,GB/T,True
+sim_search_00744,Islamabad,Blue Area,33.71708,73.044647,21,1,Type 2,True
+sim_search_00745,Lahore,Lake City,31.363523,74.252469,16,0,CHAdeMO,True
+sim_search_00746,Karachi,DHA Phase 6,24.802502,67.077407,7,1,GB/T,True
+sim_search_00747,Lahore,Model Town,31.475512,74.309568,4,0,GB/T,True
+sim_search_00748,Lahore,Askari XI,31.456785,74.443126,19,1,GB/T,True
+sim_search_00749,Lahore,Valencia Town,31.420242,74.245694,13,0,Type 2,True
+sim_search_00750,Lahore,Gulberg III,31.515545,74.357762,20,0,CCS2,True
+sim_search_00751,Lahore,Bahria Town,31.361991,74.163983,12,0,GB/T,True
+sim_search_00752,Lahore,Faisal Town,31.477352,74.330598,16,0,CCS2,True
+sim_search_00753,Lahore,Model Town,31.469085,74.328809,11,1,CHAdeMO,True
+sim_search_00754,Lahore,Bahria Town,31.357592,74.198226,18,0,CCS2,True
+sim_search_00755,Lahore,Gulberg III,31.515316,74.33506,17,0,GB/T,True
+sim_search_00756,Karachi,Shahrah-e-Faisal,24.869873,67.072887,8,0,CCS2,True
+sim_search_00757,Karachi,Shahrah-e-Faisal,24.858078,67.072474,16,0,GB/T,True
+sim_search_00758,Islamabad,Blue Area,33.718626,73.040966,9,0,GB/T,True
+sim_search_00759,Karachi,Clifton Block 4,24.812159,67.026485,17,0,Type 2,True
+sim_search_00760,Karachi,Clifton Block 4,24.805621,67.013414,21,0,GB/T,True
+sim_search_00761,Karachi,Shahrah-e-Faisal,24.863733,67.077823,19,0,CHAdeMO,True
+sim_search_00762,Lahore,Lake City,31.359097,74.265482,11,1,CCS2,True
+sim_search_00763,Lahore,Faisal Town,31.478542,74.286436,6,0,CHAdeMO,True
+sim_search_00764,Karachi,Shahrah-e-Faisal,24.871817,67.059952,7,0,CCS2,True
+sim_search_00765,Lahore,Gulberg III,31.498918,74.350842,20,0,CCS2,True
+sim_search_00766,Lahore,Model Town,31.460892,74.286322,11,1,CCS2,True
+sim_search_00767,Lahore,Faisal Town,31.457979,74.295508,10,0,Type 2,True
+sim_search_00768,Islamabad,F-10 Markaz,33.690441,73.008326,15,0,CCS2,True
+sim_search_00769,Lahore,Johar Town,31.462983,74.273237,9,1,CHAdeMO,True
+sim_search_00770,Lahore,Johar Town,31.464789,74.276432,18,0,CHAdeMO,True
+sim_search_00771,Islamabad,F-10 Markaz,33.687977,72.98133,12,0,Type 2,True
+sim_search_00772,Karachi,Shahrah-e-Faisal,24.87227,67.079977,8,0,Type 2,True
+sim_search_00773,Islamabad,Blue Area,33.691439,73.047816,9,1,GB/T,True
+sim_search_00774,Karachi,Clifton Block 4,24.82369,67.011447,17,1,GB/T,True
+sim_search_00775,Lahore,Bahria Town,31.340205,74.174336,10,0,CHAdeMO,True
+sim_search_00776,Lahore,Wapda Town,31.424379,74.265791,20,0,CHAdeMO,True
+sim_search_00777,Lahore,Faisal Town,31.487335,74.314803,19,1,Type 2,True
+sim_search_00778,Lahore,Wapda Town,31.430022,74.270378,8,1,Type 2,True
+sim_search_00779,Karachi,Shahrah-e-Faisal,24.832992,67.053667,16,0,CHAdeMO,True
+sim_search_00780,Lahore,Faisal Town,31.459745,74.3125,19,1,GB/T,True
+sim_search_00781,Islamabad,F-10 Markaz,33.684957,73.02994,14,1,Type 2,True
+sim_search_00782,Karachi,DHA Phase 6,24.833913,67.064181,22,1,Type 2,True
+sim_search_00783,Karachi,Shahrah-e-Faisal,24.848178,67.049938,15,0,Type 2,True
+sim_search_00784,Lahore,Wapda Town,31.446738,74.257933,23,0,Type 2,True
+sim_search_00785,Lahore,Johar Town,31.461343,74.28756,21,0,GB/T,True
+sim_search_00786,Lahore,Bahria Town,31.360238,74.162756,17,0,CHAdeMO,True
+sim_search_00787,Karachi,Clifton Block 4,24.817434,67.025221,10,1,CHAdeMO,True
+sim_search_00788,Islamabad,Blue Area,33.714678,73.055481,15,0,GB/T,True
+sim_search_00789,Lahore,Bahria Town,31.35093,74.173762,16,0,Type 2,True
+sim_search_00790,Lahore,Gulberg III,31.519237,74.360626,17,0,CCS2,True
+sim_search_00791,Lahore,Askari XI,31.439412,74.441231,11,0,GB/T,True
+sim_search_00792,Lahore,Wapda Town,31.434709,74.283452,11,0,GB/T,True
+sim_search_00793,Lahore,Valencia Town,31.432247,74.245184,19,0,CHAdeMO,True
+sim_search_00794,Karachi,DHA Phase 6,24.818087,67.077576,10,0,GB/T,True
+sim_search_00795,Lahore,Lake City,31.358798,74.250864,3,0,Type 2,True
+sim_search_00796,Lahore,Valencia Town,31.394312,74.252456,14,1,CCS2,True
+sim_search_00797,Karachi,Clifton Block 4,24.829854,67.058557,3,0,CCS2,True
+sim_search_00798,Lahore,Faisal Town,31.492962,74.316009,17,1,GB/T,True
+sim_search_00799,Lahore,DHA Phase 5,31.46376,74.429037,9,0,CHAdeMO,True
+sim_search_00800,Lahore,Lake City,31.350871,74.253932,16,0,CHAdeMO,True
+sim_search_00801,Lahore,Bahria Town,31.339223,74.168819,9,1,Type 2,True
+sim_search_00802,Lahore,DHA Phase 5,31.461693,74.407438,17,0,CHAdeMO,True
+sim_search_00803,Lahore,Faisal Town,31.47837,74.322038,13,1,GB/T,True
+sim_search_00804,Lahore,Bahria Town,31.344936,74.159416,16,0,CCS2,True
+sim_search_00805,Karachi,DHA Phase 6,24.803793,67.051344,17,1,CCS2,True
+sim_search_00806,Lahore,Johar Town,31.461418,74.275244,8,1,GB/T,True
+sim_search_00807,Lahore,Askari XI,31.467427,74.431339,12,0,GB/T,True
+sim_search_00808,Lahore,Askari XI,31.464542,74.432094,18,0,CHAdeMO,True
+sim_search_00809,Lahore,Model Town,31.477104,74.296988,16,0,CHAdeMO,True
+sim_search_00810,Lahore,Valencia Town,31.419883,74.248568,21,0,CHAdeMO,True
+sim_search_00811,Karachi,Shahrah-e-Faisal,24.870732,67.064455,13,0,CCS2,True
+sim_search_00812,Lahore,Lake City,31.349742,74.240161,12,1,CHAdeMO,True
+sim_search_00813,Karachi,DHA Phase 6,24.777085,67.047421,16,0,CCS2,True
+sim_search_00814,Karachi,Shahrah-e-Faisal,24.851716,67.077119,16,0,GB/T,True
+sim_search_00815,Lahore,Bahria Town,31.337089,74.157396,17,1,GB/T,True
+sim_search_00816,Lahore,DHA Phase 5,31.445515,74.414178,15,0,Type 2,True
+sim_search_00817,Karachi,DHA Phase 6,24.779856,67.050446,19,0,GB/T,True
+sim_search_00818,Lahore,Faisal Town,31.473525,74.322219,12,1,GB/T,True
+sim_search_00819,Islamabad,F-10 Markaz,33.703323,73.00845,20,1,GB/T,True
+sim_search_00820,Islamabad,F-10 Markaz,33.69192,73.017738,19,0,Type 2,True
+sim_search_00821,Islamabad,F-10 Markaz,33.687487,72.989215,10,1,CHAdeMO,True
+sim_search_00822,Lahore,Model Town,31.474483,74.323232,16,1,Type 2,True
+sim_search_00823,Lahore,Johar Town,31.46509,74.292046,6,0,CHAdeMO,True
+sim_search_00824,Islamabad,Blue Area,33.688016,73.039974,9,0,GB/T,True
+sim_search_00825,Lahore,DHA Phase 5,31.503959,74.401474,8,0,CHAdeMO,True
+sim_search_00826,Lahore,DHA Phase 5,31.473267,74.419068,17,1,GB/T,True
+sim_search_00827,Lahore,Model Town,31.470311,74.319068,19,0,CHAdeMO,True
+sim_search_00828,Lahore,Wapda Town,31.416596,74.257828,14,1,Type 2,True
+sim_search_00829,Lahore,Gulberg III,31.495712,74.339519,11,0,CCS2,True
+sim_search_00830,Lahore,Johar Town,31.450595,74.271929,16,1,GB/T,True
+sim_search_00831,Lahore,DHA Phase 5,31.469823,74.432969,18,0,CHAdeMO,True
+sim_search_00832,Karachi,Clifton Block 4,24.807348,67.025521,15,0,CHAdeMO,True
+sim_search_00833,Karachi,DHA Phase 6,24.780317,67.077225,16,0,Type 2,True
+sim_search_00834,Karachi,DHA Phase 6,24.793537,67.075763,10,1,GB/T,True
+sim_search_00835,Lahore,Wapda Town,31.462166,74.282325,9,0,CCS2,True
+sim_search_00836,Karachi,Shahrah-e-Faisal,24.87064,67.08561,11,1,Type 2,True
+sim_search_00837,Lahore,Gulberg III,31.513322,74.358286,10,1,Type 2,True
+sim_search_00838,Lahore,Faisal Town,31.478483,74.318053,4,0,CHAdeMO,True
+sim_search_00839,Islamabad,F-10 Markaz,33.708975,73.014664,15,0,GB/T,True
+sim_search_00840,Islamabad,Blue Area,33.698864,73.046004,20,0,CCS2,True
+sim_search_00841,Lahore,Johar Town,31.485956,74.290448,19,0,GB/T,True
+sim_search_00842,Lahore,Gulberg III,31.527169,74.348587,10,0,CCS2,True
+sim_search_00843,Lahore,Johar Town,31.473948,74.269917,15,1,Type 2,True
+sim_search_00844,Karachi,Clifton Block 4,24.811537,67.041632,16,1,GB/T,True
+sim_search_00845,Islamabad,Blue Area,33.708141,73.042119,18,1,Type 2,True
+sim_search_00846,Lahore,Faisal Town,31.481225,74.309871,10,0,CCS2,True
+sim_search_00847,Lahore,Bahria Town,31.354073,74.176379,20,1,CHAdeMO,True
+sim_search_00848,Lahore,Lake City,31.372489,74.270998,18,0,GB/T,True
+sim_search_00849,Karachi,Shahrah-e-Faisal,24.8656,67.059776,1,0,GB/T,True
+sim_search_00850,Islamabad,F-10 Markaz,33.697295,73.009563,11,1,GB/T,True
+sim_search_00851,Lahore,Bahria Town,31.374653,74.152987,7,0,GB/T,True
+sim_search_00852,Karachi,Clifton Block 4,24.82318,67.031631,9,0,Type 2,True
+sim_search_00853,Lahore,Gulberg III,31.48894,74.356496,15,0,CCS2,True
+sim_search_00854,Lahore,DHA Phase 5,31.48005,74.405349,18,1,CCS2,True
+sim_search_00855,Karachi,Shahrah-e-Faisal,24.869053,67.047341,7,0,GB/T,True
+sim_search_00856,Lahore,Faisal Town,31.47314,74.274981,16,0,CHAdeMO,True
+sim_search_00857,Lahore,Faisal Town,31.472972,74.313406,17,1,Type 2,True
+sim_search_00858,Karachi,Shahrah-e-Faisal,24.851963,67.076563,6,0,CHAdeMO,True
+sim_search_00859,Lahore,Johar Town,31.463465,74.273084,17,0,CCS2,True
+sim_search_00860,Lahore,Johar Town,31.500023,74.288472,11,0,GB/T,True
+sim_search_00861,Lahore,Wapda Town,31.435177,74.279019,18,0,Type 2,True
+sim_search_00862,Karachi,DHA Phase 6,24.790832,67.058575,14,0,CCS2,True
+sim_search_00863,Karachi,Clifton Block 4,24.842618,67.04683,8,1,CHAdeMO,True
+sim_search_00864,Karachi,DHA Phase 6,24.788818,67.035745,6,0,CCS2,True
+sim_search_00865,Islamabad,Blue Area,33.718328,73.042256,20,1,CHAdeMO,True
+sim_search_00866,Lahore,Model Town,31.470099,74.304772,6,1,CCS2,True
+sim_search_00867,Lahore,Valencia Town,31.415872,74.263236,17,0,CCS2,True
+sim_search_00868,Lahore,Askari XI,31.460762,74.442882,9,0,GB/T,True
+sim_search_00869,Lahore,Bahria Town,31.354039,74.170274,16,0,Type 2,True
+sim_search_00870,Lahore,Johar Town,31.463453,74.288371,12,0,CHAdeMO,True
+sim_search_00871,Karachi,Clifton Block 4,24.820399,67.048338,9,0,Type 2,True
+sim_search_00872,Lahore,Bahria Town,31.345106,74.191274,11,0,GB/T,True
+sim_search_00873,Lahore,Askari XI,31.436214,74.431149,15,0,GB/T,True
+sim_search_00874,Lahore,Lake City,31.365594,74.253753,19,0,GB/T,True
+sim_search_00875,Lahore,DHA Phase 5,31.454823,74.429491,18,0,GB/T,True
+sim_search_00876,Lahore,Faisal Town,31.463397,74.315245,20,1,GB/T,True
+sim_search_00877,Lahore,Lake City,31.340538,74.257155,10,0,Type 2,True
+sim_search_00878,Lahore,Johar Town,31.478112,74.291271,12,0,GB/T,True
+sim_search_00879,Lahore,Valencia Town,31.413745,74.25026,8,0,Type 2,True
+sim_search_00880,Lahore,Johar Town,31.495556,74.292808,11,0,CHAdeMO,True
+sim_search_00881,Lahore,Bahria Town,31.34466,74.186396,8,0,CHAdeMO,True
+sim_search_00882,Lahore,Bahria Town,31.342229,74.148872,10,0,Type 2,True
+sim_search_00883,Karachi,Clifton Block 4,24.798496,67.00436,18,1,CHAdeMO,True
+sim_search_00884,Lahore,DHA Phase 5,31.460994,74.408031,17,0,GB/T,True
+sim_search_00885,Lahore,DHA Phase 5,31.476694,74.420896,9,0,CCS2,True
+sim_search_00886,Lahore,Gulberg III,31.522101,74.342131,16,0,CCS2,True
+sim_search_00887,Karachi,Clifton Block 4,24.816954,67.025588,7,0,CCS2,True
+sim_search_00888,Lahore,Wapda Town,31.424033,74.248766,11,0,Type 2,True
+sim_search_00889,Karachi,Clifton Block 4,24.777707,67.021645,16,0,CCS2,True
+sim_search_00890,Lahore,DHA Phase 5,31.453818,74.408198,16,0,CHAdeMO,True
+sim_search_00891,Lahore,Model Town,31.491265,74.328003,11,1,CHAdeMO,True
+sim_search_00892,Lahore,Johar Town,31.483149,74.273873,21,0,CHAdeMO,True
+sim_search_00893,Lahore,Bahria Town,31.343849,74.185339,11,0,CHAdeMO,True
+sim_search_00894,Lahore,Model Town,31.475861,74.290272,20,1,CHAdeMO,True
+sim_search_00895,Islamabad,Blue Area,33.704523,73.045196,9,1,CHAdeMO,True
+sim_search_00896,Karachi,Clifton Block 4,24.814577,67.031989,9,0,CCS2,True
+sim_search_00897,Lahore,Model Town,31.455037,74.306741,17,1,CHAdeMO,True
+sim_search_00898,Karachi,Shahrah-e-Faisal,24.839791,67.055058,20,0,CCS2,True
+sim_search_00899,Lahore,Askari XI,31.463567,74.448663,17,0,GB/T,True
+sim_search_00900,Lahore,Valencia Town,31.407655,74.240254,15,1,CCS2,True
+sim_search_00901,Lahore,Gulberg III,31.51482,74.350159,20,0,Type 2,True
+sim_search_00902,Islamabad,Blue Area,33.703119,73.056588,7,1,GB/T,True
+sim_search_00903,Lahore,Johar Town,31.471736,74.280245,13,0,GB/T,True
+sim_search_00904,Karachi,Clifton Block 4,24.833219,67.013059,10,0,CCS2,True
+sim_search_00905,Karachi,Shahrah-e-Faisal,24.868067,67.075617,16,0,Type 2,True
+sim_search_00906,Lahore,Faisal Town,31.473782,74.302288,16,0,CHAdeMO,True
+sim_search_00907,Lahore,Johar Town,31.462736,74.284506,14,1,Type 2,True
+sim_search_00908,Karachi,Shahrah-e-Faisal,24.875538,67.053819,15,0,Type 2,True
+sim_search_00909,Lahore,Bahria Town,31.357051,74.165061,14,0,CCS2,True
+sim_search_00910,Karachi,Shahrah-e-Faisal,24.878574,67.054618,22,0,Type 2,True
+sim_search_00911,Lahore,Wapda Town,31.427635,74.274119,8,0,CCS2,True
+sim_search_00912,Karachi,DHA Phase 6,24.789055,67.049801,9,1,Type 2,True
+sim_search_00913,Islamabad,Blue Area,33.696847,73.029437,8,0,Type 2,True
+sim_search_00914,Lahore,Wapda Town,31.43544,74.25069,9,1,CHAdeMO,True
+sim_search_00915,Lahore,Model Town,31.474396,74.29244,21,0,CHAdeMO,True
+sim_search_00916,Lahore,Askari XI,31.471396,74.437431,7,0,Type 2,True
+sim_search_00917,Lahore,Gulberg III,31.511637,74.347687,20,0,GB/T,True
+sim_search_00918,Lahore,Bahria Town,31.364413,74.179768,7,0,CCS2,True
+sim_search_00919,Lahore,Lake City,31.378393,74.273353,15,0,Type 2,True
+sim_search_00920,Lahore,Valencia Town,31.412001,74.245634,11,0,Type 2,True
+sim_search_00921,Islamabad,Blue Area,33.700271,73.02908,12,0,Type 2,True
+sim_search_00922,Lahore,Faisal Town,31.480135,74.29925,12,0,GB/T,True
+sim_search_00923,Lahore,Faisal Town,31.482538,74.300483,16,0,GB/T,True
+sim_search_00924,Islamabad,Blue Area,33.720688,73.050838,17,0,Type 2,True
+sim_search_00925,Lahore,Valencia Town,31.400133,74.257707,16,1,CHAdeMO,True
+sim_search_00926,Lahore,Lake City,31.347146,74.272221,23,0,CHAdeMO,True
+sim_search_00927,Lahore,Askari XI,31.436754,74.4267,16,0,CHAdeMO,True
+sim_search_00928,Lahore,Bahria Town,31.341474,74.157471,12,0,CCS2,True
+sim_search_00929,Karachi,DHA Phase 6,24.788951,67.059061,9,0,CHAdeMO,True
+sim_search_00930,Lahore,Lake City,31.326193,74.26045,11,0,CHAdeMO,True
+sim_search_00931,Islamabad,Blue Area,33.667397,73.041564,15,0,CCS2,True
+sim_search_00932,Lahore,Bahria Town,31.354905,74.161009,11,0,CHAdeMO,True
+sim_search_00933,Karachi,Shahrah-e-Faisal,24.872374,67.085047,11,0,Type 2,True
+sim_search_00934,Lahore,Wapda Town,31.448769,74.27295,21,0,CCS2,True
+sim_search_00935,Lahore,Gulberg III,31.514073,74.371536,16,0,CCS2,True
+sim_search_00936,Islamabad,F-10 Markaz,33.705228,73.001086,0,1,CCS2,True
+sim_search_00937,Lahore,Model Town,31.482014,74.297054,11,0,CHAdeMO,True
+sim_search_00938,Lahore,Bahria Town,31.368227,74.167506,19,0,Type 2,True
+sim_search_00939,Lahore,Gulberg III,31.506086,74.352769,21,1,CCS2,True
+sim_search_00940,Lahore,Bahria Town,31.349228,74.148087,17,0,GB/T,True
+sim_search_00941,Lahore,Faisal Town,31.488062,74.302763,3,0,GB/T,True
+sim_search_00942,Islamabad,F-10 Markaz,33.68013,73.017666,9,0,GB/T,True
+sim_search_00943,Lahore,Lake City,31.340282,74.252771,16,0,CCS2,True
+sim_search_00944,Lahore,Faisal Town,31.489932,74.325954,15,0,CCS2,True
+sim_search_00945,Lahore,DHA Phase 5,31.440409,74.421027,18,1,Type 2,True
+sim_search_00946,Lahore,Model Town,31.484693,74.308157,11,0,CCS2,True
+sim_search_00947,Lahore,Wapda Town,31.430073,74.280482,10,0,CHAdeMO,True
+sim_search_00948,Karachi,Clifton Block 4,24.812741,67.033097,12,1,Type 2,True
+sim_search_00949,Lahore,DHA Phase 5,31.453168,74.401732,20,0,GB/T,True
+sim_search_00950,Karachi,Shahrah-e-Faisal,24.870971,67.086602,18,1,CCS2,True
+sim_search_00951,Lahore,Model Town,31.464362,74.297765,9,0,CCS2,True
+sim_search_00952,Lahore,Bahria Town,31.361287,74.16204,11,0,GB/T,True
+sim_search_00953,Lahore,Wapda Town,31.430224,74.272828,9,0,Type 2,True
+sim_search_00954,Lahore,Valencia Town,31.411053,74.252339,11,1,GB/T,True
+sim_search_00955,Islamabad,Blue Area,33.719029,73.069597,9,0,CCS2,True
+sim_search_00956,Lahore,Gulberg III,31.522331,74.354517,10,1,CCS2,True
+sim_search_00957,Karachi,Shahrah-e-Faisal,24.863223,67.085773,18,1,CHAdeMO,True
+sim_search_00958,Lahore,Askari XI,31.449768,74.449067,13,0,GB/T,True
+sim_search_00959,Lahore,Valencia Town,31.411398,74.261587,18,1,GB/T,True
+sim_search_00960,Lahore,Johar Town,31.486153,74.299304,19,1,CCS2,True
+sim_search_00961,Karachi,DHA Phase 6,24.796599,67.071703,11,1,GB/T,True
+sim_search_00962,Karachi,Shahrah-e-Faisal,24.854053,67.056366,15,0,GB/T,True
+sim_search_00963,Lahore,Lake City,31.333911,74.256621,11,0,GB/T,True
+sim_search_00964,Islamabad,F-10 Markaz,33.707666,72.998134,11,0,GB/T,True
+sim_search_00965,Lahore,DHA Phase 5,31.452067,74.412716,19,0,CHAdeMO,True
+sim_search_00966,Lahore,Johar Town,31.477582,74.2763,11,0,CHAdeMO,True
+sim_search_00967,Lahore,Askari XI,31.456973,74.445879,5,0,CCS2,True
+sim_search_00968,Islamabad,Blue Area,33.691141,73.028942,10,0,CHAdeMO,True
+sim_search_00969,Karachi,Shahrah-e-Faisal,24.836325,67.064046,15,0,CCS2,True
+sim_search_00970,Lahore,Wapda Town,31.429359,74.267868,9,0,CHAdeMO,True
+sim_search_00971,Lahore,Johar Town,31.468621,74.286647,17,0,CHAdeMO,True
+sim_search_00972,Lahore,Model Town,31.493363,74.302369,17,0,CCS2,True
+sim_search_00973,Lahore,DHA Phase 5,31.472856,74.417884,16,0,GB/T,True
+sim_search_00974,Lahore,Model Town,31.487682,74.318171,12,0,Type 2,True
+sim_search_00975,Lahore,Valencia Town,31.448182,74.237382,13,1,CHAdeMO,True
+sim_search_00976,Lahore,Johar Town,31.470491,74.292645,16,0,GB/T,True
+sim_search_00977,Karachi,DHA Phase 6,24.787877,67.058023,12,0,CCS2,True
+sim_search_00978,Lahore,DHA Phase 5,31.450068,74.405426,15,0,Type 2,True
+sim_search_00979,Karachi,Clifton Block 4,24.810913,67.034425,17,1,CHAdeMO,True
+sim_search_00980,Lahore,Faisal Town,31.472939,74.321921,11,0,GB/T,True
+sim_search_00981,Lahore,Faisal Town,31.48583,74.290965,21,0,GB/T,True
+sim_search_00982,Lahore,Lake City,31.369996,74.23737,16,0,GB/T,True
+sim_search_00983,Lahore,Faisal Town,31.477166,74.298763,16,0,CCS2,True
+sim_search_00984,Karachi,Clifton Block 4,24.821832,67.040051,6,0,CCS2,True
+sim_search_00985,Karachi,Clifton Block 4,24.797214,67.025592,11,0,CHAdeMO,True
+sim_search_00986,Karachi,Shahrah-e-Faisal,24.879389,67.056059,14,0,GB/T,True
+sim_search_00987,Karachi,Shahrah-e-Faisal,24.866799,67.044311,19,1,CHAdeMO,True
+sim_search_00988,Islamabad,F-10 Markaz,33.728007,73.010913,9,1,Type 2,True
+sim_search_00989,Islamabad,Blue Area,33.711235,73.063838,17,0,CCS2,True
+sim_search_00990,Islamabad,F-10 Markaz,33.666985,72.989722,16,0,CCS2,True
+sim_search_00991,Lahore,Model Town,31.453753,74.29941,20,1,Type 2,True
+sim_search_00992,Karachi,Clifton Block 4,24.803584,67.024525,14,1,CHAdeMO,True
+sim_search_00993,Karachi,Shahrah-e-Faisal,24.865336,67.085828,16,1,GB/T,True
+sim_search_00994,Islamabad,F-10 Markaz,33.713037,73.014486,15,0,CCS2,True
+sim_search_00995,Islamabad,F-10 Markaz,33.700064,73.028895,17,1,CCS2,True
+sim_search_00996,Lahore,DHA Phase 5,31.461501,74.40912,10,0,Type 2,True
+sim_search_00997,Karachi,Clifton Block 4,24.807697,67.046089,22,0,CCS2,True
+sim_search_00998,Lahore,Bahria Town,31.33658,74.159767,13,0,CCS2,True
+sim_search_00999,Karachi,Clifton Block 4,24.824111,67.032736,18,0,GB/T,True
+sim_search_01000,Lahore,Bahria Town,31.331855,74.18327,14,0,CHAdeMO,True
+sim_search_01001,Lahore,Bahria Town,31.361244,74.177948,18,1,GB/T,True
+sim_search_01002,Lahore,Askari XI,31.444529,74.428579,16,1,CCS2,True
+sim_search_01003,Islamabad,Blue Area,33.676301,73.041073,17,0,CHAdeMO,True
+sim_search_01004,Lahore,DHA Phase 5,31.458378,74.427151,17,1,GB/T,True
+sim_search_01005,Karachi,Clifton Block 4,24.814722,67.043741,19,1,GB/T,True
+sim_search_01006,Islamabad,F-10 Markaz,33.687431,73.018182,8,0,CCS2,True
+sim_search_01007,Lahore,Faisal Town,31.488489,74.297811,19,1,CCS2,True
+sim_search_01008,Karachi,Clifton Block 4,24.795773,67.039543,16,0,CCS2,True
+sim_search_01009,Lahore,Wapda Town,31.439198,74.274458,10,0,GB/T,True
+sim_search_01010,Lahore,DHA Phase 5,31.460273,74.411678,18,1,CHAdeMO,True
+sim_search_01011,Karachi,DHA Phase 6,24.808419,67.06118,11,0,GB/T,True
+sim_search_01012,Lahore,Lake City,31.384486,74.248233,10,1,CCS2,True
+sim_search_01013,Lahore,Johar Town,31.47765,74.281346,22,0,CHAdeMO,True
+sim_search_01014,Lahore,Johar Town,31.477523,74.274258,19,1,GB/T,True
+sim_search_01015,Lahore,Lake City,31.339872,74.245347,15,0,CCS2,True
+sim_search_01016,Lahore,Valencia Town,31.429478,74.255907,16,1,CCS2,True
+sim_search_01017,Lahore,Valencia Town,31.392906,74.246596,9,0,CHAdeMO,True
+sim_search_01018,Islamabad,F-10 Markaz,33.694308,73.000854,20,0,Type 2,True
+sim_search_01019,Karachi,Clifton Block 4,24.789148,67.023959,18,1,CHAdeMO,True
+sim_search_01020,Lahore,DHA Phase 5,31.468667,74.426235,10,0,CCS2,True
+sim_search_01021,Islamabad,F-10 Markaz,33.705821,72.993149,18,0,CCS2,True
+sim_search_01022,Lahore,Bahria Town,31.335927,74.157067,21,0,CHAdeMO,True
+sim_search_01023,Lahore,Bahria Town,31.346456,74.158763,14,0,Type 2,True
+sim_search_01024,Lahore,Bahria Town,31.351015,74.168316,11,1,Type 2,True
+sim_search_01025,Islamabad,Blue Area,33.70349,73.046011,16,0,Type 2,True
+sim_search_01026,Lahore,Askari XI,31.449729,74.433265,17,0,CHAdeMO,True
+sim_search_01027,Lahore,DHA Phase 5,31.4647,74.412953,10,1,Type 2,True
+sim_search_01028,Karachi,Clifton Block 4,24.816551,67.031527,10,0,CHAdeMO,True
+sim_search_01029,Lahore,Lake City,31.354222,74.248561,1,1,CHAdeMO,True
+sim_search_01030,Islamabad,Blue Area,33.705556,73.065435,19,1,GB/T,True
+sim_search_01031,Karachi,DHA Phase 6,24.795492,67.066509,10,0,GB/T,True
+sim_search_01032,Lahore,DHA Phase 5,31.475313,74.42576,17,0,CHAdeMO,True
+sim_search_01033,Lahore,Gulberg III,31.510585,74.346552,18,0,GB/T,True
+sim_search_01034,Karachi,Clifton Block 4,24.815907,67.037099,16,1,CHAdeMO,True
+sim_search_01035,Karachi,Clifton Block 4,24.814594,67.031751,19,0,Type 2,True
+sim_search_01036,Lahore,Johar Town,31.454635,74.277496,8,1,GB/T,True
+sim_search_01037,Lahore,Wapda Town,31.433806,74.262283,13,0,Type 2,True
+sim_search_01038,Lahore,Valencia Town,31.413662,74.24866,14,0,CCS2,True
+sim_search_01039,Lahore,Gulberg III,31.520148,74.337472,12,0,Type 2,True
+sim_search_01040,Lahore,DHA Phase 5,31.450345,74.418113,12,1,GB/T,True
+sim_search_01041,Lahore,Lake City,31.359289,74.25401,16,1,GB/T,True
+sim_search_01042,Karachi,DHA Phase 6,24.821416,67.069662,16,1,CHAdeMO,True
+sim_search_01043,Lahore,DHA Phase 5,31.475841,74.412837,18,1,CCS2,True
+sim_search_01044,Lahore,Bahria Town,31.334908,74.159985,19,0,CCS2,True
+sim_search_01045,Lahore,Faisal Town,31.478061,74.30748,15,0,GB/T,True
+sim_search_01046,Karachi,Clifton Block 4,24.81155,67.04197,18,1,CHAdeMO,True
+sim_search_01047,Lahore,DHA Phase 5,31.474,74.381022,9,0,CCS2,True
+sim_search_01048,Lahore,Lake City,31.325368,74.27192,11,1,Type 2,True
+sim_search_01049,Islamabad,F-10 Markaz,33.699888,72.986792,11,1,Type 2,True
+sim_search_01050,Lahore,DHA Phase 5,31.467684,74.415966,13,0,GB/T,True
+sim_search_01051,Islamabad,F-10 Markaz,33.69092,72.98399,8,0,GB/T,True
+sim_search_01052,Lahore,Model Town,31.48003,74.297998,19,1,CCS2,True
+sim_search_01053,Lahore,Bahria Town,31.345945,74.159301,9,1,Type 2,True
+sim_search_01054,Lahore,Askari XI,31.430352,74.436751,7,0,CCS2,True
+sim_search_01055,Karachi,DHA Phase 6,24.798593,67.078948,17,0,GB/T,True
+sim_search_01056,Lahore,DHA Phase 5,31.475357,74.419681,6,1,CCS2,True
+sim_search_01057,Lahore,Johar Town,31.498843,74.255129,13,0,CHAdeMO,True
+sim_search_01058,Lahore,Bahria Town,31.359709,74.142641,16,0,CHAdeMO,True
+sim_search_01059,Lahore,DHA Phase 5,31.489205,74.409856,14,0,GB/T,True
+sim_search_01060,Lahore,Model Town,31.46733,74.31039,10,0,CCS2,True
+sim_search_01061,Karachi,DHA Phase 6,24.809756,67.070022,8,0,Type 2,True
+sim_search_01062,Lahore,DHA Phase 5,31.477843,74.414859,11,0,Type 2,True
+sim_search_01063,Lahore,Wapda Town,31.420963,74.253897,21,0,Type 2,True
+sim_search_01064,Lahore,Model Town,31.463909,74.316049,10,0,Type 2,True
+sim_search_01065,Lahore,DHA Phase 5,31.45265,74.408175,16,0,Type 2,True
+sim_search_01066,Islamabad,Blue Area,33.71433,73.053015,1,0,CHAdeMO,True
+sim_search_01067,Islamabad,Blue Area,33.715253,73.041664,18,0,Type 2,True
+sim_search_01068,Islamabad,F-10 Markaz,33.709007,73.013955,0,0,GB/T,True
+sim_search_01069,Islamabad,F-10 Markaz,33.678578,73.016645,23,0,CCS2,True
+sim_search_01070,Lahore,Askari XI,31.460025,74.387094,16,1,CCS2,True
+sim_search_01071,Lahore,Lake City,31.333277,74.241667,0,1,Type 2,True
+sim_search_01072,Karachi,Clifton Block 4,24.785852,67.030871,8,0,CHAdeMO,True
+sim_search_01073,Islamabad,F-10 Markaz,33.682557,73.021686,17,0,GB/T,True
+sim_search_01074,Lahore,Valencia Town,31.436491,74.263637,19,0,CHAdeMO,True
+sim_search_01075,Lahore,Askari XI,31.452123,74.435868,10,0,GB/T,True
+sim_search_01076,Islamabad,Blue Area,33.711676,73.053775,10,0,CHAdeMO,True
+sim_search_01077,Lahore,DHA Phase 5,31.470765,74.402924,7,0,GB/T,True
+sim_search_01078,Islamabad,Blue Area,33.717568,73.062263,11,0,Type 2,True
+sim_search_01079,Karachi,DHA Phase 6,24.798571,67.091243,9,1,GB/T,True
+sim_search_01080,Lahore,Bahria Town,31.350859,74.180162,18,0,CHAdeMO,True
+sim_search_01081,Karachi,DHA Phase 6,24.799962,67.08385,16,0,CHAdeMO,True
+sim_search_01082,Lahore,Lake City,31.357934,74.254379,8,1,CCS2,True
+sim_search_01083,Karachi,Clifton Block 4,24.808698,67.028621,18,0,Type 2,True
+sim_search_01084,Lahore,Faisal Town,31.460164,74.293331,15,0,Type 2,True
+sim_search_01085,Karachi,DHA Phase 6,24.810825,67.070326,13,0,CHAdeMO,True
+sim_search_01086,Lahore,Bahria Town,31.358662,74.1745,11,0,Type 2,True
+sim_search_01087,Lahore,Lake City,31.363994,74.248339,9,0,CCS2,True
+sim_search_01088,Lahore,Model Town,31.493078,74.322559,9,0,GB/T,True
+sim_search_01089,Lahore,DHA Phase 5,31.459029,74.412227,8,1,GB/T,True
+sim_search_01090,Lahore,Wapda Town,31.424182,74.248151,3,1,CCS2,True
+sim_search_01091,Lahore,Gulberg III,31.518817,74.358229,16,0,CCS2,True
+sim_search_01092,Lahore,DHA Phase 5,31.449844,74.408138,16,1,Type 2,True
+sim_search_01093,Lahore,Bahria Town,31.319762,74.152917,20,0,CCS2,True
+sim_search_01094,Lahore,Wapda Town,31.431706,74.262225,8,0,GB/T,True
+sim_search_01095,Lahore,Gulberg III,31.507228,74.353212,18,0,GB/T,True
+sim_search_01096,Lahore,Model Town,31.486072,74.309121,18,1,Type 2,True
+sim_search_01097,Karachi,DHA Phase 6,24.803318,67.084688,13,0,CCS2,True
+sim_search_01098,Lahore,DHA Phase 5,31.463963,74.421415,7,0,Type 2,True
+sim_search_01099,Karachi,DHA Phase 6,24.805245,67.060318,11,0,CHAdeMO,True
+sim_search_01100,Lahore,DHA Phase 5,31.456007,74.408448,23,0,CCS2,True
+sim_search_01101,Islamabad,F-10 Markaz,33.66534,73.01958,8,0,CCS2,True
+sim_search_01102,Lahore,Askari XI,31.448585,74.420621,19,0,CHAdeMO,True
+sim_search_01103,Karachi,DHA Phase 6,24.799219,67.072726,19,0,CHAdeMO,True
+sim_search_01104,Karachi,Shahrah-e-Faisal,24.847743,67.06093,13,0,GB/T,True
+sim_search_01105,Lahore,Askari XI,31.443753,74.418562,19,0,GB/T,True
+sim_search_01106,Lahore,Gulberg III,31.536824,74.340072,13,0,CHAdeMO,True
+sim_search_01107,Karachi,DHA Phase 6,24.80733,67.075381,22,1,Type 2,True
+sim_search_01108,Lahore,Model Town,31.45881,74.320553,11,0,Type 2,True
+sim_search_01109,Karachi,DHA Phase 6,24.791184,67.082638,8,0,GB/T,True
+sim_search_01110,Lahore,Johar Town,31.471496,74.278821,10,0,GB/T,True
+sim_search_01111,Karachi,Clifton Block 4,24.81905,67.033137,17,0,CHAdeMO,True
+sim_search_01112,Islamabad,F-10 Markaz,33.699918,73.015268,16,1,CHAdeMO,True
+sim_search_01113,Lahore,Bahria Town,31.343648,74.149011,9,0,Type 2,True
+sim_search_01114,Islamabad,Blue Area,33.704027,73.07136,15,0,CHAdeMO,True
+sim_search_01115,Lahore,Lake City,31.377089,74.255665,20,0,CCS2,True
+sim_search_01116,Lahore,Johar Town,31.478468,74.273823,9,0,GB/T,True
+sim_search_01117,Lahore,DHA Phase 5,31.463053,74.412926,18,0,CCS2,True
+sim_search_01118,Lahore,Model Town,31.474917,74.310808,18,0,CHAdeMO,True
+sim_search_01119,Lahore,Johar Town,31.462055,74.269926,18,1,CCS2,True
+sim_search_01120,Lahore,Bahria Town,31.351215,74.162636,7,0,CCS2,True
+sim_search_01121,Lahore,DHA Phase 5,31.464916,74.410396,19,0,CHAdeMO,True
+sim_search_01122,Karachi,Clifton Block 4,24.813819,67.015845,10,1,CHAdeMO,True
+sim_search_01123,Islamabad,F-10 Markaz,33.713146,73.017639,16,0,CHAdeMO,True
+sim_search_01124,Karachi,Shahrah-e-Faisal,24.8727,67.064132,8,0,CCS2,True
+sim_search_01125,Islamabad,Blue Area,33.699143,73.045267,10,0,CHAdeMO,True
+sim_search_01126,Karachi,Clifton Block 4,24.812711,67.031141,11,1,Type 2,True
+sim_search_01127,Karachi,DHA Phase 6,24.796219,67.074153,12,1,CHAdeMO,True
+sim_search_01128,Karachi,Shahrah-e-Faisal,24.851249,67.044566,16,0,CCS2,True
+sim_search_01129,Lahore,Askari XI,31.448678,74.429626,18,1,CCS2,True
+sim_search_01130,Karachi,DHA Phase 6,24.818099,67.071158,8,1,CHAdeMO,True
+sim_search_01131,Karachi,DHA Phase 6,24.814165,67.056834,8,0,CHAdeMO,True
+sim_search_01132,Lahore,Bahria Town,31.358789,74.173479,15,0,Type 2,True
+sim_search_01133,Lahore,Gulberg III,31.511713,74.34692,20,0,Type 2,True
+sim_search_01134,Karachi,Clifton Block 4,24.805018,67.012997,16,0,GB/T,True
+sim_search_01135,Lahore,Lake City,31.361176,74.254438,22,1,GB/T,True
+sim_search_01136,Lahore,Johar Town,31.473752,74.292717,18,1,CCS2,True
+sim_search_01137,Lahore,Wapda Town,31.453285,74.269315,6,0,GB/T,True
+sim_search_01138,Karachi,Clifton Block 4,24.812593,67.027817,10,0,GB/T,True
+sim_search_01139,Lahore,Gulberg III,31.5286,74.359675,17,0,GB/T,True
+sim_search_01140,Islamabad,Blue Area,33.712569,73.048289,21,1,CCS2,True
+sim_search_01141,Karachi,Clifton Block 4,24.819099,67.019245,20,1,CCS2,True
+sim_search_01142,Lahore,Bahria Town,31.38263,74.16411,12,0,GB/T,True
+sim_search_01143,Karachi,Shahrah-e-Faisal,24.872348,67.049776,8,0,Type 2,True
+sim_search_01144,Lahore,Valencia Town,31.424722,74.240797,11,1,CCS2,True
+sim_search_01145,Lahore,Model Town,31.456528,74.320908,8,1,CCS2,True
+sim_search_01146,Lahore,Model Town,31.482914,74.320192,10,1,CHAdeMO,True
+sim_search_01147,Islamabad,Blue Area,33.699672,73.014905,18,0,CHAdeMO,True
+sim_search_01148,Islamabad,Blue Area,33.693808,73.025658,10,0,Type 2,True
+sim_search_01149,Lahore,Model Town,31.478227,74.311044,7,1,GB/T,True
+sim_search_01150,Karachi,Shahrah-e-Faisal,24.862318,67.058072,13,0,CHAdeMO,True
+sim_search_01151,Karachi,Clifton Block 4,24.798824,67.032518,8,0,CCS2,True
+sim_search_01152,Lahore,Johar Town,31.492738,74.266392,18,0,CCS2,True
+sim_search_01153,Lahore,Johar Town,31.472332,74.26698,16,1,GB/T,True
+sim_search_01154,Lahore,Bahria Town,31.3564,74.166626,12,0,CHAdeMO,True
+sim_search_01155,Lahore,Johar Town,31.480976,74.282188,18,0,GB/T,True
+sim_search_01156,Islamabad,F-10 Markaz,33.687557,73.013543,13,0,CHAdeMO,True
+sim_search_01157,Lahore,DHA Phase 5,31.4761,74.415296,14,1,CHAdeMO,True
+sim_search_01158,Karachi,Clifton Block 4,24.775091,67.034621,18,0,CHAdeMO,True
+sim_search_01159,Lahore,Faisal Town,31.485583,74.311048,7,0,CCS2,True
+sim_search_01160,Islamabad,F-10 Markaz,33.692655,73.016471,20,0,GB/T,True
+sim_search_01161,Islamabad,Blue Area,33.702398,73.054874,17,1,GB/T,True
+sim_search_01162,Islamabad,F-10 Markaz,33.66068,73.00606,13,0,Type 2,True
+sim_search_01163,Lahore,Valencia Town,31.429093,74.251756,19,0,Type 2,True
+sim_search_01164,Lahore,Gulberg III,31.511142,74.354695,17,0,CCS2,True
+sim_search_01165,Karachi,Clifton Block 4,24.821482,67.027029,18,0,CHAdeMO,True
+sim_search_01166,Lahore,Askari XI,31.448097,74.436832,17,0,CHAdeMO,True
+sim_search_01167,Islamabad,Blue Area,33.698129,73.042444,19,0,CCS2,True
+sim_search_01168,Karachi,Clifton Block 4,24.848938,67.014989,15,0,Type 2,True
+sim_search_01169,Lahore,Johar Town,31.47492,74.260571,17,1,GB/T,True
+sim_search_01170,Islamabad,F-10 Markaz,33.709318,73.006331,17,1,Type 2,True
+sim_search_01171,Lahore,Valencia Town,31.426299,74.249147,18,0,CHAdeMO,True
+sim_search_01172,Karachi,DHA Phase 6,24.792864,67.084699,18,0,CHAdeMO,True
+sim_search_01173,Lahore,Lake City,31.329199,74.25297,18,0,GB/T,True
+sim_search_01174,Lahore,Wapda Town,31.44642,74.257126,9,0,Type 2,True
+sim_search_01175,Karachi,Clifton Block 4,24.818365,67.035953,15,1,CHAdeMO,True
+sim_search_01176,Islamabad,F-10 Markaz,33.692988,73.004502,8,0,Type 2,True
+sim_search_01177,Karachi,DHA Phase 6,24.816189,67.080281,8,0,GB/T,True
+sim_search_01178,Lahore,Faisal Town,31.452255,74.285367,15,1,Type 2,True
+sim_search_01179,Lahore,Gulberg III,31.505844,74.33894,11,1,GB/T,True
+sim_search_01180,Karachi,Clifton Block 4,24.810893,67.028885,13,1,CCS2,True
+sim_search_01181,Karachi,Clifton Block 4,24.829685,67.030685,21,0,Type 2,True
+sim_search_01182,Lahore,Gulberg III,31.490858,74.36486,9,0,CCS2,True
+sim_search_01183,Lahore,DHA Phase 5,31.461169,74.427988,22,1,CCS2,True
+sim_search_01184,Lahore,Gulberg III,31.525891,74.339334,16,0,CCS2,True
+sim_search_01185,Karachi,Shahrah-e-Faisal,24.885332,67.078177,19,0,CCS2,True
+sim_search_01186,Karachi,Shahrah-e-Faisal,24.870788,67.061414,17,1,Type 2,True
+sim_search_01187,Lahore,Lake City,31.353768,74.262717,14,0,CCS2,True
+sim_search_01188,Karachi,Clifton Block 4,24.79447,67.021793,14,0,Type 2,True
+sim_search_01189,Karachi,Shahrah-e-Faisal,24.864174,67.080203,0,0,GB/T,True
+sim_search_01190,Lahore,Bahria Town,31.34163,74.183692,8,0,GB/T,True
+sim_search_01191,Lahore,DHA Phase 5,31.462363,74.401459,16,0,Type 2,True
+sim_search_01192,Karachi,DHA Phase 6,24.795048,67.066698,15,0,CCS2,True
+sim_search_01193,Karachi,Clifton Block 4,24.807975,67.021644,9,0,CHAdeMO,True
+sim_search_01194,Lahore,Gulberg III,31.514412,74.336084,19,0,Type 2,True
+sim_search_01195,Lahore,Lake City,31.347075,74.244127,9,1,CHAdeMO,True
+sim_search_01196,Lahore,Bahria Town,31.350764,74.166651,18,0,CHAdeMO,True
+sim_search_01197,Lahore,Model Town,31.475564,74.272791,0,0,CCS2,True
+sim_search_01198,Lahore,Johar Town,31.457205,74.257638,16,0,Type 2,True
+sim_search_01199,Lahore,Valencia Town,31.419524,74.226254,9,0,GB/T,True
+sim_search_01200,Karachi,Shahrah-e-Faisal,24.870598,67.066889,10,0,CCS2,True

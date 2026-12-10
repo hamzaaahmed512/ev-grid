@@ -2,7 +2,7 @@
 
 This directory documents where **Information and Data Security (IDS)** mechanisms live across the VoltRelay (`ev-grid`) codebase. Live security controls remain inside `frontend/`, `backend/`, and `db/` so runtime execution, Next.js middleware, FastAPI dependency injection, and database migrations continue to work without disruption.
 
-> **Note:** Offline exploratory data analysis and baseline recommendation scoring live separately in [`data-science/`](../../data-science/README.md) and are not part of Information and Data Security.
+> **Note:** Offline ML workflows, data cleaning, model training, and prediction modules live separately in [`ml/`](../../ml/), [`notebooks/`](../../notebooks/), and [`reports/`](../../reports/) and are not part of Information and Data Security.
 
 ---
 
