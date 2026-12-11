@@ -8,7 +8,7 @@ import {useMessageUnread} from '@/lib/use-message-unread';
 import {useAuth} from '@/lib/auth-context';
 import {portalRole,type AccountRole} from '@/lib/roles';
 import {portalLinks,portalLabels,type PortalLink} from '@/lib/portal-navigation';
-import {activeModule,modules} from '@/lib/module-navigation';
+import {activeModule,moduleLink,modules} from '@/lib/module-navigation';
 const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,messages:MessageCircle,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings,listings:Store,inquiries:MessageCircle,services:Wrench,profile:UserRound};
 type PortalWorkspace = "seller" | "provider";
 type Props={workspace?:PortalWorkspace;children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
@@ -71,13 +71,6 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
    <Link className="portal-brand" href="/" aria-label="EV Grid home"><span><Image src="/ev-grid-logo-teal.webp?v=2" width={39} height={39} sizes="39px" alt=""/></span><strong>EV Grid<span>.</span></strong></Link>
    <span className="portal-edition">{label}</span>
   </div>
-  <nav className="portal-account-nav" aria-label="Main sections">
-   {modules.map(({id,href,label:moduleLabel}) => {
-    const Icon = moduleIcons[id];
-    const destination = id === 'charging' && role === 'driver' ? '/dashboard/driver?view=explore' : href;
-    return <Link key={id} href={destination} aria-current={currentModule === id ? 'location' : undefined} onClick={() => setOpen(false)}><Icon size={18} aria-hidden="true"/> {moduleLabel}</Link>;
-   })}
-  </nav>
   <nav className="portal-navigation" aria-label={`${label} navigation`}>
    {navigationGroups.map(group => <div key={group.label}>
     <p className="portal-nav-label">{group.label}</p>
@@ -137,6 +130,17 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
        </>
       )}
      </div>
+     <nav className="portal-module-nav" aria-label="Main sections">
+      {modules.map(module => {
+       const { id } = module;
+       const Icon = moduleIcons[id];
+       const { href, label } = moduleLink(module, role === 'driver');
+       const isCurrent = currentModule === id && (id !== 'charging' || role === 'driver');
+       return <Link key={id} href={href} aria-current={isCurrent ? 'location' : undefined}>
+        <Icon size={17} aria-hidden="true"/><span>{label}</span>
+       </Link>;
+      })}
+     </nav>
     </header>
     <main className="portal-content" id={`${id}-content`} tabIndex={-1}>
      {newMessage && <div className="toast message-notification-toast" role="status">

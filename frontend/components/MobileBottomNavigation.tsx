@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Store, UserRound, Wrench, Zap } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
-import { activeModule, modules } from '@/lib/module-navigation';
+import { activeModule, moduleLink, modules } from '@/lib/module-navigation';
+import { portalRole } from '@/lib/roles';
 
 const icons = { charging: Zap, marketplace: Store, services: Wrench };
 
@@ -14,9 +15,10 @@ export default function MobileBottomNavigation() {
   const pathname = usePathname();
   const params = useSearchParams();
   const selected = activeModule(pathname, params.get('section'));
+  const isDriver = portalRole(auth.roles) === 'driver';
   const browsing = pathname === '/' || selected === 'marketplace' || selected === 'services';
   const visible = auth.user
-    ? auth.roles.includes('driver') && !/^\/(login|register|reset-password|collaborator)(\/|$)/.test(pathname)
+    ? isDriver && !/^\/(login|register|reset-password|collaborator)(\/|$)/.test(pathname)
     : !auth.loading && browsing;
 
   useEffect(() => {
@@ -27,12 +29,10 @@ export default function MobileBottomNavigation() {
   if (!visible) return null;
   return (
     <nav className="ev-bottom-nav" aria-label="Main sections">
-      {modules.map(({ id, href, label }) => {
-        const Icon = icons[id];
-        const destination = id === 'charging' && auth.roles.includes('driver')
-          ? '/dashboard/driver?view=explore'
-          : href;
-        return <Link key={id} href={destination} aria-current={selected === id ? 'location' : undefined}>
+      {modules.map(module => {
+        const Icon = icons[module.id];
+        const { href, label } = moduleLink(module, isDriver);
+        return <Link key={module.id} href={href} aria-current={selected === module.id ? 'location' : undefined}>
           <Icon size={20} aria-hidden="true"/><span>{label}</span>
         </Link>;
       })}

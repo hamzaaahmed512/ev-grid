@@ -4,6 +4,12 @@ export const modules = [
   { id: 'services', label: 'Services', href: '/services' },
 ] as const;
 
+export function moduleLink(module: (typeof modules)[number], isDriver: boolean) {
+  return module.id === 'charging' && isDriver
+    ? { href: '/dashboard/driver?view=explore', label: 'Driver' }
+    : module;
+}
+
 export function activeModule(pathname: string, section?: string | null) {
   if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return 'marketplace';
   if (pathname === '/services' || pathname.startsWith('/services/')) return 'services';

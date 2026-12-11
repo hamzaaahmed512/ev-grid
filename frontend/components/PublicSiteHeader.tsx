@@ -32,7 +32,7 @@ import {
   type NavigationData,
 } from '@/lib/navigation';
 import { preferredWorkspace } from '@/lib/workspace-preference';
-import { modules } from '@/lib/module-navigation';
+import { moduleLink, modules } from '@/lib/module-navigation';
 
 type Props = {
   active?: string;
@@ -479,18 +479,22 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   );
 
   const navItems = () =>
-    modules.map(({ label, href }) => (
-      <Link
-        key={href}
-        className="ev-nav-link"
-        href={href}
-        onClick={closeAll}
-        data-active={selectedModule === label ? 'true' : undefined}
-        aria-current={selectedModule === label ? 'location' : undefined}
-      >
-        {label}
-      </Link>
-    ));
+    modules.map(module => {
+      const { href, label } = moduleLink(module, accountRole === 'driver');
+      const isCurrent = selectedModule === module.label;
+      return (
+        <Link
+          key={module.id}
+          className="ev-nav-link"
+          href={href}
+          onClick={closeAll}
+          data-active={isCurrent ? 'true' : undefined}
+          aria-current={isCurrent ? 'location' : undefined}
+        >
+          {label}
+        </Link>
+      );
+    });
 
   const primaryCta =
     audience === 'businesses' ? (

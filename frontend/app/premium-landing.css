@@ -280,6 +280,10 @@
   background: rgba(0, 91, 87, 0.07);
 }
 
+.public-header.ev-header.gs-header.ev-floating-saas-header .ev-desktop-links[data-indicator-ready='true'] .ev-nav-link[data-active='true'] {
+  background: transparent;
+}
+
 .public-header.ev-header.gs-header.ev-floating-saas-header .ev-active-indicator {
   background: rgba(0, 91, 87, 0.09);
   border-color: rgba(0, 91, 87, 0.14);

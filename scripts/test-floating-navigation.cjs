@@ -75,6 +75,7 @@ check('driver navigation replaces auth CTAs with account controls', () => {
   assert.ok(markup.includes('aria-label="Notifications"'));
   assert.ok(markup.includes('aria-label="Open profile menu"'));
   assert.ok(markup.includes('href="/dashboard/bookings"'));
+  assert.match(markup, /href="\/dashboard\/driver\?view=explore">Driver<\/a>/);
   assert.ok(markup.includes('href="/profile#account-settings"'));
   assert.ok(!markup.includes('href="/login?signup=1"'));
   assert.ok(!markup.includes('href="/admin/applications"'));
@@ -90,6 +91,11 @@ for(const [role,home] of [['driver','/dashboard/driver'],['host','/dashboard/hos
  const html=renderToStaticMarkup(React.createElement(load('frontend/components/PortalFrame.tsx').default,{role},React.createElement('h1',null,'Workspace')));
  assert.ok(html.includes('href="'+home+'"'));for(const other of ['/dashboard/driver','/dashboard/host','/dashboard/station','/admin/applications'])if(other!==home)assert.ok(!html.includes('href="'+other+'"'));
  assert.ok(html.includes('Open portal navigation'));assert.ok(html.includes('aria-modal')===false);assert.ok(!html.includes('Switch workspace'));
+ const mainSections = html.match(/<nav class="portal-module-nav" aria-label="Main sections">(.*?)<\/nav>/)?.[1];
+ assert.ok(mainSections);
+ assert.equal((html.match(/aria-label="Main sections"/g) || []).length, 1);
+ for (const href of ['/marketplace', '/services']) assert.ok(mainSections.includes(`href="${href}"`));
+ if (role === 'driver') assert.match(mainSections, /aria-current="location" href="\/dashboard\/driver\?view=explore"/);
 });
 check('auth hydration reserves account space without showing false guest controls', () => {
   const markup = renderHeader([], null, true);
@@ -103,10 +109,11 @@ function renderShortcuts(roles, pathname = '/', query = '', signedIn = true) {
   });
   return renderToStaticMarkup(React.createElement(load('frontend/components/MobileBottomNavigation.tsx').default));
 }
-check('mobile tabs let drivers switch modules and keep saved stations in Charging', () => {
+check('mobile tabs let drivers switch modules and keep saved stations in Driver', () => {
   const markup = renderShortcuts(['driver'], '/dashboard/driver', 'view=saved');
   for (const href of ['/dashboard/driver?view=explore', '/marketplace', '/services', '/profile']) assert.ok(markup.includes(`href="${href}"`));
   assert.match(markup, /aria-current="location" href="\/dashboard\/driver\?view=explore"/);
+  assert.ok(markup.includes('<span>Driver</span>'));
   assert.match(renderShortcuts(['driver'], '/marketplace/favorites'), /aria-current="location" href="\/marketplace"/);
   assert.match(renderShortcuts(['driver'], '/services/appointments'), /aria-current="location" href="\/services"/);
 });
