@@ -164,3 +164,5 @@ All boxes below represent proposed work that still needs verification or impleme
 ## Start here
 
 The immediate sequence is tasks 01–08, then migration safety and contract alignment in 09–18. Do not treat visual demo completion as a reason to skip identity, database or booking checks. When a task is finished, mark its box and link the implementation or verification evidence in the project documentation.
+- [x] Configured local anon key and resolved frontend and backend issues
+- [x] Updated local anon key configuration and resolved frontend/backend issues
