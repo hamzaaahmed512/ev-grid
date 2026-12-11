@@ -17,7 +17,8 @@ function loader(mocks = {}) {
     const module = { exports: {} }; cache.set(file, module);
     const source = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
     vm.runInNewContext(source, {
-      exports: module.exports, module, Response, URL, console,
+      exports: module.exports, module, Response, URL, console, TextEncoder, crypto: require('node:crypto').webcrypto,
+      process: { env: mocks.__env || {} },
       require: name => {
         if (Object.hasOwn(mocks, name)) return mocks[name];
         if (name.startsWith('@/') || name.startsWith('.')) {
@@ -48,6 +49,12 @@ check('avatar inputs cannot introduce unsafe URL schemes', () => {
   assert.equal(model.avatarSource('https://images.example/avatar.jpg'), 'https://images.example/avatar.jpg');
   assert.equal(model.avatarSource('/avatar.png'), '/avatar.png');
 });
+check('hidden commerce covers Marketplace and Services pages without matching unrelated routes', () => {
+  const { commerceVisible, isCommercePath } = loader()('frontend/lib/commerce-visibility.ts');
+  assert.equal(commerceVisible, false);
+  for (const pathname of ['/marketplace', '/marketplace/seller', '/services', '/services/appointments']) assert.ok(isCommercePath(pathname));
+  for (const pathname of ['/', '/dashboard/driver', '/api/services']) assert.ok(!isCommercePath(pathname));
+});
 const saved = loader()('frontend/lib/use-saved-stations.ts');
 check('saved station input is bounded, deduplicated and rejects invalid IDs', () => {
   assert.deepEqual(Array.from(saved.parseSavedStations('[3,3,4,-1,0,"5",null]')), [3, 4]);
@@ -75,6 +82,7 @@ check('driver navigation replaces auth CTAs with account controls', () => {
   assert.ok(markup.includes('aria-label="Notifications"'));
   assert.ok(markup.includes('aria-label="Open profile menu"'));
   assert.ok(markup.includes('href="/dashboard/bookings"'));
+  assert.ok(!markup.includes('href="/marketplace') && !markup.includes('href="/services'));
   assert.match(markup, /href="\/dashboard\/driver\?view=explore">Driver<\/a>/);
   assert.ok(markup.includes('href="/profile#account-settings"'));
   assert.ok(!markup.includes('href="/login?signup=1"'));
@@ -94,7 +102,7 @@ for(const [role,home] of [['driver','/dashboard/driver'],['host','/dashboard/hos
  const mainSections = html.match(/<nav class="portal-module-nav" aria-label="Main sections">(.*?)<\/nav>/)?.[1];
  assert.ok(mainSections);
  assert.equal((html.match(/aria-label="Main sections"/g) || []).length, 1);
- for (const href of ['/marketplace', '/services']) assert.ok(mainSections.includes(`href="${href}"`));
+ for (const href of ['/marketplace', '/services']) assert.ok(!mainSections.includes(`href="${href}"`));
  if (role === 'driver') assert.match(mainSections, /aria-current="location" href="\/dashboard\/driver\?view=explore"/);
 });
 check('auth hydration reserves account space without showing false guest controls', () => {
@@ -111,11 +119,10 @@ function renderShortcuts(roles, pathname = '/', query = '', signedIn = true) {
 }
 check('mobile tabs let drivers switch modules and keep saved stations in Driver', () => {
   const markup = renderShortcuts(['driver'], '/dashboard/driver', 'view=saved');
-  for (const href of ['/dashboard/driver?view=explore', '/marketplace', '/services', '/profile']) assert.ok(markup.includes(`href="${href}"`));
+  for (const href of ['/dashboard/driver?view=explore', '/profile']) assert.ok(markup.includes(`href="${href}"`));
+  for (const href of ['/marketplace', '/services']) assert.ok(!markup.includes(`href="${href}"`));
   assert.match(markup, /aria-current="location" href="\/dashboard\/driver\?view=explore"/);
   assert.ok(markup.includes('<span>Driver</span>'));
-  assert.match(renderShortcuts(['driver'], '/marketplace/favorites'), /aria-current="location" href="\/marketplace"/);
-  assert.match(renderShortcuts(['driver'], '/services/appointments'), /aria-current="location" href="\/services"/);
 });
 check('guest tabs support public browsing and stay hidden on authentication screens', () => {
   const markup = renderShortcuts([], '/', 'section=Find+Chargers', false);
@@ -140,6 +147,61 @@ async function navigationAPI({ user, roles = ['driver'], applications = [], even
   return { response, body: await response.json(), calls };
 }
 (async () => {
+  const loadMiddleware = loader({
+    'next/server': { NextResponse: { redirect: url => Response.redirect(url, 307) } },
+    './lib/supabase/middleware': { updateSession: async () => new Response('continue') },
+  });
+  const { middleware } = loadMiddleware('frontend/middleware.ts');
+  for (const pathname of ['/marketplace/vehicles', '/services/appointments']) {
+    const url = new URL(pathname, 'https://ev-grid.example');
+    const response = await middleware({ url: url.href, nextUrl: url });
+    check(`hidden page ${pathname} redirects home`, () => {
+      assert.equal(response.status, 307);
+      assert.equal(response.headers.get('location'), 'https://ev-grid.example/');
+    });
+  }
+  const preview = loader({
+    __env: {
+      MAINTENANCE_MODE: 'true', MAINTENANCE_USERNAME: 'test-developer',
+      MAINTENANCE_PASSWORD: 'test-password', MAINTENANCE_SESSION_SECRET: 'test-signing-key-with-more-than-32-characters',
+      NODE_ENV: 'production',
+    },
+    'next/server': { NextResponse: {
+      next: () => new Response('continue'),
+      redirect: (url, options = {}) => {
+        const response = new Response(null, { status: options.status ?? 307, headers: { ...options.headers, location: url.href } });
+        response.cookies = { set: (name, value, flags) => { response.previewCookie = { name, value, flags }; } };
+        return response;
+      },
+    } },
+    './lib/supabase/middleware': { updateSession: async () => new Response('site') },
+  });
+  const { middleware: previewMiddleware } = preview('frontend/middleware.ts');
+  const { POST: previewLogin } = preview('frontend/app/api/maintenance/login/route.ts');
+  const origin = 'https://ev-grid.example';
+  const get = (path, token) => previewMiddleware({
+    url: origin + path, nextUrl: new URL(path, origin), cookies: { get: () => token ? { value: token } : undefined },
+  });
+  const signIn = password => previewLogin(new Request(origin + '/api/maintenance/login', {
+    method: 'POST', headers: { origin }, body: new URLSearchParams({ username: 'test-developer', password }),
+  }));
+  const blocked = await get('/dashboard/driver');
+  const screen = await get('/maintenance');
+  const wrong = await signIn('wrong');
+  const signedIn = await signIn('test-password');
+  const cookie = signedIn.previewCookie;
+  const allowed = await get('/dashboard/driver', cookie?.value);
+  const forged = await get('/', `999999999999.${'0'.repeat(64)}`);
+  check('maintenance requires a server-verified developer sign-in for public and portal pages', () => {
+    assert.equal(blocked.headers.get('location'), origin + '/maintenance');
+    assert.equal(screen.status, 200);
+    assert.equal(wrong.headers.get('location'), origin + '/maintenance?error=credentials');
+    assert.equal(wrong.previewCookie, undefined);
+    assert.equal(signedIn.headers.get('location'), origin + '/');
+    assert.ok(cookie?.flags.httpOnly && cookie.flags.secure);
+    assert.equal(allowed.status, 200);
+    assert.equal(forged.headers.get('location'), origin + '/maintenance');
+  });
   let result = await navigationAPI({ user: null });
   check('navigation API rejects unauthenticated requests', () => assert.equal(result.response.status, 401));
   result = await navigationAPI({ user: { id: 'alice' }, roles: ['driver', 'admin'], applications: [{ id: 'own-application' }], events: [{ id: 1, application_id: 'own-application', message: 'Under review' }] });

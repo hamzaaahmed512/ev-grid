@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { commerceVisible } from '@/lib/commerce-visibility';
 import { upcomingFeatures, type UpcomingFeature } from '@/lib/upcoming-features';
 import { ChargerSearch } from './MarketplaceHome';
 
@@ -48,7 +49,7 @@ export default function MarketplaceFooter({ showSearch = true }: { showSearch?: 
               <Link className="gs-button" href="/features/newsletter">Notify me when subscriptions open</Link>
             </section>
           </div>
-          {groups.map(group => (
+          {groups.filter(group => commerceVisible || group.heading !== 'Marketplace').map(group => (
             <nav key={group.heading} aria-label={group.heading}>
               <h2>{group.heading}</h2>
               {group.links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}

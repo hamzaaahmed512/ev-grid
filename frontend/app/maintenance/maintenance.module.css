@@ -1,0 +1,26 @@
+.screen {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #fff;
+  padding: 24px;
+}
+
+.panel { width: min(100%, 34rem); }
+.panel h1 { margin: 0 0 24px; color: inherit; font-size: clamp(2rem, 7vw, 3.5rem); line-height: 1.12; }
+.access { border-top: 1px solid #535353; }
+.access summary { padding: 14px 0; cursor: pointer; color: #e4e4e4; font-size: 1rem; }
+.form { display: grid; gap: 8px; width: min(100%, 24rem); padding-top: 8px; }
+.form label { font-size: 1rem; }
+.form input, .form button {
+  min-height: 44px;
+  border: 1px solid #777;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font: inherit;
+}
+.form input { background: #111; color: #fff; margin-bottom: 4px; }
+.form button { margin-top: 4px; background: #fff; color: #111; font-weight: 700; cursor: pointer; }
+.screen :is(summary, input, button):focus-visible { outline: 2px solid #d9ee8c; outline-offset: 3px; }
+.error { margin: 0; color: #ffb4a9; }

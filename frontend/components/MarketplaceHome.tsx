@@ -30,6 +30,7 @@ import { LoadingState } from './Interface';
 import ChargingFilm from './ChargingFilm';
 import ScrollFillHeading from './ScrollFillHeading';
 import { useAudience } from '@/lib/use-audience';
+import { commerceVisible } from '@/lib/commerce-visibility';
 import type { ApiStation } from '@/lib/api';
 
 const discovery = '/?section=Find+Chargers';
@@ -693,7 +694,7 @@ export default function MarketplaceHome({
       <Pricing stations={stations} loading={loading} error={error} />
 
       {/* ── EV MARKETPLACE & VERIFIED EV SERVICES ECOSYSTEM ───────────────── */}
-      <section className="ev-ecosystem-section" aria-label="EV Grid ecosystem">
+      {commerceVisible && <section className="ev-ecosystem-section" aria-label="EV Grid ecosystem">
         <div className="ev-saas-wrap">
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
             <div>
@@ -757,7 +758,7 @@ export default function MarketplaceHome({
             </article>
           </div>
         </div>
-      </section>
+      </section>}
 
       <div className="gs-wrap gs-lower">
         <section className="gs-media gs-app-promo">

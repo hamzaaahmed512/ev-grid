@@ -36,6 +36,7 @@ function createLoader(mocks = {}) {
         exports: module.exports,
         module,
         console,
+        process: { env: {} },
         process,
         window: mocks.__window,
         require: (name) => {
@@ -106,11 +107,11 @@ check('Drivers header and hero render segmented toggle, CTAs, trust indicators, 
   const { headerHtml, homeHtml } = renderWithAudience('drivers');
   assert.ok(headerHtml.includes('ev-audience-toggle'));
   assert.ok(headerHtml.includes('data-audience="drivers"'));
-  assert.ok(headerHtml.includes('Find a Charger'));
   assert.ok(headerHtml.includes('Dashboard'));
   assert.ok(headerHtml.includes('ev-header-divider'));
-  assert.ok(headerHtml.includes('Marketplace'));
-  assert.ok(headerHtml.includes('Services'));
+  for (const html of [headerHtml, homeHtml]) {
+    assert.ok(!html.includes('href="/marketplace') && !html.includes('href="/services'));
+  }
 
   assert.ok(homeHtml.includes('EV charging'));
   assert.ok(homeHtml.includes('made easy'));
@@ -129,7 +130,10 @@ check('Businesses toggle transforms header CTA, hero, and commercial infrastruct
   const { headerHtml, homeHtml } = renderWithAudience('businesses');
   assert.ok(headerHtml.includes('data-audience="businesses"'));
   assert.ok(headerHtml.includes('Register Station'));
-  assert.ok(headerHtml.includes('Charging Partners'));
+  assert.ok(headerHtml.includes('href="/collaborator/register?kind=station"'));
+  for (const html of [headerHtml, homeHtml]) {
+    assert.ok(!html.includes('href="/marketplace') && !html.includes('href="/services'));
+  }
 
   assert.ok(homeHtml.includes('built to scale'));
   assert.ok(homeHtml.includes('Register a Station'));

@@ -18,7 +18,7 @@ export default function MobileBottomNavigation() {
   const isDriver = portalRole(auth.roles) === 'driver';
   const browsing = pathname === '/' || selected === 'marketplace' || selected === 'services';
   const visible = auth.user
-    ? isDriver && !/^\/(login|register|reset-password|collaborator)(\/|$)/.test(pathname)
+    ? isDriver && !/^\/(login|register|reset-password|collaborator|maintenance)(\/|$)/.test(pathname)
     : !auth.loading && browsing;
 
   useEffect(() => {

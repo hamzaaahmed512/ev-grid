@@ -33,6 +33,7 @@ import {
 } from '@/lib/navigation';
 import { preferredWorkspace } from '@/lib/workspace-preference';
 import { moduleLink, modules } from '@/lib/module-navigation';
+import { commerceVisible } from '@/lib/commerce-visibility';
 
 type Props = {
   active?: string;
@@ -418,9 +419,9 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
       <Link className="ev-account-link" href="/profile" onClick={closeAll}>
         <UserRound size={18} /> My profile
       </Link>
-      <Link className="ev-account-link" href="/marketplace/seller" onClick={closeAll}>
+      {commerceVisible && <Link className="ev-account-link" href="/marketplace/seller" onClick={closeAll}>
         <Store size={18} /> Seller hub
-      </Link>
+      </Link>}
       {roles.includes('driver') && (
         <Link className="ev-account-link" href="/dashboard/bookings" onClick={closeAll}>
           <CalendarDays size={18} /> My bookings
