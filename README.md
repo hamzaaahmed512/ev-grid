@@ -189,3 +189,4 @@ EV Grid operates through interconnected modules backed by unified authentication
 │                    Database & Storage (PostgreSQL)                   │
 │  Users & Roles │ Stations │ Bookings │ Listings │ Appointments │ Logs│
 └──────────────────────────────────────────────────────────────────────┘
+- [x] Configured local `frontend/.env` with Supabase connection values and resolved `/api/stations` `503` availability issue
