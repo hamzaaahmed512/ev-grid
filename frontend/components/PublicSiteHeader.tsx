@@ -380,6 +380,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     ['EV Grid App', '/features/mobile-app'],
     ['Membership', '/features/membership'],
     ['Charging locations', '/?section=Find+Chargers'],
+    ['Plan a Journey', '/journey'],
     ['Pricing', '/?section=Pricing'],
     ['Charging receipts', '/features/receipts'],
   ];
@@ -595,6 +596,15 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
               }}
             />
             {navItems()}
+            <Link
+              className="ev-nav-link"
+              href="/journey"
+              onClick={closeAll}
+              data-active={pathname.startsWith('/journey') ? 'true' : undefined}
+              aria-current={pathname.startsWith('/journey') ? 'page' : undefined}
+            >
+              Plan a Journey
+            </Link>
             <div className="ev-partner-anchor">
               <button
                 className="ev-nav-link"
@@ -854,6 +864,15 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
             <div className="ev-mobile-audience">{audienceSwitch()}</div>
             <nav className="ev-mobile-links" aria-label="Mobile main navigation">
               {navItems()}
+              <Link
+                className="ev-nav-link"
+                href="/journey"
+                onClick={closeAll}
+                data-active={pathname.startsWith('/journey') ? 'true' : undefined}
+                aria-current={pathname.startsWith('/journey') ? 'page' : undefined}
+              >
+                Plan a Journey
+              </Link>
               <Link className="ev-nav-link" href="/features/news" onClick={closeAll}>
                 <Newspaper size={17} aria-hidden="true" /> News
               </Link>
