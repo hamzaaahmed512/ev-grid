@@ -38,6 +38,17 @@ type Props = {
   userLocation?: Coordinates | null;
   userLocationAvatar?: string;
   userLocationInitials?: string;
+  startMarker?: Coordinates | null;
+  endMarker?: Coordinates | null;
+};
+
+type MarkerMeta = {
+  color: string;
+  shape: string;
+  name: string;
+  lat: number;
+  lng: number;
+  active: boolean;
 };
 
 function stationStatus(station: Station, connectorStates: Record<number, LiveConnectorState>) {
@@ -67,13 +78,13 @@ const markerColors = {
   'Status unknown': '#64748b',
 } as const;
 
-export default function StationMap({ stations, selected, onSelect, route, onDetails, onDismiss, userLocation, userLocationAvatar, userLocationInitials }: Props) {
+export default function StationMap({ stations, selected, onSelect, route, onDetails, onDismiss, userLocation, userLocationAvatar, userLocationInitials, startMarker, endMarker }: Props) {
   const router = useRouter();
   const gestureHintId = useId();
   const node = useRef<HTMLDivElement>(null);
   const map = useRef<import('leaflet').Map | null>(null);
-  const markers = useRef<Map<number, import('leaflet').Marker>>(new Map());
-  const markerMeta = useRef<Map<number, { color: string; shape: string; name: string; lat: number; lng: number; active: boolean }>>(new Map());
+  const markers = useRef(new Map<number, import('leaflet').Marker>());
+  const markerMeta = useRef(new Map<number, MarkerMeta>());
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const [mapReady, setMapReady] = useState(false);
