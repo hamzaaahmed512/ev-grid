@@ -28,9 +28,9 @@ const groups = [
     ['About us', '/about'],
     ['FAQs', '/faq'],
     ['News', '/features/news'],
-    ['Support', '/?section=Contact'],
+    ['Support', '/support'],
     ['Partner policy', '/partner-policy'],
-  ], features: ['support-tickets', 'newsletter'] },
+  ], features: ['newsletter'] },
 ] satisfies {heading: string; links: [string, string][]; features: UpcomingFeature[]}[];
 
 export default function MarketplaceFooter({ showSearch = true }: { showSearch?: boolean }) {

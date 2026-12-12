@@ -43,6 +43,12 @@ type Props = {
 };
 type Panel = 'partner' | 'profile' | 'notifications';
 
+const informationLinks = [
+  { href: '/about', label: 'About us' },
+  { href: '/faq', label: 'FAQs' },
+  { href: '/support', label: 'Support' },
+];
+
 const focusable = (root?: HTMLElement | null) =>
   Array.from(
     root?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),summary,[tabindex="0"]') ||
@@ -205,7 +211,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     links.current.querySelectorAll<HTMLElement>('.ev-nav-link').forEach((item) => observer.observe(item));
     update();
     return () => observer.disconnect();
-  }, [selected, audience]);
+  }, [selected, audience, pathname]);
 
   useEffect(() => {
     if (!header.current) return;
@@ -497,6 +503,19 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
       );
     });
 
+  const informationItems = informationLinks.map(({ href, label }) => (
+    <Link
+      key={href}
+      className="ev-nav-link"
+      href={href}
+      onClick={closeAll}
+      data-active={pathname === href ? 'true' : undefined}
+      aria-current={pathname === href ? 'page' : undefined}
+    >
+      {label}
+    </Link>
+  ));
+
   const primaryCta =
     audience === 'businesses' ? (
       <Link
@@ -620,6 +639,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
                 </nav>
               </div>
             </div>
+            {informationItems}
           </nav>
 
           <div className="ev-actions">
@@ -838,15 +858,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
               <Link className="ev-nav-link" href="/?section=Pricing" onClick={closeAll}>
                 Pricing
               </Link>
-              <Link className="ev-nav-link" href="/?section=Contact" onClick={closeAll}>
-                Support
-              </Link>
-              <Link className="ev-nav-link" href="/about" onClick={closeAll} aria-current={pathname === '/about' ? 'page' : undefined}>
-                About EV Grid
-              </Link>
-              <Link className="ev-nav-link" href="/faq" onClick={closeAll} aria-current={pathname === '/faq' ? 'page' : undefined}>
-                FAQs
-              </Link>
+              {informationItems}
               <details className="ev-mobile-group">
                 <summary>
                   More for drivers <ChevronDown size={17} aria-hidden="true" />

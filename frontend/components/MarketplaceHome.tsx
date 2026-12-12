@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
@@ -29,6 +29,8 @@ import {
 import { LoadingState } from './Interface';
 import ChargingFilm from './ChargingFilm';
 import ScrollFillHeading from './ScrollFillHeading';
+import HomepageQuickHelp from './HomepageQuickHelp';
+import styles from './MarketplaceHome.module.css';
 import { useAudience } from '@/lib/use-audience';
 import { commerceVisible } from '@/lib/commerce-visibility';
 import type { ApiStation } from '@/lib/api';
@@ -294,7 +296,37 @@ export default function MarketplaceHome({
 }) {
   const [audience, setAudience] = useAudience();
   const [demoOpen, setDemoOpen] = useState(false);
+  const home = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!home.current || motion.matches || !('IntersectionObserver' in window)) return;
+
+    const animations: Animation[] = [];
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        if (motion.matches || entry.target.contains(document.activeElement)) continue;
+        animations.push(entry.target.animate(
+          [{ opacity: 0.82, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 400, easing: 'ease-out' },
+        ));
+      }
+    }, { threshold: 0.16 });
+
+    home.current.querySelectorAll('[data-home-reveal]').forEach((element) => observer.observe(element));
+    const stop = () => {
+      observer.disconnect();
+      animations.forEach((animation) => animation.cancel());
+    };
+    motion.addEventListener('change', stop);
+    return () => {
+      stop();
+      motion.removeEventListener('change', stop);
+    };
+  }, []);
 
   useEffect(() => {
     if (!demoOpen) return;
@@ -323,7 +355,7 @@ export default function MarketplaceHome({
   const isBusiness = audience === 'businesses';
 
   return (
-    <div className="gs-home ev-saas-home" data-audience-view={audience}>
+    <div ref={home} className={`gs-home ev-saas-home ${styles.home}`} data-audience-view={audience}>
       <section className="ev-saas-stage">
         <div className="ev-saas-wrap">
           {!isBusiness ? (
@@ -657,7 +689,7 @@ export default function MarketplaceHome({
 
         <dl className="gs-stats">
           {stats.map(({ label, value, Icon }) => (
-            <div key={label}>
+            <div key={label} data-home-reveal>
               <Icon size={23} aria-hidden="true" />
               <dt>{label}</dt>
               <dd>{loading || error ? '—' : value.toLocaleString('en-PK')}</dd>
@@ -673,7 +705,7 @@ export default function MarketplaceHome({
                 : 'From neighborhood hosts to commercial stations, find your next charger and book a time that works for you.'
             }
           />
-          <ol>
+          <ol data-home-reveal>
             {(isBusiness ? businessSteps : driverInstructions).map(({ title, text, Icon }) => (
               <li key={title}>
                 <h3>{title}</h3>
@@ -817,39 +849,42 @@ export default function MarketplaceHome({
                 </>
               )}
             </h2>
-            <Link
-              className="gs-button gs-button-light"
-              href={isBusiness ? '/collaborator/register?kind=station' : '/?section=Contact'}
-            >
-              {isBusiness ? 'Register a Station' : 'Get charging assistance'}
-            </Link>
+            <div className={styles.supportActions}>
+              <Link
+                className="gs-button gs-button-light"
+                href={isBusiness ? '/collaborator/register?kind=station' : '/support'}
+              >
+                {isBusiness ? 'Register a Station' : 'Get charging assistance'}
+              </Link>
+              <HomepageQuickHelp isBusiness={isBusiness} />
+            </div>
           </article>
-          <article>
+          <article data-home-reveal>
             <h3>{isBusiness ? 'Fleet & enterprise' : 'Need something else?'}</h3>
             <p>
               {isBusiness
                 ? 'Dedicated depot and highway charging options.'
-                : 'See how support requests will work.'}
+                : 'Send a message to the EV Grid team.'}
             </p>
-            <Link href={isBusiness ? '/features/fleet-charging' : '/features/support-tickets'}>
-              {isBusiness ? 'Fleet solutions' : 'Support tickets'} <ArrowRight size={15} />
+            <Link href={isBusiness ? '/features/fleet-charging' : '/support'}>
+              {isBusiness ? 'Fleet solutions' : 'Contact support'} <ArrowRight size={15} />
             </Link>
           </article>
-          <article>
+          <article data-home-reveal>
             <h3>{isBusiness ? 'Partner policy & SLA' : 'Find answers and charging guides'}</h3>
             <Link href={isBusiness ? '/partner-policy' : '/?section=How+It+Works'}>
               {isBusiness ? 'Read partner policy' : 'Visit the charging guide'}{' '}
               <ArrowRight size={15} />
             </Link>
           </article>
-          <article>
+          <article data-home-reveal>
             <h3>{isBusiness ? 'Track collaborator status' : 'Help improve the network'}</h3>
             <Link href={isBusiness ? '/application-status' : discovery}>
               {isBusiness ? 'Application status' : 'Find a station to review'}{' '}
               <ArrowRight size={15} />
             </Link>
           </article>
-          <article>
+          <article data-home-reveal>
             <h3>Stay connected</h3>
             <Link href="/features/news">
               EV Grid news <ArrowRight size={15} />
@@ -933,8 +968,7 @@ export default function MarketplaceHome({
   );
 }
 
-const information = {
-  'How It Works': {
+const chargingGuide = {
     title: 'Plan your next charge.',
     description:
       'EV Grid brings private charging hosts and commercial charging stations into one searchable network.',
@@ -958,109 +992,28 @@ const information = {
         action: 'Open my bookings',
       },
     ],
-  },
-  About: {
-    title: 'About EV Grid',
-    description:
-      'EV Grid is an independent university semester project that connects EV drivers in Pakistan with private charging hosts and commercial station operators.',
-    entries: [
-      {
-        title: 'Drivers',
-        text: 'Compare charging locations, check the connector and reserve a time that works for you.',
-        href: discovery,
-        action: 'Explore the map',
-      },
-      {
-        title: 'Private hosts',
-        text: 'Share a home or private charging point and manage its availability.',
-        href: '/collaborator/register?kind=host',
-        action: 'Become a host',
-      },
-      {
-        title: 'Station operators',
-        text: 'List your stations and manage their charging equipment and bookings.',
-        href: '/collaborator/register?kind=station',
-        action: 'Register a station',
-      },
-    ],
-  },
-  Contact: {
-    title: 'What do you need help with?',
-    description: 'Find the charging, reservation or application information you need.',
-    entries: [
-      {
-        title: 'Charging and reservations',
-        text: 'Check your reservation for charging instructions, access details or cancellation options.',
-        href: '/dashboard/bookings',
-        action: 'Open my bookings',
-      },
-      {
-        title: 'Partner applications',
-        text: 'See your application status and check whether EV Grid has requested more information.',
-        href: '/application-status',
-        action: 'Track an application',
-      },
-      {
-        title: 'Partner policies',
-        text: 'Read the policies for listing, booking and operating a charging location.',
-        href: '/partner-policy',
-        action: 'Read the partner policy',
-      },
-    ],
-  },
 };
 
-export function MarketplaceInfo({ section }: { section: string }) {
-  const page =
-    section === 'About'
-      ? information.About
-      : section === 'Contact'
-        ? information.Contact
-        : information['How It Works'];
+export function MarketplaceInfo() {
   return (
     <div className="gs-home gs-content-page">
-      <section className={section === 'Contact' ? 'gs-content-hero gs-content-support' : 'gs-content-hero'}>
+      <section className="gs-content-hero">
         <div className="gs-wrap">
-          <h1>{section === 'Contact' ? 'How can we help?' : page.title}</h1>
-          <p>{page.description}</p>
-          {section === 'Contact' && (
-            <Link className="gs-button gs-button-light" href="#ev-support-guides">
-              Browse support
-            </Link>
-          )}
+          <h1>{chargingGuide.title}</h1>
+          <p>{chargingGuide.description}</p>
         </div>
       </section>
-      {section === 'About' && (
-        <div className="gs-wrap">
-          <section className="gs-media gs-about-media">
-            <ChargingFilm src="/charging-station.mp4" poster="/ev-grid-forecourt.webp" />
-            <h2>Connecting drivers, hosts and stations.</h2>
-          </section>
-        </div>
-      )}
-      <section className="gs-wrap gs-content-links" id="ev-support-guides" aria-label={section}>
-        {page.entries.map((entry) => (
+      <section className="gs-wrap gs-content-links" aria-label="How it works">
+        {chargingGuide.entries.map((entry) => (
           <article key={entry.title}>
             <h2>{entry.title}</h2>
             <p>{entry.text}</p>
             <Link className="gs-text-link" href={entry.href}>
-              {entry.action} <ArrowRight size={17} />
+              {entry.action} <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </article>
         ))}
       </section>
-      {section === 'Contact' && (
-        <section className="gs-wrap gs-support-ticket">
-          <h2>Get in touch with our team</h2>
-          <p>Support tickets are in development. For reservation details, open your booking.</p>
-          <Link className="gs-button" href="/features/support-tickets">
-            Support tickets
-          </Link>
-          <Link className="gs-text-link" href="/faq">
-            Read the FAQs <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-        </section>
-      )}
     </div>
   );
 }

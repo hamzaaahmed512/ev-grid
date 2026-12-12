@@ -1,0 +1,150 @@
+.hero {
+  background: linear-gradient(145deg, #e2f4ec, #f6fbf8 75%);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.section {
+  padding-block: clamp(1.5rem, 4vw, 4rem);
+}
+
+.cards,
+.columns {
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 1.25rem;
+}
+
+.columns {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.card,
+.callout,
+.form {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--gs-radius, 1.25rem);
+  background: var(--gs-light, #eaf5ef);
+  color: var(--gs-ink, #12352d);
+}
+
+.card > svg {
+  color: #00796c;
+}
+
+.card p,
+.callout p,
+.form p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.callout {
+  background: var(--gs-dark, #10372e);
+  color: var(--gs-paper, #fff);
+}
+
+.callout p {
+  max-width: 48rem;
+}
+
+.callout :global(.gs-text-link) {
+  color: inherit;
+}
+
+.shortcuts {
+  display: grid;
+  width: 100%;
+}
+
+.shortcuts a {
+  padding-block: 0.7rem;
+  border-bottom: 1px solid #c9ded5;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.form {
+  background: #fff;
+  border: 1px solid #dce8e3;
+}
+
+.form fieldset {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.fieldPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.form label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+.form :is(input, select, textarea) {
+  min-height: 46px;
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #a9bdb5;
+  border-radius: 0.65rem;
+  background: #f8fcfa;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.form button {
+  justify-self: start;
+}
+
+.hint {
+  font-size: 0.9rem;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-radius: 0.6rem;
+  background: #e1f5e9;
+  color: #19553a;
+}
+
+.notice[data-error='true'] {
+  background: #fcebea;
+  color: #882624;
+}
+
+@media (max-width: 760px) {
+  .cards,
+  .columns,
+  .fieldPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -8,7 +8,7 @@ export const publicNavigation = [
   { label: 'Pricing', href: '/?section=Pricing' },
   { label: 'About', href: '/about' },
   { label: 'FAQs', href: '/faq' },
-  { label: 'Contact', href: '/?section=Contact' },
+  { label: 'Support', href: '/support' },
 ] as const;
 export const savedStationsHref = '/dashboard/driver?view=saved';
 export const dashboardLabels: Record<AccountRole, string> = { driver: 'Driver dashboard', host: 'Host dashboard', station_operator: 'Station dashboard', admin: 'Admin panel' };

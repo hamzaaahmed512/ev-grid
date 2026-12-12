@@ -1,0 +1,36 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { CircleHelp } from 'lucide-react';
+import SupportForm from './SupportForm';
+import styles from '../public-info.module.css';
+
+export const metadata: Metadata = {
+  title: 'Contact support | EV Grid',
+  description: 'Contact EV Grid for help with charging, bookings, accounts and station listings.',
+};
+
+export default function SupportPage() {
+  return (
+    <div className="gs-home gs-content-page">
+      <header className={`gs-content-hero ${styles.hero}`}>
+        <div className="gs-wrap">
+          <h1>Contact EV Grid</h1>
+          <p>Need help with a charge, a booking or your account? Send us a message and we’ll reply by email.</p>
+        </div>
+      </header>
+      <div className={`gs-wrap ${styles.columns} ${styles.section}`}>
+        <SupportForm />
+        <aside className={styles.card}>
+          <CircleHelp size={24} aria-hidden="true" />
+          <h2>Find an answer</h2>
+          <p>Open the FAQs for help with charging, pricing and station listings.</p>
+          <nav className={styles.shortcuts} aria-label="Support shortcuts">
+            <Link href="/faq">Browse FAQs</Link>
+            <Link href="/dashboard/bookings">View my bookings</Link>
+            <Link href="/application-status">Track a partner application</Link>
+          </nav>
+        </aside>
+      </div>
+    </div>
+  );
+}

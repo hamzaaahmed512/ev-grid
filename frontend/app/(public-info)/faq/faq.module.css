@@ -1,19 +1,23 @@
-.questions {
-  max-width: 56rem;
-  padding-block: clamp(2rem, 5vw, 4.5rem);
-}
-
 .questions section {
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #dce8e3;
+  border-radius: 1.25rem;
+  background: #fff;
 }
 
 .questions h2 {
   margin: 0 0 0.75rem;
   font-size: clamp(1.25rem, 3vw, 1.75rem);
+  scroll-margin-top: 7rem;
 }
 
 .questions details {
   border-bottom: 1px solid #cfdad7;
+}
+
+.questions details:last-child {
+  border-bottom: 0;
 }
 
 .questions summary {

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import styles from './faq.module.css';
+import info from '../public-info.module.css';
 
 export const metadata: Metadata = {
   title: 'FAQs | EV Grid',
@@ -11,13 +12,14 @@ export const metadata: Metadata = {
 export default function FaqPage() {
   return (
     <div className="gs-home gs-content-page">
-      <header className="gs-content-hero">
+      <header className={`gs-content-hero ${info.hero}`}>
         <div className="gs-wrap">
           <h1>Frequently asked questions</h1>
           <p>Find out how to locate a charger, manage a booking or list a charging point on EV Grid.</p>
         </div>
       </header>
-      <div className={`gs-wrap ${styles.questions}`}>
+      <div className={`gs-wrap ${info.columns} ${info.section}`}>
+        <div className={styles.questions}>
         <section aria-labelledby="driver-faqs">
           <h2 id="driver-faqs">Finding and booking a charger</h2>
           <details>
@@ -48,7 +50,24 @@ export default function FaqPage() {
             <p>The <Link href="/partner-policy">EV Grid Partner Policy</Link> covers the responsibilities of private hosts and commercial station operators.</p>
           </details>
         </section>
-        <Link className="gs-text-link" href="/?section=Contact">View support options</Link>
+        <section aria-labelledby="account-faqs">
+          <h2 id="account-faqs">Account help</h2>
+          <details>
+            <summary>How do I reset my password? <ChevronDown aria-hidden="true" /></summary>
+            <p>Choose <strong>Forgot password?</strong> on the <Link href="/login">log-in page</Link>. Enter the email linked to your account and follow the instructions in the reset email.</p>
+          </details>
+        </section>
+        </div>
+        <aside className={info.card}>
+          <h2>Browse questions</h2>
+          <nav className={info.shortcuts} aria-label="FAQ topics">
+            <a href="#driver-faqs">Finding and booking a charger</a>
+            <a href="#partner-faqs">Hosting and station listings</a>
+            <a href="#account-faqs">Account help</a>
+          </nav>
+          <h3>Still need help?</h3>
+          <Link className="gs-button" href="/support">Contact support</Link>
+        </aside>
       </div>
     </div>
   );
