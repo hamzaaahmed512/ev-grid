@@ -255,6 +255,7 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
 .ui-profile-metadata>span {display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--muted);}
 .ui-profile-metadata strong {font-weight:650;color:#475f50;}
 .ui-profile-main {display:grid;gap:22px;min-width:0;}
+.ui-profile-main > #personal-information { scroll-margin-top: 6rem; }
 .ui-form-panel {border:1px solid var(--line);border-radius:18px;background:white;padding:28px;box-shadow:var(--shadow);}
 .ui-panel-heading {display:flex;align-items:center;gap:13px;padding-bottom:24px;margin-bottom:22px;border-bottom:1px solid #e8eee9;}
 .ui-panel-icon {display:grid;place-items:center;width:44px;height:44px;background:#edf6f0;border-radius:13px;color:var(--green);}
@@ -540,7 +541,6 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
   }
   .platform-discovery-layout .platform-map-root,
   .platform-discovery-layout .map-surface { height: 100%; min-height: 0; }
-  .discovery-map-selection { display: none; }
   .platform-discovery .station-map-marker > [data-color="#2563eb"],
   .platform-discovery .station-map-marker > [data-color="#16a34a"] { background: #07574c !important; }
   .platform-discovery > [role="status"] { padding-inline: 12px; }

@@ -1,0 +1,30 @@
+.reminder {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 15px;
+  margin-block-end: 20px;
+  padding: clamp(12px, 2vw, 19px);
+  border: 1px solid #e6c78e;
+  border-radius: 14px;
+  background: #fff4df;
+  color: #473316;
+}
+
+.icon { align-self: start; color: #8b530d; margin-block-start: 2px; }
+
+.reminder h2 {
+  margin: 0 0 3px;
+  color: #38280f;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.reminder p { margin: 0; font-size: .86rem; line-height: 1.45; }
+
+.reminder :global(.btn) { min-height: 44px; border-radius: 999px; }
+
+@media (max-width: 600px) {
+  .reminder { grid-template-columns: auto minmax(0, 1fr); }
+  .reminder :global(.btn) { grid-column: 2; justify-self: start; }
+}

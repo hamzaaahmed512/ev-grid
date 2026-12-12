@@ -252,6 +252,10 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
       id: station.id,
       name: station.name,
       type: station.type,
+      photo: station.photo_id
+        ? `/api/stations/${station.id}/photo?photo=${encodeURIComponent(station.photo_id)}`
+        : station.demo_image,
+      price: station.price_per_kwh,
       statusSource: station.status_source,
       connectors: station.connectors,
       available: (station.connectors || []).filter(connector => connector.status === 'AVAILABLE').length,
@@ -270,7 +274,6 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
   function selectMapStation(id: number) {
     clearDirections();
     setSelected(id);
-    if (window.matchMedia('(max-width: 700px)').matches) openStation(id);
   }
   return <section className="container standalone-page platform-discovery"><div className="section-title"><div><div className="eyebrow">EXPLORE THE NETWORK</div><h1>Find your next charge.</h1><p>Verified partner listings and existing charging locations, together on one map.</p></div><button className="btn btn-outline" onClick={()=>setMap(!mapVisible)}>{mapVisible?'Hide':'Show'} map</button></div>
     <form className="partner-panel platform-filters" onSubmit={event => {
@@ -367,7 +370,8 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
           <button className="link-button" onClick={clearDirections}>Clear directions</button>
         </div>
       </div>}
-      {mapRequested ? <StationMap stations={mapStations} selected={selected} onSelect={selectMapStation} onDetails={openStation} userLocation={location} userLocationAvatar={locationAvatar} userLocationInitials={locationInitials} route={directions?.route}/>
+      {mapRequested ? <StationMap stations={mapStations} selected={selected} onSelect={selectMapStation} onDetails={openStation}
+        onDismiss={() => setSelected(null)} userLocation={location} userLocationAvatar={locationAvatar} userLocationInitials={locationInitials} route={directions?.route}/>
         : <p className="platform-map-placeholder" role="status">Loading map…</p>}
     </div>}</div>}
     {details && <dialog ref={dialog} className="platform-dialog station-detail-dialog" aria-labelledby={headingId}

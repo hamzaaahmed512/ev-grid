@@ -5,6 +5,7 @@ import {LoadingState} from './Interface';
 import PublicSiteHeader from './PublicSiteHeader';
 import MarketplaceFooter from './MarketplaceFooter';
 import DriverDashboardStats from './DriverDashboardStats';
+import DriverProfileReminder from './DriverProfileReminder';
 import MarketplaceHome, {MarketplaceInfo, Pricing} from './MarketplaceHome';
 import { useSavedStations } from '@/lib/use-saved-stations';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
@@ -196,7 +197,7 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
    });
  }, [reservationStation, auth.user, auth.rolesLoading, auth.roles]);
  const ListCards=({rows=filtered}:{rows?:Station[]})=><div className={"station-grid "+(rows.length===3?"balanced-grid":"")}>{rows.map(s=><StationCard key={s.id} station={s} onDetails={()=>{setSelected(s.id);go('Station Details')}} onBook={()=>reserve(s)} isFav={favs.includes(s.id)} onFav={()=>toggleFav(s.id)}/>)}{!rows.length&&<div className="empty-state card"><Search size={30}/><h3>No stations found</h3><p>Try another city, connector or search term.</p><button className="btn btn-light" onClick={()=>{setQuery('');setCity('All cities');setConnector('All connectors');setAvailableOnly(false);setStationType('All')}}>Clear filters</button></div>}</div>;
- const Dashboard=()=> <><SectionTitle eyebrow="DRIVER PORTAL" title={`Good to see you, ${auth.user?.name||'driver'}`} desc="Ready to power your next journey?" action={<button className="btn btn-primary" onClick={()=>go('Find Chargers')}>Explore stations <ArrowRight size={16}/></button>}/><DriverDashboardStats counts={{
+ const Dashboard=()=> <><SectionTitle eyebrow="DRIVER PORTAL" title={`Good to see you, ${auth.user?.name||'driver'}`} desc="Ready to power your next journey?" action={<button className="btn btn-primary" onClick={()=>go('Find Chargers')}>Explore stations <ArrowRight size={16}/></button>}/><DriverProfileReminder profile={auth.loading ? null : auth.user}/><DriverDashboardStats counts={{
    stations: stationsLoading || stationsError ? null : stationData.length,
    upcoming: bookingCountsReady ? bookings.filter(booking => booking.status === 'Upcoming').length : null,
    saved: favs.length,

@@ -140,7 +140,7 @@
 }
 
 .heroMarkhor {
-  inline-size: clamp(36px, 5vw, 57px);
+  inline-size: clamp(42px, 6vw, 68px);
   aspect-ratio: 1;
   flex: none;
   background-image: url('/ev-grid-markhor.webp'), radial-gradient(circle, #dfefe7 54%, transparent 56%);

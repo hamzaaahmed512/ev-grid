@@ -9,6 +9,7 @@ import {EmptyState,ErrorNotice,LoadingState,PageHeading,StatusBadge} from '@/com
 import BookingPlatformActions from '@/components/BookingPlatformActions';
 import TestingBookingActions from '@/components/TestingBookingActions';
 import LiveSessionCard from '@/components/LiveSessionCard';
+import BookingTimeline from '@/components/BookingTimeline';
 type View='upcoming'|'active'|'history'|'all';
 const date=(value:string)=>new Date(value).toLocaleString('en-PK',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 export default function BookingsPage(){
@@ -56,11 +57,13 @@ export default function BookingsPage(){
          <div><Car aria-hidden="true"/><dt>Vehicle</dt><dd>{booking.vehicle.name}</dd></div>
          <div><PlugZap aria-hidden="true"/><dt>Connector</dt><dd>{booking.connector.connector_type} · {booking.connector.max_power_kw} kW</dd></div>
        </dl>
+       <BookingTimeline status={booking.status}/>
        {['ACTIVE','IN_PROGRESS'].includes(booking.status) && !booking.testing_dataset_id &&
          <LiveSessionCard bookingId={booking.id} connectorId={booking.connector.id} stationName={booking.station.name} onSessionEnded={load}/>}
        {booking.testing_dataset_id && <TestingBookingActions booking={booking.id} status={booking.status} onChange={load}/>}
        <BookingPlatformActions booking={booking.id} status={booking.status}/>
        <footer className="reservation-card-actions">
+         {booking.status === 'COMPLETED' && <Link className="btn btn-primary" href="/dashboard/sessions">View charging history</Link>}
          <Link className="btn btn-outline" href={`/messages?booking=${booking.id}`}>
            <MessageCircle size={17} aria-hidden="true"/> Message station
          </Link>

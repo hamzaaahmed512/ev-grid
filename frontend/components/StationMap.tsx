@@ -2,12 +2,16 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { House, PlugZap, X, Zap } from 'lucide-react';
 // @ts-ignore
 import 'leaflet/dist/leaflet.css';
 import { stationApi, ApiStation } from '../lib/api';
 import type { Coordinates, DrivingRoute } from '@/lib/directions';
 import BookingModal from './BookingModal';
 import { useLiveStations, type LiveConnectorState } from '../lib/useLiveStations';
+import { reportedAvailability } from '@/lib/discovery';
+import styles from './StationMap.module.css';
 
 export type Station = {
   id: number;
@@ -20,6 +24,8 @@ export type Station = {
   livePowerKw?: number;
   type?: 'P2P'|'B2P';
   statusSource?: 'manual'|'last_known';
+  photo?: string | null;
+  price?: number | null;
 };
 
 type Props = {
@@ -28,66 +34,46 @@ type Props = {
   onSelect: (id: number) => void;
   route?: DrivingRoute;
   onDetails?: (id: number) => void;
+  onDismiss?: () => void;
   userLocation?: Coordinates | null;
   userLocationAvatar?: string;
   userLocationInitials?: string;
 };
 
-function resolveStationVisual(
-  s: Station,
-  active: boolean,
-  connectorStates: Record<number, LiveConnectorState>,
-): { markerColor: string; shape: string } {
-  let markerColor = '#16a34a'; // default green
-
-  const stationConnectors = s.connectors || [];
-  const liveStatuses = stationConnectors.map((c: any) => {
-    const cId = typeof c === 'object' && c !== null ? c.id : undefined;
-    const liveC = s.statusSource !== 'manual' && cId ? connectorStates[cId] : undefined;
-    const rawStatus = (typeof c === 'object' && c !== null ? c.status : undefined) || 'UNKNOWN';
-    return (liveC ? liveC.status : rawStatus).toUpperCase();
-  });
-
-  if (liveStatuses.length > 0) {
-    if (liveStatuses.some(st => st === 'AVAILABLE')) {
-      markerColor = '#16a34a'; // Green: at least one is AVAILABLE
-    } else if (liveStatuses.every(st => st === 'OCCUPIED')) {
-      markerColor = '#dc2626'; // Red: all are OCCUPIED
-    } else if (liveStatuses.every(st => st === 'OFFLINE' || st === 'FAULTED')) {
-      markerColor = '#6b7280'; // Grey: all are OFFLINE or FAULTED
-    } else {
-      markerColor = '#f59e0b'; // Amber: mixed or busy
-    }
-  } else {
-    const isAvail = typeof s.available === 'number' ? s.available > 0 : Boolean(s.available);
-    markerColor = isAvail ? '#16a34a' : '#f59e0b';
-  }
-
-  if (active) {
-    markerColor = '#14532d';
-  }
-
-  const shape = s.type === 'P2P' ? '⌂' : 'ϟ';
-  if (markerColor === '#16a34a' && s.type !== 'P2P') markerColor = '#2563eb';
-  return { markerColor, shape };
+function stationStatus(station: Station, connectorStates: Record<number, LiveConnectorState>) {
+  const statuses = (station.connectors ?? []).map(connector =>
+    (station.statusSource !== 'manual' ? connectorStates[connector?.id]?.status : undefined)
+      ?? connector?.status ?? 'UNKNOWN',
+  ).map(status => status.toUpperCase());
+  if (!statuses.length && station.available) return 'Available';
+  return reportedAvailability(statuses);
 }
 
-function createStationDivIcon(L: typeof import('leaflet'), markerColor: string, shape: string) {
-  return L.divIcon({
-    html: `<div data-color="${markerColor}" style="background:${markerColor};width:44px;height:44px;border-radius:50%;border:3px solid white;box-shadow:0 4px 15px #0003;color:white;display:grid;place-items:center;font-size:17px;font-weight:800">${shape}</div>`,
-    className: 'station-map-marker',
-    iconSize: [44, 44],
-    iconAnchor: [22, 22],
-  });
+function createStationDivIcon(L: typeof import('leaflet'), color: string, shape: string, selected: boolean) {
+  const pin = document.createElement('span');
+  pin.className = styles.pin;
+  pin.dataset.color = color;
+  pin.dataset.shape = shape;
+  pin.dataset.selected = String(selected);
+  pin.style.setProperty('--pin-color', color);
+  pin.textContent = shape === 'host' ? '⌂' : 'ϟ';
+  return L.divIcon({ html: pin, className: 'station-map-marker', iconSize: [44, 44], iconAnchor: [22, 22] });
 }
 
-export default function StationMap({ stations, selected, onSelect, route, onDetails, userLocation, userLocationAvatar, userLocationInitials }: Props) {
+const markerColors = {
+  Available: '#16a34a',
+  Busy: '#9d5b0c',
+  Offline: '#64748b',
+  'Status unknown': '#64748b',
+} as const;
+
+export default function StationMap({ stations, selected, onSelect, route, onDetails, onDismiss, userLocation, userLocationAvatar, userLocationInitials }: Props) {
   const router = useRouter();
   const gestureHintId = useId();
   const node = useRef<HTMLDivElement>(null);
   const map = useRef<import('leaflet').Map | null>(null);
   const markers = useRef<Map<number, import('leaflet').Marker>>(new Map());
-  const markerMeta = useRef<Map<number, { color: string; shape: string; name: string; lat: number; lng: number }>>(new Map());
+  const markerMeta = useRef<Map<number, { color: string; shape: string; name: string; lat: number; lng: number; active: boolean }>>(new Map());
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const [mapReady, setMapReady] = useState(false);
@@ -160,7 +146,12 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
       }
 
       for (const s of stations) {
-        const { markerColor, shape } = resolveStationVisual(s, s.id === selected, connectorStates);
+        const status = stationStatus(s, connectorStates);
+        const markerColor = markerColors[status];
+        const shape = s.type === 'P2P' ? 'host' : s.type === 'B2P' ? 'commercial' : 'other';
+        const active = s.id === selected;
+        const typeLabel = shape === 'host' ? 'Private host' : shape === 'commercial' ? 'Commercial station' : 'Charging location';
+        const accessibleLabel = `${s.name}, ${typeLabel}, ${status}`;
         const existing = markers.current.get(s.id);
 
         if (existing) {
@@ -168,24 +159,26 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
           if (!prev || prev.lat !== s.lat || prev.lng !== s.lng) {
             existing.setLatLng([s.lat, s.lng]);
           }
-          if (!prev || prev.color !== markerColor || prev.shape !== shape) {
-            existing.setIcon(createStationDivIcon(L, markerColor, shape));
+          if (!prev || prev.color !== markerColor || prev.shape !== shape || prev.active !== active) {
+            existing.setIcon(createStationDivIcon(L, markerColor, shape, active));
           }
           if (!prev || prev.name !== s.name) {
             const tooltip = document.createElement('span');
             tooltip.textContent = s.name;
             existing.setTooltipContent(tooltip);
           }
-          markerMeta.current.set(s.id, { color: markerColor, shape, name: s.name, lat: s.lat, lng: s.lng });
+          existing.getElement()?.setAttribute('aria-label', accessibleLabel);
+          markerMeta.current.set(s.id, { color: markerColor, shape, name: s.name, lat: s.lat, lng: s.lng, active });
         } else {
-          const icon = createStationDivIcon(L, markerColor, shape);
+          const icon = createStationDivIcon(L, markerColor, shape, active);
           const marker = L.marker([s.lat, s.lng], { icon }).addTo(map.current!);
           const tooltip = document.createElement('span');
           tooltip.textContent = s.name;
+          marker.getElement()?.setAttribute('aria-label', accessibleLabel);
           marker.bindTooltip(tooltip);
           marker.on('click', () => onSelectRef.current(s.id));
           markers.current.set(s.id, marker);
-          markerMeta.current.set(s.id, { color: markerColor, shape, name: s.name, lat: s.lat, lng: s.lng });
+          markerMeta.current.set(s.id, { color: markerColor, shape, name: s.name, lat: s.lat, lng: s.lng, active });
         }
       }
     });
@@ -266,45 +259,16 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
 
   const selectedStation = stations.find(s => s.id === selected);
 
-  // Resolve selected station live metrics
-  let totalLivePower = 0;
-  let hasActiveLiveTelemetry = false;
-  let selectedStatusText = 'Status unknown';
-  let badgeColorClass = 'bg-gray-100 text-gray-800';
-
-  if (selectedStation) {
-    const sConns = selectedStation.connectors || [];
-    const statuses = sConns.map((c: any) => {
-      const cId = typeof c === 'object' && c !== null ? c.id : undefined;
-      const liveC = selectedStation.statusSource!=='manual' && cId ? connectorStates[cId] : undefined;
-      if (liveC && liveC.power_kw > 0) {
-        totalLivePower += liveC.power_kw;
-        hasActiveLiveTelemetry = true;
-      }
-      const rawStatus = (typeof c === 'object' && c !== null ? c.status : undefined) || 'UNKNOWN';
-      return (liveC ? liveC.status : rawStatus).toUpperCase();
-    });
-
-    if (statuses.length > 0) {
-      if (statuses.some(st => st === 'AVAILABLE')) {
-        selectedStatusText = 'Available';
-        badgeColorClass = 'bg-green-100 text-green-800';
-      } else if (statuses.every(st => st === 'OCCUPIED')) {
-        selectedStatusText = 'In Use';
-        badgeColorClass = 'bg-red-100 text-red-800';
-      } else if (statuses.every(st => st === 'OFFLINE' || st === 'FAULTED')) {
-        selectedStatusText = 'Offline / Fault';
-        badgeColorClass = 'bg-gray-100 text-gray-800';
-      } else {
-        selectedStatusText = statuses.some(status => status === 'OCCUPIED' || status === 'CHARGING') ? 'Busy' : 'Status unknown';
-        badgeColorClass = 'bg-amber-100 text-amber-800';
-      }
-    } else {
-      const isAvail = typeof selectedStation.available === 'number' ? selectedStation.available > 0 : Boolean(selectedStation.available);
-      selectedStatusText = isAvail ? 'Available' : 'Status unknown';
-      badgeColorClass = isAvail ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800';
-    }
-  }
+  const selectedStatus = selectedStation ? stationStatus(selectedStation, connectorStates) : null;
+  const selectedType = selectedStation?.type === 'P2P' ? 'Private host'
+    : selectedStation?.type === 'B2P' ? 'Commercial station' : 'Charging location';
+  const livePower = selectedStation?.statusSource !== 'manual'
+    ? (selectedStation?.connectors ?? []).reduce((total, connector) => {
+      const power = connectorStates[connector?.id]?.power_kw;
+      return total + (typeof power === 'number' && Number.isFinite(power) && power > 0 ? power : 0);
+    }, 0)
+    : 0;
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
 
   const handleOpenBooking = async () => {
     if (!selected) return;
@@ -323,36 +287,35 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
   return (
     <div className="platform-map-root">
       <div className="map-surface w-full h-full" ref={node} aria-label="Charging station map" aria-describedby={twoFingerPan ? gestureHintId : undefined} />
+      <div className={styles.legend} aria-label="Map pin legend">
+        <span><Zap size={13} aria-hidden="true" /> Commercial</span>
+        <span><House size={13} aria-hidden="true" /> Private host</span>
+      </div>
       {twoFingerPan && <p className="platform-map-gesture-hint" id={gestureHintId}>Use two fingers to move the map</p>}
 
       {selectedStation && !route && (
-        <div className={`platform-map-selection${onDetails ? " discovery-map-selection" : ""}`}>
-          <div className="ui-map-selection-heading">
-            <div>
-              <h4 className="ui-map-location-title">{selectedStation.name}</h4>
-              <p className="ui-muted">ID: #{selectedStation.id}</p>
-            </div>
-            <span className="ui-status neutral">
-              {selectedStatusText}
-            </span>
+        <section className={styles.preview} aria-label="Selected charging station">
+          <div className={styles.previewImage}>
+            {selectedStation.photo && failedPhoto !== selectedStation.photo
+              ? <Image src={selectedStation.photo} alt="" fill sizes="72px" onError={() => setFailedPhoto(selectedStation.photo ?? null)} />
+              : <PlugZap size={22} aria-hidden="true" />}
           </div>
-
-          {hasActiveLiveTelemetry && totalLivePower > 0 && (
-            <div className="ui-map-meter">
-              <span>⚡</span>
-              <span>Measured power: {totalLivePower.toFixed(1)} kW</span>
+          <div className={styles.previewContent}>
+            <small>{selectedType}</small>
+            <strong>{selectedStation.name}</strong>
+            <div className={styles.previewMeta}>
+              <span className={styles.status} data-status={selectedStatus}>{selectedStatus}</span>
+              {selectedStation.price != null && Number.isFinite(Number(selectedStation.price)) &&
+                <span>PKR {Number(selectedStation.price).toLocaleString('en-PK')} / kWh</span>}
             </div>
-          )}
-
-          <button
-            onClick={() => onDetails ? onDetails(selectedStation.id) : void handleOpenBooking()}
-            disabled={loadingStation}
-            className="btn btn-primary"
-          >
-            <span>⚡</span>
-            <span>{onDetails ? "Station details" : loadingStation ? "Loading..." : "Book Slot"}</span>
+            {livePower > 0 && <small>Measured power: {livePower.toFixed(1)} kW</small>}
+          </div>
+          {onDismiss && <button className={styles.dismiss} type="button" onClick={onDismiss} aria-label="Close station preview"><X size={18} aria-hidden="true" /></button>}
+          <button type="button" onClick={() => onDetails ? onDetails(selectedStation.id) : void handleOpenBooking()}
+            disabled={loadingStation} className={`btn btn-primary ${styles.details}`}>
+            {onDetails ? 'Station details' : loadingStation ? 'Loading…' : 'Book slot'}
           </button>
-        </div>
+        </section>
       )}
 
       {apiStation && (
