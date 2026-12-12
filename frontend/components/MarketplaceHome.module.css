@@ -116,3 +116,19 @@
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+.home :global(#charging-steps) {
+  scroll-margin-top: 7rem;
+}
+
+.home :global(#home-faq) ~ details > summary {
+  display: list-item;
+  min-height: 44px;
+  padding-block: 0.75rem;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home :global(.ev-hero-cta-row) a:active {
+    transform: scale(0.98);
+  }
+}

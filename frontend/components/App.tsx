@@ -48,7 +48,9 @@ function mapApiStation(s: ApiStation): Station {
 const PortalFrame = dynamic(() => import('./PortalFrame'));
 const GoogleSignIn = dynamic(() => import('./GoogleSignIn'));
 const PublicDiscovery = dynamic(() => import('./PublicDiscovery'), {
-  loading: () => <LoadingState label="Loading charger search"/>,
+  loading: () => <section className="container standalone-page discovery-route-loading" aria-busy="true">
+    <LoadingState label="Loading charger search"/>
+  </section>,
 });
 const StationDetails = dynamic(() => import('./StationDetails'), {
   loading: () => <LoadingState label="Loading station details"/>,

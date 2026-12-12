@@ -196,3 +196,34 @@
 .charger-loading {
   min-height: 18rem;
 }
+
+#public-content > :is(.platform-discovery, .discovery-route-loading) {
+  min-height: 100svh;
+}
+
+.platform-discovery .charger-card :is(button, a).btn,
+.platform-discovery .discovery-mobile-view button,
+.platform-discovery .discovery-ranking button {
+  min-height: 44px;
+}
+
+.platform-discovery :is(button, a, summary):focus-visible,
+.station-map-marker:focus-visible {
+  outline: 3px solid #087262;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .station-map-marker > :is([data-color="#16a34a"], [data-color="#2563eb"]) {
+    animation: charger-available-pulse 1.4s ease-out 2;
+  }
+
+  .platform-discovery .charger-card .btn:active {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes charger-available-pulse {
+  from { box-shadow: 0 0 0 0 rgb(0 117 104 / 35%); }
+  to { box-shadow: 0 0 0 10px rgb(0 117 104 / 0%); }
+}

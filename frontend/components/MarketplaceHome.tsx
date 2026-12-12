@@ -326,16 +326,17 @@ export default function MarketplaceHome({
     };
   }, []);
 
-  const totalAvailable = stations.reduce(
+  const publicStations = stations.filter((station) => !station.is_demo);
+  const totalAvailable = publicStations.reduce(
     (count, station) =>
       count + (station.connectors?.filter((port) => port.status === 'AVAILABLE').length ?? 0),
     0,
   );
-  const cityCount = new Set(stations.map((station) => station.city).filter(Boolean)).size;
-  const hostCount = stations.filter((station) => station.type === 'P2P').length;
+  const cityCount = new Set(publicStations.map((station) => station.city?.trim().toLocaleLowerCase('en-PK')).filter(Boolean)).size;
+  const hostCount = publicStations.filter((station) => station.type === 'P2P').length;
 
   const stats = [
-    { label: 'charging locations', value: stations.length, Icon: MapPin },
+    { label: 'charging locations', value: publicStations.length, Icon: MapPin },
     { label: 'reported available points', value: totalAvailable, Icon: Zap },
     { label: 'cities covered', value: cityCount, Icon: Building2 },
     { label: 'private host locations', value: hostCount, Icon: House },
@@ -367,7 +368,7 @@ export default function MarketplaceHome({
                   </Link>
                   <Link href="#charging-steps" className="ev-btn-outline">How it works</Link>
                 </div>
-                {!loading && !error && stations.length > 0 && (
+                {!loading && !error && publicStations.length > 0 && (
                   <div className="ev-hero-trust-row" aria-label="Charging network">
                     {stats.slice(0, 3).map(({ label, value, Icon }) => (
                       <div key={label} className="ev-trust-item">
@@ -513,7 +514,7 @@ export default function MarketplaceHome({
                   </span>
                   <h2>Explore EV Grid App</h2>
                   <p>Plan, charge and pay — all in one app.</p>
-                  <Link className="ev-bento-cta ev-bento-cta--light-pill" href="/features/mobile-app">
+                  <Link className="ev-bento-cta ev-bento-cta--light-pill" href="/features/mobile-app" aria-label="Learn more about the EV Grid app">
                     <span>Learn More</span>
                     <ArrowRight size={15} />
                   </Link>
@@ -657,7 +658,7 @@ export default function MarketplaceHome({
             <div key={label} data-home-reveal>
               <Icon size={23} aria-hidden="true" />
               <dt>{label}</dt>
-              <dd>{loading || error ? '—' : value.toLocaleString('en-PK')}</dd>
+              <dd>{loading || error || !publicStations.length ? '—' : value.toLocaleString('en-PK')}</dd>
             </div>
           ))}
         </dl>
@@ -903,7 +904,7 @@ export default function MarketplaceHome({
               >
                 {isBusiness ? 'Register Station' : 'Find a charger'}
               </Link>
-              <Link className="gs-button gs-button-ghost" href="/about">
+              <Link className="gs-button gs-button-ghost" href="/about" aria-label="Find out more about EV Grid">
                 Find out more
               </Link>
             </div>

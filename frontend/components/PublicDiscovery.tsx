@@ -457,14 +457,14 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
           <option value="rating">Top rated</option>
         </select>
       </label>
-      {!loading && !error && <span className="discovery-mobile-count" aria-live="polite">
-        {filtered.length} {filtered.length === 1 ? 'location' : 'locations'}
-      </span>}
+      <span className="discovery-mobile-count" aria-live="polite">
+        {loading ? 'Loading locations…' : error ? 'Locations unavailable' : `${filtered.length} ${filtered.length === 1 ? 'location' : 'locations'}`}
+      </span>
       <button type="button" className="btn btn-outline discovery-location-button" disabled={locating}
         onClick={() => { clearDirections(); setSelected(null); setMobileView('map'); setMap(true); void locate(); }} aria-label="Use my location"><Navigation size={17} aria-hidden="true"/></button>
     </div>
     <div className="platform-discovery-toolbar"><span className="discovery-full-count">{filtered.length} matching locations{mlOrder && sort === 'nearest' ? ' · Smart ranked' : location && sort === 'nearest' ? ' · Nearest first' : ''} · Availability is manually reported or last known.</span><div className="inline-actions"><button className="link-button" onClick={()=>setFilters(defaults)}>Clear filters</button><button disabled={locating} className="btn btn-outline" onClick={() => locate()}><MapPin size={16}/>{locating?'Locating…':'Use my location'}</button></div></div>
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }} role="group" aria-label="Smart ranking presets">
+    <div className="discovery-ranking" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }} role="group" aria-label="Smart ranking presets">
       {PRESET_CHIPS.map((chip) => {
         const active = preset === chip.key && sort === 'nearest';
         return (
