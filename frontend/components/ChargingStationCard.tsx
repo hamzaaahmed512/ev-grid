@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Check, Heart, Info, Navigation, PlugZap, Share2, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
+import { Bookmark, Check, MapPin, PlugZap, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
 import { useId, useState, type MouseEvent } from 'react';
 import { connectorKey, reportedAvailability, type discoveryResults } from '@/lib/discovery';
 import { stationShareUrl, whatsappStationUrl } from '@/lib/public-site';
@@ -73,16 +73,22 @@ export function ChargingStationCard({
               loading={firstResult ? 'eager' : 'lazy'} fetchPriority={firstResult ? 'high' : undefined}
               onError={() => setFailedPhoto(photo)} />
           : <PlugZap size={42} strokeWidth={1.4} aria-hidden="true" />}
+        {kind && <span className={styles.kind}>{kind}{station.verified_partner && <>
+          <ShieldCheck size={12} aria-hidden="true" /><span className="sr-only">Verified partner</span>
+        </>}</span>}
         <div className={styles.mediaActions}>
           <button className={styles.iconButton} type="button" aria-pressed={saved}
             aria-label={saved ? `Remove ${station.name} from saved stations` : `Save ${station.name}`}
             onClick={independentAction(onSave)}>
-            <Heart size={19} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+            <Bookmark size={18} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
           </button>
           <a className={styles.iconButton} href={whatsappStationUrl(station.id, station.name)} target="_blank"
             rel="noopener noreferrer" aria-label={`Share ${station.name} on WhatsApp`}
             onClick={event => event.stopPropagation()}>
-            <Share2 size={18} aria-hidden="true" />
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 20l1.1-3.5A8.5 8.5 0 1 1 8 19.2L4 20Z" />
+              <path d="M9 8l-1 1c0 3 4 7 7 7l1-1-2-2-1 1c-1.6-.6-2.4-1.4-3-3l1-1-2-2Z" />
+            </svg>
           </a>
         </div>
       </div>
@@ -94,23 +100,21 @@ export function ChargingStationCard({
             {hasRating ? <><Star size={12} aria-hidden="true" /> {Number(station.rating).toFixed(1)} ({station.review_count})</> : 'New'}
           </span>}
         </div>
-        {(location || distance != null || kind) && <div className={styles.location}>
+        {(location || distance != null) && <div className={styles.location}>
           {location && <bdi className={styles.place} title={location}>{location}</bdi>}
           {distance != null && <span className={styles.distance}>{location && '· '}{station.approximate_location ? '≈ ' : ''}{formatDistance.format(distance)} km</span>}
-          {kind && <span className={styles.chip}>{kind}{station.verified_partner && <>
-            <ShieldCheck size={12} aria-hidden="true" /><span className="sr-only">Verified partner</span>
-          </>}</span>}
         </div>}
         <div className={styles.availability}>
           <span className={styles.status} data-tone={tone}>
             <span className={styles.dot} aria-hidden="true" />
-            {status}{status !== 'Status unknown' && ports.length > 0 && ` · ${available} of ${ports.length} free`}
+            {status}
           </span>
+          {status !== 'Status unknown' && ports.length > 0 && <span className={styles.count}>{available} of {ports.length} free</span>}
           {station.status_source !== 'manual' && freshness
             ? <time className={styles.source} dateTime={freshness.dateTime}>{freshness.label}</time>
             : ports.length > 0 && <span className={styles.source} tabIndex={0} aria-describedby={sourceId}
                 onClick={event => { event.stopPropagation(); event.currentTarget.focus(); }}>
-                {source} <Info size={12} aria-hidden="true" />
+                {source}
                 <span className={styles.tooltip} id={sourceId} role="tooltip">
                   {station.status_source === 'manual'
                     ? 'The station operator reported this status. Availability can change before you arrive.'
@@ -122,18 +126,20 @@ export function ChargingStationCard({
           {power > 0 && <span className={styles.power}><Zap size={13} aria-hidden="true" /> {formatNumber.format(power)} kW</span>}
           {labels.size > 0 && <ul className={styles.connectors} aria-label="Connector types">
             {[...labels].map(([key, label]) => <li className={styles.chip} key={key} data-compatible={compatibleKey === key}>
-              {compatibleKey === key ? <Check size={12} aria-hidden="true" /> : <PlugZap size={12} aria-hidden="true" />}
+              {compatibleKey === key && <Check size={12} aria-hidden="true" />}
               <bdi>{label}</bdi>
               {compatibleKey === key && <span className="sr-only">compatible</span>}
             </li>)}
           </ul>}
-          {price != null && <strong className={styles.price}>{tariffs.size > 1 && 'From '}PKR {formatNumber.format(price)}/kWh</strong>}
+          {price != null && <div className={styles.price}><strong>{tariffs.size > 1 && 'From '}PKR {formatNumber.format(price)}</strong><span>/kWh</span></div>}
         </div>}
         {(compatible || bestMatch) && <div className={styles.extra}>
           {compatible && <span className={styles.chip} data-compatible="true">Compatible with your car</span>}
           {bestMatch && <span className={styles.chip}><Sparkles size={12} aria-hidden="true" /> Best match</span>}
         </div>}
         <div className={styles.actions}>
+          {onDirections && <button className={styles.directions} type="button" aria-label={`Get directions to ${station.name}`}
+            onClick={independentAction(onDirections)}><MapPin size={19} aria-hidden="true" /> Get directions</button>}
           {status === 'Available'
             ? <button className="btn btn-primary" type="button" onClick={independentAction(onBook)}>Book now</button>
             : status === 'Busy'
@@ -141,8 +147,6 @@ export function ChargingStationCard({
                   {watching ? 'Stop availability alert' : 'Notify me when free'}
                 </button>
               : <button className="btn btn-primary" type="button" disabled>{status === 'Offline' ? 'Offline' : 'Booking unavailable'}</button>}
-          {onDirections && <button className={styles.directions} type="button" title="Get directions" aria-label={`Get directions to ${station.name}`}
-            onClick={independentAction(onDirections)}><Navigation size={18} aria-hidden="true" /></button>}
         </div>
       </div>
     </article>
@@ -151,9 +155,10 @@ export function ChargingStationCard({
 
 export function ChargingStationCardSkeleton() {
   return <div className={`${styles.card} ${styles.skeleton}`} aria-hidden="true">
-    <div className={styles.media}><div className={styles.mediaActions}><i /><i /></div></div>
+    <div className={styles.media}><i className={styles.kind} /><div className={styles.mediaActions}><i /><i /></div></div>
     <div className={styles.body}>
       <i className={styles.placeholderName} />
+      <i className={styles.placeholderRating} />
       <i className={styles.placeholderLocation} />
       <i className={styles.placeholderStatus} />
       <i className={styles.placeholderSpecs} />
