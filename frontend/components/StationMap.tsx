@@ -71,6 +71,13 @@ function createStationDivIcon(L: typeof import('leaflet'), color: string, shape:
   return L.divIcon({ html: pin, className: 'station-map-marker', iconSize: [44, 44], iconAnchor: [22, 22] });
 }
 
+function createEndpointIcon(L: typeof import('leaflet'), text: string, background: string) {
+  const el = document.createElement('span');
+  el.textContent = text;
+  el.style.cssText = `display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:${background};color:#fff;font-weight:700;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);`;
+  return L.divIcon({ html: el, className: 'journey-endpoint-marker', iconSize: [28, 28], iconAnchor: [14, 14] });
+}
+
 const markerColors = {
   Available: '#16a34a',
   Busy: '#9d5b0c',
@@ -109,7 +116,6 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
     touchPointer.addEventListener('change', updateGestures);
     import('leaflet').then(L => {
       if (!alive || !node.current || map.current) return;
-      // Leaflet's touch zoom also pans when both fingers move together.
       map.current = L.map(node.current, {
         scrollWheelZoom: false,
         dragging: !touchPointer.matches,
@@ -235,7 +241,35 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
     return () => { cancelled = true; marker?.remove(); };
   }, [mapReady, userLocation, userLocationAvatar, userLocationInitials]);
 
-  // Adjust map viewport only when stations or selected station change (not on live connector ticks)
+  // Draw start and destination markers for route planning
+  useEffect(() => {
+    if (!mapReady) return;
+    let cancelled = false;
+    let startPin: import('leaflet').Marker | undefined;
+    let endPin: import('leaflet').Marker | undefined;
+    import('leaflet').then(L => {
+      if (cancelled || !map.current) return;
+      if (startMarker) {
+        startPin = L.marker([startMarker.lat, startMarker.lng], {
+          icon: createEndpointIcon(L, 'A', '#16a34a'),
+          title: 'Starting point',
+        }).bindTooltip('Starting point').addTo(map.current);
+      }
+      if (endMarker) {
+        endPin = L.marker([endMarker.lat, endMarker.lng], {
+          icon: createEndpointIcon(L, 'B', '#dc2626'),
+          title: 'Destination',
+        }).bindTooltip('Destination').addTo(map.current);
+      }
+    });
+    return () => {
+      cancelled = true;
+      startPin?.remove();
+      endPin?.remove();
+    };
+  }, [mapReady, startMarker, endMarker]);
+
+  // Adjust map viewport only when stations, selected station, or route changes
   useEffect(() => {
     if (!mapReady) return;
     let live = true;
@@ -245,6 +279,9 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
       if (route) {
         routeLine = L.polyline(route.path, { color: '#2563eb', weight: 5 }).addTo(map.current);
         map.current.stop().fitBounds(routeLine.getBounds(), { padding: [35, 35], maxZoom: 16 });
+      } else if (startMarker && endMarker) {
+        const bounds = L.latLngBounds([[startMarker.lat, startMarker.lng], [endMarker.lat, endMarker.lng]]);
+        map.current.stop().fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
       } else if (selected) {
         const s = stations.find(st => st.id === selected);
         if (s) {
@@ -266,7 +303,7 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
       live = false;
       routeLine?.remove();
     };
-  }, [stations, selected, mapReady, route, userLocation]);
+  }, [stations, selected, mapReady, route, userLocation, startMarker, endMarker]);
 
   const selectedStation = stations.find(s => s.id === selected);
 
@@ -294,7 +331,7 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
       setLoadingStation(false);
     }
   };
-// Verified component for milestone delivery
+
   return (
     <div className="platform-map-root">
       <div className="map-surface w-full h-full" ref={node} aria-label="Charging station map" aria-describedby={twoFingerPan ? gestureHintId : undefined} />
