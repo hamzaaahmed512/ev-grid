@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   ArrowRight,
   BarChart3,
@@ -11,19 +11,15 @@ import {
   Building2,
   CheckCircle2,
   House,
-  Leaf,
   MapPin,
   Navigation,
-  Play,
   PlugZap,
   ReceiptText,
   Search,
   ShieldCheck,
   Smartphone,
   Store,
-  Users,
   Wrench,
-  X,
   Zap,
 } from 'lucide-react';
 import { LoadingState } from './Interface';
@@ -295,7 +291,6 @@ export default function MarketplaceHome({
   error: string;
 }) {
   const [audience, setAudience] = useAudience();
-  const [demoOpen, setDemoOpen] = useState(false);
   const home = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -328,15 +323,6 @@ export default function MarketplaceHome({
     };
   }, []);
 
-  useEffect(() => {
-    if (!demoOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDemoOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [demoOpen]);
-
   const totalAvailable = stations.reduce(
     (count, station) =>
       count + (station.connectors?.filter((port) => port.status === 'AVAILABLE').length ?? 0),
@@ -363,60 +349,34 @@ export default function MarketplaceHome({
             <div className="ev-saas-hero" key="drivers-hero">
               <div className="ev-hero-copy">
                 <h1>
-                  EV charging
-                  <span className="ev-teal-accent">made easy</span>
+                  Find EV chargers
+                  <span className="ev-teal-accent">across Pakistan</span>
                 </h1>
                 <p className="ev-hero-subcopy">
-                  Find and reserve charging stations, then book a time that works for you.
+                  Find and reserve EV charging at private hosts and commercial stations across Pakistan.
                 </p>
 
                 <div className="ev-hero-cta-row">
-                  <Link href={discovery} className="ev-btn-teal">
-                    <Search size={17} />
-                    <span>Find a Charger</span>
-                    <ArrowRight size={17} />
+                  <Link href={discovery + '&nearby=1'} className="ev-btn-teal">
+                    <Navigation size={17} aria-hidden="true" />
+                    <span>Find chargers near me</span>
+                    <ArrowRight size={17} aria-hidden="true" />
                   </Link>
-                  <button
-                    type="button"
-                    className="ev-btn-outline"
-                    onClick={() => setDemoOpen(true)}
-                  >
-                    <Play size={16} fill="currentColor" />
-                    <span>Watch Demo</span>
-                  </button>
+                  <Link href="#charging-steps" className="ev-btn-outline">How it works</Link>
                 </div>
-
-                <div className="ev-hero-trust-row">
-                  <div className="ev-trust-item">
-                    <span className="ev-trust-icon" aria-hidden="true">
-                      <Zap size={17} />
-                    </span>
-                    <div className="ev-trust-text">
-                      <strong>10K+</strong>
-                      <span className="ev-trust-label">Charging Stations</span>
-                    </div>
+                {!loading && !error && stations.length > 0 && (
+                  <div className="ev-hero-trust-row" aria-label="Charging network">
+                    {stats.slice(0, 3).map(({ label, value, Icon }) => (
+                      <div key={label} className="ev-trust-item">
+                        <span className="ev-trust-icon" aria-hidden="true"><Icon size={17} /></span>
+                        <div className="ev-trust-text">
+                          <strong>{value.toLocaleString('en-PK')}</strong>
+                          <span className="ev-trust-label">{label}</span>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <span className="ev-trust-divider" aria-hidden="true" />
-                  <div className="ev-trust-item">
-                    <span className="ev-trust-icon" aria-hidden="true">
-                      <Users size={17} />
-                    </span>
-                    <div className="ev-trust-text">
-                      <strong>500K+</strong>
-                      <span className="ev-trust-label">Active Users</span>
-                    </div>
-                  </div>
-                  <span className="ev-trust-divider" aria-hidden="true" />
-                  <div className="ev-trust-item">
-                    <span className="ev-trust-icon" aria-hidden="true">
-                      <Leaf size={17} />
-                    </span>
-                    <div className="ev-trust-text">
-                      <strong>Greener Tomorrow</strong>
-                      <span className="ev-trust-label">Together</span>
-                    </div>
-                  </div>
-                </div>
+                )}
               </div>
 
               <div className="ev-hero-visual">
@@ -697,7 +657,7 @@ export default function MarketplaceHome({
           ))}
         </dl>
 
-        <section className="gs-instructions">
+        <section className="gs-instructions" id="charging-steps">
           <ScrollFillHeading
             text={
               isBusiness
@@ -936,34 +896,6 @@ export default function MarketplaceHome({
         </div>
       </div>
 
-      {demoOpen ? (
-        <div
-          className="ev-demo-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="EV Grid Charging Demo"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setDemoOpen(false);
-          }}
-        >
-          <div className="ev-demo-dialog">
-            <div className="ev-demo-head">
-              <strong>EV Grid — How Charging &amp; Booking Works</strong>
-              <button type="button" aria-label="Close demo" onClick={() => setDemoOpen(false)}>
-                <X size={18} />
-              </button>
-            </div>
-            <video
-              src="/charging-station.mp4"
-              poster="/ev-grid-forecourt.webp"
-              controls
-              autoPlay
-              playsInline
-              style={{ width: '100%', display: 'block', maxHeight: '72vh' }}
-            />
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }
