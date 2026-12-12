@@ -18,6 +18,8 @@ export function partnerAuthDestination(pathname: string, search: string): string
 }
 
 export function collaboratorErrorReturn(next: string, message: string): string {
+  const booking = /^\/\?section=Find\+Chargers&reserve=([1-9]\d{0,15})$/.exec(next);
+  if (booking) return `/login?reserve=${booking[1]}&auth_error=${encodeURIComponent(message)}`;
   const match = /^\/register\/(host|station)$/.exec(next);
   return match
     ? `/collaborator/register?kind=${match[1]}&auth_error=${encodeURIComponent(message)}`

@@ -134,7 +134,7 @@ function getLocation(): Promise<Coordinates> {
   });
 }
 const defaults:DiscoveryFilters={query:'',city:'',kind:'',charging:'',connector:'',minPower:0,maxPrice:null,available:false,minRating:0,amenity:''};
-export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,initialQuery = '',initialStation, initialDirections }: {stations:ApiStation[];loading:boolean;error:string;onBook:(station:ApiStation)=>void;onRetry:()=>void;initialQuery?:string;initialStation?:number;initialDirections?:number}) {
+export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,initialQuery = '',initialStation, initialDirections, useLocation = false }: {stations:ApiStation[];loading:boolean;error:string;onBook:(station:ApiStation)=>void;onRetry:()=>void;initialQuery?:string;initialStation?:number;initialDirections?:number;useLocation?:boolean}) {
   const { user } = useAuth();
   const locationAvatar = avatarSource(user?.profile_image_url);
   const locationInitials = user
@@ -236,11 +236,11 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
   }, [initialStation, stations]);
   const requestedLocation = useRef(false);
   useEffect(() => {
-    if (!initialDirections && !requestedLocation.current) {
+    if (useLocation && !initialDirections && !requestedLocation.current) {
       requestedLocation.current = true;
       locate();
     }
-  }, [initialDirections, locate]);
+  }, [useLocation, initialDirections, locate]);
   useEffect(() => {
     const controller = new AbortController();
     const origin = location ?? FALLBACK_ORIGIN;
@@ -412,7 +412,19 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
       })}
       {mlLoading && <span role="status" style={{ fontSize: 12, color: 'var(--muted)' }}>Ranking chargers…</span>}
     </div>
-    {geoError&&<p role="status">{geoError}</p>}
+    {geoError && <div className="partner-alert">
+      <p role="status">{geoError} Choose a city to keep browsing.</p>
+      <div className="inline-actions" aria-label="Search by city" role="group">
+        {[...new Set(['Lahore', 'Islamabad', 'Karachi', ...cityOptions])].slice(0, 6).map(city =>
+          <button key={city} type="button" className="btn btn-outline" onClick={() => {
+            const match = cityOptions.find(option => option.toLowerCase() === city.toLowerCase());
+            setFilters(previous => ({ ...previous, query: match ? '' : city, city: match ?? '' }));
+            setMobileView('list');
+            setGeoError('');
+          }}>{city}</button>
+        )}
+      </div>
+    </div>}
     {error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{loading?<LoadingState label="Loading charging locations"/>:error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid">{filtered.map((result, idx) => <ChargerCard key={result.station.id} result={result}
         isBestMatch={Boolean(mlOrder && sort === 'nearest' && idx === 0 && mlById[result.station.id])}
         mlInfo={mlById[result.station.id]}

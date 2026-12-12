@@ -21,6 +21,7 @@ import { createClient } from './supabase/client';
 import type { ApiUser, UserProfileUpdateInput } from './api';
 import { readRoles, type AccountRole } from './roles';
 import { currentPartnerReturn } from './partner-return';
+import { currentReservationReturn } from './reservation-return';
 import { ownerQueryClient } from './query-client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -192,6 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (name: string, email: string, password: string): Promise<string | null> => {
       try {
         const origin = typeof window !== 'undefined' ? window.location.origin : '';
+        const returnTo = currentPartnerReturn() ?? currentReservationReturn();
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -201,7 +203,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               name,
               role: 'driver',
             },
-            emailRedirectTo: `${origin}/api/auth/callback${currentPartnerReturn()?`?next=${encodeURIComponent(currentPartnerReturn()!)}`:''}`,
+            emailRedirectTo: `${origin}/api/auth/callback${returnTo ? `?next=${encodeURIComponent(returnTo)}` : ''}`,
           },
         });
 
@@ -244,11 +246,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const origin = typeof window !== 'undefined' ? window.location.origin : '';
       const callback = new URL('/api/auth/callback', origin);
-      const partnerReturn = currentPartnerReturn();
+      const returnTo = currentPartnerReturn() ?? currentReservationReturn();
       if (/\bEVGridAndroid\/2\b/.test(window.navigator.userAgent)) {
         callback.searchParams.set('android', '1');
       }
-      if (partnerReturn) callback.searchParams.set('next', partnerReturn);
+      if (returnTo) callback.searchParams.set('next', returnTo);
       // NOTE: do NOT pass access_type:'offline' / prompt:'consent'.
       // prompt:'consent' forces Google to re-issue consent every time and is a
       // known contributor to Supabase's "Unable to exchange external code"
