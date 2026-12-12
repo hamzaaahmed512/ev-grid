@@ -111,13 +111,15 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     /^\/(?:become-a-partner|collaborator|register|partner-policy)/.test(pathname)
       ? 'Partner'
       : active ||
-        (pathname.startsWith('/marketplace')
-          ? 'Marketplace'
-          : pathname.startsWith('/services')
-            ? 'Services'
-            : pathname === '/'
-              ? 'Home'
-              : '');
+        (pathname.startsWith('/journey')
+          ? 'Plan a Journey'
+          : pathname.startsWith('/marketplace')
+            ? 'Marketplace'
+            : pathname.startsWith('/services')
+              ? 'Services'
+              : pathname === '/'
+                ? 'Home'
+                : '');
   const isHome = pathname === '/' && selected === 'Home';
   const selectedModule = selected === 'Find Chargers' ? 'Charging' : selected;
 
