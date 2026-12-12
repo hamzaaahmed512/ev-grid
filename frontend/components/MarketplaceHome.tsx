@@ -357,15 +357,18 @@ export default function MarketplaceHome({
                   <span className="ev-teal-accent">across Pakistan</span>
                 </h1>
                 <p className="ev-hero-subcopy">
-                  Find and reserve EV charging at private hosts and commercial stations across Pakistan.
+                  Find and reserve EV charging with private hosts and commercial stations in Lahore and across Pakistan.
                 </p>
 
                 <div className="ev-hero-cta-row">
-                  <Link href={discovery + '&nearby=1'} className="ev-btn-teal" onClick={() => trackConversion('search_started')}>
-                    <Navigation size={17} aria-hidden="true" />
-                    <span>Find chargers near me</span>
-                    <ArrowRight size={17} aria-hidden="true" />
-                  </Link>
+                  <div className={styles.nearbyAction}>
+                    <Link href={discovery + '&nearby=1'} className="ev-btn-teal" onClick={() => trackConversion('search_started')}>
+                      <Navigation size={17} aria-hidden="true" />
+                      <span>Find chargers near me</span>
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </Link>
+                    <span className={styles.heroMarkhor} aria-hidden="true" />
+                  </div>
                   <Link href="#charging-steps" className="ev-btn-outline">How it works</Link>
                 </div>
                 {!loading && !error && publicStations.length > 0 && (
@@ -386,15 +389,16 @@ export default function MarketplaceHome({
               <div className="ev-hero-visual">
                 <div className="ev-hero-arc-back" aria-hidden="true" />
                 <div className="ev-hero-arc-inner" aria-hidden="true" />
-                <div className="ev-hero-media-frame">
+                <figure className={`ev-hero-media-frame ${styles.lahoreScene}`}>
                   <Image
-                    src="/ev-grid-hero-daylight.jpg"
-                    alt="Modern electric vehicle connected to an EV Grid fast charging station"
+                    src="/ev-grid-lahore-hero.webp"
+                    alt="An illustrated EV charging scene with Minar-e-Pakistan in the background"
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 55vw"
                   />
-                </div>
+                  <figcaption><MapPin size={14} aria-hidden="true" /> Lahore, Pakistan <span>Concept image</span></figcaption>
+                </figure>
               </div>
             </div>
           ) : (

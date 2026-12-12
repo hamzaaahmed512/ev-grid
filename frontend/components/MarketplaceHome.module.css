@@ -132,3 +132,54 @@
     transform: scale(0.98);
   }
 }
+.nearbyAction {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.heroMarkhor {
+  inline-size: clamp(36px, 5vw, 57px);
+  aspect-ratio: 1;
+  flex: none;
+  background-image: url('/ev-grid-markhor.webp'), radial-gradient(circle, #dfefe7 54%, transparent 56%);
+  background-size: 200% 200%, 100% 100%;
+  background-position: 0 0, center;
+  background-repeat: no-repeat;
+}
+
+.home .lahoreScene {
+  margin: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.home .lahoreScene img { object-position: 57% 38%; }
+
+.lahoreScene figcaption {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: calc(100% - 24px);
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: #123b35;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.lahoreScene figcaption span {
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid #a8c9bf;
+  color: #deeee9;
+  font-weight: 500;
+}
+
+@media (max-width: 360px) {
+  .nearbyAction :global(.ev-btn-teal) { padding-inline: 12px; }
+}
