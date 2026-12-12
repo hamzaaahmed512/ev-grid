@@ -193,15 +193,10 @@
   place-items: center;
 }
 
-.charger-loading {
-  min-height: 18rem;
-}
-
 #public-content > :is(.platform-discovery, .discovery-route-loading) {
   min-height: 100svh;
 }
 
-.platform-discovery .charger-card :is(button, a).btn,
 .platform-discovery .discovery-mobile-view button,
 .platform-discovery .discovery-ranking button {
   min-height: 44px;
@@ -223,10 +218,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .station-map-marker > :is([data-color="#16a34a"], [data-color="#2563eb"]) {
     animation: charger-available-pulse 1.4s ease-out 2;
-  }
-
-  .platform-discovery .charger-card .btn:active {
-    transform: scale(0.98);
   }
 }
 
