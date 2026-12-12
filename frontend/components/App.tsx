@@ -11,6 +11,7 @@ import { preferredWorkspace } from '../lib/workspace-preference';
 import { workspaceRole } from '../lib/roles';
 import { currentPartnerReturn } from '../lib/partner-return';
 import { currentReservationReturn } from '../lib/reservation-return';
+import { trackConversion } from '../lib/conversion-events';
 import {useCallback,useMemo,useState,useEffect,useRef, type FormEvent, type ReactNode} from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
@@ -66,6 +67,13 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
  const router=useRouter();
  const auth=useAuth();
  const [mode,setMode]=useState<'public'|'auth'|'app'>(initialAuth?'auth':initialRole?'app':'public');const [publicPage,setPublicPage]=useState(initialSection);const [authPage,setAuthPage]=useState('Login');const [role,setRole]=useState<Role>(initialRole||'driver');const [page,setPage]=useState(driverView==='explore'?'Find Chargers':driverView==='saved'?'Favorites':initialRole==='admin'?'Overview':'Dashboard');const [mobile,setMobile]=useState(false);
+ const startedSignup = useRef(false);
+ useEffect(() => {
+   if (mode === 'auth' && authPage === 'Sign Up') {
+     if (!startedSignup.current) trackConversion('signup_started');
+     startedSignup.current = true;
+   } else startedSignup.current = false;
+ }, [mode, authPage]);
  const [narrow,setNarrow]=useState(false);const publicMenuCollapsed=useRef(true);
  const [authError,setAuthError]=useState('');const [authNotice,setAuthNotice]=useState('');const [authSubmitting,setAuthSubmitting]=useState(false);
  const menuRef=useRef<HTMLElement>(null);
@@ -175,7 +183,7 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
  const chooseRole=(r:Role)=>enterWorkspace(r);
  const filtered=useMemo(()=>{let rows=stationData.filter(s=>(!query||[s.name,s.address,s.city].join(' ').toLowerCase().includes(query.toLowerCase()))&&(city==='All cities'||s.city===city)&&(connector==='All connectors'||s.connectors.includes(connector))&&(stationType==='All'||s.type===stationType)&&(!availableOnly||s.available>0));if(sort==='Lowest price')rows.sort((a,b)=>a.price-b.price);if(sort==='Fastest')rows.sort((a,b)=>b.power-a.power);if(sort==='Top rated')rows.sort((a,b)=>b.rating-a.rating);return rows},[stationData,query,city,connector,stationType,availableOnly,sort]);
  const toggleFav=(id:number)=>setFavs(ids=>ids.includes(id)?ids.filter(i=>i!==id):[...ids,id]);
- const reserve=async(s:{id:number})=>{if(!auth.user){router.push('/login?reserve='+s.id);return;}if(!auth.roles.includes('driver')){router.push(preferredWorkspace(auth.user.id,auth.roles)||'/application-status');return;}try{setBookingStation(await stationApi.get(s.id));}catch{notify('This location is unavailable. Refresh the listings and try again.');}};
+ const reserve=async(s:{id:number})=>{trackConversion('reserve_clicked');if(!auth.user){router.push('/login?reserve='+s.id);return;}if(!auth.roles.includes('driver')){router.push(preferredWorkspace(auth.user.id,auth.roles)||'/application-status');return;}try{setBookingStation(await stationApi.get(s.id));}catch{notify('This location is unavailable. Refresh the listings and try again.');}};
  const resumedReservation = useRef<number | undefined>(undefined);
  useEffect(() => {
    if (!reservationStation || !auth.user || auth.rolesLoading || !auth.roles.includes('driver') ||

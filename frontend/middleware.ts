@@ -5,7 +5,7 @@ import { updateSession } from './lib/supabase/middleware';
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  if (pathname === '/maintenance') return NextResponse.next();
+  if (['/maintenance', '/robots.txt', '/sitemap.xml', '/manifest.webmanifest', '/sw.js'].includes(pathname)) return NextResponse.next();
   if (maintenanceEnabled && !pathname.startsWith('/api/') && !pathname.startsWith('/_next/')
       && pathname !== '/charging-station.mp4' && pathname !== '/charging-connector.mp4'
       && !await validPreviewToken(request.cookies.get(MAINTENANCE_COOKIE)?.value)) {

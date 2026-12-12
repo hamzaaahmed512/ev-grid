@@ -12,6 +12,7 @@ import { distanceKm, drivingDestination, stationCoordinates, discoveryResults, r
 import type { Coordinates, DrivingRoute } from '@/lib/directions';
 import StationDetails from './StationDetails';
 import { whatsappStationUrl } from '@/lib/public-site';
+import { trackConversion } from '@/lib/conversion-events';
 const StationMap=dynamic(()=>import('./StationMap'),{ssr:false,loading:()=><p className="platform-map-placeholder" role="status">Loading map…</p>});
 type Result = ReturnType<typeof discoveryResults>[number];
 
@@ -141,7 +142,10 @@ function getLocation(): Promise<Coordinates> {
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => resolve({ lat: coords.latitude, lng: coords.longitude }),
+      ({ coords }) => {
+        trackConversion('location_allowed');
+        resolve({ lat: coords.latitude, lng: coords.longitude });
+      },
       () => reject(new Error('Allow location access to get directions, or search for chargers by city.')),
       { timeout: 10_000, maximumAge: 60_000 },
     );
@@ -197,6 +201,12 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
   const filtersId = useId();
   const headingId = useId();
   const dialog=useRef<HTMLDialogElement>(null);
+  const viewedStation = useRef<number | null>(null);
+  useEffect(() => {
+    const id = details?.id ?? null;
+    if (id && id !== viewedStation.current) trackConversion('station_viewed');
+    viewedStation.current = id;
+  }, [details]);
   useEffect(()=>{if(details){const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();return()=>{dialog.current?.close();previous?.focus();};}},[details]);
   const [directions, setDirections] = useState<{
     station: ApiStation; route?: DrivingRoute; error?: string;
@@ -413,7 +423,10 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
     if (window.matchMedia('(max-width: 700px)').matches) openStation(id);
   }
   return <section className="container standalone-page platform-discovery"><div className="section-title"><div><div className="eyebrow">EXPLORE THE NETWORK</div><h1>Find your next charge.</h1><p>Verified partner listings and existing charging locations, together on one map.</p></div><button className="btn btn-outline" onClick={()=>setMap(!mapVisible)}>{mapVisible?'Hide':'Show'} map</button></div>
-    <form className="partner-panel platform-filters" onSubmit={event => event.preventDefault()}>
+    <form className="partner-panel platform-filters" onSubmit={event => {
+      event.preventDefault();
+      trackConversion('search_started');
+    }}>
       <div className="discovery-search-row">
         <label className="platform-search"><span>Search locations</span><span className="discovery-query">
           <Search size={18} aria-hidden="true"/>

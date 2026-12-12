@@ -1,11 +1,7 @@
-import type { Metadata } from 'next';
+import { marketingMetadata } from '@/lib/marketing-metadata';
 import { ServicesLandingView } from '@/components/services/ServicesLandingView';
 
-export const metadata: Metadata = {
-  title: 'EV Services Marketplace — EV Grid',
-  description:
-    'Discover verified EV mechanics, battery technicians, motor specialists, charging installers, and diagnostic workshops across Pakistan.',
-};
+export const metadata = marketingMetadata('EV Services Marketplace — EV Grid', 'Discover verified EV mechanics, battery technicians, motor specialists, charging installers, and diagnostic workshops across Pakistan.', '/services');
 
 export default function ServicesPage() {
   return <ServicesLandingView />;

@@ -1,13 +1,10 @@
-import type { Metadata } from 'next';
+import { marketingMetadata } from '@/lib/marketing-metadata';
 import Link from 'next/link';
 import { ArrowRight, Building2, House, Zap } from 'lucide-react';
 import ChargingFilm from '@/components/ChargingFilm';
 import styles from '../public-info.module.css';
 
-export const metadata: Metadata = {
-  title: 'About EV Grid',
-  description: 'Learn how EV Grid connects drivers, private charging hosts and commercial station operators in Pakistan.',
-};
+export const metadata = marketingMetadata('About EV Grid', 'Learn how EV Grid connects drivers, private charging hosts and commercial station operators in Pakistan.', '/about');
 
 export default function AboutPage() {
   const audiences = [

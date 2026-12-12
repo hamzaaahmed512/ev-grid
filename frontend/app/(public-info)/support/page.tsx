@@ -1,13 +1,10 @@
-import type { Metadata } from 'next';
+import { marketingMetadata } from '@/lib/marketing-metadata';
 import Link from 'next/link';
 import { CircleHelp } from 'lucide-react';
 import SupportForm from './SupportForm';
 import styles from '../public-info.module.css';
 
-export const metadata: Metadata = {
-  title: 'Contact support | EV Grid',
-  description: 'Contact EV Grid for help with charging, bookings, accounts and station listings.',
-};
+export const metadata = marketingMetadata('Contact support | EV Grid', 'Contact EV Grid for help with charging, bookings, accounts and station listings.', '/support');
 
 export default function SupportPage() {
   return (

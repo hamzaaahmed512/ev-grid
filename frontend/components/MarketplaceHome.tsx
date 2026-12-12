@@ -30,6 +30,7 @@ import HomeInstall from './HomeInstall';
 import styles from './MarketplaceHome.module.css';
 import { useAudience } from '@/lib/use-audience';
 import { commerceVisible } from '@/lib/commerce-visibility';
+import { trackConversion } from '@/lib/conversion-events';
 import type { ApiStation } from '@/lib/api';
 
 const discovery = '/?section=Find+Chargers';
@@ -131,6 +132,7 @@ export function ChargerSearch({ stations = [], id }: { stations?: ApiStation[]; 
           action="/"
           onSubmit={(event) => {
             event.preventDefault();
+            trackConversion('search_started');
             const query = String(new FormData(event.currentTarget).get('q') ?? '').trim();
             router.push(discovery + (query ? '&q=' + encodeURIComponent(query) : ''));
           }}
@@ -358,7 +360,7 @@ export default function MarketplaceHome({
                 </p>
 
                 <div className="ev-hero-cta-row">
-                  <Link href={discovery + '&nearby=1'} className="ev-btn-teal">
+                  <Link href={discovery + '&nearby=1'} className="ev-btn-teal" onClick={() => trackConversion('search_started')}>
                     <Navigation size={17} aria-hidden="true" />
                     <span>Find chargers near me</span>
                     <ArrowRight size={17} aria-hidden="true" />

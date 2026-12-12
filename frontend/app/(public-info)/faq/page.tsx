@@ -1,13 +1,10 @@
-import type { Metadata } from 'next';
+import { marketingMetadata } from '@/lib/marketing-metadata';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import styles from './faq.module.css';
 import info from '../public-info.module.css';
 
-export const metadata: Metadata = {
-  title: 'FAQs | EV Grid',
-  description: 'Answers about finding EV chargers, booking and pricing, and listing a charging location on EV Grid.',
-};
+export const metadata = marketingMetadata('FAQs | EV Grid', 'Answers about finding EV chargers, booking and pricing, and listing a charging location on EV Grid.', '/faq');
 
 export default function FaqPage() {
   return (

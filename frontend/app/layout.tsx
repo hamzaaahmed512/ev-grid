@@ -19,10 +19,13 @@ import { QueryProvider } from '../lib/query-provider';
 import { Suspense } from 'react';
 import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 import InlineFormValidation from '@/components/InlineFormValidation';
+import { defaultDescription, marketingMetadata } from '@/lib/marketing-metadata';
+import { siteUrl } from '@/lib/public-site';
 
 export const metadata: Metadata = {
-  title: 'EV Grid — Power Your Journey',
-  description: 'Discover, reserve, and share EV charging stations across Pakistan.',
+  ...marketingMetadata('EV Grid | Find EV chargers in Pakistan', defaultDescription),
+  metadataBase: new URL(siteUrl),
+  manifest: '/manifest.webmanifest',
   icons: {
     icon: [{ url: '/favicon-teal.png?v=3', type: 'image/png', sizes: '64x64' }],
     shortcut: ['/favicon-teal.png?v=3'],
