@@ -47,15 +47,15 @@ export default function MarketplaceFooter({ showSearch = true }: { showSearch?: 
             <p>Charging for drivers, hosts and station operators across Pakistan.</p>
             <section className="gs-newsletter" aria-labelledby="footer-newsletter">
               <h2 id="footer-newsletter">Get EV Grid news and updates in your inbox.</h2>
-              <Link className="gs-button" href="/features/newsletter">Notify me when subscriptions open</Link>
+              <Link className="gs-button" href="/features/newsletter" prefetch={false}>Notify me when subscriptions open</Link>
             </section>
           </div>
           {groups.filter(group => commerceVisible || group.heading !== 'Marketplace').map(group => (
             <nav key={group.heading} aria-label={group.heading}>
               <h2>{group.heading}</h2>
-              {group.links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+              {group.links.map(([label, href]) => <Link key={href} href={href} prefetch={false}>{label}</Link>)}
               {group.features.map(feature => (
-                <Link key={feature} href={'/features/' + feature}>{upcomingFeatures[feature]}</Link>
+                <Link key={feature} href={'/features/' + feature} prefetch={false}>{upcomingFeatures[feature]}</Link>
               ))}
             </nav>
           ))}

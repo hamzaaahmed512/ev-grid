@@ -2,7 +2,6 @@
 import { createClient as createAuthClient } from '@/lib/supabase/client';
 import {useQuery} from '@tanstack/react-query';
 import {LoadingState} from './Interface';
-import PortalFrame from './PortalFrame';
 import PublicSiteHeader from './PublicSiteHeader';
 import MarketplaceFooter from './MarketplaceFooter';
 import MarketplaceHome, {MarketplaceInfo, Pricing} from './MarketplaceHome';
@@ -17,7 +16,6 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import GoogleSignIn from './GoogleSignIn';
 import {ArrowRight,ArrowLeft,Zap,MapPin,Search,CalendarDays,Heart,LayoutDashboard,Settings,User,Menu,X,PlugZap,Clock,Wallet,BarChart3,Users,Building2,Plus,Check,Star,ShieldCheck,Leaf,Navigation,SlidersHorizontal,BatteryCharging,ChevronRight,Mail,Phone,Eye,EyeOff,LogOut,TrendingUp,Filter,Trash2,Edit3,CheckCircle,AlertCircle,Home,Info,HelpCircle,Map,Car,CalendarCheck,Power,Download,Send,Lock,ChevronDown} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import {nav,money,type Role,type Station,type Booking} from '../lib/data';
@@ -46,6 +44,8 @@ function mapApiStation(s: ApiStation): Station {
     hours: s.hours?.length?'See weekly schedule':'Hours not listed',
   };
 }
+const PortalFrame = dynamic(() => import('./PortalFrame'));
+const GoogleSignIn = dynamic(() => import('./GoogleSignIn'));
 const PublicDiscovery = dynamic(() => import('./PublicDiscovery'), {
   loading: () => <LoadingState label="Loading charger search"/>,
 });

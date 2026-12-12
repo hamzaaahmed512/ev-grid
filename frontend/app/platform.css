@@ -186,3 +186,13 @@
   text-align: center;
   pointer-events: none;
 }
+.platform-map-placeholder {
+  display: grid;
+  min-height: inherit;
+  margin: 0;
+  place-items: center;
+}
+
+.charger-loading {
+  min-height: 18rem;
+}

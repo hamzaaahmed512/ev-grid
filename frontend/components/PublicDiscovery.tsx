@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import { Building2, Clock, Home, MapPin, Navigation, PlugZap, Search, ShieldCheck, SlidersHorizontal, Sparkles, Star, X, Zap } from 'lucide-react';
 import { LoadingState } from './Interface';
 import { useAuth } from '@/lib/auth-context';
@@ -11,7 +12,7 @@ import { distanceKm, drivingDestination, stationCoordinates, discoveryResults, r
 import type { Coordinates, DrivingRoute } from '@/lib/directions';
 import StationDetails from './StationDetails';
 import { whatsappStationUrl } from '@/lib/public-site';
-const StationMap=dynamic(()=>import('./StationMap'),{ssr:false,loading:()=><p role="status">Loading map…</p>});
+const StationMap=dynamic(()=>import('./StationMap'),{ssr:false,loading:()=><p className="platform-map-placeholder" role="status">Loading map…</p>});
 type Result = ReturnType<typeof discoveryResults>[number];
 
 const PRESET_CHIPS: { key: RankingPreset; label: string }[] = [
@@ -48,7 +49,7 @@ function ChargerCard({ result, isBestMatch = false, mlInfo, estimatedMinutes, on
 
   return <article className="partner-panel platform-location charger-card">
     <div className="charger-card-media">
-      {photo ? <img src={photo} alt={station.photo_id ? station.name : ''} loading="lazy" decoding="async"/>
+      {photo ? <Image src={photo} alt={station.photo_id ? station.name : ''} fill sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 45vw"/>
         : <PlugZap size={50} strokeWidth={1.4} aria-hidden="true"/>}
       <div className="charger-card-type"><TypeIcon size={15} aria-hidden="true"/> {typeLabel}</div>
     </div>
@@ -156,6 +157,7 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
   const [filters,setFilters]=useState({...defaults,query:initialQuery}),[mapVisible,setMap]=useState(true),[selected,setSelected]=useState<number|null>(null),[details,setDetails]=useState<ApiStation|null>(null),[location,setLocation]=useState<{lat:number;lng:number}|null>(null),[geoError,setGeoError]=useState(''),[locating,setLocating]=useState(false);
   const [sort, setSort] = useState<DiscoverySort>('nearest');
   const [preset, setPreset] = useState<RankingPreset>('balanced');
+  const [rankingRequested, setRankingRequested] = useState(false);
   const [mlOrder, setMlOrder] = useState<number[] | null>(null);
   const [mlById, setMlById] = useState<Record<number, RecommendedStation>>({});
   const [mlLoading, setMlLoading] = useState(false);
@@ -189,7 +191,8 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
     setWatching(station.id);
     setWatchNotice(`Watching ${station.name} for availability. Keep this page open to see the alert.`);
   }
-  const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
+  const [mobileView, setMobileView] = useState<'map' | 'list'>(useLocation ? 'map' : 'list');
+  const [mapRequested, setMapRequested] = useState(false);
   const effectiveMobileView = mapVisible ? mobileView : 'list';
   const filtersId = useId();
   const headingId = useId();
@@ -199,6 +202,19 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
     station: ApiStation; route?: DrivingRoute; error?: string;
   } | null>(null);
   const mapPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const panel = mapPanel.current;
+    if (!panel || mapRequested) return;
+    if (!('IntersectionObserver' in window)) { setMapRequested(true); return; }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setMapRequested(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '120px' });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [error, loading, mapRequested, mapVisible, stations.length]);
   const routeRequest = useRef<AbortController | null>(null);
   const openedInitialDirections = useRef(false);
   useEffect(() => () => {
@@ -282,6 +298,7 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
     }
   }, [useLocation, initialDirections, locate]);
   useEffect(() => {
+    if (!rankingRequested) return;
     const controller = new AbortController();
     const origin = location ?? FALLBACK_ORIGIN;
     setMlLoading(true);
@@ -314,7 +331,7 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
         if (!controller.signal.aborted) setMlLoading(false);
       });
     return () => controller.abort();
-  }, [location, preset]);
+  }, [location, preset, rankingRequested]);
 
   const filtered = useMemo(() => {
     const base = discoveryResults(stations, filters, location, sort);
@@ -338,7 +355,7 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
 
   useEffect(() => {
     const missing = topSlotCandidates.filter((c) => slotEstimatesRef.current[c.id] == null);
-    if (!missing.length || mlLoading) return;
+    if (!rankingRequested || !missing.length || mlLoading) return;
     const controller = new AbortController();
     Promise.allSettled(
       missing.map((c) =>
@@ -367,7 +384,7 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
       }
     });
     return () => controller.abort();
-  }, [topSlotKey, mlLoading, topSlotCandidates]);
+  }, [topSlotKey, mlLoading, rankingRequested, topSlotCandidates]);
   const mapStations = useMemo(() => filtered.flatMap(({ station }) => {
     const point = stationCoordinates(station);
     return point ? [{
@@ -442,7 +459,7 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
             key={chip.key}
             type="button"
             aria-pressed={active}
-            onClick={() => { setPreset(chip.key); setSort('nearest'); }}
+            onClick={() => { setRankingRequested(true); setPreset(chip.key); setSort('nearest'); }}
             className={active ? 'btn btn-primary' : 'btn btn-outline'}
             style={{ padding: '6px 12px', fontSize: 13, borderRadius: 999 }}
           >
@@ -468,7 +485,9 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
         )}
       </div>
     </div>}
-    {error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{loading?<LoadingState label="Loading charging locations"/>:error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid">{filtered.map((result, idx) => <ChargerCard key={result.station.id} result={result}
+    {error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid">{loading ? <div className="partner-panel workspace-empty charger-loading" aria-busy="true">
+      <LoadingState label="Loading charging locations"/>
+    </div> : filtered.map((result, idx) => <ChargerCard key={result.station.id} result={result}
         isBestMatch={Boolean(mlOrder && sort === 'nearest' && idx === 0 && mlById[result.station.id])}
         mlInfo={mlById[result.station.id]}
         estimatedMinutes={slotEstimates[result.station.id]}
@@ -476,7 +495,7 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
         onBook={() => onBook(result.station)} onDirections={() => showDirections(result.station)}
         saved={savedStations.includes(result.station.id)} onSave={() => onSave(result.station.id)}
         watching={watching === result.station.id} onWatch={() => toggleWatch(result.station)}/>)}
-      {!filtered.length&&<div className="partner-panel workspace-empty"><MapPin size={32}/><h2>No matching locations.</h2><p>Try a broader city, connector or price filter.</p></div>}</div>{mapVisible&&<div className={`partner-panel platform-map${directions ? ' platform-map-with-directions' : ''}`} ref={mapPanel}>
+      {!loading && !filtered.length && <div className="partner-panel workspace-empty"><MapPin size={32}/><h2>No matching locations.</h2><p>Try a broader city, connector or price filter.</p><button type="button" className="btn btn-outline" onClick={() => setFilters(defaults)}>Clear filters</button></div>}</div>{mapVisible&&<div className={`partner-panel platform-map${directions ? ' platform-map-with-directions' : ''}`} ref={mapPanel}>
       {directions && <div className="platform-route-summary">
         <strong>Driving to {directions.station.name}</strong>
         <p role="status">{directions.error || (directions.route
@@ -487,7 +506,8 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
           <button className="link-button" onClick={clearDirections}>Clear directions</button>
         </div>
       </div>}
-      <StationMap stations={mapStations} selected={selected} onSelect={selectMapStation} onDetails={openStation} userLocation={location} userLocationAvatar={locationAvatar} userLocationInitials={locationInitials} route={directions?.route}/>
+      {mapRequested ? <StationMap stations={mapStations} selected={selected} onSelect={selectMapStation} onDetails={openStation} userLocation={location} userLocationAvatar={locationAvatar} userLocationInitials={locationInitials} route={directions?.route}/>
+        : <p className="platform-map-placeholder" role="status">Loading map…</p>}
     </div>}</div>}
     {details && <dialog ref={dialog} className="platform-dialog station-detail-dialog" aria-labelledby={headingId}
       onCancel={() => setDetails(null)} onClick={event => { if (event.target === event.currentTarget) setDetails(null); }}>

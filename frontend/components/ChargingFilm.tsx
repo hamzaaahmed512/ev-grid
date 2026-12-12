@@ -43,7 +43,7 @@ export default function ChargingFilm({ src, poster }: { src: string; poster: str
   }, [visible, requested, pageLoaded, src]);
 
   return <>
-    <video ref={video} poster={poster} muted playsInline loop preload="none" aria-hidden="true"
+    <video ref={video} poster={visible || requested ? poster : undefined} muted playsInline loop preload="none" aria-hidden="true"
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}/>
     <button className="gs-film-control" type="button" aria-label={playing ? 'Pause background video' : 'Play background video'}
       onClick={() => setRequested(!playing)}>{playing ? <Pause size={17}/> : <Play size={17}/>}</button>
