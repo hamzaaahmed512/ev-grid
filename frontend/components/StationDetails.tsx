@@ -3,6 +3,7 @@
 import { CalendarClock, MapPin, Navigation, PlugZap, ShieldCheck, Star } from 'lucide-react';
 import type { ApiStation } from '@/lib/api';
 import { drivingDestination } from '@/lib/discovery';
+import { whatsappStationUrl } from '@/lib/public-site';
 import StationReviews from './StationReviews';
 
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -57,6 +58,7 @@ export default function StationDetails({ station, headingId, distance, onBook, o
       </div>
       <div className="inline-actions">
         <button type="button" className="btn btn-primary" onClick={onBook}>Book this location</button>
+        <a className="btn btn-outline" href={whatsappStationUrl(station.id, station.name)} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
         {drivingDestination(station) && <button type="button" className="btn btn-outline" onClick={onDirections}>
           <Navigation size={16} aria-hidden="true"/> Get directions
         </button>}

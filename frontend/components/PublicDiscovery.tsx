@@ -10,6 +10,7 @@ import { recommendationsApi, type RankingPreset, type RecommendedStation } from 
 import { distanceKm, drivingDestination, stationCoordinates, discoveryResults, reportedAvailability, type DiscoveryFilters, type DiscoverySort } from '@/lib/discovery';
 import type { Coordinates, DrivingRoute } from '@/lib/directions';
 import StationDetails from './StationDetails';
+import { whatsappStationUrl } from '@/lib/public-site';
 const StationMap=dynamic(()=>import('./StationMap'),{ssr:false,loading:()=><p role="status">Loading map…</p>});
 type Result = ReturnType<typeof discoveryResults>[number];
 
@@ -21,7 +22,7 @@ const PRESET_CHIPS: { key: RankingPreset; label: string }[] = [
 ];
 const FALLBACK_ORIGIN = { lat: 31.517, lng: 74.349 };
 
-function ChargerCard({ result, isBestMatch = false, mlInfo, estimatedMinutes, onDetails, onBook, onDirections }: {
+function ChargerCard({ result, isBestMatch = false, mlInfo, estimatedMinutes, onDetails, onBook, onDirections, saved, onSave, watching, onWatch }: {
   result: Result;
   isBestMatch?: boolean;
   mlInfo?: RecommendedStation;
@@ -29,6 +30,10 @@ function ChargerCard({ result, isBestMatch = false, mlInfo, estimatedMinutes, on
   onDetails: () => void;
   onBook: () => void;
   onDirections: () => void;
+  saved: boolean;
+  onSave: () => void;
+  watching: boolean;
+  onWatch: () => void;
 }) {
   const { station, distance, ports, price, power } = result;
   const available = ports.filter(port => port.status === 'AVAILABLE').length;
@@ -116,6 +121,13 @@ function ChargerCard({ result, isBestMatch = false, mlInfo, estimatedMinutes, on
         <button type="button" className="btn btn-outline" onClick={onDetails}>Details</button>
         <button type="button" className="btn btn-primary" disabled={!available} onClick={onBook}>Book now</button>
       </div>
+      <div className="inline-actions">
+        <button type="button" className="btn btn-outline" onClick={onSave} aria-pressed={saved}>{saved ? 'Saved' : 'Save station'}</button>
+        <a className="btn btn-outline" href={whatsappStationUrl(station.id, station.name)} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+        {(!available || watching) && <button type="button" className="btn btn-outline" aria-pressed={watching} onClick={onWatch}>
+          {watching ? 'Stop availability alert' : 'Notify me when free'}
+        </button>}
+      </div>
       {station.approximate_location && <small>Exact address shared with booked drivers within 24 hours of the reservation.</small>}
     </div>
   </article>;
@@ -135,7 +147,7 @@ function getLocation(): Promise<Coordinates> {
   });
 }
 const defaults:DiscoveryFilters={query:'',city:'',kind:'',charging:'',connector:'',minPower:0,maxPrice:null,available:false,minRating:0,amenity:''};
-export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,initialQuery = '',initialStation, initialDirections, useLocation = false }: {stations:ApiStation[];loading:boolean;error:string;onBook:(station:ApiStation)=>void;onRetry:()=>void;initialQuery?:string;initialStation?:number;initialDirections?:number;useLocation?:boolean}) {
+export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,initialQuery = '',initialStation, initialDirections, useLocation = false, savedStations, onSave }: {stations:ApiStation[];loading:boolean;error:string;onBook:(station:ApiStation)=>void;onRetry:()=>void;initialQuery?:string;initialStation?:number;initialDirections?:number;useLocation?:boolean;savedStations:number[];onSave:(id:number)=>void}) {
   const { user } = useAuth();
   const locationAvatar = avatarSource(user?.profile_image_url);
   const locationInitials = user
@@ -150,6 +162,33 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
   const [slotEstimates, setSlotEstimates] = useState<Record<number, number>>({});
   const slotEstimatesRef = useRef<Record<number, number>>({});
   const [showFilters, setShowFilters] = useState(false);
+  const [watching, setWatching] = useState<number | null>(null);
+  const [watchNotice, setWatchNotice] = useState('');
+  const watchedStation = stations.find(station => station.id === watching);
+  const watchReady = watchedStation?.connectors?.some(port => port.status === 'AVAILABLE') ?? false;
+
+  useEffect(() => {
+    if (!watching || watchReady) return;
+    const refresh = () => {
+      if (!document.hidden) onRetry();
+    };
+    const timer = window.setInterval(refresh, 30_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [watching, watchReady, onRetry]);
+
+  function toggleWatch(station: ApiStation) {
+    if (watching === station.id) {
+      setWatching(null);
+      setWatchNotice('Availability alert stopped.');
+      return;
+    }
+    setWatching(station.id);
+    setWatchNotice(`Watching ${station.name} for availability. Keep this page open to see the alert.`);
+  }
   const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
   const effectiveMobileView = mapVisible ? mobileView : 'list';
   const filtersId = useId();
@@ -413,6 +452,9 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
       })}
       {mlLoading && <span role="status" style={{ fontSize: 12, color: 'var(--muted)' }}>Ranking chargers…</span>}
     </div>
+    {(watchNotice || watchReady) && <p className="partner-alert" role="status">
+      {watchReady ? `${watchedStation?.name} has a reported available charger.` : watchNotice}
+    </p>}
     {geoError && <div className="partner-alert">
       <p role="status">{geoError} Choose a city to keep browsing.</p>
       <div className="inline-actions" aria-label="Search by city" role="group">
@@ -431,7 +473,9 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
         mlInfo={mlById[result.station.id]}
         estimatedMinutes={slotEstimates[result.station.id]}
         onDetails={() => { setSelected(result.station.id); setDetails(result.station); }}
-        onBook={() => onBook(result.station)} onDirections={() => showDirections(result.station)}/>)}
+        onBook={() => onBook(result.station)} onDirections={() => showDirections(result.station)}
+        saved={savedStations.includes(result.station.id)} onSave={() => onSave(result.station.id)}
+        watching={watching === result.station.id} onWatch={() => toggleWatch(result.station)}/>)}
       {!filtered.length&&<div className="partner-panel workspace-empty"><MapPin size={32}/><h2>No matching locations.</h2><p>Try a broader city, connector or price filter.</p></div>}</div>{mapVisible&&<div className={`partner-panel platform-map${directions ? ' platform-map-with-directions' : ''}`} ref={mapPanel}>
       {directions && <div className="platform-route-summary">
         <strong>Driving to {directions.station.name}</strong>

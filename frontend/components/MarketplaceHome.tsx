@@ -26,6 +26,7 @@ import { LoadingState } from './Interface';
 import ChargingFilm from './ChargingFilm';
 import ScrollFillHeading from './ScrollFillHeading';
 import HomepageQuickHelp from './HomepageQuickHelp';
+import HomeInstall from './HomeInstall';
 import styles from './MarketplaceHome.module.css';
 import { useAudience } from '@/lib/use-audience';
 import { commerceVisible } from '@/lib/commerce-visibility';
@@ -625,6 +626,8 @@ export default function MarketplaceHome({
           </div>
         </div>
       </section>
+
+      <HomeInstall />
 
       {/* ── NETWORK VIDEO SHOWCASE & REAL DB STATS ────────────────────────── */}
       <div className="gs-wrap">
