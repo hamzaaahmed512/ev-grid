@@ -6,7 +6,8 @@ export const publicNavigation = [
   { label: 'Find Chargers', href: '/?section=Find%20Chargers' },
   { label: 'How It Works', href: '/?section=How%20It%20Works' },
   { label: 'Pricing', href: '/?section=Pricing' },
-  { label: 'About', href: '/?section=About' },
+  { label: 'About', href: '/about' },
+  { label: 'FAQs', href: '/faq' },
   { label: 'Contact', href: '/?section=Contact' },
 ] as const;
 export const savedStationsHref = '/dashboard/driver?view=saved';

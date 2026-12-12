@@ -887,7 +887,7 @@ export default function MarketplaceHome({
               >
                 {isBusiness ? 'Register Station' : 'Find a charger'}
               </Link>
-              <Link className="gs-button gs-button-ghost" href="/?section=About">
+              <Link className="gs-button gs-button-ghost" href="/about">
                 Find out more
               </Link>
             </div>
@@ -960,9 +960,9 @@ const information = {
     ],
   },
   About: {
-    title: 'More ways to charge across Pakistan.',
+    title: 'About EV Grid',
     description:
-      'EV Grid connects drivers with people and businesses that have charging capacity to share.',
+      'EV Grid is an independent university semester project that connects EV drivers in Pakistan with private charging hosts and commercial station operators.',
     entries: [
       {
         title: 'Drivers',
@@ -1055,6 +1055,9 @@ export function MarketplaceInfo({ section }: { section: string }) {
           <p>Support tickets are in development. For reservation details, open your booking.</p>
           <Link className="gs-button" href="/features/support-tickets">
             Support tickets
+          </Link>
+          <Link className="gs-text-link" href="/faq">
+            Read the FAQs <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </section>
       )}

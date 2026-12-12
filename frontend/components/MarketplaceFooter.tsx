@@ -25,7 +25,8 @@ const groups = [
     ['Collaborator applications', '/become-a-partner'],
   ], features: ['fleet-charging', 'landowners', 'products'] },
   { heading: 'EV Grid', links: [
-    ['About us', '/?section=About'],
+    ['About us', '/about'],
+    ['FAQs', '/faq'],
     ['News', '/features/news'],
     ['Support', '/?section=Contact'],
     ['Partner policy', '/partner-policy'],

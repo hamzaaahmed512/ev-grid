@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { isEvGridAndroidApp } from '@/lib/android-app';
 
-const publicSections = ['Find Chargers', 'How It Works', 'Pricing', 'About', 'Contact'];
+const publicSections = ['Find Chargers', 'How It Works', 'Pricing', 'Contact'];
 
 export default async function Page({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -13,6 +13,7 @@ export default async function Page({ searchParams }: {
     redirect('/login');
   }
   const { section, q, nearby, station } = params;
+  if (section === 'About') redirect('/about');
   const initialSection = typeof section === 'string' && publicSections.includes(section) ? section : 'Home';
   const discoveryQuery = initialSection === 'Find Chargers' && typeof q === 'string' ? q.slice(0, 160) : '';
   const useLocation = initialSection === 'Find Chargers' && nearby === '1';

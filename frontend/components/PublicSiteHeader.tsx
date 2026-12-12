@@ -841,8 +841,11 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
               <Link className="ev-nav-link" href="/?section=Contact" onClick={closeAll}>
                 Support
               </Link>
-              <Link className="ev-nav-link" href="/?section=About" onClick={closeAll}>
+              <Link className="ev-nav-link" href="/about" onClick={closeAll} aria-current={pathname === '/about' ? 'page' : undefined}>
                 About EV Grid
+              </Link>
+              <Link className="ev-nav-link" href="/faq" onClick={closeAll} aria-current={pathname === '/faq' ? 'page' : undefined}>
+                FAQs
               </Link>
               <details className="ev-mobile-group">
                 <summary>

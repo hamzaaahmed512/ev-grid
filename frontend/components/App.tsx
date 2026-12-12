@@ -159,7 +159,7 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
  useEffect(()=>{
    const params=new URLSearchParams(window.location.search);
    const section=params.get('section');
-   if(section&&['Home','Find Chargers','How It Works','Pricing','About','Contact'].includes(section)){setPublicPage(section);setMode('public');}
+   if(section&&['Home','Find Chargers','How It Works','Pricing','Contact'].includes(section)){setPublicPage(section);setMode('public');}
    if(params.get('signup')==='1'){setAuthPage('Sign Up');setMode('auth');}
    if(params.get('recovery')==='1'){setAuthPage('Forgot Password');setMode('auth');}
  },[]);

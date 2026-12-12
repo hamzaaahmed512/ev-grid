@@ -1,0 +1,51 @@
+.questions {
+  max-width: 56rem;
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.questions section {
+  margin-bottom: 2rem;
+}
+
+.questions h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.questions details {
+  border-bottom: 1px solid #cfdad7;
+}
+
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+
+.questions summary svg {
+  width: 1.125rem;
+  flex-shrink: 0;
+}
+
+.questions details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.questions details p {
+  margin: 0 0 1rem;
+  line-height: 1.65;
+}
+
+.questions details a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
