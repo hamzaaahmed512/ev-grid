@@ -24,9 +24,10 @@ const PRESET_CHIPS: { key: RankingPreset; label: string }[] = [
 ];
 const FALLBACK_ORIGIN = { lat: 31.517, lng: 74.349 };
 
-function ChargerCard({ result, isBestMatch = false, mlInfo, estimatedMinutes, onDetails, onBook, onDirections, saved, onSave, watching, onWatch }: {
+function ChargerCard({ result, isBestMatch = false, firstResult = false, mlInfo, estimatedMinutes, onDetails, onBook, onDirections, saved, onSave, watching, onWatch }: {
   result: Result;
   isBestMatch?: boolean;
+  firstResult?: boolean;
   mlInfo?: RecommendedStation;
   estimatedMinutes?: number;
   onDetails: () => void;
@@ -50,7 +51,8 @@ function ChargerCard({ result, isBestMatch = false, mlInfo, estimatedMinutes, on
 
   return <article className="partner-panel platform-location charger-card">
     <div className="charger-card-media">
-      {photo ? <Image src={photo} alt={station.photo_id ? station.name : ''} fill sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 45vw"/>
+      {photo ? <Image src={photo} alt={station.photo_id ? station.name : ''} fill sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 45vw"
+        loading={firstResult ? 'eager' : 'lazy'} fetchPriority={firstResult ? 'high' : undefined}/>
         : <PlugZap size={50} strokeWidth={1.4} aria-hidden="true"/>}
       <div className="charger-card-type"><TypeIcon size={15} aria-hidden="true"/> {typeLabel}</div>
     </div>
@@ -501,6 +503,7 @@ export default function PublicDiscovery({ stations,loading,error,onBook,onRetry,
     {error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid">{loading ? <div className="partner-panel workspace-empty charger-loading" aria-busy="true">
       <LoadingState label="Loading charging locations"/>
     </div> : filtered.map((result, idx) => <ChargerCard key={result.station.id} result={result}
+        firstResult={idx === 0}
         isBestMatch={Boolean(mlOrder && sort === 'nearest' && idx === 0 && mlById[result.station.id])}
         mlInfo={mlById[result.station.id]}
         estimatedMinutes={slotEstimates[result.station.id]}

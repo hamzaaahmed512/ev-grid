@@ -207,6 +207,13 @@
   min-height: 44px;
 }
 
+@media (max-width: 700px) {
+  .platform-discovery .discovery-ranking {
+    min-height: 96px;
+    align-content: flex-start;
+  }
+}
+
 .platform-discovery :is(button, a, summary):focus-visible,
 .station-map-marker:focus-visible {
   outline: 3px solid #087262;
