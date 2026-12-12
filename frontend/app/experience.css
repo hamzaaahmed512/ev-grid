@@ -436,8 +436,18 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
 
 .discovery-search-row { flex: 1; min-width: 180px; }
 .discovery-query { display: block; position: relative; }
-.discovery-query svg { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-.platform-filters .discovery-query input { padding-inline-start: 38px; }
+.discovery-query > svg {
+  position: absolute;
+  inset-inline-start: 14px;
+  inset-block-start: 50%;
+  inline-size: 18px;
+  block-size: 18px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.platform-discovery .platform-filters .discovery-query > input[type="search"] {
+  padding-inline-start: 42px;
+}
 .discovery-filter-fields { display: contents; }
 .discovery-mobile-toolbar,
 .platform-filters .discovery-filter-toggle,

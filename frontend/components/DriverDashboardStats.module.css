@@ -15,12 +15,13 @@
   --accent: #175f51;
   --chip: #dcefe6;
   --line: #cbded5;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(65px, 6.5vw, 106px);
+  grid-template-rows: 1fr auto auto;
+  grid-template-areas: "count mascot" "label mascot" "action action";
   min-block-size: 174px;
   height: 100%;
-  gap: 5px;
+  gap: 6px 4px;
   padding: clamp(13px, 1.6vw, 22px);
   border: 1px solid var(--line);
   border-radius: 21px;
@@ -38,6 +39,7 @@
 }
 
 .card[data-metric='saved'] {
+  --pose: 0% 100%;
   --surface: #faf5ec;
   --accent: #775027;
   --chip: #f1e5d3;
@@ -45,38 +47,43 @@
 }
 
 .card[data-metric='completed'] {
+  --pose: 100% 100%;
   --surface: #edf6f8;
   --accent: #255967;
   --chip: #dceef1;
   --line: #cbdfe3;
 }
 
-.icon {
-  display: grid;
-  place-items: center;
-  width: 35px;
-  height: 35px;
-  border-radius: 11px;
-  background: var(--chip);
-  color: var(--accent);
+.card[data-metric='upcoming'] { --pose: 100% 0%; }
+
+.mascot {
+  grid-area: mascot;
+  align-self: center;
+  aspect-ratio: 1;
+  background-image: url('/ev-grid-markhor.webp'), radial-gradient(circle, var(--chip) 55%, transparent 56%);
+  background-position: var(--pose, 0% 0%), center;
+  background-size: 200% 200%, 100% 100%;
+  background-repeat: no-repeat;
 }
 
 .count {
+  grid-area: count;
+  align-self: end;
   font-size: clamp(1.9rem, 3vw, 2.65rem);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.055em;
   line-height: 1.06;
 }
 
-.label { font-size: .86rem; font-weight: 750; overflow-wrap: anywhere; }
+.label { grid-area: label; font-size: .86rem; font-weight: 750; overflow-wrap: anywhere; }
 
 .action {
+  grid-area: action;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  align-self: stretch;
   gap: 6px;
-  margin-top: auto;
+  margin-top: 5px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
   color: var(--accent);
@@ -90,4 +97,12 @@
 
 @media (max-width: 1100px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr) clamp(48px, 16vw, 76px);
+    grid-template-areas: "count mascot" "label label" "action action";
+  }
+  .count { align-self: center; }
 }
