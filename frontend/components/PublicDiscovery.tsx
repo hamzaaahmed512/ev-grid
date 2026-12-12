@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth-context';
 import { avatarSource } from '@/lib/navigation';
 import type { ApiStation } from '@/lib/api';
 import { recommendationsApi, type RankingPreset, type RecommendedStation } from '@/lib/api/recommendations';
-import { distanceKm, drivingDestination, stationCoordinates, discoveryResults, type DiscoveryFilters, type DiscoverySort } from '@/lib/discovery';
+import { distanceKm, drivingDestination, stationCoordinates, discoveryResults, reportedAvailability, type DiscoveryFilters, type DiscoverySort } from '@/lib/discovery';
 import type { Coordinates, DrivingRoute } from '@/lib/directions';
 import StationDetails from './StationDetails';
 const StationMap=dynamic(()=>import('./StationMap'),{ssr:false,loading:()=><p role="status">Loading map…</p>});
@@ -75,8 +75,9 @@ function ChargerCard({ result, isBestMatch = false, mlInfo, estimatedMinutes, on
       </div>
       <div className="charger-card-meta">
         <span className="charger-card-availability" data-available={available > 0}>
-          {ports.length ? `${available} of ${ports.length} reported available` : 'Availability unlisted'}
+          {reportedAvailability(ports.map(port => port.status))}
         </span>
+        {ports.length > 0 && <span>{station.status_source === 'manual' ? 'Operator reported' : 'Last reported status'}</span>}
         {mlInfo && (
           <span
             style={{

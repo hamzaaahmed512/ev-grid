@@ -44,7 +44,7 @@ function resolveStationVisual(
   const liveStatuses = stationConnectors.map((c: any) => {
     const cId = typeof c === 'object' && c !== null ? c.id : undefined;
     const liveC = s.statusSource !== 'manual' && cId ? connectorStates[cId] : undefined;
-    const rawStatus = (typeof c === 'object' && c !== null ? c.status : undefined) || 'AVAILABLE';
+    const rawStatus = (typeof c === 'object' && c !== null ? c.status : undefined) || 'UNKNOWN';
     return (liveC ? liveC.status : rawStatus).toUpperCase();
   });
 
@@ -269,8 +269,8 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
   // Resolve selected station live metrics
   let totalLivePower = 0;
   let hasActiveLiveTelemetry = false;
-  let selectedStatusText = 'Available';
-  let badgeColorClass = 'bg-green-100 text-green-800';
+  let selectedStatusText = 'Status unknown';
+  let badgeColorClass = 'bg-gray-100 text-gray-800';
 
   if (selectedStation) {
     const sConns = selectedStation.connectors || [];
@@ -281,7 +281,7 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
         totalLivePower += liveC.power_kw;
         hasActiveLiveTelemetry = true;
       }
-      const rawStatus = (typeof c === 'object' && c !== null ? c.status : undefined) || 'AVAILABLE';
+      const rawStatus = (typeof c === 'object' && c !== null ? c.status : undefined) || 'UNKNOWN';
       return (liveC ? liveC.status : rawStatus).toUpperCase();
     });
 
@@ -296,12 +296,12 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
         selectedStatusText = 'Offline / Fault';
         badgeColorClass = 'bg-gray-100 text-gray-800';
       } else {
-        selectedStatusText = 'Busy';
+        selectedStatusText = statuses.some(status => status === 'OCCUPIED' || status === 'CHARGING') ? 'Busy' : 'Status unknown';
         badgeColorClass = 'bg-amber-100 text-amber-800';
       }
     } else {
       const isAvail = typeof selectedStation.available === 'number' ? selectedStation.available > 0 : Boolean(selectedStation.available);
-      selectedStatusText = isAvail ? 'Available' : 'Busy';
+      selectedStatusText = isAvail ? 'Available' : 'Status unknown';
       badgeColorClass = isAvail ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800';
     }
   }

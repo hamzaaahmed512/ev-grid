@@ -681,6 +681,22 @@ export default function MarketplaceHome({
             {isBusiness ? 'Start Station Registration' : 'More on how to charge'}
           </Link>
         </section>
+        {!isBusiness && <section className="gs-support-ticket" aria-labelledby="home-faq">
+          <h2 id="home-faq">Charging FAQs</h2>
+          <details>
+            <summary>Do I need an account to search?</summary>
+            <p>You can browse the map and compare chargers as a guest. Sign in when you’re ready to reserve.</p>
+          </details>
+          <details>
+            <summary>How do I know a charger fits my EV?</summary>
+            <p>Check the connector types and power on the listing against your vehicle’s charging specifications.</p>
+          </details>
+          <details>
+            <summary>How much will it cost?</summary>
+            <p>Rates vary by connector. Check the PKR per kWh on the listing and review the estimate before booking.</p>
+          </details>
+          <Link className="gs-text-link" href="/faq">See all FAQs <ArrowRight size={17} aria-hidden="true" /></Link>
+        </section>}
       </div>
 
       <Pricing stations={stations} loading={loading} error={error} />

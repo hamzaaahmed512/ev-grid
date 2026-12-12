@@ -3,6 +3,13 @@ export const connectorKey = (value: string) => value.toLowerCase().replace(/[\s_
 export type DiscoveryFilters = { query: string; city: string; kind: string; charging: string; connector: string; minPower: number; maxPrice: number | null; available: boolean; minRating: number; amenity: string };
 export type DiscoverySort = 'nearest' | 'price' | 'power' | 'rating';
 
+export function reportedAvailability(statuses: readonly string[]) {
+  if (statuses.includes('AVAILABLE')) return 'Available';
+  if (statuses.includes('OCCUPIED') || statuses.includes('CHARGING')) return 'Busy';
+  if (statuses.length && statuses.every(status => ['OFFLINE', 'FAULTED', 'DISABLED', 'MAINTENANCE'].includes(status))) return 'Offline';
+  return 'Status unknown';
+}
+
 export function matchingPorts(station: ApiStation, filters: DiscoveryFilters) {
   const connector = connectorKey(filters.connector);
   return (station.connectors ?? []).filter(port =>
