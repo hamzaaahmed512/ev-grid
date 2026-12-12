@@ -4,6 +4,7 @@ import { workspaceDestinations } from './workspace-preference';
 export const publicNavigation = [
   { label: 'Home', href: '/' },
   { label: 'Find Chargers', href: '/?section=Find%20Chargers' },
+  { label: 'Plan a Journey', href: '/journey' },
   { label: 'How It Works', href: '/?section=How%20It%20Works' },
   { label: 'Pricing', href: '/?section=Pricing' },
   { label: 'About', href: '/about' },
