@@ -100,10 +100,14 @@ for(const [role,home] of [['driver','/dashboard/driver'],['host','/dashboard/hos
  assert.ok(html.includes('href="'+home+'"'));for(const other of ['/dashboard/driver','/dashboard/host','/dashboard/station','/admin/applications'])if(other!==home)assert.ok(!html.includes('href="'+other+'"'));
  assert.ok(html.includes('Open portal navigation'));assert.ok(html.includes('aria-modal')===false);assert.ok(!html.includes('Switch workspace'));
  const mainSections = html.match(/<nav class="portal-module-nav" aria-label="Main sections">(.*?)<\/nav>/)?.[1];
+ if (role === 'driver') {
+  assert.equal(mainSections, undefined);
+  assert.ok(html.includes('href="/dashboard/driver?view=explore"'));
+  return;
+ }
  assert.ok(mainSections);
  assert.equal((html.match(/aria-label="Main sections"/g) || []).length, 1);
  for (const href of ['/marketplace', '/services']) assert.ok(!mainSections.includes(`href="${href}"`));
- if (role === 'driver') assert.match(mainSections, /aria-current="location" href="\/dashboard\/driver\?view=explore"/);
 });
 check('auth hydration reserves account space without showing false guest controls', () => {
   const markup = renderHeader([], null, true);

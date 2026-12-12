@@ -130,7 +130,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
        </>
       )}
      </div>
-     <nav className="portal-module-nav" aria-label="Main sections">
+     {(role !== 'driver' || modules.length > 1) && <nav className="portal-module-nav" aria-label="Main sections">
       {modules.map(module => {
        const { id } = module;
        const Icon = moduleIcons[id];
@@ -140,7 +140,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
         <Icon size={17} aria-hidden="true"/><span>{label}</span>
        </Link>;
       })}
-     </nav>
+     </nav>}
     </header>
     <main className="portal-content" id={`${id}-content`} tabIndex={-1}>
      {newMessage && <div className="toast message-notification-toast" role="status">
