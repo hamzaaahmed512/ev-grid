@@ -1,5 +1,7 @@
 # EV Grid data structures and algorithms
 
+The implementation lives in `EvGrid.Dsa/StationCatalog.cs` and `EvGrid.Dsa/BookingIntervals.cs`. The executable checks live in `EvGrid.Dsa.Checks/Program.cs`. These are standalone projects under `subjects/dsa/`; the repository solution currently lists the main `EvGrid` and `EvGrid.Tests` projects.
+
 Run the reference checks from the repository root with the .NET 8 SDK or later.
 
 ```sh
