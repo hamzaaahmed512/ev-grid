@@ -31,7 +31,7 @@ BEGIN
             ADD CONSTRAINT chk_users_account_status
             CHECK (account_status IN ('active', 'deleted'));
     END IF;
-END
+END;
 $$;
 
 CREATE INDEX IF NOT EXISTS idx_users_active_supabase_uid
