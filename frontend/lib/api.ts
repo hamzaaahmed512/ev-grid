@@ -68,6 +68,7 @@ export interface ApiStation {
   status_source?: 'manual' | 'last_known';
   amenities?: string[];
   rating?: number;
+  avg_rating?: number | null;
   review_count?: number;
   photo_id?: string | null;
   photo_ids?: string[];
