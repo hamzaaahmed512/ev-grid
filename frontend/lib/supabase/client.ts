@@ -1,5 +1,19 @@
-import { createBrowserClient } from '@supabase/ssr';
+import { createBrowserClient, parseCookieHeader, serializeCookieHeader } from '@supabase/ssr';
 import { AuthError } from '@supabase/supabase-js';
+import { SESSION_ONLY_COOKIE, sessionCookieOptions } from './session-cookies';
+
+export function useSessionOnlyCookies() {
+  return parseCookieHeader(document.cookie).some(({ name, value }) => name === SESSION_ONLY_COOKIE && value === '1');
+}
+
+export function setSessionOnlyCookies(sessionOnly: boolean) {
+  document.cookie = serializeCookieHeader(SESSION_ONLY_COOKIE, sessionOnly ? '1' : '', {
+    path: '/',
+    sameSite: 'lax',
+    secure: location.protocol === 'https:',
+    maxAge: sessionOnly ? undefined : 0,
+  });
+}
 
 export const AUTH_CONFIGURATION_ERROR = 'Sign-in is unavailable because the site’s authentication connection is not configured. Please contact the site administrator.';
 
@@ -26,6 +40,17 @@ export function createClient() {
   }
 
   return createBrowserClient(supabaseUrl, supabaseAnonKey, {
+    ...(typeof document !== 'undefined' && {
+      cookies: {
+        getAll: () => parseCookieHeader(document.cookie),
+        setAll(cookiesToSet) {
+          const sessionOnly = useSessionOnlyCookies();
+          for (const { name, value, options } of cookiesToSet) {
+            document.cookie = serializeCookieHeader(name, value, sessionCookieOptions(name, options, sessionOnly));
+          }
+        },
+      },
+    }),
     auth: {
       persistSession: true,
       autoRefreshToken: true,

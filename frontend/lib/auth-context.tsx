@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
-import { createClient } from './supabase/client';
+import { createClient, setSessionOnlyCookies, useSessionOnlyCookies } from './supabase/client';
 import type { ApiUser, UserProfileUpdateInput } from './api';
 import { readRoles, type AccountRole } from './roles';
 import { currentPartnerReturn } from './partner-return';
@@ -38,7 +38,7 @@ export interface AuthState {
   /** Sign up with email & password */
   signup(name: string, email: string, password: string): Promise<string | null>;
   /** Log in with email & password */
-  login(email: string, password: string): Promise<string | null>;
+  login(email: string, password: string, rememberMe?: boolean): Promise<string | null>;
   /** Trigger Supabase Google OAuth redirect */
   googleLogin(): Promise<string | null>;
   /** Update user profile attributes in Supabase user metadata */
@@ -226,16 +226,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const login = useCallback(
-    async (email: string, password: string): Promise<string | null> => {
+    async (email: string, password: string, rememberMe = true): Promise<string | null> => {
+      const previousSessionOnly = useSessionOnlyCookies();
+      setSessionOnlyCookies(!rememberMe);
       try {
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
-        if (error) return error.message;
+        if (error) {
+          setSessionOnlyCookies(previousSessionOnly);
+          return error.message;
+        }
         return null;
       } catch (err: unknown) {
+        setSessionOnlyCookies(previousSessionOnly);
         return (err as Error)?.message ?? 'Login failed. Please try again.';
       }
     },
@@ -296,6 +302,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    setSessionOnlyCookies(false);
     ownerQueryClient.clear();
     cachedUserId.current = null;
     setSession(null);

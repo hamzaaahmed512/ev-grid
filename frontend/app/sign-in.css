@@ -1,0 +1,80 @@
+.sign-in-form h1 {
+  margin-block: 0 1.5rem;
+}
+
+.sign-in-form .google-sign-in > button {
+  min-height: 48px;
+}
+
+.sign-in-form .auth-divider span {
+  color: var(--ink);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.sign-in-form .form-field {
+  font-size: .875rem;
+}
+
+.sign-in-form .form-field input {
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+.sign-in-form .password-wrap input {
+  padding-inline: 13px 72px;
+}
+
+.sign-in-form .password-wrap button {
+  inset: 2px 3px 2px auto;
+  inset-inline: auto 3px;
+  min-width: 52px;
+  min-height: 44px;
+  border-radius: 6px;
+  color: var(--dark);
+  font-weight: 800;
+}
+
+.sign-in-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 12px;
+  margin-block: -4px 12px;
+  font-size: .875rem;
+}
+
+.sign-in-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sign-in-options input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--dark);
+}
+
+.sign-in-form .link-button {
+  min-height: 44px;
+  color: var(--dark);
+}
+
+.sign-in-form button:focus-visible,
+.sign-in-options input:focus-visible {
+  outline: 2px solid var(--dark);
+  outline-offset: 2px;
+}
+
+.sign-in-form .sign-in-signup {
+  margin: 12px 0 0;
+  text-align: center;
+  color: var(--ink);
+}

@@ -5,8 +5,10 @@ import { useAuth } from '../lib/auth-context';
 
 export default function GoogleSignIn({
   disabled = false,
+  signIn = false,
 }: {
   disabled?: boolean;
+  signIn?: boolean;
 }) {
   const { googleLogin } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -51,7 +53,7 @@ export default function GoogleSignIn({
           transition: 'background-color 0.15s ease',
         }}
       >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
           <path
             d="M17.64 9.2045c0-.6381-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9087c1.7018-1.5668 2.6836-3.874 2.6836-6.615z"
             fill="#4285F4"
@@ -79,7 +81,7 @@ export default function GoogleSignIn({
       )}
 
       <div className="auth-divider" style={{ margin: '18px 0' }}>
-        <span>or continue with email</span>
+        <span>{signIn ? 'Or with email' : 'or continue with email'}</span>
       </div>
     </div>
   );

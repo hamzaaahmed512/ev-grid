@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { readRoles, type AccountRole } from '../roles';
 import { dashboardDestination } from '../navigation';
+import { SESSION_ONLY_COOKIE, sessionCookieOptions } from './session-cookies';
 
 export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -45,7 +46,7 @@ export async function updateSession(request: NextRequest) {
           request,
         });
         cookiesToSet.forEach(({ name, value, options }) =>
-          supabaseResponse.cookies.set(name, value, options)
+          supabaseResponse.cookies.set(name, value, sessionCookieOptions(name, options, request.cookies.get(SESSION_ONLY_COOKIE)?.value === '1'))
         );
       },
     },

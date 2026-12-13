@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { SESSION_ONLY_COOKIE, sessionCookieOptions } from './session-cookies';
 
 export async function createClient() {
   const cookieStore = await cookies();
@@ -23,8 +24,9 @@ export async function createClient() {
       },
       setAll(cookiesToSet) {
         try {
+          const sessionOnly = cookieStore.get(SESSION_ONLY_COOKIE)?.value === '1';
           cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
+            cookieStore.set(name, value, sessionCookieOptions(name, options, sessionOnly))
           );
         } catch {
           // The `setAll` method was called from a Server Component.
