@@ -1,17 +1,17 @@
 'use client';
 
 import Image from 'next/image';
-import { Bookmark, Check, Navigation, PlugZap, Share2, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
+import { Bookmark, Check, Navigation, PlugZap, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
 import { connectorKey, reportedAvailability, type discoveryResults } from '@/lib/discovery';
-import { stationShareUrl, whatsappStationUrl } from '@/lib/public-site';
-import StarRating from './StarRating';
+import { stationShareUrl } from '@/lib/public-site';
 import styles from './ChargingStationCard.module.css';
 
 type Props = {
   result: ReturnType<typeof discoveryResults>[number];
   firstResult?: boolean;
   bestMatch?: boolean;
+  selected?: boolean;
   vehicleConnector?: string;
   freshness?: { dateTime: string; label: string };
   saved: boolean;
@@ -25,6 +25,7 @@ type Props = {
 
 const formatNumber = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 });
 const formatDistance = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 1 });
+const MAX_CONNECTORS = 3;
 
 function independentAction(action: () => void) {
   return (event: MouseEvent<HTMLButtonElement>) => {
@@ -34,14 +35,17 @@ function independentAction(action: () => void) {
 }
 
 export function ChargingStationCard({
-  result, firstResult, bestMatch, vehicleConnector, freshness, saved, watching,
+  result, firstResult, bestMatch, selected, vehicleConnector, freshness, saved, watching,
   onDetails, onBook, onSave, onWatch, onDirections,
 }: Props) {
   const { station, distance, ports, power, price } = result;
   const available = ports.filter(port => port.status === 'AVAILABLE').length;
   const status = reportedAvailability(ports.map(port => port.status));
-  const source = station.status_source === 'manual' ? 'Operator reported' : 'Last reported';
-  const location = station.address?.trim() || station.city?.trim();
+  const location = station.city?.trim() && station.address?.trim()
+    ? station.address.trim().toLowerCase().includes(station.city.trim().toLowerCase())
+      ? station.address.trim()
+      : `${station.address.trim()}, ${station.city.trim()}`
+    : station.address?.trim() || station.city?.trim();
   const kind = station.type === 'B2P' ? 'Commercial' : station.type === 'P2P' ? 'Private host' : '';
   const reviewCount = Number(station.review_count ?? 0);
   const rawRating = station.avg_rating ?? station.rating;
@@ -57,9 +61,14 @@ export function ChargingStationCard({
   }
   const compatibleKey = vehicleConnector ? connectorKey(vehicleConnector) : '';
   const compatible = compatibleKey !== '' && labels.has(compatibleKey);
+  const connectorList = [...labels].sort(([a], [b]) => Number(b === compatibleKey) - Number(a === compatibleKey));
+  const shownConnectors = connectorList.slice(0, MAX_CONNECTORS);
+  const hiddenConnectors = connectorList.length - shownConnectors.length;
   const tariffs = new Set(ports.flatMap(port => port.price_per_kwh != null &&
     Number.isFinite(Number(port.price_per_kwh)) && Number(port.price_per_kwh) >= 0 ? [Number(port.price_per_kwh)] : []));
-  const tone = status === 'Available' ? 'available' : status === 'Busy' ? 'busy' : 'muted';
+  const tone = status === 'Available' ? 'available' : status === 'Busy' ? 'busy' : status === 'Offline' ? 'offline' : 'muted';
+  const statusText = status === 'Status unknown' ? 'Status unknown'
+    : ports.length > 0 ? `${status} · ${available}/${ports.length} free` : status;
 
   function openDetails(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -68,92 +77,79 @@ export function ChargingStationCard({
   }
 
   return (
-    <article className={styles.card}>
-      <div className={styles.media}>
-        {photo && failedPhoto !== photo
-          ? <Image src={photo} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 45vw"
-              loading={firstResult ? 'eager' : 'lazy'} fetchPriority={firstResult ? 'high' : undefined}
-              onError={() => setFailedPhoto(photo)} />
-          : <PlugZap size={42} strokeWidth={1.4} aria-hidden="true" />}
-        <div className={styles.mediaActions}>
-          <button className={styles.iconButton} type="button" aria-pressed={saved}
-            aria-label={saved ? `Remove ${station.name} from saved stations` : `Save ${station.name}`}
-            onClick={independentAction(onSave)}>
-            <Bookmark size={19} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
-          </button>
-          <a className={styles.iconButton} href={whatsappStationUrl(station.id, station.name)} target="_blank"
-            rel="noopener noreferrer" aria-label={`Share ${station.name} on WhatsApp`}
-            onClick={event => event.stopPropagation()}>
-            <Share2 size={18} aria-hidden="true" />
-          </a>
+    <article className={styles.card} data-selected={selected || undefined}>
+      <div className={styles.top}>
+        <div className={styles.media}>
+          {photo && failedPhoto !== photo
+            ? <Image src={photo} alt="" fill sizes="112px"
+                loading={firstResult ? 'eager' : 'lazy'} fetchPriority={firstResult ? 'high' : undefined}
+                onError={() => setFailedPhoto(photo)} />
+            : <PlugZap size={30} strokeWidth={1.5} aria-hidden="true" />}
+          {kind && <span className={styles.kind}>{kind}</span>}
         </div>
+
+        <div className={styles.body}>
+          {(compatible || bestMatch) && <div className={styles.flags}>
+            {bestMatch && <span className={styles.flag}><Sparkles size={12} aria-hidden="true" /> Best match</span>}
+            {compatible && <span className={styles.flag} data-tone="compatible"><Check size={12} aria-hidden="true" /> Fits your car</span>}
+          </div>}
+          <h2 className={styles.name}>
+            <a className={styles.detailsLink} href={`/${new URL(stationShareUrl(station.id)).search}`} onClick={openDetails}>
+              <bdi>{station.name}</bdi>
+            </a>
+            {station.verified_partner && <ShieldCheck className={styles.verified} size={16} aria-label="Verified partner" role="img" />}
+          </h2>
+          <p className={styles.meta}>
+            {location && <bdi className={styles.place} title={location}>{location}</bdi>}
+            {distance != null && <span className={styles.distance}>{station.approximate_location ? '≈ ' : ''}{formatDistance.format(distance)} km</span>}
+          </p>
+          <div className={styles.statusRow}>
+            <span className={styles.status} data-tone={tone}>
+              <span className={styles.dot} aria-hidden="true" />{statusText}
+            </span>
+            <span className={styles.rating}>
+              <Star size={13} aria-hidden="true" fill={hasRating ? 'currentColor' : 'none'} />
+              {hasRating
+                ? <>{Number(rawRating).toFixed(1)} <span className={styles.reviews}>({reviewCount})</span><span className="sr-only"> out of 5</span></>
+                : 'New'}
+            </span>
+          </div>
+          {freshness && station.status_source !== 'manual' && <time className={styles.freshness} dateTime={freshness.dateTime}>{freshness.label}</time>}
+        </div>
+
+        <button className={styles.save} type="button" aria-pressed={saved}
+          aria-label={saved ? `Remove ${station.name} from saved stations` : `Save ${station.name}`}
+          onClick={independentAction(onSave)}>
+          <Bookmark size={18} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+        </button>
       </div>
-      <div className={styles.body}>
-        <div className={styles.heading}>
-          <h2 className={styles.name}><a className={styles.detailsLink} href={`/${new URL(stationShareUrl(station.id)).search}`}
-            onClick={openDetails}><bdi>{station.name}</bdi></a></h2>
-          <span className={styles.rating}>
-            {hasRating ? (
-              <>
-                <StarRating mode="display" value={Number(rawRating)} size={12} />
-                <span>{Number(rawRating).toFixed(1)} ({reviewCount})</span>
-              </>
-            ) : (
-              <>
-                <Star size={12} aria-hidden="true" />
-                <span>New</span>
-              </>
-            )}
-          </span>
-        </div>
-        {(location || distance != null || kind) && <div className={styles.location}>
-          {location && <bdi className={styles.place} title={location}>{location}</bdi>}
-          {distance != null && <span className={styles.distance}>{location && '· '}{station.approximate_location ? '≈ ' : ''}{formatDistance.format(distance)} km</span>}
-          {kind && <span className={styles.chip}>{kind}{station.verified_partner && <>
-            <ShieldCheck size={12} aria-hidden="true" /><span className="sr-only">Verified partner</span>
-          </>}</span>}
-        </div>}
-        <div className={styles.availability}>
-          <span className={styles.status} data-tone={tone}>
-            <span className={styles.dot} aria-hidden="true" />
-            {status}{status !== 'Status unknown' && ports.length > 0 && ` · ${available} of ${ports.length} free`}
-          </span>
-          {station.status_source !== 'manual' && freshness
-            ? <time className={styles.source} dateTime={freshness.dateTime}>{freshness.label}</time>
-            : ports.length > 0 && <details className={styles.source}>
-                <summary>{source}</summary>
-                <p className={styles.sourceExplanation}>
-                  {station.status_source === 'manual'
-                    ? 'The station operator reported this status. Availability can change before you arrive.'
-                    : 'This is the last reported status. A verified update time is unavailable.'}
-                </p>
-              </details>}
-        </div>
-        {(power > 0 || labels.size > 0 || price != null) && <div className={styles.specs}>
-          {power > 0 && <span className={styles.power}><Zap size={13} aria-hidden="true" /> {formatNumber.format(power)} kW</span>}
-          {labels.size > 0 && <ul className={styles.connectors} aria-label="Connector types">
-            {[...labels].map(([key, label]) => <li className={styles.chip} key={key} data-compatible={compatibleKey === key}>
-              {compatibleKey === key ? <Check size={12} aria-hidden="true" /> : <PlugZap size={12} aria-hidden="true" />}
-              <bdi>{label}</bdi>
-              {compatibleKey === key && <span className="sr-only">compatible</span>}
-            </li>)}
-          </ul>}
-          {price != null && <strong className={styles.price}>{tariffs.size > 1 && 'From '}PKR {formatNumber.format(price)}/kWh</strong>}
-        </div>}
-        {(compatible || bestMatch) && <div className={styles.extra}>
-          {compatible && <span className={styles.chip} data-compatible="true">Compatible with your car</span>}
-          {bestMatch && <span className={styles.chip}><Sparkles size={12} aria-hidden="true" /> Best match</span>}
-        </div>}
+
+      {(power > 0 || labels.size > 0) && <ul className={styles.specs} aria-label="Charging specs">
+        {power > 0 && <li className={styles.power}><Zap size={13} aria-hidden="true" /> {formatNumber.format(power)} kW</li>}
+        {shownConnectors.map(([key, label]) => <li key={key} className={styles.connector} data-compatible={compatibleKey === key || undefined}>
+          <bdi>{label}</bdi>{compatibleKey === key && <span className="sr-only"> (compatible)</span>}
+        </li>)}
+        {hiddenConnectors > 0 && <li className={styles.connector}>+{hiddenConnectors}<span className="sr-only"> more connectors</span></li>}
+      </ul>}
+
+      <div className={styles.footer}>
+        <p className={styles.price}>
+          {price != null
+            ? <>{tariffs.size > 1 && <span className={styles.from}>from </span>}<strong>PKR {formatNumber.format(price)}</strong><span className={styles.unit}>/kWh</span></>
+            : <span className={styles.unit}>Tariff unlisted</span>}
+        </p>
         <div className={styles.actions}>
+          {onDirections && <button className={styles.directions} type="button" title="Directions"
+            aria-label={`Get directions to ${station.name}`} onClick={independentAction(onDirections)}>
+            <Navigation size={17} aria-hidden="true" />
+          </button>}
           {status === 'Available'
-            ? <button className="btn btn-primary" type="button" onClick={independentAction(onBook)}>Book now</button>
+            ? <button className={styles.primary} type="button" onClick={independentAction(onBook)}>Book now</button>
             : status === 'Busy'
-              ? <button className="btn btn-primary" type="button" aria-pressed={watching} onClick={independentAction(onWatch)}>
-                  {watching ? 'Stop availability alert' : 'Notify me when free'}
+              ? <button className={styles.secondary} type="button" aria-pressed={watching} onClick={independentAction(onWatch)}>
+                  {watching ? 'Stop alert' : 'Notify me'}
                 </button>
-              : <button className="btn btn-primary" type="button" disabled>{status === 'Offline' ? 'Offline' : 'Booking unavailable'}</button>}
-          {onDirections && <button className={styles.directions} type="button" title="Get directions" aria-label={`Get directions to ${station.name}`}
-            onClick={independentAction(onDirections)}><Navigation size={18} aria-hidden="true" /></button>}
+              : <button className={styles.primary} type="button" disabled>{status === 'Offline' ? 'Offline' : 'Unavailable'}</button>}
         </div>
       </div>
     </article>
@@ -162,13 +158,15 @@ export function ChargingStationCard({
 
 export function ChargingStationCardSkeleton() {
   return <div className={`${styles.card} ${styles.skeleton}`} aria-hidden="true">
-    <div className={styles.media}><div className={styles.mediaActions}><i /><i /></div></div>
-    <div className={styles.body}>
-      <i className={styles.placeholderName} />
-      <i className={styles.placeholderLocation} />
-      <i className={styles.placeholderStatus} />
-      <i className={styles.placeholderSpecs} />
-      <div className={styles.actions}><i /><i /></div>
+    <div className={styles.top}>
+      <div className={styles.media} />
+      <div className={styles.body}>
+        <i className={styles.placeholderName} />
+        <i className={styles.placeholderLocation} />
+        <i className={styles.placeholderStatus} />
+      </div>
     </div>
+    <i className={styles.placeholderSpecs} />
+    <div className={styles.footer}><i className={styles.placeholderPrice} /><i className={styles.placeholderButton} /></div>
   </div>;
 }
