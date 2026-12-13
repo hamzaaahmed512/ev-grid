@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Bookmark, Check, MapPin, PlugZap, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
+import { Check, Heart, Info, Navigation, PlugZap, Share2, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
 import { useId, useState, type MouseEvent } from 'react';
 import { connectorKey, reportedAvailability, type discoveryResults } from '@/lib/discovery';
 import { stationShareUrl, whatsappStationUrl } from '@/lib/public-site';
