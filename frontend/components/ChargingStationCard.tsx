@@ -5,6 +5,7 @@ import { Check, Heart, Info, Navigation, PlugZap, Share2, ShieldCheck, Sparkles,
 import { useId, useState, type MouseEvent } from 'react';
 import { connectorKey, reportedAvailability, type discoveryResults } from '@/lib/discovery';
 import { stationShareUrl, whatsappStationUrl } from '@/lib/public-site';
+import StarRating from './StarRating';
 import styles from './ChargingStationCard.module.css';
 
 type Props = {
