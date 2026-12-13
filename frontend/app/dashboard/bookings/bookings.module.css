@@ -188,6 +188,9 @@
   .tabs { gap: 2px; }
   .tab.tab { flex: 1 1 auto; justify-content: center; gap: 5px; padding: 0 8px; font-size: .82rem; }
   .tab span { min-width: 18px; padding: 1px 5px; }
+  /* Four tabs don't fit one row on a phone: show them as a 2×2 segmented grid. */
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 18px; overflow: visible; }
+  .tabs .tab.tab { border-radius: 14px; }
   .search.search { width: 100%; }
   .rowHead { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; padding: 12px; }
   .rowHead > :global(.ui-status) { grid-column: 2; justify-self: start; }
