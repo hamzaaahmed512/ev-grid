@@ -4,8 +4,7 @@ import {useQuery} from '@tanstack/react-query';
 import {LoadingState} from './Interface';
 import PublicSiteHeader from './PublicSiteHeader';
 import MarketplaceFooter from './MarketplaceFooter';
-import DriverDashboardStats from './DriverDashboardStats';
-import DriverProfileReminder from './DriverProfileReminder';
+import DriverOverview from './DriverOverview';
 import MarketplaceHome, {MarketplaceInfo, Pricing} from './MarketplaceHome';
 import { useSavedStations } from '@/lib/use-saved-stations';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
@@ -121,9 +120,10 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
  const retryCatalog = useCallback(() => { void refetchCatalog(); }, [refetchCatalog]);
  const needsBookingCounts = mode === 'app' && (page === 'Dashboard' || page === 'Overview');
  const [bookingCountsReady, setBookingCountsReady] = useState(false);
+ const [bookingsFailed, setBookingsFailed] = useState(false);
  const [bookingStation,setBookingStation]=useState<ApiStation|null>(null);
  const [mapView,setMapView]=useState(true);const [bookingStatus,setBookingStatus]=useState('All');const [bookings,setBookings]=useState<Booking[]>([]);const [favs,setFavs]=useSavedStations(auth.user ? String(auth.user.id) : 'guest');const [selected,setSelected]=useState<number|null>(null);const [query,setQuery]=useState('');const [city,setCity]=useState('All cities');const [connector,setConnector]=useState('All connectors');const [stationType,setStationType]=useState('All');const [availableOnly,setAvailableOnly]=useState(false);const [sort,setSort]=useState('Recommended');
- useEffect(()=>{let active=true;if(!auth.user){setBookings([]);setBookingCountsReady(false);return;}if(!needsBookingCounts)return;setBookingCountsReady(false);bookingApi.list().then(rows=>{if(!active)return;setBookings(rows.map(b=>({id:'EG-'+b.id,stationId:b.station.id,date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(b.start_time)),time:new Date(b.start_time).toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit'}),duration:b.duration_minutes/60,status:b.status==='CANCELLED'?'Cancelled':b.status==='COMPLETED'?'Completed':'Upcoming',cost:0})));setBookingCountsReady(true);}).catch(()=>{if(active)notify('Reservation records could not be loaded. Open My Bookings to retry.');});return()=>{active=false;};},[auth.user?.id, needsBookingCounts]);
+ useEffect(()=>{let active=true;if(!auth.user){setBookings([]);setBookingCountsReady(false);return;}if(!needsBookingCounts)return;setBookingCountsReady(false);setBookingsFailed(false);bookingApi.list().then(rows=>{if(!active)return;setBookings(rows.map(b=>({id:'EG-'+b.id,stationId:b.station.id,date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(b.start_time)),time:new Date(b.start_time).toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit'}),duration:b.duration_minutes/60,status:b.status==='CANCELLED'?'Cancelled':b.status==='COMPLETED'?'Completed':'Upcoming',cost:0})));setBookingCountsReady(true);}).catch(()=>{if(active){setBookingsFailed(true);notify('Reservation records could not be loaded. Open My Bookings to retry.');}});return()=>{active=false;};},[auth.user?.id, needsBookingCounts]);
  const [toast,setToast]=useState('');const [formName,setFormName]=useState('');const [formEmail,setFormEmail]=useState('');const [formPass,setFormPass]=useState('');const [showPass,setShowPass]=useState(false);const [rememberMe,setRememberMe]=useState(true);const [authRole,setAuthRole]=useState<Role>('driver');
  const notify=(s:string)=>{setToast(s);};useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),4200);return()=>clearTimeout(timer)},[toast]);
  // ── Auto-restore session on mount ────────────────────────────────────────
@@ -197,12 +197,12 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
    });
  }, [reservationStation, auth.user, auth.rolesLoading, auth.roles]);
  const ListCards=({rows=filtered}:{rows?:Station[]})=><div className={"station-grid "+(rows.length===3?"balanced-grid":"")}>{rows.map(s=><StationCard key={s.id} station={s} onDetails={()=>{setSelected(s.id);go('Station Details')}} onBook={()=>reserve(s)} isFav={favs.includes(s.id)} onFav={()=>toggleFav(s.id)}/>)}{!rows.length&&<div className="empty-state card"><Search size={30}/><h3>No stations found</h3><p>Try another city, connector or search term.</p><button className="btn btn-light" onClick={()=>{setQuery('');setCity('All cities');setConnector('All connectors');setAvailableOnly(false);setStationType('All')}}>Clear filters</button></div>}</div>;
- const Dashboard=()=> <><SectionTitle eyebrow="DRIVER PORTAL" title={`Good to see you, ${auth.user?.name||'driver'}`} desc="Ready to power your next journey?" action={<button className="btn btn-primary" onClick={()=>go('Find Chargers')}>Explore stations <ArrowRight size={16}/></button>}/><DriverProfileReminder profile={auth.loading ? null : auth.user}/><DriverDashboardStats counts={{
-   stations: stationsLoading || stationsError ? null : stationData.length,
-   upcoming: bookingCountsReady ? bookings.filter(booking => booking.status === 'Upcoming').length : null,
-   saved: favs.length,
-   completed: bookingCountsReady ? bookings.filter(booking => booking.status === 'Completed').length : null,
- }}/><div className="feature-banner"><div><Badge>GET MOVING</Badge><h2>Every great journey starts with a full charge.</h2><p>Explore community and commercial charging spots in one place.</p><button className="btn btn-white" onClick={()=>go('Find Chargers')}>Find a charger <ArrowRight size={16}/></button></div><div className="banner-art"><BatteryCharging size={115} strokeWidth={1.1}/></div></div><SectionTitle title="Charging locations" desc="Locations from the current database" action={<button className="link-button" onClick={()=>go('Find Chargers')}>View all <ArrowRight size={15}/></button>}/>{stationsLoading?<LoadingState label="Loading charging locations" />:stationsError?<div className="ui-notice error" role="alert">{stationsError}<button className="btn btn-outline" onClick={retryCatalog}>Try again</button></div>:ListCards({rows:stationData.slice(0,3)})}</>;
+ const Dashboard=()=> <DriverOverview profile={auth.loading ? null : auth.user ?? null} stations={catalog}
+   stationsLoading={stationsLoading} stationsError={stationsError} onRetryStations={retryCatalog}
+   bookings={bookingCountsReady ? bookings : null} bookingsFailed={bookingsFailed} saved={favs}
+   onDetails={station => { setSelected(station.id); go('Station Details'); }}
+   onBook={reserve} onSave={toggleFav}
+   onDirections={station => { setDirectionsStation(station.id); setPage('Find Chargers'); }}/>;
  const [directionsStation, setDirectionsStation] = useState<number>();
  const Discover=()=> <PublicDiscovery stations={catalog} loading={stationsLoading} error={stationsError} onBook={reserve} onRetry={retryCatalog} savedStations={favs} onSave={toggleFav} initialDirections={directionsStation}/>;
  const detailStation = catalog.find(station => station.id === selected);
@@ -269,7 +269,7 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
  const userInitials=auth.user?auth.user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2):'?';
  if(mode==='app'&&(auth.loading||auth.rolesLoading))return <PortalFrame role={workspaceRole(role)} title={page}><LoadingState label="Verifying your portal access…"/></PortalFrame>;
  if(mode==='app'&&(!auth.user||!auth.roles.includes(workspaceRole(role))))return <main className="container standalone-page"><h1>Workspace access required</h1><p>{auth.rolesError||'Please sign in with an approved account to continue.'}</p><button className="btn btn-primary" onClick={()=>auth.user?router.push(preferredWorkspace(auth.user.id,auth.roles)||'/application-status'):startAuth('Login')}>{auth.user?'Open my portal':'Log in'}</button><button className="btn btn-light" onClick={()=>goPublic('Home')}>Back to website</button></main>;
- return <>{mode==='public'?publicView():mode==='auth'?authView():<PortalFrame role={workspaceRole(role)} title={page} active={page} onNavigate={go}><div className="app-content">{page!=='Find Chargers'&&page!=='Station Details'&&<h1 className="sr-only">{page}</h1>}{renderDriverContent()}</div></PortalFrame>}{bookingStation&&<BookingModal station={bookingStation} isOpen={true} onClose={()=>setBookingStation(null)} onSuccess={()=>router.push('/dashboard/bookings')}/>} {toast&&<div role="status" className="toast"><Info size={19}/>{toast}<button onClick={()=>setToast('')} aria-label="Dismiss"><X size={17}/></button></div>}</>;
+ return <>{mode==='public'?publicView():mode==='auth'?authView():<PortalFrame role={workspaceRole(role)} title={page} active={page} onNavigate={go}><div className="app-content">{page!=='Find Chargers'&&page!=='Station Details'&&page!=='Dashboard'&&<h1 className="sr-only">{page}</h1>}{renderDriverContent()}</div></PortalFrame>}{bookingStation&&<BookingModal station={bookingStation} isOpen={true} onClose={()=>setBookingStation(null)} onSuccess={()=>router.push('/dashboard/bookings')}/>} {toast&&<div role="status" className="toast"><Info size={19}/>{toast}<button onClick={()=>setToast('')} aria-label="Dismiss"><X size={17}/></button></div>}</>;
 }
 
 
