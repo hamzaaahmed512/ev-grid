@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { House, PlugZap, X, Zap } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, House, PlugZap, X, Zap } from 'lucide-react';
 // @ts-ignore
 import 'leaflet/dist/leaflet.css';
 import { stationApi, ApiStation } from '../lib/api';
@@ -79,11 +79,18 @@ function createEndpointIcon(L: typeof import('leaflet'), text: string, backgroun
 }
 
 const markerColors = {
-  Available: '#16a34a',
+  Available: '#087348',
   Busy: '#9d5b0c',
   Offline: '#64748b',
   'Status unknown': '#64748b',
 } as const;
+
+const panControls = [
+  { label: 'Pan map left', Icon: ArrowLeft, offset: [-120, 0] },
+  { label: 'Pan map up', Icon: ArrowUp, offset: [0, -120] },
+  { label: 'Pan map down', Icon: ArrowDown, offset: [0, 120] },
+  { label: 'Pan map right', Icon: ArrowRight, offset: [120, 0] },
+] as const;
 
 export default function StationMap({ stations, selected, onSelect, route, onDetails, onDismiss, userLocation, userLocationAvatar, userLocationInitials, startMarker, endMarker }: Props) {
   const router = useRouter();
@@ -116,9 +123,14 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
     touchPointer.addEventListener('change', updateGestures);
     import('leaflet').then(L => {
       if (!alive || !node.current || map.current) return;
+      const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       map.current = L.map(node.current, {
         scrollWheelZoom: false,
         dragging: !touchPointer.matches,
+        zoomAnimation: animate,
+        fadeAnimation: animate,
+        markerZoomAnimation: animate,
+        inertia: animate,
       }).setView([31.5204, 74.3587], 11);
       updateGestures();
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -276,27 +288,25 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
     let routeLine: import('leaflet').Polyline | undefined;
     import('leaflet').then(L => {
       if (!live || !map.current) return;
+      const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (route) {
         routeLine = L.polyline(route.path, { color: '#2563eb', weight: 5 }).addTo(map.current);
-        map.current.stop().fitBounds(routeLine.getBounds(), { padding: [35, 35], maxZoom: 16 });
+        map.current.stop().fitBounds(routeLine.getBounds(), { padding: [35, 35], maxZoom: 16, animate });
       } else if (startMarker && endMarker) {
         const bounds = L.latLngBounds([[startMarker.lat, startMarker.lng], [endMarker.lat, endMarker.lng]]);
-        map.current.stop().fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
+        map.current.stop().fitBounds(bounds, { padding: [35, 35], maxZoom: 15, animate });
       } else if (selected) {
         const s = stations.find(st => st.id === selected);
         if (s) {
-          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          map.current.flyTo([s.lat, s.lng], 12, {
-            duration: reducedMotion ? 0 : 0.6,
-            animate: !reducedMotion
-          });
+          if (animate) map.current.flyTo([s.lat, s.lng], 12, { duration: 0.6 });
+          else map.current.setView([s.lat, s.lng], 12, { animate: false });
         }
       } else if (userLocation && window.matchMedia('(max-width: 700px)').matches) {
-        map.current.setView([userLocation.lat, userLocation.lng], 12);
+        map.current.setView([userLocation.lat, userLocation.lng], 12, { animate });
       } else if (stations.length) {
         const bounds = L.latLngBounds(stations.map(s => [s.lat, s.lng]));
         if (userLocation) bounds.extend([userLocation.lat, userLocation.lng]);
-        map.current.fitBounds(bounds, { padding: [35, 35], maxZoom: 12 });
+        map.current.fitBounds(bounds, { padding: [35, 35], maxZoom: 12, animate });
       }
     });
     return () => {
@@ -334,12 +344,18 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
 
   return (
     <div className="platform-map-root">
-      <div className="map-surface w-full h-full" ref={node} aria-label="Charging station map" aria-describedby={twoFingerPan ? gestureHintId : undefined} />
-      <div className={styles.legend} aria-label="Map pin legend">
+      <div className="map-surface w-full h-full" ref={node} role="region" aria-label="Charging station map" aria-describedby={twoFingerPan ? gestureHintId : undefined} />
+      <div className={styles.legend} role="group" aria-label="Map pin legend">
         <span><Zap size={13} aria-hidden="true" /> Commercial</span>
         <span><House size={13} aria-hidden="true" /> Private host</span>
       </div>
-      {twoFingerPan && <p className="platform-map-gesture-hint" id={gestureHintId}>Use two fingers to move the map</p>}
+      {twoFingerPan && <p className="sr-only" id={gestureHintId}>Use two fingers or the map arrow buttons to move the map.</p>}
+      <div className={styles.panControls} role="group" aria-label="Move map">
+        {panControls.map(({ label, Icon, offset }) => <button key={label} type="button" aria-label={label} disabled={!mapReady}
+          onClick={() => map.current?.panBy([offset[0], offset[1]], { animate: false })}>
+          <Icon size={17} aria-hidden="true" />
+        </button>)}
+      </div>
 
       {selectedStation && !route && (
         <section className={styles.preview} aria-label="Selected charging station">
@@ -358,7 +374,10 @@ export default function StationMap({ stations, selected, onSelect, route, onDeta
             </div>
             {livePower > 0 && <small>Measured power: {livePower.toFixed(1)} kW</small>}
           </div>
-          {onDismiss && <button className={styles.dismiss} type="button" onClick={onDismiss} aria-label="Close station preview"><X size={18} aria-hidden="true" /></button>}
+          {onDismiss && <button className={styles.dismiss} type="button" onClick={() => {
+            markers.current.get(selectedStation.id)?.getElement()?.focus({ preventScroll: true });
+            onDismiss();
+          }} aria-label="Close station preview"><X size={18} aria-hidden="true" /></button>}
           <button type="button" onClick={() => onDetails ? onDetails(selectedStation.id) : void handleOpenBooking()}
             disabled={loadingStation} className={`btn btn-primary ${styles.details}`}>
             {onDetails ? 'Station details' : loadingStation ? 'Loading…' : 'Book slot'}

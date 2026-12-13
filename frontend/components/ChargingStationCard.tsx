@@ -1,8 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { Bookmark, Check, Info, Navigation, PlugZap, Share2, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
-import { useId, useState, type MouseEvent } from 'react';
+import { Bookmark, Check, Navigation, PlugZap, Share2, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
+import { useState, type MouseEvent } from 'react';
 import { connectorKey, reportedAvailability, type discoveryResults } from '@/lib/discovery';
 import { stationShareUrl, whatsappStationUrl } from '@/lib/public-site';
 import StarRating from './StarRating';
@@ -37,7 +37,6 @@ export function ChargingStationCard({
   result, firstResult, bestMatch, vehicleConnector, freshness, saved, watching,
   onDetails, onBook, onSave, onWatch, onDirections,
 }: Props) {
-  const sourceId = useId();
   const { station, distance, ports, power, price } = result;
   const available = ports.filter(port => port.status === 'AVAILABLE').length;
   const status = reportedAvailability(ports.map(port => port.status));
@@ -121,15 +120,14 @@ export function ChargingStationCard({
           </span>
           {station.status_source !== 'manual' && freshness
             ? <time className={styles.source} dateTime={freshness.dateTime}>{freshness.label}</time>
-            : ports.length > 0 && <span className={styles.source} tabIndex={0} aria-describedby={sourceId}
-                onClick={event => { event.stopPropagation(); event.currentTarget.focus(); }}>
-                {source} <Info size={12} aria-hidden="true" />
-                <span className={styles.tooltip} id={sourceId} role="tooltip">
+            : ports.length > 0 && <details className={styles.source}>
+                <summary>{source}</summary>
+                <p className={styles.sourceExplanation}>
                   {station.status_source === 'manual'
                     ? 'The station operator reported this status. Availability can change before you arrive.'
                     : 'This is the last reported status. A verified update time is unavailable.'}
-                </span>
-              </span>}
+                </p>
+              </details>}
         </div>
         {(power > 0 || labels.size > 0 || price != null) && <div className={styles.specs}>
           {power > 0 && <span className={styles.power}><Zap size={13} aria-hidden="true" /> {formatNumber.format(power)} kW</span>}

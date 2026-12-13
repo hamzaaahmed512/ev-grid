@@ -1,0 +1,80 @@
+.scope {
+  --discovery-muted: #4b635b;
+  --discovery-placeholder: #52675f;
+  --discovery-border: #7b9188;
+  --discovery-focus: #08685c;
+  --discovery-error: #862a25;
+  color: var(--discovery-muted);
+}
+
+.scope :global(.section-title p),
+.scope :global(.platform-discovery-toolbar),
+.scope :global(.ui-muted),
+.scope :global(.station-detail p),
+.scope :global(.station-detail-ports li span) { color: var(--discovery-muted); }
+
+.scope input::placeholder { color: var(--discovery-placeholder); opacity: 1; }
+.scope :is(input:not([type='checkbox']), select, textarea) { border-color: var(--discovery-border); }
+.scope :global(.btn-outline) { border-color: var(--discovery-border); }
+.scope :global(.link-button) { color: #145c4e; }
+
+.scope :is(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--discovery-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.scope :is(button, a, summary, input, select, textarea) {
+  scroll-margin-block: 8rem;
+}
+
+.scope :is(button, summary, a:global(.btn), select, input:not([type='checkbox'])) {
+  min-block-size: 44px;
+}
+
+.scope :global(.workspace-check) { min-block-size: 44px; }
+.scope :global(.workspace-check) input[type='checkbox'] { min-inline-size: 24px; min-block-size: 24px; }
+.scope :global(.leaflet-control-zoom) a { min-inline-size: 44px; min-block-size: 44px; line-height: 44px; }
+.scope :global(.station-detail-dialog .station-detail-heading) { padding-inline-end: 54px; }
+.scope :global(.station-detail-dialog .platform-dialog-close) { inset-inline-end: 16px; }
+.scope input[aria-invalid='true'] { border-color: var(--discovery-error); }
+.fieldError { color: var(--discovery-error); font-weight: 600; font-size: .78rem; }
+
+@media (max-width: 700px) {
+  .scope:global(.platform-discovery) > :global(.section-title) {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    padding: 14px 12px;
+    margin: 0;
+  }
+
+  .scope > :global(.section-title) h1 { font-size: clamp(1.45rem, 7vw, 2rem); }
+
+  .scope:global(.platform-discovery) :global(.platform-filters) { background: #083d35; }
+
+  .scope:global(.platform-discovery) :global(.platform-search) > span:first-child {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    color: #fff;
+  }
+
+  .scope :global(.discovery-search-row) { align-items: end; min-width: 0; }
+  .scope :global(.discovery-query) { min-width: 0; }
+  .scope :global(.discovery-ranking) { padding-inline: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scope *,
+  .scope *::before,
+  .scope *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

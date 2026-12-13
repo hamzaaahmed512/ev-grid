@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import dynamic from 'next/dynamic';
+import a11y from './PublicDiscovery.module.css';
 
 import { useQuery } from '@tanstack/react-query';
 
@@ -271,6 +272,10 @@ const effectiveMobileView = mapVisible ? mobileView : 'list';
 const filtersId = useId();
 
 const headingId = useId();
+const powerErrorId = useId();
+const priceErrorId = useId();
+const powerInvalid = filters.minPower < 0 || filters.minPower > 1000;
+const priceInvalid = filters.maxPrice !== null && filters.maxPrice < 0;
 
 const dialog=useRef<HTMLDialogElement>(null);
 
@@ -542,7 +547,7 @@ return () => controller.abort();
 
 const filtered = useMemo(() => {
 
-const base = discoveryResults(syncedStations, filters, location, sort);
+const base = discoveryResults(syncedStations, { ...filters, minPower: powerInvalid ? 0 : filters.minPower, maxPrice: priceInvalid ? null : filters.maxPrice }, location, sort);
 
 if (!mlOrder || sort !== 'nearest') return base;
 
@@ -564,7 +569,7 @@ return 0;
 
 });
 
-}, [syncedStations, filters, location, sort, mlOrder]);
+}, [syncedStations, filters, location, sort, mlOrder, powerInvalid, priceInvalid]);
 
 const mapStations = useMemo(() => filtered.flatMap(({ station }) => {
 
@@ -624,9 +629,9 @@ setSelected(id);
 
 }
 
-return <section className="container standalone-page platform-discovery"><div className="section-title"><div><div className="eyebrow">EXPLORE THE NETWORK</div><h1>Find your next charge.</h1><p>Verified partner listings and existing charging locations, together on one map.</p></div><button className="btn btn-outline" onClick={()=>setMap(!mapVisible)}>{mapVisible?'Hide':'Show'} map</button></div>
+return <section className={`container standalone-page platform-discovery ${a11y.scope}`}><div className="section-title"><div><div className="eyebrow">EXPLORE THE NETWORK</div><h1>Find your next charge.</h1><p>Verified partner listings and existing charging locations, together on one map.</p></div><button className="btn btn-outline" onClick={()=>setMap(!mapVisible)}>{mapVisible?'Hide':'Show'} map</button></div>
 
-<form className="partner-panel platform-filters" onSubmit={event => {
+<form role="search" aria-label="Find chargers" className="partner-panel platform-filters" onSubmit={event => {
 
 event.preventDefault();
 
@@ -640,7 +645,7 @@ trackConversion('search_started');
 
 <Search size={18} aria-hidden="true"/>
 
-<input type="search" aria-label="Search charging locations" value={filters.query}
+<input type="search" maxLength={160} value={filters.query}
 
 onChange={event => change('query', event.target.value)} placeholder="Find an EV charger in Pakistan"/>
 
@@ -660,7 +665,7 @@ aria-expanded={showFilters} aria-controls={filtersId} onClick={() => setShowFilt
 
 <label>City<select value={filters.city} onChange={e=>change('city',e.target.value)}><option value="">All cities</option>{cityOptions.map(v=><option key={v}>{v}</option>)}</select></label><label>Location type<select value={filters.kind} onChange={e=>change('kind',e.target.value)}><option value="">All locations</option><option value="P2P">Private hosts</option><option value="B2P">Commercial stations</option></select></label>
 
-<details className="platform-filter-more"><summary><SlidersHorizontal size={17}/> More filters</summary><div className="platform-filter-grid"><label>Charging<select value={filters.charging} onChange={e=>change('charging',e.target.value)}><option value="">All types</option><option>AC</option><option>DC</option></select></label><label>Connector<select value={filters.connector} onChange={e=>change('connector',e.target.value)}><option value="">All connectors</option>{['Type 1','Type 2','CCS1','CCS2','CHAdeMO','GB/T','NACS'].map(v=><option key={v}>{v}</option>)}</select></label><label>Minimum power (kW)<input type="number" min={0} max={1000} value={filters.minPower} onChange={e=>change('minPower',Number(e.target.value))}/></label><label>Maximum PKR / kWh<input type="number" min={0} value={filters.maxPrice??''} onChange={e=>change('maxPrice',e.target.value===''?null:Number(e.target.value))}/></label><label>Minimum rating<select value={filters.minRating} onChange={e=>change('minRating',Number(e.target.value))}><option value={0}>Any rating</option><option value={4}>4 stars and up</option><option value={3}>3 stars and up</option></select></label><label>Amenity<select value={filters.amenity} onChange={e=>change('amenity',e.target.value)}><option value="">Any amenity</option>{amenityOptions.map(v=><option key={v}>{v}</option>)}</select></label><label className="workspace-check"><input type="checkbox" checked={filters.available} onChange={e=>change('available',e.target.checked)}/> Reported available</label></div></details>
+<details className="platform-filter-more"><summary><SlidersHorizontal size={17}/> More filters</summary><div className="platform-filter-grid"><label>Charging<select value={filters.charging} onChange={e=>change('charging',e.target.value)}><option value="">All types</option><option>AC</option><option>DC</option></select></label><label>Connector<select value={filters.connector} onChange={e=>change('connector',e.target.value)}><option value="">All connectors</option>{['Type 1','Type 2','CCS1','CCS2','CHAdeMO','GB/T','NACS'].map(v=><option key={v}>{v}</option>)}</select></label><label>Minimum power (kW)<input type="number" min={0} max={1000} step="any" value={filters.minPower} aria-invalid={powerInvalid || undefined} aria-describedby={powerInvalid ? powerErrorId : undefined} onChange={e=>change('minPower',Number(e.target.value))}/>{powerInvalid && <span id={powerErrorId} role="alert" className={a11y.fieldError}>Enter a power from 0 to 1,000 kW.</span>}</label><label>Maximum PKR / kWh<input type="number" min={0} step="any" value={filters.maxPrice??''} aria-invalid={priceInvalid || undefined} aria-describedby={priceInvalid ? priceErrorId : undefined} onChange={e=>change('maxPrice',e.target.value===''?null:Number(e.target.value))}/>{priceInvalid && <span id={priceErrorId} role="alert" className={a11y.fieldError}>Enter a price of 0 PKR or more.</span>}</label><label>Minimum rating<select value={filters.minRating} onChange={e=>change('minRating',Number(e.target.value))}><option value={0}>Any rating</option><option value={4}>4 stars and up</option><option value={3}>3 stars and up</option></select></label><label>Amenity<select value={filters.amenity} onChange={e=>change('amenity',e.target.value)}><option value="">Any amenity</option>{amenityOptions.map(v=><option key={v}>{v}</option>)}</select></label><label className="workspace-check"><input type="checkbox" checked={filters.available} onChange={e=>change('available',e.target.checked)}/> Reported available</label></div></details>
 
 </div>
 
@@ -706,7 +711,7 @@ onClick={() => { clearDirections(); setSelected(null); setMobileView('map'); set
 
 </div>
 
-<div className="platform-discovery-toolbar"><span className="discovery-full-count">{filtered.length} matching locations{mlOrder && sort === 'nearest' ? ' · Smart ranked' : location && sort === 'nearest' ? ' · Nearest first' : ''} · Availability is manually reported or last known.</span><div className="inline-actions"><button className="link-button" onClick={()=>setFilters(defaults)}>Clear filters</button><button disabled={locating} className="btn btn-outline" onClick={() => locate()}><MapPin size={16}/>{locating?'Locating…':'Use my location'}</button></div></div>
+<div className="platform-discovery-toolbar"><span className="discovery-full-count" aria-live="polite">{filtered.length} matching locations{mlOrder && sort === 'nearest' ? ' · Smart ranked' : location && sort === 'nearest' ? ' · Nearest first' : ''} · Availability is manually reported or last known.</span><div className="inline-actions"><button className="link-button" onClick={()=>setFilters(defaults)}>Clear filters</button><button disabled={locating} className="btn btn-outline" onClick={() => locate()}><MapPin size={16}/>{locating?'Locating…':'Use my location'}</button></div></div>
 
 <div className="discovery-ranking" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }} role="group" aria-label="Smart ranking presets">
 
@@ -752,7 +757,7 @@ style={{ padding: '6px 12px', fontSize: 13, borderRadius: 999 }}
 
 {geoError && <div className="partner-alert">
 
-<p role="status">{geoError} Choose a city to keep browsing.</p>
+<p role="alert">{geoError} Choose a city to keep browsing.</p>
 
 <div className="inline-actions" aria-label="Search by city" role="group">
 
@@ -776,7 +781,7 @@ setGeoError('');
 
 </div>}
 
-{error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid">{loading ? <div aria-busy="true" role="status"><span className="sr-only">Loading charging locations</span><ChargingStationCardSkeleton /></div> : filtered.map((result, idx) => <ChargingStationCard key={result.station.id} result={result}
+{error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid" role="region" aria-label="Charging location results">{loading ? <div aria-busy="true" role="status"><span className="sr-only">Loading charging locations</span><ChargingStationCardSkeleton /></div> : filtered.map((result, idx) => <ChargingStationCard key={result.station.id} result={result}
 
 firstResult={idx === 0}
 
@@ -798,7 +803,7 @@ watching={watching === result.station.id} onWatch={() => toggleWatch(result.stat
 
 <strong>Driving to {directions.station.name}</strong>
 
-<p role="status">{directions.error || (directions.route
+<p role={directions.error ? 'alert' : 'status'}>{directions.error || (directions.route
 
 ? `${(directions.route.distanceMeters / 1000).toFixed(1)} km by road · About ${Math.max(1, Math.round(directions.route.durationSeconds / 60))} min`
 
@@ -828,7 +833,7 @@ onCancel={() => setDetails(null)} onClick={event => { if (event.target === event
 
 <div>
 
-<button type="button" className="btn btn-outline platform-dialog-close" aria-label="Close location details"
+<button type="button" className="btn btn-outline platform-dialog-close" aria-label="Close location details" autoFocus
 
 onClick={() => setDetails(null)}><X size={18} aria-hidden="true"/></button>
 

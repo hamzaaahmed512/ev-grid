@@ -170,28 +170,15 @@
 .availability > * + * { border-inline-start: 1px solid var(--strip-divider); }
 .availability .source { font-size: .72rem; }
 .status { white-space: nowrap; }
-.dot { inline-size: 14px; block-size: 14px; border-radius: 50%; background: #25bd77; flex: none; }
+.dot { inline-size: 14px; block-size: 14px; border-radius: 50%; background: #087348; flex: none; }
 .status[data-tone='busy'] .dot { background: #b7771c; }
 .status[data-tone='muted'] .dot { background: #72888b; }
 
 .source { position: relative; z-index: 2; }
-.source[tabindex] { cursor: help; }
-
-.tooltip {
-  position: absolute;
-  inset-block-end: calc(100% + 6px);
-  inset-inline-end: 0;
-  inline-size: 12rem;
-  max-inline-size: calc(100vw - 2rem);
-  padding: 8px;
-  border-radius: 7px;
-  background: #073f4a;
-  color: #fff;
-  visibility: hidden;
-  box-shadow: 0 2px 5px #143e3238;
-}
-
-.source:is(:hover, :focus) .tooltip { visibility: visible; }
+.availability details.source { display: block; }
+.source summary { align-content: center; cursor: pointer; }
+.availability details.source[open] { flex-basis: 100%; border-inline-start: 0; border-top: 1px solid var(--strip-divider); }
+.sourceExplanation { margin: 0 0 6px; line-height: 1.5; max-inline-size: 48ch; }
 
 .specs {
   display: flex;
@@ -277,6 +264,7 @@
 
 @media (max-width: 365px) {
   .body { padding-inline: 11px; }
+  .specs { flex-wrap: wrap; gap: 4px; }
   .specs > * { padding-inline: 6px; }
   .availability > * { padding-inline: 6px; }
 }

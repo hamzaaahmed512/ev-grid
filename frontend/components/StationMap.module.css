@@ -15,6 +15,30 @@
 .pin[data-shape='host'] { clip-path: polygon(50% 0, 100% 40%, 100% 100%, 0 100%, 0 40%); }
 .pin[data-selected='true'] { outline: 2px solid #123b35; outline-offset: 2px; border-color: #d1fff0; }
 
+.panControls {
+  position: absolute;
+  z-index: 800;
+  inset-block-start: 48px;
+  inset-inline-end: 12px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px #13393038;
+}
+
+.panControls button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid #7b9188;
+  border-radius: 8px;
+  background: #f5f9f7;
+  color: #153d36;
+}
+
 .legend {
   position: absolute;
   z-index: 800;
