@@ -1,5 +1,7 @@
 # CN — Computer Networks
 
+The simulator and protocol document are already in the intended subject structure. Run the simulator from the repository root with `python subjects/cn/simulators/charger_sim.py --help` to inspect its connection options. Its protocol version must match `backend/app/gateway/protocol.py`; keep that live parser in the backend.
+
 This directory organizes the standalone **Computer Networks (CN)** academic materials for the VoltRelay (`ev-grid`) platform, while keeping the live TCP gateway, WebSocket server, and API routers inside `backend/` and `frontend/`.
 
 ---

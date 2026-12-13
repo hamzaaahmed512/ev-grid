@@ -1,23 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef, type FormEvent } from 'react';
-import {
-  Car,
-  Plus,
-  Trash2,
-  Edit3,
-  BatteryCharging,
-  Zap,
-  AlertCircle,
-  X,
-  Check,
-  Star,
-  ShieldCheck,
-  ArrowRight,
-  Gauge,
-  Tag,
-  Palette,
-} from 'lucide-react';
+import Link from 'next/link';
+import { BatteryCharging, Car, Check, Edit3, Gauge, MapPin, Plus, Route, Star, Trash2, X, Zap } from 'lucide-react';
 import {
   vehicleApi,
   setPrimaryVehicle,
@@ -27,6 +12,8 @@ import {
   ApiError,
 } from '../lib/api';
 import { useAuth } from '../lib/auth-context';
+import { ErrorNotice, LoadingState } from './Interface';
+import styles from './VehiclesView.module.css';
 
 export const CONNECTOR_OPTIONS = [
   { value: 'CCS2', label: 'CCS2 (Combined Charging System 2)' },
@@ -292,13 +279,8 @@ export default function VehiclesView({ notify, onNavigateToAuth }: VehiclesViewP
   };
 
   // Fleet stats calculation
-  const totalVehicles = vehicles.length;
   const primaryVehicle = vehicles.find((v) => v.is_primary) || (vehicles.length > 0 ? vehicles[0] : null);
-  const totalCapacity = vehicles.reduce(
-    (sum, v) => sum + Number(v.battery_capacity_kwh),
-    0
-  );
-  const primaryConnector = primaryVehicle ? primaryVehicle.connector_type : '—';
+  const otherVehicles = vehicles.filter((v) => v !== primaryVehicle);
 
   const dialogRoot=useRef<HTMLDivElement>(null);
   const modalState=useRef({busy:false,remove:false});modalState.current={busy:formSubmitting||deleting,remove:!!deleteConfirmVehicle};
@@ -314,608 +296,232 @@ export default function VehiclesView({ notify, onNavigateToAuth }: VehiclesViewP
   },[modalOpen,!!deleteConfirmVehicle]);
 
   return (
-    <div className="vehicles-container" ref={dialogRoot}>
-      {/* Header with Title and Add Button */}
-      <div className="section-title">
+    <div className={styles.page} ref={dialogRoot}>
+      <header className={styles.header}>
         <div>
-          <div className="eyebrow">DRIVER WORKSPACE</div>
-          <h2>Vehicles Garage</h2>
-          <p>
-            Manage your registered electric vehicles, battery specs, and connector standards
-            for seamless smart charging recommendations.
-          </p>
+          <h1>My vehicles</h1>
+          <p>{vehicles.length
+            ? `${vehicles.length} ${vehicles.length === 1 ? 'vehicle' : 'vehicles'} · we use your primary car to match compatible chargers`
+            : 'Add your car so we can show chargers that fit it.'}</p>
         </div>
-        <button
-          className="btn btn-primary"
-          onClick={openAddModal}
-          disabled={!user}
-          title={!user ? 'Sign in to add vehicles' : 'Add a new vehicle'}
-        >
-          <Plus size={16} /> Add Vehicle
-        </button>
-      </div>
+        {vehicles.length > 0 && <button type="button" className={styles.primaryButton} onClick={openAddModal} disabled={!user}>
+          <Plus size={18} aria-hidden="true" />Add vehicle
+        </button>}
+      </header>
 
-      {/* Overview Stats Cards */}
-      <div className="stats-grid">
-        <div className="stat card">
-          <div className="stat-top">
-            <span>Fleet size</span>
-            <div className="icon-tile">
-              <Car size={19} />
-            </div>
-          </div>
-          <strong>{totalVehicles}</strong>
-          <small>Registered EVs</small>
-        </div>
+      {error && <ErrorNotice message={error} retry={user ? fetchVehicles : onNavigateToAuth ?? fetchVehicles} />}
 
-        <div className="stat card">
-          <div className="stat-top">
-            <span>Primary vehicle</span>
-            <div className="icon-tile">
-              <Star size={19} />
-            </div>
-          </div>
-          <strong style={{ fontSize: '1.1rem', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-            {primaryVehicle ? `${primaryVehicle.make} ${primaryVehicle.model}` : 'None'}
-          </strong>
-          <small>{primaryVehicle ? (primaryVehicle.nickname || `${primaryVehicle.year} Edition`) : 'No vehicles'}</small>
-        </div>
-
-        <div className="stat card">
-          <div className="stat-top">
-            <span>Connector standard</span>
-            <div className="icon-tile">
-              <Zap size={19} />
-            </div>
-          </div>
-          <strong>{primaryConnector}</strong>
-          <small>Default station plug</small>
-        </div>
-
-        <div className="stat card">
-          <div className="stat-top">
-            <span>Total battery</span>
-            <div className="icon-tile">
-              <BatteryCharging size={19} />
-            </div>
-          </div>
-          <strong>{totalCapacity.toFixed(1)} kWh</strong>
-          <small>Combined storage</small>
-        </div>
-      </div>
-
-      {/* Error or Authentication Banner */}
-      {error && (
-        <div
-          role="alert"
-          style={{
-            color: '#dc2626',
-            background: '#fef2f2',
-            border: '1px solid #fecaca',
-            borderRadius: 12,
-            padding: '14px 18px',
-            marginBottom: '1.5rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <AlertCircle size={20} />
-            <span>{error}</span>
-          </div>
-          {!user && onNavigateToAuth && (
-            <button
-              className="btn btn-outline btn-sm"
-              onClick={onNavigateToAuth}
-            >
-              Sign In <ArrowRight size={14} />
+      {loading ? <LoadingState label="Loading your vehicles…" />
+        : !vehicles.length ? !error && (
+          <section className={styles.empty}>
+            <span className={styles.emptyIcon}><Car size={32} aria-hidden="true" /></span>
+            <h2>Add your first vehicle</h2>
+            <p>Tell us about your EV and we&apos;ll highlight chargers with the right plug, estimate charging times and speed up booking.</p>
+            <button type="button" className={styles.primaryButton} onClick={openAddModal} disabled={!user}>
+              <Plus size={18} aria-hidden="true" />Add vehicle
             </button>
-          )}
-        </div>
-      )}
+          </section>
+        ) : <>
+          {primaryVehicle && <PrimaryVehicle vehicle={primaryVehicle} onEdit={() => openEditModal(primaryVehicle)} />}
 
-      {/* Main Content Area */}
-      {loading ? (
-        <div
-          style={{
-            textAlign: 'center',
-            padding: '60px 20px',
-            color: 'var(--muted)',
-          }}
-        >
-          <Car
-            size={36}
-            style={{
-              display: 'inline-block',
-              marginBottom: 12,
-              animation: 'pulse 1.5s infinite',
-            }}
-          />
-          <p>Loading your vehicles from EV Grid…</p>
-        </div>
-      ) : vehicles.length === 0 ? (
-        <div className="card padded empty-state">
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: '50%',
-              background: '#e9f6ea',
-              color: 'var(--green)',
-              display: 'grid',
-              placeItems: 'center',
-              margin: '0 auto 16px',
-            }}
-          >
-            <Car size={32} />
-          </div>
-          <h3>No vehicles in your garage</h3>
-          <p style={{ maxWidth: 460, margin: '0 auto 20px' }}>
-            Add your electric vehicle to automatically highlight compatible
-            charging stations and speed up your booking reservations.
-          </p>
-          <button className="btn btn-primary" onClick={openAddModal}>
-            <Plus size={16} /> Add your first vehicle
-          </button>
-        </div>
-      ) : (
-        <div className="vehicle-grid">
-          {vehicles.map((v) => (
-            <div
-              key={v.id}
-              className="card padded vehicle-card"
-              style={{
-                position: 'relative',
-                border: v.is_primary ? '2px solid var(--green)' : '1px solid var(--line)',
-                boxShadow: v.is_primary ? '0 8px 30px rgba(22, 128, 60, 0.12)' : undefined,
-              }}
-            >
-              <div>
-                <div className="vehicle-card-top">
-                  <div className="vehicle-badge-icon">
-                    <Car size={24} />
+          <section className={styles.garage} aria-labelledby="garage-title">
+            <h2 id="garage-title" className={styles.sectionTitle}>
+              {otherVehicles.length ? 'Other vehicles' : 'Your garage'}
+            </h2>
+            <ul className={styles.grid}>
+              {otherVehicles.map((v) => (
+                <li key={v.id} className={styles.card}>
+                  <div className={styles.cardTop}>
+                    <span className={styles.carIcon} aria-hidden="true"><Car size={22} /></span>
+                    <div className={styles.cardTitle}>
+                      <h3>{v.make} {v.model}</h3>
+                      <p>{[v.nickname && `“${v.nickname}”`, v.year, v.color].filter(Boolean).join(' · ')}</p>
+                    </div>
+                    {v.license_plate && <span className={styles.plate}>{v.license_plate}</span>}
                   </div>
-                  <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                    {v.is_primary && (
-                      <span
-                        className="badge"
-                        style={{
-                          background: '#e5f6e9',
-                          color: '#16803c',
-                          fontWeight: 800,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 4,
-                        }}
-                      >
-                        <Star size={12} fill="#16803c" /> Primary
-                      </span>
-                    )}
-                    <span className="badge blue">{v.connector_type}</span>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                  <h3 style={{ margin: '0.2rem 0' }}>
-                    {v.make} {v.model}
-                  </h3>
-                  {v.nickname && (
-                    <span
-                      style={{
-                        fontSize: '0.8125rem',
-                        color: 'var(--green)',
-                        fontWeight: 700,
-                      }}
-                    >
-                      &ldquo;{v.nickname}&rdquo;
-                    </span>
-                  )}
-                </div>
-
-                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', marginTop: '0.25rem' }}>
-                  <span className="year-label">{v.year} Edition</span>
-                  {v.color && (
-                    <span
-                      style={{
-                        fontSize: '0.75rem',
-                        color: 'var(--muted)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 3,
-                      }}
-                    >
-                      <Palette size={12} /> {v.color}
-                    </span>
-                  )}
-                  {v.license_plate && (
-                    <span
-                      style={{
-                        fontSize: '0.75rem',
-                        color: 'var(--muted)',
-                        background: '#f1f4f2',
-                        padding: '1px 6px',
-                        borderRadius: 4,
-                        fontFamily: 'monospace',
-                        fontWeight: 700,
-                      }}
-                    >
-                      {v.license_plate}
-                    </span>
-                  )}
-                </div>
-
-                <div className="vehicle-specs" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
-                  <div className="vehicle-spec-item">
-                    <span>Battery Capacity</span>
-                    <strong>{v.battery_capacity_kwh} kWh</strong>
-                  </div>
-                  <div className="vehicle-spec-item">
-                    <span>Max Power</span>
-                    <strong>{v.max_power_kw ? `${v.max_power_kw} kW` : '50.0 kW'}</strong>
-                  </div>
-                  <div className="vehicle-spec-item">
-                    <span>Connector</span>
-                    <strong>{v.connector_type}</strong>
-                  </div>
-                  <div className="vehicle-spec-item">
-                    <span>Est. Range</span>
-                    <strong>{v.range_km ? `${v.range_km} km` : '—'}</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderTop: '1px solid var(--line)',
-                  paddingTop: '0.875rem',
-                  marginTop: '0.5rem',
-                  flexWrap: 'wrap',
-                  gap: '0.5rem',
-                }}
-              >
-                <div>
-                  {!v.is_primary ? (
-                    <button
-                      className="btn btn-ghost btn-sm"
-                      style={{
-                        padding: '6px 10px',
-                        fontSize: '0.75rem',
-                        color: 'var(--green)',
-                        fontWeight: 700,
-                      }}
-                      onClick={() => handleSetPrimary(v.id)}
-                      disabled={settingPrimaryId === v.id}
-                      title="Set as your primary vehicle"
-                    >
-                      <Star size={13} /> {settingPrimaryId === v.id ? 'Updating…' : 'Set Primary'}
+                  <dl className={styles.miniSpecs}>
+                    <div><dt>Battery</dt><dd>{Number(v.battery_capacity_kwh)} kWh</dd></div>
+                    <div><dt>Range</dt><dd>{v.range_km ? `${v.range_km} km` : '—'}</dd></div>
+                    <div><dt>Max charge</dt><dd>{v.max_power_kw ? `${Number(v.max_power_kw)} kW` : '—'}</dd></div>
+                    <div><dt>Plug</dt><dd>{connectorLabel(v.connector_type)}</dd></div>
+                  </dl>
+                  <div className={styles.cardActions}>
+                    <button type="button" className={styles.setPrimary} onClick={() => handleSetPrimary(v.id)} disabled={settingPrimaryId === v.id}>
+                      <Star size={15} aria-hidden="true" />{settingPrimaryId === v.id ? 'Updating…' : 'Make primary'}
                     </button>
-                  ) : (
-                    <span
-                      style={{
-                        fontSize: '0.75rem',
-                        color: '#16803c',
-                        fontWeight: 700,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                      }}
-                    >
-                      <Check size={14} /> Default Vehicle
-                    </span>
-                  )}
-                </div>
-
-                <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                  <button
-                    className="btn btn-light btn-sm"
-                    onClick={() => openEditModal(v)}
-                    title="Edit vehicle details"
-                  >
-                    <Edit3 size={13} /> Edit
-                  </button>
-                  <button
-                    className="icon-button"
-                    style={{ color: '#dc2626' }}
-                    onClick={() => setDeleteConfirmVehicle(v)}
-                    title="Remove vehicle"
-                    aria-label="Remove vehicle"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Add / Edit Vehicle Modal */}
-      {modalOpen && (
-        <div
-          className="modal-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !formSubmitting) closeModal();
-          }}
-        >
-          <div className="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="vehicle-form-title" style={{ maxWidth: 560 }}>
-            <div className="modal-header">
-              <h3 id="vehicle-form-title">{editingVehicle ? 'Edit Vehicle' : 'Add New Vehicle to Garage'}</h3>
-              <button
-                className="icon-button"
-                onClick={closeModal}
-                disabled={formSubmitting}
-                aria-label="Close dialog"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <form onSubmit={handleFormSubmit}>
-              <div className="modal-body">
-                {formError && (
-                  <div
-                    role="alert"
-                    style={{
-                      color: '#dc2626',
-                      background: '#fef2f2',
-                      border: '1px solid #fecaca',
-                      borderRadius: 8,
-                      padding: '10px 14px',
-                      fontSize: '0.8125rem',
-                      marginBottom: '1rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}
-                  >
-                    <AlertCircle size={16} />
-                    <span>{formError}</span>
+                    <button type="button" className={styles.iconButton} onClick={() => openEditModal(v)} aria-label={`Edit ${v.make} ${v.model}`} title="Edit">
+                      <Edit3 size={16} aria-hidden="true" />
+                    </button>
+                    <button type="button" className={`${styles.iconButton} ${styles.danger}`} onClick={() => setDeleteConfirmVehicle(v)} aria-label={`Remove ${v.make} ${v.model}`} title="Remove">
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
                   </div>
-                )}
+                </li>
+              ))}
+              <li>
+                <button type="button" className={styles.addCard} onClick={openAddModal} disabled={!user}>
+                  <span aria-hidden="true"><Plus size={22} /></span>
+                  <strong>Add another vehicle</strong>
+                  <small>Switch between cars when you book</small>
+                </button>
+              </li>
+            </ul>
+            {primaryVehicle && <p className={styles.removePrimary}>
+              Want to remove {primaryVehicle.make} {primaryVehicle.model}?{' '}
+              <button type="button" onClick={() => setDeleteConfirmVehicle(primaryVehicle)}>Remove vehicle</button>
+            </p>}
+          </section>
+        </>}
 
-                <div className="form-grid">
-                  <label className="form-field">
-                    <span>Make *</span>
-                    <input
-                      required
-                      type="text"
-                      placeholder="e.g. Tesla, BYD, Audi, Haval"
-                      value={make}
-                      onChange={(e) => setMake(e.target.value)}
-                      maxLength={50}
-                    />
-                  </label>
+      {modalOpen && (
+        <div className={styles.backdrop} onClick={(e) => { if (e.target === e.currentTarget && !formSubmitting) closeModal(); }}>
+          <div className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="vehicle-form-title">
+            <header className={styles.dialogHeader}>
+              <div>
+                <h2 id="vehicle-form-title">{editingVehicle ? 'Edit vehicle' : 'Add a vehicle'}</h2>
+                <p>{editingVehicle ? `${editingVehicle.make} ${editingVehicle.model}` : 'Only make, model, year, battery and plug are required.'}</p>
+              </div>
+              <button type="button" className={styles.close} onClick={closeModal} disabled={formSubmitting} aria-label="Close dialog"><X size={20} /></button>
+            </header>
 
-                  <label className="form-field">
-                    <span>Model *</span>
-                    <input
-                      required
-                      type="text"
-                      placeholder="e.g. Model 3, Atto 3, H6"
-                      value={model}
-                      onChange={(e) => setModel(e.target.value)}
-                      maxLength={50}
-                    />
-                  </label>
-                </div>
+            <form onSubmit={handleFormSubmit} className={styles.form}>
+              <div className={styles.dialogBody}>
+                {formError && <p className={styles.formError} role="alert">{formError}</p>}
 
-                <div className="form-grid">
-                  <label className="form-field">
-                    <span>Year (1990 - 2030) *</span>
-                    <input
-                      required
-                      type="number"
-                      min={1990}
-                      max={2030}
-                      value={year}
-                      onChange={(e) => setYear(parseInt(e.target.value) || 2024)}
-                    />
-                  </label>
+                <fieldset>
+                  <legend>Your car</legend>
+                  <div className={styles.fields}>
+                    <label><span>Make</span>
+                      <input required type="text" placeholder="e.g. BYD, Tesla, Haval" value={make} onChange={(e) => setMake(e.target.value)} maxLength={50} autoComplete="off" />
+                    </label>
+                    <label><span>Model</span>
+                      <input required type="text" placeholder="e.g. Atto 3, Model 3" value={model} onChange={(e) => setModel(e.target.value)} maxLength={50} autoComplete="off" />
+                    </label>
+                    <label><span>Year</span>
+                      <input required type="number" min={1990} max={2030} value={year} onChange={(e) => setYear(parseInt(e.target.value) || 2024)} />
+                    </label>
+                    <label><span>Nickname <em>optional</em></span>
+                      <input type="text" placeholder="e.g. Daily commuter" value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={50} />
+                    </label>
+                  </div>
+                </fieldset>
 
-                  <label className="form-field">
-                    <span>Battery Capacity (kWh) *</span>
-                    <input
-                      required
-                      type="number"
-                      step="0.1"
-                      min="1"
-                      max="300"
-                      placeholder="e.g. 75.0"
-                      value={batteryCapacity}
-                      onChange={(e) => setBatteryCapacity(e.target.value)}
-                    />
-                  </label>
-                </div>
+                <fieldset>
+                  <legend>Charging</legend>
+                  <div className={styles.plugs} role="radiogroup" aria-label="Charging plug">
+                    {CONNECTOR_OPTIONS.map((opt) => (
+                      <label key={opt.value} className={styles.plug}>
+                        <input type="radio" name="connector" value={opt.value} checked={connectorType === opt.value} onChange={() => setConnectorType(opt.value)} />
+                        <span><strong>{connectorLabel(opt.value)}</strong><small>{PLUG_HINTS[opt.value]}</small></span>
+                      </label>
+                    ))}
+                  </div>
+                  <div className={styles.fields}>
+                    <label><span>Battery size</span>
+                      <span className={styles.unit}><input required type="number" step="0.1" min="1" max="300" placeholder="60" value={batteryCapacity} onChange={(e) => setBatteryCapacity(e.target.value)} /><i>kWh</i></span>
+                    </label>
+                    <label><span>Max speed <em>optional</em></span>
+                      <span className={styles.unit}><input type="number" step="0.1" min="1" max="500" placeholder="50" value={maxPower} onChange={(e) => setMaxPower(e.target.value)} /><i>kW</i></span>
+                    </label>
+                    <label><span>Range <em>optional</em></span>
+                      <span className={styles.unit}><input type="number" min="1" max="2000" placeholder="420" value={rangeKm} onChange={(e) => setRangeKm(e.target.value)} /><i>km</i></span>
+                    </label>
+                  </div>
+                </fieldset>
 
-                <div className="form-grid">
-                  <label className="form-field">
-                    <span>Connector Type *</span>
-                    <select
-                      value={connectorType}
-                      onChange={(e) => setConnectorType(e.target.value)}
-                    >
-                      {CONNECTOR_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                <fieldset>
+                  <legend>Details <em>optional</em></legend>
+                  <div className={styles.fields}>
+                    <label><span>Colour</span>
+                      <input type="text" placeholder="e.g. Pearl white" value={color} onChange={(e) => setColor(e.target.value)} maxLength={30} />
+                    </label>
+                    <label><span>Number plate</span>
+                      <input type="text" placeholder="e.g. LEA-1234" value={licensePlate} onChange={(e) => setLicensePlate(e.target.value)} maxLength={20} />
+                    </label>
+                  </div>
+                </fieldset>
 
-                  <label className="form-field">
-                    <span>Max Charging Power (kW)</span>
-                    <input
-                      type="number"
-                      step="0.1"
-                      min="1"
-                      max="500"
-                      placeholder="e.g. 100.0"
-                      value={maxPower}
-                      onChange={(e) => setMaxPower(e.target.value)}
-                    />
-                  </label>
-                </div>
-
-                <div className="form-grid">
-                  <label className="form-field">
-                    <span>Nickname (Optional)</span>
-                    <input
-                      type="text"
-                      placeholder="e.g. Daily Commuter"
-                      value={nickname}
-                      onChange={(e) => setNickname(e.target.value)}
-                      maxLength={50}
-                    />
-                  </label>
-
-                  <label className="form-field">
-                    <span>Est. Range (km)</span>
-                    <input
-                      type="number"
-                      min="1"
-                      max="2000"
-                      placeholder="e.g. 420"
-                      value={rangeKm}
-                      onChange={(e) => setRangeKm(e.target.value)}
-                    />
-                  </label>
-                </div>
-
-                <div className="form-grid">
-                  <label className="form-field">
-                    <span>Exterior Color</span>
-                    <input
-                      type="text"
-                      placeholder="e.g. Pearl White, Silver"
-                      value={color}
-                      onChange={(e) => setColor(e.target.value)}
-                      maxLength={30}
-                    />
-                  </label>
-
-                  <label className="form-field">
-                    <span>License Plate</span>
-                    <input
-                      type="text"
-                      placeholder="e.g. LE-24-1234"
-                      value={licensePlate}
-                      onChange={(e) => setLicensePlate(e.target.value)}
-                      maxLength={20}
-                    />
-                  </label>
-                </div>
-
-                <label
-                  className="checkbox-wrap"
-                  style={{
-                    margin: '0.75rem 0',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={isPrimary}
-                    onChange={(e) => setIsPrimary(e.target.checked)}
-                  />
-                  <span>Set as primary vehicle for charging matching</span>
+                <label className={styles.switch}>
+                  <input type="checkbox" checked={isPrimary} onChange={(e) => setIsPrimary(e.target.checked)} />
+                  <span className={styles.track} aria-hidden="true" />
+                  <span><strong>Primary vehicle</strong><small>Used to filter compatible chargers and pre-fill bookings</small></span>
                 </label>
               </div>
 
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={closeModal}
-                  disabled={formSubmitting}
-                >
-                  Cancel
+              <footer className={styles.dialogFooter}>
+                <button type="button" className={styles.secondaryButton} onClick={closeModal} disabled={formSubmitting}>Cancel</button>
+                <button type="submit" className={styles.primaryButton} disabled={formSubmitting}>
+                  {formSubmitting ? 'Saving…' : editingVehicle ? 'Save changes' : 'Add vehicle'}
                 </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={formSubmitting}
-                >
-                  {formSubmitting
-                    ? 'Saving…'
-                    : editingVehicle
-                    ? 'Update Vehicle'
-                    : 'Save Vehicle'}
-                </button>
-              </div>
+              </footer>
             </form>
           </div>
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
       {deleteConfirmVehicle && (
-        <div
-          className="modal-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !deleting) {
-              setDeleteConfirmVehicle(null);
-            }
-          }}
-        >
-          <div
-            className="modal-dialog"
-            style={{ maxWidth: 440 }}
-            role="alertdialog"
-            aria-labelledby="vehicle-delete-title"
-            aria-modal="true"
-          >
-            <div className="modal-header">
-              <h3 id="vehicle-delete-title" style={{ color: '#dc2626' }}>Delete Vehicle</h3>
-              <button
-                className="icon-button"
-                onClick={() => setDeleteConfirmVehicle(null)}
-                disabled={deleting}
-                aria-label="Cancel delete"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="modal-body">
-              <p style={{ margin: 0, color: 'var(--ink)', fontSize: '0.875rem', lineHeight: 1.6 }}>
-                Are you sure you want to remove{' '}
-                <strong>
-                  {deleteConfirmVehicle.make} {deleteConfirmVehicle.model} (
-                  {deleteConfirmVehicle.year})
-                </strong>{' '}
-                from your garage? This action cannot be undone.
-              </p>
-            </div>
-
-            <div className="modal-footer">
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => setDeleteConfirmVehicle(null)}
-                disabled={deleting}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn btn-danger"
-                onClick={handleDeleteVehicle}
-                disabled={deleting}
-              >
-                {deleting ? 'Removing…' : 'Delete Vehicle'}
-              </button>
+        <div className={styles.backdrop} onClick={(e) => { if (e.target === e.currentTarget && !deleting) setDeleteConfirmVehicle(null); }}>
+          <div className={`${styles.dialog} ${styles.confirm}`} role="alertdialog" aria-modal="true" aria-labelledby="vehicle-delete-title" aria-describedby="vehicle-delete-text">
+            <span className={styles.confirmIcon} aria-hidden="true"><Trash2 size={24} /></span>
+            <h2 id="vehicle-delete-title">Remove this vehicle?</h2>
+            <p id="vehicle-delete-text">
+              <strong>{deleteConfirmVehicle.make} {deleteConfirmVehicle.model} ({deleteConfirmVehicle.year})</strong> will be removed from your garage.
+              {deleteConfirmVehicle.is_primary && vehicles.length > 1 && ' Another of your vehicles will become primary.'} This can&apos;t be undone.
+            </p>
+            <div className={styles.confirmActions}>
+              <button type="button" className={styles.secondaryButton} onClick={() => setDeleteConfirmVehicle(null)} disabled={deleting}>Keep vehicle</button>
+              <button type="button" className={styles.dangerButton} onClick={handleDeleteVehicle} disabled={deleting}>{deleting ? 'Removing…' : 'Remove vehicle'}</button>
             </div>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+const CONNECTOR_NAMES: Record<string, string> = { CCS2: 'CCS2', CCS1: 'CCS1', TYPE2: 'Type 2', TYPE1: 'Type 1', CHADEMO: 'CHAdeMO', 'GB/T': 'GB/T', TESLA: 'Tesla' };
+const PLUG_HINTS: Record<string, string> = { CCS2: 'Most new EVs', CCS1: 'US-spec cars', TYPE2: 'AC home & public', TYPE1: 'Older AC cars', CHADEMO: 'Nissan, older Japanese', 'GB/T': 'Chinese-spec cars', TESLA: 'Tesla NACS' };
+const connectorLabel = (value: string) => CONNECTOR_NAMES[value?.toUpperCase()] ?? value;
+
+/** Rough 10–80% time at the car's peak speed; real sessions taper, so it's labelled as an estimate. */
+function fastChargeMinutes(vehicle: ApiVehicle) {
+  const battery = Number(vehicle.battery_capacity_kwh), power = Number(vehicle.max_power_kw);
+  if (!battery || !power) return null;
+  return Math.max(5, Math.round((battery * 0.7) / power * 60 * 1.15 / 5) * 5);
+}
+
+function PrimaryVehicle({ vehicle, onEdit }: { vehicle: ApiVehicle; onEdit: () => void }) {
+  const minutes = fastChargeMinutes(vehicle);
+  const efficiency = vehicle.range_km && Number(vehicle.battery_capacity_kwh)
+    ? Math.round(Number(vehicle.battery_capacity_kwh) / vehicle.range_km * 1000) / 10 : null;
+  return (
+    <section className={styles.hero} aria-labelledby="primary-vehicle">
+      <div className={styles.heroMain}>
+        <p className={styles.eyebrow}><Star size={13} aria-hidden="true" />Primary vehicle</p>
+        <h2 id="primary-vehicle">{vehicle.make} {vehicle.model}</h2>
+        <p className={styles.heroMeta}>
+          {[vehicle.nickname && `“${vehicle.nickname}”`, vehicle.year, vehicle.color].filter(Boolean).join(' · ')}
+          {vehicle.license_plate && <span className={styles.heroPlate}>{vehicle.license_plate}</span>}
+        </p>
+        <div className={styles.heroActions}>
+          <Link className={styles.lightButton} href={`/dashboard/driver?view=explore`}>
+            <MapPin size={16} aria-hidden="true" />Find {connectorLabel(vehicle.connector_type)} chargers
+          </Link>
+          <button type="button" className={styles.ghostButton} onClick={onEdit}><Edit3 size={16} aria-hidden="true" />Edit</button>
+        </div>
+      </div>
+      <dl className={styles.heroSpecs}>
+        <div><dt><BatteryCharging size={16} aria-hidden="true" />Battery</dt><dd>{Number(vehicle.battery_capacity_kwh)}<small> kWh</small></dd></div>
+        <div><dt><Route size={16} aria-hidden="true" />Range</dt><dd>{vehicle.range_km ? <>{vehicle.range_km}<small> km</small></> : '—'}</dd></div>
+        <div><dt><Zap size={16} aria-hidden="true" />Max charge</dt><dd>{vehicle.max_power_kw ? <>{Number(vehicle.max_power_kw)}<small> kW</small></> : '—'}</dd></div>
+        <div><dt><Check size={16} aria-hidden="true" />Plug</dt><dd>{connectorLabel(vehicle.connector_type)}</dd></div>
+      </dl>
+      {(minutes || efficiency) && <p className={styles.heroNote}>
+        <Gauge size={15} aria-hidden="true" />
+        {minutes && <>About {minutes} min for 10–80% at its top charging speed</>}
+        {minutes && efficiency && ' · '}
+        {efficiency && <>~{efficiency} kWh per 100 km</>}
+      </p>}
+    </section>
   );
 }
