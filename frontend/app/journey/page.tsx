@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { MapPin, Navigation, RefreshCw, Route } from 'lucide-react';
 import type { Station } from '@/components/StationMap';
 import type { ApiStation } from '@/lib/api';
@@ -95,6 +96,8 @@ function formatDuration(seconds: number): string {
 }
 
 export default function JourneyPage() {
+  const pathname = usePathname();
+  const backHref = pathname?.startsWith('/dashboard') ? '/dashboard/driver?view=explore' : '/?section=Find%20Chargers';
   const [startText, setStartText] = useState('');
   const [destinationText, setDestinationText] = useState('');
   const [selectedStart, setSelectedStart] = useState<SelectedPlace | null>(null);
@@ -361,7 +364,7 @@ export default function JourneyPage() {
           <h1>Plan a Journey</h1>
           <p>Choose a starting point and destination to view your driving route and nearby charging stations along the way.</p>
         </div>
-        <Link href="/?section=Find%20Chargers" className="btn btn-outline">
+        <Link href={backHref} className="btn btn-outline">
           Back to Find Chargers
         </Link>
       </div>
