@@ -211,12 +211,9 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
      <button className="back-link" onClick={() => go('Find Chargers')}>
        <ArrowLeft size={16}/> All charging stations
      </button>
-     <button className="btn btn-outline" aria-pressed={favs.includes(station.id)} onClick={() => toggleFav(station.id)}>
-       <Heart size={16} aria-hidden="true" fill={favs.includes(station.id) ? 'currentColor' : 'none'}/>
-       {favs.includes(station.id) ? 'Saved station' : 'Save station'}
-     </button>
    </div>
-   <StationDetails station={station} onBook={() => reserve(station)} onDirections={() => {
+   <StationDetails station={station} saved={favs.includes(station.id)} onSave={() => toggleFav(station.id)}
+     onBook={() => reserve(station)} onDirections={() => {
      setDirectionsStation(station.id);
      setPage('Find Chargers');
    }}/>

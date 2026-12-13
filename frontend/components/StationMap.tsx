@@ -67,7 +67,25 @@ function createStationDivIcon(L: typeof import('leaflet'), color: string, shape:
   pin.dataset.shape = shape;
   pin.dataset.selected = String(selected);
   pin.style.setProperty('--pin-color', color);
-  pin.textContent = shape === 'host' ? '⌂' : 'ϟ';
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('width', '22');
+  icon.setAttribute('height', '22');
+  icon.setAttribute('fill', 'none');
+  icon.setAttribute('stroke', 'currentColor');
+  icon.setAttribute('stroke-width', '2');
+  icon.setAttribute('stroke-linecap', 'round');
+  icon.setAttribute('stroke-linejoin', 'round');
+  icon.setAttribute('aria-hidden', 'true');
+  const paths = shape === 'host'
+    ? ['m3 10 9-7 9 7', 'M5 9v11h14V9', 'M9 20v-7h6v7']
+    : ['M12 22v-5', 'M9 8V2', 'M15 8V2', 'M7 8h10v5a5 5 0 0 1-10 0V8Z'];
+  for (const d of paths) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    icon.append(path);
+  }
+  pin.append(icon);
   return L.divIcon({ html: pin, className: 'station-map-marker', iconSize: [44, 44], iconAnchor: [22, 22] });
 }
 
