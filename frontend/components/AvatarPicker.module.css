@@ -1,0 +1,38 @@
+.picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+.picker legend { margin-bottom: 8px; padding: 0; color: var(--ev-ink-strong, #102a36); font-size: .84rem; font-weight: 750; }
+.options { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.option { position: relative; display: block; width: 64px; height: 64px; cursor: pointer; }
+.picker .option input { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; }
+.option img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(16, 42, 54, .14);
+  transition: box-shadow .15s, transform .15s;
+}
+.option:hover img { box-shadow: 0 0 0 2px var(--ev-teal, #005b57); transform: translateY(-1px); }
+.option input:checked ~ img { box-shadow: 0 0 0 3px var(--ev-teal, #005b57); }
+.option input:focus-visible ~ img { outline: 3px solid #0d8a7d; outline-offset: 3px; }
+
+.tick {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--ev-teal, #005b57);
+  color: #fff;
+}
+.option input:checked ~ .tick { display: grid; }
+
+.picker:disabled .option { cursor: default; opacity: .6; }
+
+@media (prefers-reduced-motion: reduce) { .option img { transition: none; } }

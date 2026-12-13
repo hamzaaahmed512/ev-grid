@@ -6,6 +6,7 @@ import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
 import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,LogOut,MapPin,Menu,MessageCircle,PlugZap,Route,Settings,ShieldCheck,Star,Store,UserRound,Wallet,Wrench,X} from 'lucide-react';
 import {useMessageUnread} from '@/lib/use-message-unread';
 import {useAuth} from '@/lib/auth-context';
+import {avatarSource} from '@/lib/navigation';
 import {portalRole,type AccountRole} from '@/lib/roles';
 import {portalLinks,portalLabels,type PortalLink} from '@/lib/portal-navigation';
 import {activeModule,moduleLink,modules} from '@/lib/module-navigation';
@@ -14,6 +15,7 @@ type PortalWorkspace = "seller" | "provider";
 type Props={workspace?:PortalWorkspace;children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
 export default function PortalFrame({children,workspace,role:suppliedRole,title,active,links:suppliedLinks,onNavigate}:Props){
  const auth=useAuth(),pathname=usePathname(),router=useRouter(),role=suppliedRole||portalRole(auth.roles);
+ const [failedPicture,setFailedPicture]=useState<string>();
  const links=suppliedLinks||(role?portalLinks[role]:[]),label=workspace === "seller" ? "Seller portal" : workspace === "provider" ? "Provider portal" : role ? portalLabels[role] : "Your account";
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const unread = useMessageUnread(auth.user?.id, role === 'driver' || role === 'host' || role === 'station_operator');
@@ -90,6 +92,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
   </div>
  </>;
  const initials=(auth.user?.name||'EV').trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
+ const picture=avatarSource(auth.user?.profile_image_url);
  return (
   <div className="portal-frame" data-portal={workspace || role || 'account'}>
    <a className="skip-link" href={`#${id}-content`}>Skip to main content</a>
@@ -125,7 +128,10 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
          {!!unread && <span className="message-unread-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
         </Link>
         <Link href="/profile" className="portal-user" aria-label="Open account settings">
-         <span className="portal-avatar">{initials}</span>
+         <span className="portal-avatar">{picture && picture !== failedPicture
+          // eslint-disable-next-line @next/next/no-img-element -- uploaded or preset avatar
+          ? <img src={picture} alt="" width={44} height={44} onError={() => setFailedPicture(picture)}/>
+          : initials}</span>
          <span><strong>{auth.user?.name || 'EV Grid account'}</strong><small>{label}</small></span>
         </Link>
        </>
