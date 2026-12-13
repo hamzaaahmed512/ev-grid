@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { ArrowLeft, ArrowUpDown, Clock, Flag, Info, LocateFixed, MapPin, RefreshCw, Route, X, Zap } from 'lucide-react';
+import { ArrowUpDown, Clock, Flag, Info, LocateFixed, MapPin, RefreshCw, Route, X, Zap } from 'lucide-react';
 import type { Station } from '@/components/StationMap';
 import type { ApiStation } from '@/lib/api';
 import type { Coordinates, DrivingRoute } from '@/lib/directions';
@@ -167,8 +166,6 @@ function PlaceField({ label, icon, value, placeholder, suggestions, onChange, on
 }
 
 export default function JourneyPage() {
-  const pathname = usePathname();
-  const backHref = pathname?.startsWith('/dashboard') ? '/dashboard/driver?view=explore' : '/?section=Find%20Chargers';
   const [startText, setStartText] = useState('');
   const [destinationText, setDestinationText] = useState('');
   const [selectedStart, setSelectedStart] = useState<SelectedPlace | null>(null);
@@ -356,7 +353,6 @@ export default function JourneyPage() {
     <section className={`container ${styles.page}`}>
       <header className={styles.header}>
         <div>
-          <Link href={backHref} className={styles.back}><ArrowLeft size={15} aria-hidden="true" /> Find chargers</Link>
           <p className={styles.eyebrow}>Route planner</p>
           <h1>Plan a journey</h1>
         </div>
