@@ -8,7 +8,12 @@ import { partnerRequest } from '@/lib/partner-request';
 
 type Message = { id: string; fromMe: boolean; sentAt: string; text: string };
 
-export function Conversation({ booking, contact }: { booking: number; contact: string }) {
+/**
+ * Loads a reservation's messages, polls every 5 seconds while the tab is visible,
+ * marks incoming messages as read and sends new ones. Shared by the inline chat
+ * on partner booking tables and the full Messages page.
+ */
+export function useBookingConversation(booking: number) {
   const endpoint = `/api/booking-messages?booking=${booking}`;
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [draft, setDraft] = useState('');
@@ -18,7 +23,7 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
   const [refresh, setRefresh] = useState(0);
   const queryClient = useQueryClient();
   const marked = useRef(new Set<string>());
-  const history = useRef<HTMLOListElement>(null);
+  const history = useRef<HTMLOListElement | null>(null);
   const nearEnd = useRef(true);
   const latestId = messages?.at(-1)?.id;
   useEffect(() => {
@@ -71,8 +76,8 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
     return () => { controller.abort(); clearTimeout(timer); };
   }, [endpoint, refresh, sending, queryClient]);
 
-  async function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function send(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
     const text = draft.trim();
     if (!text || sending || messages === null) return;
     setSending(true);
@@ -96,18 +101,26 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
     }
   }
 
+  return {
+    messages, draft, sending, readError, sendError, history, pendingId,
+    retry: () => setRefresh(value => value + 1),
+    send,
+    setDraft: (value: string) => { setDraft(value); pendingId.current = null; setSendError(''); },
+    onScroll: (list: HTMLElement) => { nearEnd.current = list.scrollHeight - list.scrollTop - list.clientHeight < 60; },
+  };
+}
+
+export function Conversation({ booking, contact }: { booking: number; contact: string }) {
+  const { messages, draft, sending, readError, sendError, history, retry, send, setDraft, onScroll } = useBookingConversation(booking);
   return <div className="booking-conversation">
     {readError ? <p role="status">{readError} <button type="button" className="link-button"
-      onClick={() => setRefresh(value => value + 1)}>Retry</button></p>
+      onClick={retry}>Retry</button></p>
       : messages === null && <p role="status">Loading messages…</p>}
     {messages?.length === 0 && <p>No messages yet.</p>}
     {!!messages?.length && <>
       {messages.length === 50 && <p className="small-note">Showing the latest 50 messages.</p>}
       <ol className="booking-message-list" aria-label="Reservation messages" ref={history}
-        onScroll={event => {
-          const list = event.currentTarget;
-          nearEnd.current = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
-        }}>
+        onScroll={event => onScroll(event.currentTarget)}>
         {messages.map(message => <li key={message.id} data-from-me={message.fromMe}>
           <strong>{message.fromMe ? 'You' : contact}</strong>{' '}
           <time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleString('en-PK', {
@@ -121,7 +134,7 @@ export function Conversation({ booking, contact }: { booking: number; contact: s
       <label className="form-field">
         <span>Message</span>
         <textarea value={draft} maxLength={1000} rows={3} disabled={sending} required
-          onChange={event => { setDraft(event.target.value); pendingId.current = null; setSendError(''); }}/>
+          onChange={event => setDraft(event.target.value)}/>
       </label>
       {sendError && <p role="alert">{sendError}</p>}
       <button type="submit" className="btn btn-primary" disabled={sending || !draft.trim()}>
