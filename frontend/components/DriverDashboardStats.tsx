@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import styles from './DriverDashboardStats.module.css';
+import motion from './MarkhorMotion.module.css';
 
 const metrics = [
   { key: 'stations', label: 'Discoverable stations', action: 'Explore chargers', href: '/dashboard/driver?view=explore' },
@@ -16,10 +17,10 @@ export default function DriverDashboardStats({ counts }: { counts: Counts }) {
     <ul className={styles.grid} aria-label="Driver dashboard summary">
       {metrics.map(({ key, label, action, href }) => (
         <li key={key}>
-          <Link className={styles.card} data-metric={key} href={href}>
+          <Link className={`${styles.card} ${motion.trigger}`} data-metric={key} href={href}>
             <strong className={styles.count}>{counts[key] ?? <span aria-label="Count unavailable">—</span>}</strong>
             <span className={styles.label}>{label}</span>
-            <span className={styles.mascot} aria-hidden="true" />
+            <span className={`${styles.mascot} ${motion.mascot}`} aria-hidden="true" />
             <span className={styles.action}>{action} <ArrowUpRight size={16} aria-hidden="true" /></span>
           </Link>
         </li>

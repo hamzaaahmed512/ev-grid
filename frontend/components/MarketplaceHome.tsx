@@ -28,6 +28,7 @@ import ScrollFillHeading from './ScrollFillHeading';
 import HomepageQuickHelp from './HomepageQuickHelp';
 import HomeInstall from './HomeInstall';
 import styles from './MarketplaceHome.module.css';
+import motion from './MarkhorMotion.module.css';
 import { useAudience } from '@/lib/use-audience';
 import { commerceVisible } from '@/lib/commerce-visibility';
 import { trackConversion } from '@/lib/conversion-events';
@@ -361,13 +362,13 @@ export default function MarketplaceHome({
                 </p>
 
                 <div className="ev-hero-cta-row">
-                  <div className={styles.nearbyAction}>
+                  <div className={`${styles.nearbyAction} ${motion.trigger}`}>
                     <Link href={discovery + '&nearby=1'} className="ev-btn-teal" onClick={() => trackConversion('search_started')}>
                       <Navigation size={17} aria-hidden="true" />
                       <span>Find chargers near me</span>
                       <ArrowRight size={17} aria-hidden="true" />
                     </Link>
-                    <span className={styles.heroMarkhor} aria-hidden="true" />
+                    <span className={`${styles.heroMarkhor} ${motion.mascot}`} aria-hidden="true" />
                   </div>
                   <Link href="#charging-steps" className="ev-btn-outline">How it works</Link>
                 </div>

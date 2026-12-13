@@ -40,6 +40,7 @@
 
 .card[data-metric='saved'] {
   --pose: 0% 100%;
+  --markhor-delay: 400ms;
   --surface: #faf5ec;
   --accent: #775027;
   --chip: #f1e5d3;
@@ -48,13 +49,14 @@
 
 .card[data-metric='completed'] {
   --pose: 100% 100%;
+  --markhor-delay: 510ms;
   --surface: #edf6f8;
   --accent: #255967;
   --chip: #dceef1;
   --line: #cbdfe3;
 }
 
-.card[data-metric='upcoming'] { --pose: 100% 0%; }
+.card[data-metric='upcoming'] { --pose: 100% 0%; --markhor-delay: 290ms; }
 
 .mascot {
   grid-area: mascot;
