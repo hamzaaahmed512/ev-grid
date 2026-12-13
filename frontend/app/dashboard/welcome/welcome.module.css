@@ -1,0 +1,45 @@
+.page {
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 12% -10%, rgba(109, 224, 196, .28), transparent 40%),
+    radial-gradient(circle at 100% 0%, rgba(0, 91, 87, .1), transparent 38%),
+    var(--ev-bg-light, #f8fbfa);
+  color: var(--ev-ink-strong, #102a36);
+}
+
+.top { display: flex; align-items: center; justify-content: space-between; max-width: 760px; margin: 0 auto; padding: 20px 20px 0; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; font-size: 1.1rem; font-weight: 800; letter-spacing: -.02em; }
+.brand img { border-radius: 10px; }
+
+.main { display: grid; gap: 22px; max-width: 760px; margin: 0 auto; padding: 28px 20px 48px; outline: none; }
+
+.intro { display: flex; align-items: center; gap: 18px; }
+.intro h1 { margin: 4px 0 6px; font-size: clamp(1.6rem, 3.6vw, 2.2rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.1; }
+.intro p { margin: 0; color: #526173; }
+.eyebrow { color: var(--ev-teal, #005b57) !important; font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+
+.mascot {
+  flex: none;
+  width: 92px;
+  aspect-ratio: 1;
+  background-image: url('/ev-grid-markhor.webp'), radial-gradient(circle, var(--ev-mint-surface, #ddf5ef) 56%, transparent 57%);
+  background-position: 0% 0%, center;
+  background-size: 200% 200%, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.card {
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid rgba(16, 42, 54, .08);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: var(--ev-shadow-float, 0 24px 60px rgba(16, 42, 54, .1));
+}
+
+.loading { margin: 0; color: #526173; }
+
+@media (max-width: 600px) {
+  .main { padding-top: 18px; }
+  .mascot { width: 64px; }
+  .intro { align-items: flex-start; }
+}

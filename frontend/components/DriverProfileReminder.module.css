@@ -28,3 +28,28 @@
   .reminder { grid-template-columns: auto minmax(0, 1fr); }
   .reminder :global(.btn) { grid-column: 2; justify-self: start; }
 }
+
+.dialog {
+  width: min(680px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 26px;
+  background: #fff;
+  color: var(--ev-ink-strong, #102a36);
+  box-shadow: 0 30px 80px rgba(16, 42, 54, .28);
+  overscroll-behavior: contain;
+}
+.dialog::backdrop { background: rgba(10, 30, 36, .5); backdrop-filter: blur(3px); }
+.dialogInner { display: grid; gap: 18px; padding: clamp(18px, 4vw, 28px); }
+.dialogTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialogTop h2 { margin: 0; color: var(--ev-teal, #005b57); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.close { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(16, 42, 54, .14); border-radius: 50%; background: #fff; color: inherit; cursor: pointer; }
+.close:hover { border-color: var(--ev-teal, #005b57); color: var(--ev-teal, #005b57); }
+.close:focus-visible { outline: 3px solid #0d8a7d; outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .dialog { width: 100vw; max-width: none; max-height: 100dvh; height: 100dvh; border-radius: 0; }
+}
