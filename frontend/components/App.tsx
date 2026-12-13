@@ -258,7 +258,7 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
     <div className="password-wrap">
      <input id="auth-password" name="password" required type={showPass?'text':'password'} autoComplete={authPage==='Login'?'current-password':'new-password'} minLength={6} placeholder="Enter your password" value={formPass} onChange={e=>setFormPass(e.target.value)}/>
      <button type="button" onClick={()=>setShowPass(v=>!v)} aria-controls="auth-password" aria-label={showPass?'Hide password':'Show password'}>
-      {authPage==='Login'?(showPass?'Hide':'Show'):(showPass?<EyeOff size={18}/>:<Eye size={18}/>)}
+      {showPass?<EyeOff size={18}/>:<Eye size={18}/>}
      </button>
     </div>
    </div>

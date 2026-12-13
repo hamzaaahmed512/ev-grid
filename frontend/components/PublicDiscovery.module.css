@@ -40,6 +40,16 @@
 .scope input[aria-invalid='true'] { border-color: var(--discovery-error); }
 .fieldError { color: var(--discovery-error); font-weight: 600; font-size: .78rem; }
 
+.scope :global(.discovery-quick-filters),
+.scope :global(.discovery-active-filters) { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-block: 12px; }
+.scope :global(.discovery-quick-filters) label { display: grid; gap: 4px; flex: 1 1 130px; font-size: .8rem; font-weight: 700; }
+.scope :global(.discovery-quick-filters) select { width: 100%; min-height: 44px; padding: 8px; border: 1px solid var(--discovery-border); border-radius: 10px; background: #fff; color: #153c32; font: inherit; }
+.scope :global(.discovery-quick-filters) button[aria-pressed='true'] { background: #145c4e; color: #fff; border-color: #145c4e; }
+.scope :global(.discovery-active-filters) { margin-block: 0 12px; }
+.scope :global(.discovery-active-filters) button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--discovery-border); border-radius: 999px; background: #e9f7ee; color: #153c32; font: inherit; cursor: pointer; }
+.scope :global(.discovery-active-filters .discovery-clear-filters) { background: #fff; }
+.scope :global(.discovery-selected-result) { outline: 2px solid #08685c; outline-offset: 3px; border-radius: 18px; }
+
 @media (max-width: 700px) {
   .scope:global(.platform-discovery) > :global(.section-title) {
     position: static;

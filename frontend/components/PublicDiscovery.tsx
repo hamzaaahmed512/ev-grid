@@ -627,6 +627,10 @@ clearDirections();
 
 setSelected(id);
 
+setMobileView('list');
+
+document.getElementById(`charger-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
 }
 
 return <section className={`container standalone-page platform-discovery ${a11y.scope}`}><div className="section-title"><div><div className="eyebrow">EXPLORE THE NETWORK</div><h1>Find your next charge.</h1><p>Verified partner listings and existing charging locations, together on one map.</p></div><button className="btn btn-outline" onClick={()=>setMap(!mapVisible)}>{mapVisible?'Hide':'Show'} map</button></div>
@@ -663,13 +667,28 @@ aria-expanded={showFilters} aria-controls={filtersId} onClick={() => setShowFilt
 
 <div className="discovery-filter-fields" id={filtersId} data-open={showFilters}>
 
-<label>City<select value={filters.city} onChange={e=>change('city',e.target.value)}><option value="">All cities</option>{cityOptions.map(v=><option key={v}>{v}</option>)}</select></label><label>Location type<select value={filters.kind} onChange={e=>change('kind',e.target.value)}><option value="">All locations</option><option value="P2P">Private hosts</option><option value="B2P">Commercial stations</option></select></label>
+<label>Location type<select value={filters.kind} onChange={e=>change('kind',e.target.value)}><option value="">All locations</option><option value="P2P">Private hosts</option><option value="B2P">Commercial stations</option></select></label>
 
-<details className="platform-filter-more"><summary><SlidersHorizontal size={17}/> More filters</summary><div className="platform-filter-grid"><label>Charging<select value={filters.charging} onChange={e=>change('charging',e.target.value)}><option value="">All types</option><option>AC</option><option>DC</option></select></label><label>Connector<select value={filters.connector} onChange={e=>change('connector',e.target.value)}><option value="">All connectors</option>{['Type 1','Type 2','CCS1','CCS2','CHAdeMO','GB/T','NACS'].map(v=><option key={v}>{v}</option>)}</select></label><label>Minimum power (kW)<input type="number" min={0} max={1000} step="any" value={filters.minPower} aria-invalid={powerInvalid || undefined} aria-describedby={powerInvalid ? powerErrorId : undefined} onChange={e=>change('minPower',Number(e.target.value))}/>{powerInvalid && <span id={powerErrorId} role="alert" className={a11y.fieldError}>Enter a power from 0 to 1,000 kW.</span>}</label><label>Maximum PKR / kWh<input type="number" min={0} step="any" value={filters.maxPrice??''} aria-invalid={priceInvalid || undefined} aria-describedby={priceInvalid ? priceErrorId : undefined} onChange={e=>change('maxPrice',e.target.value===''?null:Number(e.target.value))}/>{priceInvalid && <span id={priceErrorId} role="alert" className={a11y.fieldError}>Enter a price of 0 PKR or more.</span>}</label><label>Minimum rating<select value={filters.minRating} onChange={e=>change('minRating',Number(e.target.value))}><option value={0}>Any rating</option><option value={4}>4 stars and up</option><option value={3}>3 stars and up</option></select></label><label>Amenity<select value={filters.amenity} onChange={e=>change('amenity',e.target.value)}><option value="">Any amenity</option>{amenityOptions.map(v=><option key={v}>{v}</option>)}</select></label><label className="workspace-check"><input type="checkbox" checked={filters.available} onChange={e=>change('available',e.target.checked)}/> Reported available</label></div></details>
+<details className="platform-filter-more"><summary><SlidersHorizontal size={17}/> More filters</summary><div className="platform-filter-grid"><label>Charging<select value={filters.charging} onChange={e=>change('charging',e.target.value)}><option value="">All types</option><option>AC</option><option>DC</option></select></label><label>Minimum power (kW)<input type="number" min={0} max={1000} step="any" value={filters.minPower} aria-invalid={powerInvalid || undefined} aria-describedby={powerInvalid ? powerErrorId : undefined} onChange={e=>change('minPower',Number(e.target.value))}/>{powerInvalid && <span id={powerErrorId} role="alert" className={a11y.fieldError}>Enter a power from 0 to 1,000 kW.</span>}</label><label>Maximum PKR / kWh<input type="number" min={0} step="any" value={filters.maxPrice??''} aria-invalid={priceInvalid || undefined} aria-describedby={priceInvalid ? priceErrorId : undefined} onChange={e=>change('maxPrice',e.target.value===''?null:Number(e.target.value))}/>{priceInvalid && <span id={priceErrorId} role="alert" className={a11y.fieldError}>Enter a price of 0 PKR or more.</span>}</label><label>Minimum rating<select value={filters.minRating} onChange={e=>change('minRating',Number(e.target.value))}><option value={0}>Any rating</option><option value={4}>4 stars and up</option><option value={3}>3 stars and up</option></select></label><label>Amenity<select value={filters.amenity} onChange={e=>change('amenity',e.target.value)}><option value="">Any amenity</option>{amenityOptions.map(v=><option key={v}>{v}</option>)}</select></label></div></details>
 
 </div>
 
 </form>
+
+<div className="discovery-quick-filters" aria-label="Quick filters">
+<label>City<select value={filters.city} onChange={e=>change('city',e.target.value)}><option value="">All cities</option>{cityOptions.map(v=><option key={v}>{v}</option>)}</select></label>
+<label>Connector<select value={filters.connector} onChange={e=>change('connector',e.target.value)}><option value="">All connectors</option>{['Type 1','Type 2','CCS1','CCS2','CHAdeMO','GB/T','NACS'].map(v=><option key={v}>{v}</option>)}</select></label>
+<button type="button" className="btn btn-outline" aria-pressed={filters.available} onClick={()=>change('available',!filters.available)}>Available now</button>
+<button type="button" className="btn btn-outline" disabled={locating} onClick={()=>void locate()}><Navigation size={16} aria-hidden="true"/>{locating?'Locating…':'Use my location'}</button>
+</div>
+
+<div className="discovery-active-filters" aria-label="Active filters">
+{filters.city&&<button type="button" onClick={()=>change('city','')}>City: {filters.city} <X size={14} aria-hidden="true"/></button>}
+{filters.connector&&<button type="button" onClick={()=>change('connector','')}>Connector: {filters.connector} <X size={14} aria-hidden="true"/></button>}
+{filters.available&&<button type="button" onClick={()=>change('available',false)}>Available now <X size={14} aria-hidden="true"/></button>}
+{filters.query&&<button type="button" onClick={()=>change('query','')}>Search: {filters.query} <X size={14} aria-hidden="true"/></button>}
+{(filters.city||filters.connector||filters.available||filters.query||filters.kind||filters.charging||filters.minPower||filters.maxPrice!==null||filters.minRating||filters.amenity)&&<button type="button" className="discovery-clear-filters" onClick={()=>setFilters(defaults)}>Clear filters</button>}
+</div>
 
 <div className="discovery-mobile-toolbar discovery-sort-toolbar">
 
@@ -781,7 +800,7 @@ setGeoError('');
 
 </div>}
 
-{error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid" role="region" aria-label="Charging location results">{loading ? <div aria-busy="true" role="status"><span className="sr-only">Loading charging locations</span><ChargingStationCardSkeleton /></div> : filtered.map((result, idx) => <ChargingStationCard key={result.station.id} result={result}
+{error&&<div className="partner-alert" role="alert">{error}<button className="btn btn-outline" onClick={onRetry}>Try again</button></div>}{error&&!stations.length?null:<div className={mapVisible?'platform-discovery-layout':'platform-discovery-layout no-map'} data-mobile-view={effectiveMobileView}><div className="platform-location-grid" role="region" aria-label="Charging location results">{loading ? <div aria-busy="true" role="status"><span className="sr-only">Loading charging locations</span><ChargingStationCardSkeleton /></div> : filtered.map((result, idx) => <div id={`charger-${result.station.id}`} key={result.station.id} className={selected===result.station.id?'discovery-selected-result':''}><ChargingStationCard result={result}
 
 firstResult={idx === 0}
 
@@ -795,7 +814,7 @@ onBook={() => onBook(result.station)} onDirections={drivingDestination(result.st
 
 saved={savedStations.includes(result.station.id)} onSave={() => onSave(result.station.id)}
 
-watching={watching === result.station.id} onWatch={() => toggleWatch(result.station)}/>)}
+watching={watching === result.station.id} onWatch={() => toggleWatch(result.station)}/></div>)}
 
 {!loading && !filtered.length && <div className="partner-panel workspace-empty"><MapPin size={32}/><h2>No matching locations.</h2><p>Try a broader city, connector or price filter.</p><button type="button" className="btn btn-outline" onClick={() => setFilters(defaults)}>Clear filters</button></div>}</div>{mapVisible&&<div className={`partner-panel platform-map${directions ? ' platform-map-with-directions' : ''}`} ref={mapPanel}>
 

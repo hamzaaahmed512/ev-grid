@@ -170,3 +170,37 @@
   .portal-frame :is(.portal-avatar, .portal-header-icon) { width: 38px; height: 38px; }
   .portal-frame .portal-page-intro > :is(a, button) { width: 100%; }
 }
+.portal-frame[data-portal='driver'] .driver-header-markhor {
+  display: block;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-inline-start: 12px;
+  background: url('/ev-grid-markhor.webp') 0 0 / 200% 200% no-repeat;
+}
+
+.portal-frame[data-portal='driver'] .ui-empty::before,
+.portal-frame[data-portal='driver'] .portal-empty-state::before {
+  content: '';
+  display: block;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 12px;
+  background: url('/ev-grid-markhor.webp') 0 0 / 200% 200% no-repeat;
+}
+
+@media (max-width: 700px) {
+  .portal-frame[data-portal='driver'] .driver-header-markhor { width: 38px; height: 38px; margin-inline-start: 6px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portal-frame[data-portal='driver'] .driver-header-markhor {
+    animation: driver-markhor-greet 1.25s ease-in-out 180ms 2;
+  }
+}
+
+@keyframes driver-markhor-greet {
+  0%, 35%, 100% { transform: translateY(0) rotate(0); }
+  12% { transform: translateY(-4px) rotate(-5deg); }
+  24% { transform: translateY(-2px) rotate(3deg); }
+}

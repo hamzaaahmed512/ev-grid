@@ -113,6 +113,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
      <div className="portal-topbar-start">
       <button ref={trigger} className="icon-button portal-menu-trigger" aria-label="Open portal navigation" aria-expanded={open} aria-controls={`${id}-navigation`} onClick={() => setOpen(true)}><Menu size={22}/></button>
       <div className="portal-breadcrumb"><span>{label}</span><ChevronRight size={14} aria-hidden="true"/><strong>{heading}</strong></div>
+      {role === 'driver' && !workspace && <span className="driver-header-markhor" aria-hidden="true" />}
      </div>
      <div className="portal-topbar-end">
       {!auth.user && workspace ? (

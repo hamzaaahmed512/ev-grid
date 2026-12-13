@@ -30,7 +30,7 @@
 .sign-in-form .password-wrap button {
   inset: 2px 3px 2px auto;
   inset-inline: auto 3px;
-  min-width: 52px;
+  min-width: 44px;
   min-height: 44px;
   border-radius: 6px;
   color: var(--dark);
