@@ -9,12 +9,17 @@ import {
   BarChart3,
   BatteryCharging,
   Building2,
+  CalendarCheck2,
   CheckCircle2,
+  Download,
   House,
+  LifeBuoy,
   MapPin,
+  MessageCircle,
   Navigation,
+  Newspaper,
   PlugZap,
-  ReceiptText,
+  Route,
   Search,
   ShieldCheck,
   Smartphone,
@@ -24,14 +29,15 @@ import {
 } from 'lucide-react';
 import { LoadingState } from './Interface';
 import ChargingFilm from './ChargingFilm';
-import ScrollFillHeading from './ScrollFillHeading';
 import HomepageQuickHelp from './HomepageQuickHelp';
 import HomeInstall from './HomeInstall';
 import styles from './MarketplaceHome.module.css';
+import ui from './PublicHome.module.css';
 import motion from './MarkhorMotion.module.css';
 import { useAudience } from '@/lib/use-audience';
 import { commerceVisible } from '@/lib/commerce-visibility';
 import { trackConversion } from '@/lib/conversion-events';
+import { androidApkUrl } from '@/lib/app-download';
 import type { ApiStation } from '@/lib/api';
 
 const discovery = '/?section=Find+Chargers';
@@ -46,74 +52,53 @@ export function lowestConnectorRate(connectors: ApiStation['connectors']): numbe
   return Number.isFinite(lowest) ? lowest : null;
 }
 
-export function Pricing({
-  stations,
-  loading,
-  error,
-}: {
-  stations: ApiStation[];
-  loading: boolean;
-  error: string;
-}) {
+function searchTo(router: ReturnType<typeof useRouter>, form: HTMLFormElement) {
+  trackConversion('search_started');
+  const query = String(new FormData(form).get('q') ?? '').trim();
+  router.push(discovery + (query ? '&q=' + encodeURIComponent(query) : ''));
+}
+
+export function Pricing({ stations, loading, error }: { stations: ApiStation[]; loading: boolean; error: string }) {
   const categories = [
     {
       label: 'Community charging',
-      rate: lowestConnectorRate(
-        stations.filter((s) => s.type === 'P2P').flatMap((s) => s.connectors ?? []),
-      ),
+      note: 'Private hosts sharing a home or office charger.',
+      Icon: House,
+      rate: lowestConnectorRate(stations.filter((s) => s.type === 'P2P').flatMap((s) => s.connectors ?? [])),
     },
-    ...(['DC', 'AC'] as const).map((type) => ({
-      label: 'Commercial ' + type + ' charging',
+    ...(['AC', 'DC'] as const).map((type) => ({
+      label: `Commercial ${type} charging`,
+      note: type === 'DC' ? 'Rapid charging at commercial stations.' : 'Everyday charging at commercial stations.',
+      Icon: type === 'DC' ? Zap : PlugZap,
       rate: lowestConnectorRate(
-        stations
-          .filter((s) => s.type === 'B2P')
-          .flatMap((s) => s.connectors ?? [])
-          .filter((port) => port.charging_type === type),
+        stations.filter((s) => s.type === 'B2P').flatMap((s) => s.connectors ?? []).filter((port) => port.charging_type === type),
       ),
     })),
   ];
 
   return (
-    <section className="gs-pricing" aria-labelledby="ev-pricing">
-      <div className="gs-wrap gs-price-layout">
-        <div className="gs-price-intro">
-          <h2 id="ev-pricing">See the cost of charging before you book.</h2>
-          <p>
-            Rates are set by each host or station. Review the price per kWh and your booking
-            estimate when choosing a charger.
-          </p>
-          <Link className="gs-text-link" href={discovery}>
-            Compare chargers <ArrowRight size={16} />
-          </Link>
+    <section className={`${ui.home} ${ui.section}`} id="pricing" aria-labelledby="ev-pricing">
+      <div className={ui.wrap}>
+        <div className={ui.sectionHead}>
+          <span className={ui.eyebrow}>Pricing</span>
+          <h2 id="ev-pricing">See the cost before you book.</h2>
+          <p>Each host or station sets its own rate. You’ll see the price per kWh and an estimate for your booking before you confirm.</p>
         </div>
-        <div className="gs-price-cards">
-          <Link href="/features/membership" className="gs-price-member">
-            <h3>EV Grid Membership</h3>
-            <p>Coming soon. Get notified when memberships are available.</p>
-            <ArrowRight size={19} />
-          </Link>
-          {loading ? (
-            <LoadingState label="Loading listed rates" />
-          ) : error ? (
-            <p role="alert">{error}</p>
-          ) : (
-            categories.map(({ label, rate }) => (
-              <article key={label}>
-                <div className="gs-rate">
-                  {rate == null ? (
-                    'Rate unavailable'
-                  ) : (
-                    <>
-                      <strong>From PKR {rate.toLocaleString('en-PK')}</strong>
-                      <small> / kWh</small>
-                    </>
-                  )}
-                </div>
+        {loading ? <LoadingState label="Loading listed rates" />
+          : error ? <p className={ui.alert} role="alert">{error}</p>
+          : <div className={ui.priceGrid}>
+            {categories.map(({ label, note, rate, Icon }) => (
+              <article key={label} className={ui.priceCard}>
+                <span className={ui.iconTile} aria-hidden="true"><Icon size={20} /></span>
                 <h3>{label}</h3>
+                <p className={ui.rate}>
+                  {rate == null ? <span>Rate not listed yet</span> : <><small>From</small> PKR {rate.toLocaleString('en-PK')}<small>/kWh</small></>}
+                </p>
+                <p>{note}</p>
               </article>
-            ))
-          )}
-        </div>
+            ))}
+          </div>}
+        <Link className={ui.textLink} href={discovery}>Compare chargers near you <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
     </section>
   );
@@ -123,806 +108,367 @@ export function ChargerSearch({ stations = [], id }: { stations?: ApiStation[]; 
   const router = useRouter();
   const suggestions = [...new Set(stations.map((station) => station.city).filter(Boolean))];
   return (
-    <section className="gs-search-grid" aria-labelledby={id + '-heading'}>
-      <div className="gs-search-card">
-        <h2 id={id + '-heading'}>Go anywhere</h2>
-        <Link className="gs-text-link" href={discovery + '&nearby=1'}>
-          <Navigation size={15} fill="currentColor" /> Use my location
-        </Link>
-        <form
-          action="/"
-          onSubmit={(event) => {
-            event.preventDefault();
-            trackConversion('search_started');
-            const query = String(new FormData(event.currentTarget).get('q') ?? '').trim();
-            router.push(discovery + (query ? '&q=' + encodeURIComponent(query) : ''));
-          }}
-        >
-          <input type="hidden" name="section" value="Find Chargers" />
-          <label className="sr-only" htmlFor={id}>
-            City, area or postal code
-          </label>
-          <input
-            id={id}
-            name="q"
-            type="search"
-            maxLength={160}
-            list={suggestions.length ? id + '-suggestions' : undefined}
-            placeholder="Search city, area or postal code..."
-          />
-          <datalist id={id + '-suggestions'}>
-            {suggestions.map((city) => (
-              <option key={city} value={city ?? ''} />
-            ))}
-          </datalist>
-          <button type="submit" aria-label="Search chargers">
-            <Search size={20} />
-          </button>
-        </form>
+    <section className={ui.footerSearch} aria-labelledby={id + '-heading'}>
+      <div>
+        <h2 id={id + '-heading'}>Find your next charge</h2>
+        <p>Search by city or area, or use your location.</p>
       </div>
-      <Link className="gs-search-link" href="/features/mobile-app">
-        <strong>
-          Explore
-          <br />
-          EV Grid App
-        </strong>
-        <ArrowRight size={24} />
-        <Image
-          className="gs-search-app"
-          src="/ev-grid-app-preview.webp"
-          alt=""
-          width={90}
-          height={90}
-        />
-      </Link>
-      <Link className="gs-search-link" href="/features/receipts">
-        <strong>
-          Find your
-          <br />
-          charging receipt
-        </strong>
-        <ArrowRight size={24} />
-        <ReceiptText className="gs-search-art" aria-hidden="true" />
-      </Link>
+      <form className={ui.search} action="/" onSubmit={(event) => { event.preventDefault(); searchTo(router, event.currentTarget); }}>
+        <Search size={19} aria-hidden="true" />
+        <label className="sr-only" htmlFor={id}>City or area</label>
+        <input id={id} name="q" type="search" maxLength={160} list={suggestions.length ? id + '-suggestions' : undefined} placeholder="City or area, e.g. Gulberg" />
+        <datalist id={id + '-suggestions'}>{suggestions.map((city) => <option key={city} value={city ?? ''} />)}</datalist>
+        <button type="submit">Search</button>
+      </form>
+      <Link className={ui.nearLink} href={discovery + '&nearby=1'}><Navigation size={15} aria-hidden="true" />Use my location</Link>
     </section>
   );
 }
 
 function MiniMapIllustration() {
   return (
-    <svg
-      className="ev-bento-art-map"
-      viewBox="0 0 220 170"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M15 155L82 46L145 92L210 22"
-        stroke="#B8E7D9"
-        strokeWidth="3"
-        strokeDasharray="5 5"
-      />
-      <path d="M8 106L215 124" stroke="#DCEFE9" strokeWidth="1.5" />
-      <path d="M52 25L125 162" stroke="#DCEFE9" strokeWidth="1.5" />
-      <circle cx="82" cy="82" r="16" fill="#DDF5EF" />
-      <circle cx="82" cy="82" r="7" fill="#005B57" />
-      <circle cx="164" cy="60" r="21" fill="#005B57" fillOpacity="0.14" />
-      <path
-        d="M164 36C153.5 36 145 44.5 145 55C145 68.5 164 87 164 87C164 87 183 68.5 183 55C183 44.5 174.5 36 164 36Z"
-        fill="#005B57"
-      />
-      <circle cx="164" cy="54" r="6" fill="#FFFFFF" />
-      <circle cx="136" cy="126" r="11" fill="#DDF5EF" />
-      <circle cx="136" cy="126" r="5" fill="#005B57" />
+    <svg className={ui.mapArt} viewBox="0 0 220 150" fill="none" aria-hidden="true">
+      <path d="M10 135L78 40L140 82L212 16" stroke="#B8E7D9" strokeWidth="3" strokeDasharray="5 6" />
+      <path d="M4 96L216 112" stroke="#DCEFE9" strokeWidth="1.5" />
+      <path d="M50 12L120 148" stroke="#DCEFE9" strokeWidth="1.5" />
+      <circle cx="78" cy="72" r="15" fill="#DDF5EF" /><circle cx="78" cy="72" r="6" fill="#005B57" />
+      <path d="M160 26C150 26 142 34 142 44C142 57 160 75 160 75C160 75 178 57 178 44C178 34 170 26 160 26Z" fill="#005B57" />
+      <circle cx="160" cy="44" r="6" fill="#FFFFFF" />
+      <circle cx="132" cy="114" r="10" fill="#DDF5EF" /><circle cx="132" cy="114" r="4.5" fill="#005B57" />
     </svg>
   );
 }
 
-function ReceiptIllustration() {
-  return (
-    <svg
-      className="ev-bento-art-receipt"
-      viewBox="0 0 200 180"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="52"
-        y="24"
-        width="106"
-        height="136"
-        rx="16"
-        transform="rotate(8 52 24)"
-        fill="#FFFFFF"
-        stroke="#CBECE2"
-        strokeWidth="2"
-      />
-      <path
-        d="M104 48L95 62H104L100 74L112 58H103L104 48Z"
-        fill="#005B57"
-      />
-      <rect x="68" y="84" width="66" height="7" rx="3.5" transform="rotate(8 68 84)" fill="#DDF5EF" />
-      <rect x="65" y="99" width="52" height="7" rx="3.5" transform="rotate(8 65 99)" fill="#E6F2EE" />
-      <rect x="62" y="114" width="60" height="7" rx="3.5" transform="rotate(8 62 114)" fill="#DDF5EF" />
-      <rect x="59" y="129" width="44" height="7" rx="3.5" transform="rotate(8 59 129)" fill="#CBECE2" />
-    </svg>
-  );
-}
-
-const driverInstructions = [
-  {
-    title: 'Find and book',
-    text: 'Choose a charger and reserve a time that works for you.',
-    Icon: MapPin,
-  },
-  {
-    title: 'Connect your EV',
-    text: 'Check the access instructions and securely plug in the connector.',
-    Icon: PlugZap,
-  },
-  {
-    title: 'Complete your charge',
-    text: 'Follow the station instructions and disconnect when you’re done.',
-    Icon: BatteryCharging,
-  },
+const driverSteps = [
+  { title: 'Find and book', text: 'Choose a charger that fits your EV and reserve a time that works for you.', Icon: MapPin },
+  { title: 'Connect your EV', text: 'Check the access instructions on your booking and plug in the connector.', Icon: PlugZap },
+  { title: 'Charge and go', text: 'Follow the station instructions and disconnect when you’re done.', Icon: BatteryCharging },
 ];
 
 const businessSteps = [
-  {
-    title: 'Register location',
-    text: 'List your commercial charging station or private EV host bay in minutes.',
-    Icon: Building2,
-  },
-  {
-    title: 'Configure & verify',
-    text: 'Set connector speeds, operating hours, and PKR per-kWh pricing.',
-    Icon: ShieldCheck,
-  },
-  {
-    title: 'Track utilization & earnings',
-    text: 'Accept bookings, manage availability, and review real-time station analytics.',
-    Icon: BarChart3,
-  },
+  { title: 'Register your location', text: 'List a commercial station or a private charger in a few minutes.', Icon: Building2 },
+  { title: 'Get verified', text: 'Set connector speeds, opening hours and your PKR per-kWh price.', Icon: ShieldCheck },
+  { title: 'Take bookings', text: 'Accept bookings, message drivers and track usage and earnings.', Icon: BarChart3 },
 ];
 
-export default function MarketplaceHome({
-  stations,
-  loading,
-  error,
-}: {
-  stations: ApiStation[];
-  loading: boolean;
-  error: string;
-}) {
+const driverFeatures = [
+  { title: 'Live charger map', text: 'See connectors, power and which chargers are free right now.', href: discovery, cta: 'Open the map', Icon: MapPin, wide: true },
+  { title: 'Reserve ahead', text: 'Book a time slot so a charger is waiting when you arrive.', href: discovery, cta: 'Find a charger', Icon: CalendarCheck2 },
+  { title: 'Plan a journey', text: 'Find charging stops along your route before you set off.', href: '/journey', cta: 'Plan a route', Icon: Route },
+  { title: 'Message the host', text: 'Ask about access or parking right from your booking.', href: '/dashboard/bookings', cta: 'My bookings', Icon: MessageCircle },
+];
+
+const businessFeatures = [
+  { title: 'Station management', text: 'Control AC and DC connectors, availability and pricing from one place.', href: '/collaborator/register?kind=station', cta: 'Register a station', Icon: PlugZap, wide: true },
+  { title: 'Usage and earnings', text: 'Track sessions, energy delivered and your PKR earnings.', href: '/become-a-partner', cta: 'Partner programme', Icon: BarChart3 },
+  { title: 'Bookings and messages', text: 'Accept bookings and keep drivers updated in one inbox.', href: '/become-a-partner', cta: 'How it works', Icon: MessageCircle },
+  { title: 'Share a home charger', text: 'List a private charger and choose when drivers can use it.', href: '/collaborator/register?kind=host', cta: 'Become a host', Icon: House },
+];
+
+const faqs = [
+  ['Do I need an account to search?', 'No. You can browse the map and compare chargers as a guest. Sign in when you’re ready to reserve.'],
+  ['How do I know a charger fits my EV?', 'Each listing shows its connector types and power. Add your car under My vehicles and we’ll match compatible chargers for you.'],
+  ['How much will it cost?', 'Rates vary by connector. Check the PKR per kWh on the listing and review the estimate before booking.'],
+  ['How do I install the Android app?', 'Download the APK, open it and allow installs from your browser if Android asks. On iPhone, add EV Grid to your Home Screen from Safari.'],
+];
+
+export default function MarketplaceHome({ stations, loading, error }: { stations: ApiStation[]; loading: boolean; error: string }) {
   const [audience, setAudience] = useAudience();
   const home = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
   useEffect(() => {
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!home.current || motion.matches || !('IntersectionObserver' in window)) return;
-
-    const animations: Animation[] = [];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!home.current || reduce.matches || !('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
-        if (motion.matches || entry.target.contains(document.activeElement)) continue;
-        animations.push(entry.target.animate(
-          [{ opacity: 0.82, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
-          { duration: 400, easing: 'ease-out' },
-        ));
+        entry.target.animate([{ opacity: 0.6, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease-out' });
       }
-    }, { threshold: 0.16 });
-
-    home.current.querySelectorAll('[data-home-reveal]').forEach((element) => observer.observe(element));
-    const stop = () => {
-      observer.disconnect();
-      animations.forEach((animation) => animation.cancel());
-    };
-    motion.addEventListener('change', stop);
-    return () => {
-      stop();
-      motion.removeEventListener('change', stop);
-    };
+    }, { threshold: 0.12 });
+    home.current.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
   }, []);
 
   const publicStations = stations.filter((station) => !station.is_demo);
-  const totalAvailable = publicStations.reduce(
-    (count, station) =>
-      count + (station.connectors?.filter((port) => port.status === 'AVAILABLE').length ?? 0),
-    0,
-  );
+  const totalAvailable = publicStations.reduce((count, station) => count + (station.connectors?.filter((port) => port.status === 'AVAILABLE').length ?? 0), 0);
   const cityCount = new Set(publicStations.map((station) => station.city?.trim().toLocaleLowerCase('en-PK')).filter(Boolean)).size;
   const hostCount = publicStations.filter((station) => station.type === 'P2P').length;
+  const ready = !loading && !error && publicStations.length > 0;
+  const spotlight = publicStations.find((station) => station.connectors?.some((port) => port.status === 'AVAILABLE'));
+  const spotlightFree = spotlight?.connectors?.filter((port) => port.status === 'AVAILABLE').length ?? 0;
 
   const stats = [
-    { label: 'charging locations', value: publicStations.length, Icon: MapPin },
-    { label: 'reported available points', value: totalAvailable, Icon: Zap },
-    { label: 'cities covered', value: cityCount, Icon: Building2 },
-    { label: 'private host locations', value: hostCount, Icon: House },
+    { label: 'Charging locations', value: publicStations.length, Icon: MapPin },
+    { label: 'Points free now', value: totalAvailable, Icon: Zap },
+    { label: 'Cities covered', value: cityCount, Icon: Building2 },
+    { label: 'Private hosts', value: hostCount, Icon: House },
   ];
 
   const isBusiness = audience === 'businesses';
+  const features = isBusiness ? businessFeatures : driverFeatures;
+  const steps = isBusiness ? businessSteps : driverSteps;
 
   return (
-    <div ref={home} className={`gs-home ev-saas-home ${styles.home}`} data-audience-view={audience}>
-      <section className="ev-saas-stage">
-        <div className="ev-saas-wrap">
-          {!isBusiness ? (
-            /* ── DRIVERS HERO ─────────────────────────────────────────── */
-            <div className="ev-saas-hero" key="drivers-hero">
-              <div className="ev-hero-copy">
-                <h1>
-                  Find EV chargers
-                  <span className="ev-teal-accent">across Pakistan</span>
-                </h1>
-                <p className="ev-hero-subcopy">
-                  Find and reserve EV charging with private hosts and commercial stations in Lahore and across Pakistan.
-                </p>
+    <div ref={home} className={`${styles.home} ${ui.home}`} data-audience-view={audience}>
+      {/* ── Hero ─────────────────────────────────────────── */}
+      <section className={ui.hero}>
+        <div className={`${ui.wrap} ${ui.heroGrid}`}>
+          <div className={ui.heroCopy}>
+            {isBusiness
+              ? <span className={ui.pill}><Building2 size={14} aria-hidden="true" />For hosts and charging stations</span>
+              : <span className={ui.pill}><span className={ui.liveDot} aria-hidden="true" />{ready ? `${totalAvailable.toLocaleString('en-PK')} charging points free right now` : 'Pakistan’s EV charging network'}</span>}
+            <h1>
+              {isBusiness ? <>Put your charger <span>on the map</span></> : <>Find EV chargers <span>across Pakistan</span></>}
+            </h1>
+            <p className={ui.lead}>
+              {isBusiness
+                ? 'List a commercial station or share a private charger. Take bookings, message drivers and track your earnings in PKR.'
+                : 'Find and reserve EV charging with private hosts and commercial stations in Lahore and across Pakistan.'}
+            </p>
 
-                <div className="ev-hero-cta-row">
+            {isBusiness ? (
+              <div className={ui.heroActions}>
+                <Link href="/collaborator/register?kind=station" className={ui.primary}><Building2 size={17} aria-hidden="true" />Register a station<ArrowRight size={17} aria-hidden="true" /></Link>
+                <Link href="/collaborator/register?kind=host" className={ui.secondary}><House size={17} aria-hidden="true" />Become a host</Link>
+              </div>
+            ) : (
+              <>
+                <form className={`${ui.search} ${ui.heroSearch}`} action="/" onSubmit={(event) => { event.preventDefault(); searchTo(router, event.currentTarget); }}>
+                  <Search size={20} aria-hidden="true" />
+                  <label className="sr-only" htmlFor="hero-search">Search chargers by city or area</label>
+                  <input id="hero-search" name="q" type="search" maxLength={160} placeholder="Search a city or area" />
+                  <button type="submit">Search</button>
+                </form>
+                <div className={ui.heroActions}>
                   <div className={`${styles.nearbyAction} ${motion.trigger}`}>
-                    <Link href={discovery + '&nearby=1'} className="ev-btn-teal" onClick={() => trackConversion('search_started')}>
-                      <Navigation size={17} aria-hidden="true" />
-                      <span>Find chargers near me</span>
-                      <ArrowRight size={17} aria-hidden="true" />
+                    <Link href={discovery + '&nearby=1'} className={ui.primary} onClick={() => trackConversion('search_started')}>
+                      <Navigation size={17} aria-hidden="true" />Chargers near me
                     </Link>
                     <span className={`${styles.heroMarkhor} ${motion.mascot}`} aria-hidden="true" />
                   </div>
-                  <Link href="#charging-steps" className="ev-btn-outline">How it works</Link>
+                  <Link href="#charging-steps" className={ui.ghost}>How it works</Link>
                 </div>
-                {!loading && !error && publicStations.length > 0 && (
-                  <div className="ev-hero-trust-row" aria-label="Charging network">
-                    {stats.slice(0, 3).map(({ label, value, Icon }) => (
-                      <div key={label} className="ev-trust-item">
-                        <span className="ev-trust-icon" aria-hidden="true"><Icon size={17} /></span>
-                        <div className="ev-trust-text">
-                          <strong>{value.toLocaleString('en-PK')}</strong>
-                          <span className="ev-trust-label">{label}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              </>
+            )}
 
-              <div className="ev-hero-visual">
-                <div className="ev-hero-arc-back" aria-hidden="true" />
-                <div className="ev-hero-arc-inner" aria-hidden="true" />
-                <figure className={`ev-hero-media-frame ${styles.lahoreScene}`}>
-                  <Image
-                    src="/ev-grid-lahore-hero.webp"
-                    alt="An illustrated EV charging scene with Minar-e-Pakistan in the background"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 55vw"
-                  />
-                  <figcaption><MapPin size={14} aria-hidden="true" /> Lahore, Pakistan <span>Concept image</span></figcaption>
-                </figure>
-              </div>
+            {ready && <dl className={ui.heroStats}>
+              {stats.slice(0, 3).map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value.toLocaleString('en-PK')}</dd></div>)}
+            </dl>}
+          </div>
+
+          <div className={ui.heroVisual}>
+            <figure className={ui.heroImage}>
+              <Image src={isBusiness ? '/ev-grid-forecourt.webp' : '/ev-grid-lahore-hero.webp'}
+                alt={isBusiness ? 'A commercial EV charging forecourt with solar canopy' : 'An illustrated EV charging scene with Minar-e-Pakistan in the background'}
+                fill priority sizes="(max-width: 960px) 100vw, 50vw" />
+              <figcaption><MapPin size={13} aria-hidden="true" />{isBusiness ? 'Commercial charging' : 'Lahore, Pakistan'} <span>Concept image</span></figcaption>
+            </figure>
+            {!isBusiness && spotlight && <Link href={`${discovery}&station=${spotlight.id}`} className={`${ui.float} ${ui.floatTop}`} prefetch={false}>
+              <span className={ui.floatIcon} aria-hidden="true"><Zap size={17} /></span>
+              <span><strong>{spotlight.name}</strong><small>{spotlight.city} · {spotlightFree} free now</small></span>
+            </Link>}
+            <div className={`${ui.float} ${ui.floatBottom}`} aria-hidden="true">
+              <span className={ui.floatIcon}>{isBusiness ? <BarChart3 size={17} /> : <CalendarCheck2 size={17} />}</span>
+              <span><strong>{isBusiness ? 'Bookings and earnings' : 'Reserve ahead'}</strong><small>{isBusiness ? 'Tracked in your partner portal' : 'Your charger waits for you'}</small></span>
             </div>
-          ) : (
-            /* ── BUSINESSES HERO ──────────────────────────────────────── */
-            <div className="ev-saas-hero" key="business-hero">
-              <div className="ev-hero-copy">
-                <div className="ev-hero-eyebrow">
-                  <Building2 size={14} />
-                  <span>Commercial Charging &amp; Fleet Operations</span>
-                </div>
-                <h1>
-                  EV charging network
-                  <span className="ev-teal-accent">built to scale</span>
-                </h1>
-                <p className="ev-hero-subcopy">
-                  Deploy commercial EV stations, list host chargers, track utilization and PKR
-                  settlement in real time, and power fleets across Pakistan.
-                </p>
-
-                <div className="ev-hero-cta-row">
-                  <Link href="/collaborator/register?kind=station" className="ev-btn-teal">
-                    <Building2 size={17} />
-                    <span>Register a Station</span>
-                    <ArrowRight size={17} />
-                  </Link>
-                  <Link href="/become-a-partner" className="ev-btn-outline">
-                    <BarChart3 size={16} />
-                    <span>Partner Solutions</span>
-                  </Link>
-                </div>
-
-                <div className="ev-hero-trust-row">
-                  <div className="ev-trust-item">
-                    <span className="ev-trust-icon" aria-hidden="true">
-                      <BarChart3 size={17} />
-                    </span>
-                    <div className="ev-trust-text">
-                      <strong>Live Analytics</strong>
-                      <span className="ev-trust-label">Session &amp; Revenue Overview</span>
-                    </div>
-                  </div>
-                  <span className="ev-trust-divider" aria-hidden="true" />
-                  <div className="ev-trust-item">
-                    <span className="ev-trust-icon" aria-hidden="true">
-                      <ShieldCheck size={17} />
-                    </span>
-                    <div className="ev-trust-text">
-                      <strong>Verified Ops</strong>
-                      <span className="ev-trust-label">Station &amp; Host Portal</span>
-                    </div>
-                  </div>
-                  <span className="ev-trust-divider" aria-hidden="true" />
-                  <div className="ev-trust-item">
-                    <span className="ev-trust-icon" aria-hidden="true">
-                      <Zap size={17} />
-                    </span>
-                    <div className="ev-trust-text">
-                      <strong>AC &amp; DC Ready</strong>
-                      <span className="ev-trust-label">Commercial Infrastructure</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="ev-hero-visual">
-                <div className="ev-hero-arc-back" aria-hidden="true" />
-                <div className="ev-hero-arc-inner" aria-hidden="true" />
-                <div className="ev-hero-media-frame">
-                  <Image
-                    src="/ev-grid-forecourt.webp"
-                    alt="EV Grid commercial solar EV charging forecourt"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 55vw"
-                  />
-                </div>
-                <div className="ev-business-telemetry-pill">
-                  <div>
-                    <small>Active Locations</small>
-                    <strong>{loading || error ? 'Live' : stations.length.toLocaleString('en-PK')}</strong>
-                  </div>
-                  <div>
-                    <small>Available Points</small>
-                    <strong>{loading || error ? '24/7' : totalAvailable.toLocaleString('en-PK')}</strong>
-                  </div>
-                  <div>
-                    <small>Cities Connected</small>
-                    <strong>{loading || error ? 'Nationwide' : cityCount.toLocaleString('en-PK')}</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ── THREE HORIZONTALLY ALIGNED FEATURE CARDS ────────────────── */}
-          {!isBusiness ? (
-            <section className="ev-bento-row" aria-label="Core driver features">
-              <article className="ev-bento-card ev-bento-card--map">
-                <div className="ev-bento-copy">
-                  <span className="ev-bento-icon" aria-hidden="true">
-                    <MapPin size={20} />
-                  </span>
-                  <h2>Go Anywhere</h2>
-                  <p>Find charging stations across cities and highways.</p>
-                  <Link className="ev-bento-cta" href={discovery + '&nearby=1'}>
-                    <span>Use my location</span>
-                    <ArrowRight size={15} />
-                  </Link>
-                </div>
-                <MiniMapIllustration />
-              </article>
-
-              <article className="ev-bento-card ev-bento-card--app">
-                <div className="ev-bento-copy">
-                  <span className="ev-bento-icon" aria-hidden="true">
-                    <Smartphone size={20} />
-                  </span>
-                  <h2>Explore EV Grid App</h2>
-                  <p>Plan, charge and pay — all in one app.</p>
-                  <Link className="ev-bento-cta ev-bento-cta--light-pill" href="/features/mobile-app" aria-label="Learn more about the EV Grid app">
-                    <span>Learn More</span>
-                    <ArrowRight size={15} />
-                  </Link>
-                </div>
-                <div className="ev-bento-phone-mock" aria-hidden="true">
-                  <Image
-                    src="/ev-grid-app-preview.webp"
-                    alt=""
-                    width={160}
-                    height={240}
-                  />
-                </div>
-              </article>
-
-              <article className="ev-bento-card ev-bento-card--receipt">
-                <div className="ev-bento-copy">
-                  <span className="ev-bento-icon" aria-hidden="true">
-                    <ReceiptText size={20} />
-                  </span>
-                  <h2>Find your charging receipt</h2>
-                  <p>Track and download your receipts easily.</p>
-                  <Link className="ev-bento-cta" href="/features/receipts">
-                    <span>View Receipts</span>
-                    <ArrowRight size={15} />
-                  </Link>
-                </div>
-                <ReceiptIllustration />
-                <Link
-                  href="/features/receipts"
-                  className="ev-receipt-circle-link"
-                  aria-label="Open charging receipts"
-                >
-                  <ArrowRight size={17} />
-                </Link>
-              </article>
-            </section>
-          ) : (
-            <section className="ev-bento-row" aria-label="Commercial charging capabilities">
-              <article className="ev-bento-card ev-bento-card--map">
-                <div className="ev-bento-copy" style={{ maxWidth: '100%' }}>
-                  <span className="ev-bento-icon" aria-hidden="true">
-                    <PlugZap size={20} />
-                  </span>
-                  <h2>Station Management</h2>
-                  <p>Control AC/DC connectors, availability windows, and station pricing in real time.</p>
-                  <Link className="ev-bento-cta" href="/collaborator/register?kind=station">
-                    <span>Register your station</span>
-                    <ArrowRight size={15} />
-                  </Link>
-                </div>
-              </article>
-
-              <article className="ev-bento-card ev-bento-card--app">
-                <div className="ev-bento-copy" style={{ maxWidth: '100%' }}>
-                  <span className="ev-bento-icon" aria-hidden="true">
-                    <BarChart3 size={20} />
-                  </span>
-                  <h2>Revenue &amp; Analytics</h2>
-                  <p>Track session demand, energy delivered, and recurring PKR payouts across bays.</p>
-                  <Link className="ev-bento-cta ev-bento-cta--light-pill" href="/features/fleet-charging">
-                    <span>Fleet &amp; Revenue Ops</span>
-                    <ArrowRight size={15} />
-                  </Link>
-                </div>
-              </article>
-
-              <article className="ev-bento-card ev-bento-card--receipt">
-                <div className="ev-bento-copy" style={{ maxWidth: '100%' }}>
-                  <span className="ev-bento-icon" aria-hidden="true">
-                    <House size={20} />
-                  </span>
-                  <h2>Host &amp; Landowners</h2>
-                  <p>Monetize commercial parking, residential driveways, or retail forecourts.</p>
-                  <Link className="ev-bento-cta" href="/features/landowners">
-                    <span>Become a Host</span>
-                    <ArrowRight size={15} />
-                  </Link>
-                </div>
-              </article>
-            </section>
-          )}
-
-          {/* Quick inline charger search strip */}
-          <div className="ev-quick-finder">
-            <form
-              action="/"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const query = String(new FormData(event.currentTarget).get('q') ?? '').trim();
-                router.push(discovery + (query ? '&q=' + encodeURIComponent(query) : ''));
-              }}
-            >
-              <Search size={18} color="#005B57" />
-              <input
-                name="q"
-                type="search"
-                aria-label="Search chargers by city or area"
-                placeholder="Search EV chargers by city, sector, or highway corridor (Lahore, Islamabad, Karachi)..."
-              />
-              <button type="submit" className="ev-btn-teal" style={{ minHeight: 40, padding: '0 18px', fontSize: '0.84rem' }}>
-                Search Network
-              </button>
-            </form>
-            <button
-              type="button"
-              className="ev-btn-outline"
-              style={{ minHeight: 40, padding: '0 16px', fontSize: '0.84rem' }}
-              onClick={() => setAudience(isBusiness ? 'drivers' : 'businesses')}
-            >
-              {isBusiness ? 'Switch to Drivers View' : 'For Businesses & Hosts'}
-            </button>
           </div>
         </div>
       </section>
 
       <HomeInstall />
 
-      {/* ── NETWORK VIDEO SHOWCASE & REAL DB STATS ────────────────────────── */}
-      <div className="gs-wrap">
-        <section className="gs-media gs-network">
-          <ChargingFilm src="/charging-station.mp4" poster="/ev-grid-forecourt.webp" />
-          <h2>
-            {isBusiness ? (
-              <>
-                Commercial EV infrastructure
-                <br />
-                built for reliability
-              </>
-            ) : (
-              <>
-                Welcome to the
-                <br />
-                EV Grid network
-              </>
-            )}
-          </h2>
-        </section>
-
-        <dl className="gs-stats">
-          {stats.map(({ label, value, Icon }) => (
-            <div key={label} data-home-reveal>
-              <Icon size={23} aria-hidden="true" />
-              <dt>{label}</dt>
-              <dd>{loading || error || !publicStations.length ? '—' : value.toLocaleString('en-PK')}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <section className="gs-instructions" id="charging-steps">
-          <ScrollFillHeading
-            text={
-              isBusiness
-                ? 'Launch stations, welcome electric fleets, and manage bookings through one reliable partner platform.'
-                : 'From neighborhood hosts to commercial stations, find your next charger and book a time that works for you.'
-            }
-          />
-          <ol data-home-reveal>
-            {(isBusiness ? businessSteps : driverInstructions).map(({ title, text, Icon }) => (
-              <li key={title}>
+      {/* ── Features ─────────────────────────────────────── */}
+      <section className={ui.section} aria-labelledby="home-features">
+        <div className={ui.wrap}>
+          <div className={ui.sectionHead}>
+            <span className={ui.eyebrow}>{isBusiness ? 'For partners' : 'For drivers'}</span>
+            <h2 id="home-features">{isBusiness ? 'Everything you need to run a charger.' : 'Everything you need to charge with confidence.'}</h2>
+          </div>
+          <div className={ui.featureGrid} data-layout={isBusiness ? 'even' : undefined}>
+            {features.map(({ title, text, href, cta, Icon, wide }) => (
+              <Link key={title} href={href} className={ui.feature} data-wide={(wide && !isBusiness) || undefined} data-reveal>
+                <span className={ui.iconTile} aria-hidden="true"><Icon size={20} /></span>
                 <h3>{title}</h3>
                 <p>{text}</p>
-                <Icon aria-hidden="true" strokeWidth={0.65} />
+                <span className={ui.cardLink}>{cta}<ArrowRight size={15} aria-hidden="true" /></span>
+                {wide && !isBusiness && <MiniMapIllustration />}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── How it works ─────────────────────────────────── */}
+      <section className={`${ui.section} ${ui.steps}`} id="charging-steps" aria-labelledby="home-steps">
+        <div className={ui.wrap}>
+          <div className={ui.sectionHead}>
+            <span className={ui.eyebrow}>How it works</span>
+            <h2 id="home-steps">{isBusiness ? 'Start taking bookings in three steps.' : 'Charging in three simple steps.'}</h2>
+          </div>
+          <ol className={ui.stepList}>
+            {steps.map(({ title, text, Icon }, index) => (
+              <li key={title} data-reveal>
+                <span className={ui.stepNumber}>{index + 1}</span>
+                <Icon className={ui.stepIcon} size={30} strokeWidth={1.6} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{text}</p>
               </li>
             ))}
           </ol>
-          <Link
-            className="gs-button"
-            href={isBusiness ? '/collaborator/register?kind=station' : '/?section=How+It+Works'}
-          >
-            {isBusiness ? 'Start Station Registration' : 'More on how to charge'}
+          <Link className={ui.primaryLight} href={isBusiness ? '/collaborator/register?kind=station' : '/?section=How+It+Works'}>
+            {isBusiness ? 'Start your registration' : 'Read the charging guide'}<ArrowRight size={17} aria-hidden="true" />
           </Link>
-        </section>
-        {!isBusiness && <section className="gs-support-ticket" aria-labelledby="home-faq">
-          <h2 id="home-faq">Charging FAQs</h2>
-          <details>
-            <summary>Do I need an account to search?</summary>
-            <p>You can browse the map and compare chargers as a guest. Sign in when you’re ready to reserve.</p>
-          </details>
-          <details>
-            <summary>How do I know a charger fits my EV?</summary>
-            <p>Check the connector types and power on the listing against your vehicle’s charging specifications.</p>
-          </details>
-          <details>
-            <summary>How much will it cost?</summary>
-            <p>Rates vary by connector. Check the PKR per kWh on the listing and review the estimate before booking.</p>
-          </details>
-          <Link className="gs-text-link" href="/faq">See all FAQs <ArrowRight size={17} aria-hidden="true" /></Link>
-        </section>}
-      </div>
+        </div>
+      </section>
 
-      <Pricing stations={stations} loading={loading} error={error} />
-
-      {/* ── EV MARKETPLACE & VERIFIED EV SERVICES ECOSYSTEM ───────────────── */}
-      {commerceVisible && <section className="ev-ecosystem-section" aria-label="EV Grid ecosystem">
-        <div className="ev-saas-wrap">
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
-            <div>
-              <div className="ev-hero-eyebrow" style={{ marginBottom: 10 }}>
-                <CheckCircle2 size={14} />
-                <span>Complete EV Mobility Ecosystem</span>
-              </div>
-              <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.5rem)', margin: 0, color: '#102A36' }}>
-                {isBusiness
-                  ? 'Grow with EV Grid Marketplace & Services'
-                  : 'Buy EVs, Source Parts & Book Verified Specialists'}
-              </h2>
+      {/* ── Network ──────────────────────────────────────── */}
+      <section className={ui.section} aria-labelledby="home-network">
+        <div className={ui.wrap}>
+          <div className={ui.film}>
+            <ChargingFilm src="/charging-station.mp4" poster="/ev-grid-forecourt.webp" />
+            <div className={ui.filmCopy}>
+              <h2 id="home-network">{isBusiness ? 'Charging infrastructure built for reliability.' : 'Welcome to the EV Grid network.'}</h2>
+              <p>Private hosts and commercial stations, together in one searchable network.</p>
             </div>
           </div>
-
-          <div className="ev-ecosystem-grid">
-            <article className="ev-eco-card">
-              <div>
-                <span className="ev-trust-icon" style={{ marginBottom: 14 }}>
-                  <Store size={18} />
-                </span>
-                <h3>EV Vehicle &amp; Parts Marketplace</h3>
-                <p>
-                  {isBusiness
-                    ? 'Sell commercial EV chargers, inverters, batteries, and fleet vehicles directly to verified EV buyers.'
-                    : 'Browse electric cars, bikes, scooters, batteries, and genuine EV charging accessories in PKR.'}
-                </p>
+          <dl className={ui.statGrid}>
+            {stats.map(({ label, value, Icon }) => (
+              <div key={label} data-reveal>
+                <Icon size={20} aria-hidden="true" />
+                <dd>{loading || error || !publicStations.length ? '—' : value.toLocaleString('en-PK')}</dd>
+                <dt>{label}</dt>
               </div>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                <Link href="/marketplace" className="ev-btn-teal" style={{ minHeight: 42, fontSize: '0.86rem' }}>
-                  <span>Explore Marketplace</span>
-                  <ArrowRight size={15} />
-                </Link>
-                <Link href="/marketplace/sell" className="ev-btn-outline" style={{ minHeight: 42, fontSize: '0.86rem' }}>
-                  <span>Sell EV or Parts</span>
-                </Link>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {!isBusiness && <Pricing stations={stations} loading={loading} error={error} />}
+
+      {/* ── Download the app ─────────────────────────────── */}
+      <section className={ui.section} id="download-app" aria-labelledby="home-app">
+        <div className={ui.wrap}>
+          <div className={ui.appCard}>
+            <div className={ui.appCopy}>
+              <span className={ui.pillLight}><Smartphone size={14} aria-hidden="true" />EV Grid for Android</span>
+              <h2 id="home-app">Take EV Grid with you.</h2>
+              <p>Find chargers, book a slot and follow your charging session from your phone.</p>
+              <ul>
+                <li><CheckCircle2 size={17} aria-hidden="true" />Live charger map and bookings</li>
+                <li><CheckCircle2 size={17} aria-hidden="true" />Messages from hosts and stations</li>
+                <li><CheckCircle2 size={17} aria-hidden="true" />Same account as the website</li>
+              </ul>
+              <div className={ui.appActions}>
+                <a className={ui.download} href={androidApkUrl} download onClick={() => trackConversion('app_download')}>
+                  <Download size={20} aria-hidden="true" />
+                  <span><small>Download for Android</small><strong>Get the APK</strong></span>
+                </a>
+                <p className={ui.appNote}>Free. If Android asks, allow installs from your browser.<br />On iPhone, add EV Grid to your Home Screen from Safari.</p>
+              </div>
+            </div>
+            <div className={ui.appArt} aria-hidden="true">
+              <Image src="/ev-grid-app-preview.webp" alt="" width={520} height={520} sizes="(max-width: 960px) 80vw, 40vw" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Partner call-out (drivers view) ──────────────── */}
+      {!isBusiness && <section className={ui.section} aria-labelledby="home-partners">
+        <div className={ui.wrap}>
+          <div className={ui.partner}>
+            <div>
+              <span className={ui.eyebrow}>Have a charger?</span>
+              <h2 id="home-partners">Earn by sharing it with EV drivers.</h2>
+              <p>Hosts and stations set their own price and hours. We handle bookings and messages.</p>
+            </div>
+            <div className={ui.partnerCards}>
+              <Link href="/collaborator/register?kind=host" className={ui.partnerCard}>
+                <House size={22} aria-hidden="true" /><strong>Become a host</strong><small>Share a home or office charger</small><ArrowRight size={18} aria-hidden="true" />
+              </Link>
+              <Link href="/collaborator/register?kind=station" className={ui.partnerCard}>
+                <Building2 size={22} aria-hidden="true" /><strong>Register a station</strong><small>List a commercial charging site</small><ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>}
+
+      {/* ── Marketplace & services (when enabled) ────────── */}
+      {commerceVisible && <section className={ui.section} aria-labelledby="home-ecosystem">
+        <div className={ui.wrap}>
+          <div className={ui.sectionHead}>
+            <span className={ui.eyebrow}>Beyond charging</span>
+            <h2 id="home-ecosystem">Buy EVs and parts, and book verified specialists.</h2>
+          </div>
+          <div className={ui.ecoGrid}>
+            <article className={ui.feature}>
+              <span className={ui.iconTile} aria-hidden="true"><Store size={20} /></span>
+              <h3>EV marketplace</h3>
+              <p>Browse electric cars, bikes, batteries and charging accessories in PKR.</p>
+              <div className={ui.inlineActions}>
+                <Link href="/marketplace" className={ui.primary}>Explore marketplace</Link>
+                <Link href="/marketplace/sell" className={ui.secondary}>Sell on EV Grid</Link>
               </div>
             </article>
-
-            <article className="ev-eco-card">
-              <div>
-                <span className="ev-trust-icon" style={{ marginBottom: 14 }}>
-                  <Wrench size={18} />
-                </span>
-                <h3>Verified EV Services &amp; Specialists</h3>
-                <p>
-                  {isBusiness
-                    ? 'Apply as a verified EV diagnostic garage, battery lab, or commercial charger installation partner.'
-                    : 'Find verified EV mechanics, high-voltage battery specialists, charger installers, and mobile diagnostics.'}
-                </p>
-              </div>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                <Link href="/services" className="ev-btn-teal" style={{ minHeight: 42, fontSize: '0.86rem' }}>
-                  <span>Find EV Specialists</span>
-                  <ArrowRight size={15} />
-                </Link>
-                <Link href="/services/register" className="ev-btn-outline" style={{ minHeight: 42, fontSize: '0.86rem' }}>
-                  <span>Apply as EV Provider</span>
-                </Link>
+            <article className={ui.feature}>
+              <span className={ui.iconTile} aria-hidden="true"><Wrench size={20} /></span>
+              <h3>Verified EV services</h3>
+              <p>Find EV mechanics, battery specialists and charger installers.</p>
+              <div className={ui.inlineActions}>
+                <Link href="/services" className={ui.primary}>Find specialists</Link>
+                <Link href="/services/register" className={ui.secondary}>Apply as a provider</Link>
               </div>
             </article>
           </div>
         </div>
       </section>}
 
-      <div className="gs-wrap gs-lower">
-        <section className="gs-media gs-app-promo">
-          <Image
-            className="gs-app-art"
-            src="/ev-grid-app-preview.webp"
-            alt="Concept preview of the EV Grid charger map and booking screens"
-            width={500}
-            height={500}
-            sizes="(max-width: 767px) 75vw, 40vw"
-          />
-          <div>
-            <h2>
-              {isBusiness ? (
-                <>
-                  Manage stations cleanly
-                  <br />
-                  with EV Grid Partner Ops
-                </>
-              ) : (
-                <>
-                  Charge smarter with
-                  <br />
-                  the EV Grid app
-                </>
-              )}
-            </h2>
-            <p>
-              {isBusiness
-                ? 'Onboard sites, review partner applications, and keep connector availability accurate.'
-                : 'Discover chargers, check availability and plan your next booking.'}
-            </p>
-            <Link
-              className="gs-button gs-button-light"
-              href={isBusiness ? '/become-a-partner' : '/features/mobile-app'}
-            >
-              {isBusiness ? 'Explore Partner Program' : 'Explore EV Grid App'}
-            </Link>
+      {/* ── FAQ & help ───────────────────────────────────── */}
+      <section className={ui.section} aria-labelledby="home-faq">
+        <div className={`${ui.wrap} ${ui.helpGrid}`}>
+          <div className={ui.faq}>
+            <span className={ui.eyebrow}>Questions</span>
+            <h2 id="home-faq">Frequently asked</h2>
+            {faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+            <Link className={ui.textLink} href="/faq">See all FAQs <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
-        </section>
-
-        <section className="gs-support" aria-label="Support and resources">
-          <article>
-            <h2>
-              {isBusiness ? (
-                <>
-                  Ready to deploy
-                  <br />
-                  commercial chargers?
-                </>
-              ) : (
-                <>
-                  Need a hand
-                  <br />
-                  while charging?
-                </>
-              )}
-            </h2>
-            <div className={styles.supportActions}>
-              <Link
-                className="gs-button gs-button-light"
-                href={isBusiness ? '/collaborator/register?kind=station' : '/support'}
-              >
-                {isBusiness ? 'Register a Station' : 'Get charging assistance'}
-              </Link>
+          <aside className={ui.help}>
+            <span className={ui.iconTileLight} aria-hidden="true"><LifeBuoy size={22} /></span>
+            <h2>{isBusiness ? 'Questions about partnering?' : 'Need a hand while charging?'}</h2>
+            <p>{isBusiness ? 'Read the partner policy or track your application.' : 'Our team can help with bookings, access and payments.'}</p>
+            <div className={`${styles.supportActions} ${ui.helpActions}`}>
+              <Link className={ui.primaryLight} href={isBusiness ? '/partner-policy' : '/support'}>{isBusiness ? 'Partner policy' : 'Contact support'}</Link>
               <HomepageQuickHelp isBusiness={isBusiness} />
             </div>
-          </article>
-          <article data-home-reveal>
-            <h3>{isBusiness ? 'Fleet & enterprise' : 'Need something else?'}</h3>
-            <p>
-              {isBusiness
-                ? 'Dedicated depot and highway charging options.'
-                : 'Send a message to the EV Grid team.'}
-            </p>
-            <Link href={isBusiness ? '/features/fleet-charging' : '/support'}>
-              {isBusiness ? 'Fleet solutions' : 'Contact support'} <ArrowRight size={15} />
-            </Link>
-          </article>
-          <article data-home-reveal>
-            <h3>{isBusiness ? 'Partner policy & SLA' : 'Find answers and charging guides'}</h3>
-            <Link href={isBusiness ? '/partner-policy' : '/?section=How+It+Works'}>
-              {isBusiness ? 'Read partner policy' : 'Visit the charging guide'}{' '}
-              <ArrowRight size={15} />
-            </Link>
-          </article>
-          <article data-home-reveal>
-            <h3>{isBusiness ? 'Track collaborator status' : 'Help improve the network'}</h3>
-            <Link href={isBusiness ? '/application-status' : discovery}>
-              {isBusiness ? 'Application status' : 'Find a station to review'}{' '}
-              <ArrowRight size={15} />
-            </Link>
-          </article>
-          <article data-home-reveal>
-            <h3>Stay connected</h3>
-            <Link href="/features/news">
-              EV Grid news <ArrowRight size={15} />
-            </Link>
-          </article>
-        </section>
-      </div>
+            <nav className={ui.helpLinks} aria-label="More help">
+              <Link href={isBusiness ? '/application-status' : '/?section=How+It+Works'}>{isBusiness ? 'Application status' : 'Charging guide'}<ArrowRight size={15} aria-hidden="true" /></Link>
+              <Link href="/features/news"><Newspaper size={15} aria-hidden="true" />EV Grid news<ArrowRight size={15} aria-hidden="true" /></Link>
+            </nav>
+          </aside>
+        </div>
+      </section>
 
-      <p className="gs-statement">
-        <span className="sr-only">Find, book, charge.</span>
-        <span className="gs-statement-track" aria-hidden="true">
-          {[-3, -2, -1, 0, 1, 2, 3].map((copy) => (
-            <span className="gs-statement-copy" data-repeat={copy !== 0} key={copy}>
-              Find <Zap /> Book <Zap /> Charge{' '}
-              {copy !== 3 && <Zap className="gs-statement-divider" />}
-            </span>
-          ))}
-        </span>
-      </p>
-
-      <div className="gs-wrap gs-final">
-        <section className="gs-media gs-journey">
-          <ChargingFilm src="/charging-connector.mp4" poster="/ev-grid-charging.webp" />
-          <div>
-            <p>{isBusiness ? 'Partner with EV Grid' : 'Go anywhere'}</p>
-            <h2>
-              {isBusiness
-                ? 'Power Pakistan’s electric transition at your site.'
-                : 'Find a place to charge wherever the road takes you.'}
-            </h2>
-            <div className="gs-journey-actions">
-              <Link
-                className="gs-button gs-button-light"
-                href={isBusiness ? '/collaborator/register?kind=station' : discovery}
-              >
-                {isBusiness ? 'Register Station' : 'Find a charger'}
-              </Link>
-              <Link className="gs-button gs-button-ghost" href="/about" aria-label="Find out more about EV Grid">
-                Find out more
-              </Link>
+      {/* ── Closing call to action ───────────────────────── */}
+      <section className={`${ui.section} ${ui.last}`} aria-labelledby="home-final">
+        <div className={ui.wrap}>
+          <div className={`${ui.film} ${ui.finalFilm}`}>
+            <ChargingFilm src="/charging-connector.mp4" poster="/ev-grid-charging.webp" />
+            <div className={ui.filmCopy}>
+              <span className={ui.pillLight}>{isBusiness ? 'Partner with EV Grid' : 'Go anywhere'}</span>
+              <h2 id="home-final">{isBusiness ? 'Power Pakistan’s electric transition at your site.' : 'Find a place to charge wherever the road takes you.'}</h2>
+              <div className={ui.inlineActions}>
+                <Link className={ui.primaryLight} href={isBusiness ? '/collaborator/register?kind=station' : discovery}>{isBusiness ? 'Register a station' : 'Find a charger'}<ArrowRight size={17} aria-hidden="true" /></Link>
+                <button type="button" className={ui.ghostLight} onClick={() => { setAudience(isBusiness ? 'drivers' : 'businesses'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                  {isBusiness ? 'I drive an EV' : 'I have a charger'}
+                </button>
+              </div>
             </div>
           </div>
-        </section>
-      </div>
-
-      <div className="gs-repeat">
-        <div className="gs-wrap">
-          <ChargerSearch stations={stations} id="footer-charger-search" />
         </div>
-      </div>
-
+      </section>
     </div>
   );
 }

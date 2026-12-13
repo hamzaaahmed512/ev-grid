@@ -28,7 +28,7 @@ export default async function FeaturePage({ params }: Props) {
   const name = upcomingFeatures[feature];
   return <DevelopmentPhase
     title={name}
-    heading={feature === 'membership' ? 'Memberships are coming soon' : `${name} coming soon`}
+    heading={`${name} coming soon`}
     description="Get notified by email when it becomes available."
     signup={<FeatureSignup key={feature} feature={feature}/>}
   />;

@@ -112,7 +112,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
       ? 'Partner'
       : active ||
         (pathname.startsWith('/journey')
-          ? 'Plan a Journey'
+          ? 'Plan a journey'
           : pathname.startsWith('/marketplace')
             ? 'Marketplace'
             : pathname.startsWith('/services')
@@ -377,18 +377,14 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
   }
 
   const chargingLinks = [
-    ['EV Grid App', '/features/mobile-app'],
-    ['Membership', '/features/membership'],
     ['Charging locations', '/?section=Find+Chargers'],
-    ['Plan a Journey', '/journey'],
+    ['Plan a journey', '/journey'],
     ['Pricing', '/?section=Pricing'],
-    ['Charging receipts', '/features/receipts'],
+    ['Download the app', '/#download-app'],
   ];
   const businessLinks = [
-    ['Register a Station', '/collaborator/register?kind=station'],
-    ['Become a Host', '/collaborator/register?kind=host'],
-    ['Fleet charging', '/features/fleet-charging'],
-    ['Landowners', '/features/landowners'],
+    ['Register a station', '/collaborator/register?kind=station'],
+    ['Become a host', '/collaborator/register?kind=host'],
     ['Charging partners', '/become-a-partner'],
     ['Commercial products', '/features/products'],
   ];
@@ -603,7 +599,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
               data-active={pathname.startsWith('/journey') ? 'true' : undefined}
               aria-current={pathname.startsWith('/journey') ? 'page' : undefined}
             >
-              Plan a Journey
+              Plan a journey
             </Link>
             <div className="ev-partner-anchor">
               <button
@@ -871,7 +867,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
                 data-active={pathname.startsWith('/journey') ? 'true' : undefined}
                 aria-current={pathname.startsWith('/journey') ? 'page' : undefined}
               >
-                Plan a Journey
+                Plan a journey
               </Link>
               <Link className="ev-nav-link" href="/features/news" onClick={closeAll}>
                 <Newspaper size={17} aria-hidden="true" /> News

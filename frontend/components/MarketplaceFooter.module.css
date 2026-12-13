@@ -1,0 +1,55 @@
+.footer {
+  padding: clamp(36px, 6vw, 64px) 0 calc(28px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(16, 42, 54, .08);
+  background: #f2f7f5;
+  color: #102a36;
+}
+.footer a { text-decoration: none; }
+.footer :is(a, button):focus-visible { outline: 3px solid #0d8a7d; outline-offset: 2px; }
+.wrap { width: min(1200px, calc(100% - 40px)); margin-inline: auto; }
+
+.grid { display: grid; grid-template-columns: minmax(240px, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 32px 28px; }
+.brandCol { display: grid; align-content: start; gap: 14px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #102a36 !important; }
+.brand img { border-radius: 10px; }
+.brand strong { display: block; font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; }
+.brand small { display: block; color: #526173; font-size: .76rem; font-weight: 600; }
+.brandCol > p { max-width: 300px; margin: 0; color: #526173; line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.apk, .news {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px;
+  border-radius: 999px; font-size: .86rem; font-weight: 800;
+}
+.footer .apk { background: #005b57; color: #fff; }
+.footer .apk:hover { background: #004d49; color: #fff; }
+.footer .news { border: 1px solid rgba(16, 42, 54, .14); background: #fff; color: #102a36; }
+.footer .news:hover { background: #eefaf6; color: #102a36; }
+
+.group { display: grid; align-content: start; gap: 4px; }
+.group h2 { margin: 0 0 8px; color: #102a36; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.footer .group a { padding: 5px 0; color: #405063; font-size: .93rem; font-weight: 600; }
+.footer .group a:hover { color: #005b57; }
+
+.bottom {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 36px; padding-top: 20px; border-top: 1px solid rgba(16, 42, 54, .1);
+  color: #66758a; font-size: .86rem;
+}
+.bottom p { margin: 0; }
+.bottom nav { display: flex; gap: 18px; }
+.footer .bottom a { color: #526173; font-weight: 600; }
+.footer .bottom a:hover { color: #005b57; }
+
+@media (max-width: 1000px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brandCol { grid-column: 1 / -1; }
+}
+
+@media (max-width: 767px) {
+  :global(html.ev-has-bottom-nav) .footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 480px) {
+  .wrap { width: calc(100% - 28px); }
+  .grid { gap: 26px 16px; }
+}
