@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Check, Heart, Info, Navigation, PlugZap, Share2, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
+import { Bookmark, Check, Info, Navigation, PlugZap, Share2, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
 import { useId, useState, type MouseEvent } from 'react';
 import { connectorKey, reportedAvailability, type discoveryResults } from '@/lib/discovery';
 import { stationShareUrl, whatsappStationUrl } from '@/lib/public-site';
@@ -80,7 +80,7 @@ export function ChargingStationCard({
           <button className={styles.iconButton} type="button" aria-pressed={saved}
             aria-label={saved ? `Remove ${station.name} from saved stations` : `Save ${station.name}`}
             onClick={independentAction(onSave)}>
-            <Heart size={19} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+            <Bookmark size={19} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
           </button>
           <a className={styles.iconButton} href={whatsappStationUrl(station.id, station.name)} target="_blank"
             rel="noopener noreferrer" aria-label={`Share ${station.name} on WhatsApp`}
