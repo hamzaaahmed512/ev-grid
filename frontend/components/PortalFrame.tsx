@@ -35,7 +35,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
  const unreadLabel = unread ? `${unread} unread ${unread === 1 ? 'message' : 'messages'}` : undefined;
  const drawer=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),id=useId();
  const selected=(item:PortalLink)=>workspace ? pathname === item.href : active?item.action===active||item.label.toLowerCase()===active.toLowerCase():!item.href.includes('?')&&(pathname===item.href||item.href!=='/business'&&item.href!=='/dashboard/host'&&item.href!=='/dashboard/station'&&item.href!=='/dashboard/driver'&&pathname.startsWith(item.href+'/'));
- const heading=title||links.find(selected)?.label||(pathname==='/profile'?'Account settings':pathname==='/notifications'?'Notifications':pathname==='/application-status'?'Verification':label);
+ const heading=title||links.find(selected)?.label||(pathname==='/profile'?'Profile':pathname==='/settings'?'Settings':pathname==='/notifications'?'Notifications':pathname==='/application-status'?'Verification':label);
  useEffect(()=>setOpen(false),[pathname,active]);
  useEffect(()=>{
   if(!open)return;
@@ -81,7 +81,8 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
   </nav>
   <div className="portal-account-nav">
    <p className="portal-nav-label">Account</p>
-   <Link href="/profile" aria-current={pathname==='/profile'?'page':undefined}><UserRound size={18}/> Profile & settings</Link>
+   <Link href="/profile" aria-current={pathname==='/profile'?'page':undefined}><UserRound size={18}/> Profile</Link>
+   <Link href="/settings" aria-current={pathname==='/settings'?'page':undefined}><Settings size={18}/> Settings</Link>
    <Link href="/notifications" aria-current={pathname==='/notifications'?'page':undefined}><Bell size={18}/> Notifications</Link>
    {(role==='host'||role==='station_operator')&&<Link href="/application-status" aria-current={pathname==='/application-status'?'page':undefined}><ShieldCheck size={18}/> Verification</Link>}
    {role==='station_operator'&&!suppliedLinks&&<Link href="/business/stations"><Building2 size={18}/> Station management</Link>}
@@ -127,7 +128,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
          <Bell size={19}/>
          {!!unread && <span className="message-unread-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
         </Link>
-        <Link href="/profile" className="portal-user" aria-label="Open account settings">
+        <Link href="/profile" className="portal-user" aria-label="Open profile">
          <span className="portal-avatar">{picture && picture !== failedPicture
           // eslint-disable-next-line @next/next/no-img-element -- uploaded or preset avatar
           ? <img src={picture} alt="" width={44} height={44} onError={() => setFailedPicture(picture)}/>
