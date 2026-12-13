@@ -48,7 +48,7 @@ function mapApiStation(s: ApiStation): Station {
   };
 }
 const PortalFrame = dynamic(() => import('./PortalFrame'));
-const GoogleSignIn = dynamic(() => import('./GoogleSignIn'));
+const AuthScreen = dynamic(() => import('./AuthScreen'));
 const PublicDiscovery = dynamic(() => import('./PublicDiscovery'), {
   loading: () => <section className="container standalone-page discovery-route-loading" aria-busy="true">
     <LoadingState label="Loading charger search"/>
@@ -241,40 +241,7 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
  const publicView=()=> <><PublicSiteHeader active={publicPage} onAuth={startAuth}/>
  <main id="public-content" tabIndex={-1}>{publicPage==='Home'?<MarketplaceHome stations={catalog} loading={stationsLoading} error={stationsError}/>:publicPage==='Find Chargers'?<PublicDiscovery stations={catalog} loading={stationsLoading} error={stationsError} onBook={reserve} onRetry={retryCatalog} savedStations={favs} onSave={toggleFav} initialQuery={discoveryQuery} initialStation={featuredStation} useLocation={useLocation}/>:publicPage==='Pricing'?<><h1 className="sr-only">Charging pricing</h1><Pricing stations={catalog} loading={stationsLoading} error={stationsError}/></>:<MarketplaceInfo/>}
  </main><MarketplaceFooter showSearch={publicPage!=='Home'}/></>;
- const authView=()=>{const handleAuthSubmit=async(e:FormEvent)=>{e.preventDefault();setAuthError('');setAuthNotice('');setAuthSubmitting(true);let err:string|null=null;if(authPage==='Sign Up'){err=await auth.signup(formName,formEmail,formPass);if(err==='EMAIL_CONFIRMATION_REQUIRED'){setAuthNotice('Account created! Check your email inbox and click the confirmation link, then return here to log in.');setAuthSubmitting(false);return}if(!err)onAuthSuccess(authRole)}else{err=await auth.login(formEmail,formPass,rememberMe);if(!err)onAuthSuccess(authRole)}if(err)setAuthError(err);setAuthSubmitting(false)};return <div className="auth-layout"><div className="auth-art">{appLogin?<Logo/>:<button className="logo-button light" onClick={()=>goPublic('Home')}><Logo/></button>}<div className="auth-messaging"><Badge tone="green">WELCOME TO EV GRID</Badge><h2>Powering a more connected future.</h2><p>Discover chargers, share your own station and manage your electric mobility from one beautifully simple workspace.</p><div className="auth-features"><div><CheckCircle size={18}/> P2P &amp; B2P charging</div><div><CheckCircle size={18}/> Map-based discovery</div><div><CheckCircle size={18}/> Easy reservation management</div></div></div><div className="auth-bottom"><Leaf size={18}/> Smarter charging. Greener journeys.</div></div><div className="auth-main"><div className="auth-mobile-logo"><Logo/></div>{!appLogin&&<button className="back-link auth-back" onClick={()=>goPublic('Home')}><ArrowLeft size={16}/> Back to website</button>}<div className={authPage==='Login'?'auth-form cardless sign-in-form':'auth-form cardless'}>
- {authPage==='Login'||authPage==='Sign Up'?<>
-  {authPage==='Login'?<h1>Sign in to your account</h1>:<>
-   <div className="eyebrow">YOUR EV GRID ACCOUNT</div>
-   <h1>Join EV Grid today</h1>
-   <p>Create your account to start charging with EV Grid.</p>
-   <div className="auth-tabs">
-    <button type="button" onClick={()=>{setAuthPage('Login');setAuthError('');setAuthNotice('');setShowPass(false)}}>Log in</button>
-    <button type="button" className="active">Create account</button>
-   </div>
-  </>}
-  <GoogleSignIn disabled={authSubmitting} signIn={authPage==='Login'}/>
-  <form onSubmit={handleAuthSubmit}>
-   {authPage==='Sign Up'&&<TextField label="Full name" value={formName} onChange={setFormName} placeholder="Your full name" required/>}
-   <label className="form-field" htmlFor="auth-email">
-    <span>Email address</span>
-    <input id="auth-email" name="email" type="email" autoComplete={authPage==='Login'?'username':'email'} placeholder="you@example.com" value={formEmail} onChange={e=>setFormEmail(e.target.value)} required/>
-   </label>
-   <div className="form-field">
-    <label htmlFor="auth-password">Password</label>
-    <div className="password-wrap">
-     <input id="auth-password" name="password" required type={showPass?'text':'password'} autoComplete={authPage==='Login'?'current-password':'new-password'} minLength={6} placeholder="Enter your password" value={formPass} onChange={e=>setFormPass(e.target.value)}/>
-     <button type="button" onClick={()=>setShowPass(v=>!v)} aria-controls="auth-password" aria-label={showPass?'Hide password':'Show password'}>
-      {showPass?<EyeOff size={18}/>:<Eye size={18}/>}
-     </button>
-    </div>
-   </div>
-   {authPage==='Login'&&<div className="sign-in-options">
-    <label><input type="checkbox" name="remember" checked={rememberMe} onChange={e=>setRememberMe(e.target.checked)}/> Remember me</label>
-    <button type="button" className="link-button" onClick={()=>{setAuthPage('Forgot Password');setAuthError('');setAuthNotice('');setShowPass(false)}}>Forgot password?</button>
-   </div>}
-   {(authError||auth.rolesError)&&<div role="alert" style={{color:'#dc2626',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:8,padding:'10px 14px',fontSize:14,marginTop:8}}>{authError||auth.rolesError}</div>}{authNotice&&<div role="status" style={{color:'#16803c',background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:8,padding:'10px 14px',fontSize:14,marginTop:8}}>{authNotice}</div>}<button type="submit" disabled={authSubmitting} className="btn btn-primary full">{authSubmitting?'Please wait…':authPage==='Login'?'Sign In':'Create account'} {!authSubmitting&&<ArrowRight size={17}/>}</button></form>
-  {authPage==='Login'&&<p className="sign-in-signup">Don&apos;t have an account? <button type="button" className="link-button" onClick={()=>{setAuthPage('Sign Up');setAuthError('');setAuthNotice('');setShowPass(false)}}>Sign up</button></p>}
- </>:<><div className="eyebrow">ACCOUNT RECOVERY</div><h1>{authPage}</h1><p>{authPage==='Email Verification'?'Verify your email address to continue.':'Enter your email to recover your account.'}</p><form onSubmit={async e=>{e.preventDefault();setAuthSubmitting(true);setAuthError('');setAuthNotice('');try{const {error}=await createAuthClient().auth.resetPasswordForEmail(formEmail.trim(),{redirectTo:window.location.origin+'/api/auth/callback?next=/reset-password'});if(error)throw error;setAuthNotice('If an account uses this email, a secure password-reset link will arrive shortly.');}catch(e){setAuthError((e as Error).message||'The email could not be requested. Please try again.');}finally{setAuthSubmitting(false);}}}><TextField label="Email address" value={formEmail} onChange={setFormEmail} required type="email" placeholder="you@example.com"/>{authError&&<p className="ui-notice error" role="alert">{authError}</p>}{authNotice&&<p className="ui-notice success" role="status">{authNotice}</p>}<button disabled={authSubmitting} type="submit" className="btn btn-primary full">{authSubmitting?'Sending…':'Send reset link'} <ArrowRight size={16}/></button></form><button className="back-link" onClick={()=>setAuthPage('Login')}><ArrowLeft size={16}/> Back to login</button></>}</div></div></div>};
+ const authView=()=>{const handleAuthSubmit=async(e:FormEvent)=>{e.preventDefault();setAuthError('');setAuthNotice('');setAuthSubmitting(true);let err:string|null=null;if(authPage==='Sign Up'){err=await auth.signup(formName,formEmail,formPass);if(err==='EMAIL_CONFIRMATION_REQUIRED'){setAuthNotice('Account created! Check your email inbox and click the confirmation link, then return here to log in.');setAuthSubmitting(false);return}if(!err)onAuthSuccess(authRole)}else{err=await auth.login(formEmail,formPass,rememberMe);if(!err)onAuthSuccess(authRole)}if(err)setAuthError(err);setAuthSubmitting(false)};const switchPage=(p:string)=>{setAuthPage(p);setAuthError('');setAuthNotice('');setShowPass(false)};return <AuthScreen page={authPage} onPage={switchPage} appLogin={appLogin} onHome={()=>goPublic('Home')} name={formName} onName={setFormName} email={formEmail} onEmail={setFormEmail} password={formPass} onPassword={setFormPass} showPassword={showPass} onShowPassword={()=>setShowPass(v=>!v)} remember={rememberMe} onRemember={setRememberMe} error={authError||auth.rolesError||''} notice={authNotice} submitting={authSubmitting} onSubmit={handleAuthSubmit} onRecover={async e=>{e.preventDefault();setAuthSubmitting(true);setAuthError('');setAuthNotice('');try{const {error}=await createAuthClient().auth.resetPasswordForEmail(formEmail.trim(),{redirectTo:window.location.origin+'/api/auth/callback?next=/reset-password'});if(error)throw error;setAuthNotice('If an account uses this email, a secure password-reset link will arrive shortly.');}catch(e){setAuthError((e as Error).message||'The email could not be requested. Please try again.');}finally{setAuthSubmitting(false);}}}/>};
  const userInitials=auth.user?auth.user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2):'?';
  if(mode==='app'&&(auth.loading||auth.rolesLoading))return <PortalFrame role={workspaceRole(role)} title={page==='Favorites'?'Saved locations':page}><LoadingState label="Verifying your portal access…" variant="page"/></PortalFrame>;
  if(mode==='app'&&(!auth.user||!auth.roles.includes(workspaceRole(role))))return <main className="container standalone-page"><h1>Workspace access required</h1><p>{auth.rolesError||'Please sign in with an approved account to continue.'}</p><button className="btn btn-primary" onClick={()=>auth.user?router.push(preferredWorkspace(auth.user.id,auth.roles)||'/application-status'):startAuth('Login')}>{auth.user?'Open my portal':'Log in'}</button><button className="btn btn-light" onClick={()=>goPublic('Home')}>Back to website</button></main>;

@@ -6,9 +6,14 @@ import { useAuth } from '../lib/auth-context';
 export default function GoogleSignIn({
   disabled = false,
   signIn = false,
+  buttonClassName,
+  divider = true,
 }: {
   disabled?: boolean;
   signIn?: boolean;
+  /** Styles the button from the caller's stylesheet instead of the built-in inline look. */
+  buttonClassName?: string;
+  divider?: boolean;
 }) {
   const { googleLogin } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -30,13 +35,13 @@ export default function GoogleSignIn({
   };
 
   return (
-    <div className="google-sign-in" style={{ width: '100%', marginBottom: '1rem' }}>
+    <div className="google-sign-in" style={{ width: '100%', marginBottom: divider ? '1rem' : 0 }}>
       <button
         type="button"
         onClick={handleClick}
         disabled={disabled || loading}
-        className="btn btn-outline full"
-        style={{
+        className={buttonClassName ?? 'btn btn-outline full'}
+        style={buttonClassName ? undefined : {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -80,9 +85,9 @@ export default function GoogleSignIn({
         </p>
       )}
 
-      <div className="auth-divider" style={{ margin: '18px 0' }}>
+      {divider && <div className="auth-divider" style={{ margin: '18px 0' }}>
         <span>{signIn ? 'Or with email' : 'or continue with email'}</span>
-      </div>
+      </div>}
     </div>
   );
 }
