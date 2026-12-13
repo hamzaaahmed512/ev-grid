@@ -1,6 +1,7 @@
 'use client';
 
-import { CalendarClock, MapPin, Navigation, PlugZap, ShieldCheck, Star } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarClock, MapPin, Navigation, PlugZap, ShieldCheck } from 'lucide-react';
 import type { ApiStation } from '@/lib/api';
 import { drivingDestination } from '@/lib/discovery';
 import { whatsappStationUrl } from '@/lib/public-site';
@@ -20,9 +21,29 @@ type Props = {
   distance?: number | null;
   onBook: () => void;
   onDirections: () => void;
+  onReviewStatsChange?: (stationId: number, stats: { avg_rating: number | null; review_count: number }) => void;
 };
 
-export default function StationDetails({ station, headingId, distance, onBook, onDirections }: Props) {
+export default function StationDetails({
+  station,
+  headingId,
+  distance,
+  onBook,
+  onDirections,
+  onReviewStatsChange,
+}: Props) {
+  const initialCount = Number(station.review_count ?? 0);
+  const rawRating = station.avg_rating ?? station.rating;
+  const initialAvg =
+    initialCount > 0 && rawRating != null && Number.isFinite(Number(rawRating))
+      ? Number(rawRating)
+      : null;
+
+  const [stats, setStats] = useState<{ avg_rating: number | null; review_count: number }>({
+    avg_rating: initialAvg,
+    review_count: initialCount,
+  });
+
   const ports = station.connectors ?? [];
   const available = ports.filter(port => port.status === 'AVAILABLE').length;
   const photos = [...new Set([station.photo_id, ...(station.photo_ids ?? [])].filter((photo): photo is string => Boolean(photo)))];
