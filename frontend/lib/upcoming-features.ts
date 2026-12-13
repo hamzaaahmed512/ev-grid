@@ -1,9 +1,5 @@
 export const upcomingFeatures = {
   'mobile-app': 'EV Grid Mobile App',
-  membership: 'EV Grid Membership',
-  receipts: 'Charging Receipts',
-  'fleet-charging': 'Fleet Charging',
-  landowners: 'Landowners',
   products: 'Products',
   'support-tickets': 'Support Tickets',
   newsletter: 'Newsletter',
