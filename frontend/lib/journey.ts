@@ -157,7 +157,7 @@ export function stationsNearRoute(
         alongRouteKm: metrics.alongRouteKm,
         statusLabel,
         connectors: stationConnectorTypes(station),
-        detailsHref: `/?station=${encodeURIComponent(String(station.id))}`,
+        detailsHref: `/?section=Find+Chargers&station=${encodeURIComponent(String(station.id))}`,
       });
     }
   }
