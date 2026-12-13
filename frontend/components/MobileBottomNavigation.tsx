@@ -3,22 +3,27 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Store, UserRound, Wrench, Zap } from 'lucide-react';
+import { CalendarDays, House, LogIn, MapPin, Route, Store, UserRound, Wrench, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
-import { activeModule, moduleLink, modules } from '@/lib/module-navigation';
+import { commerceVisible } from '@/lib/commerce-visibility';
 import { portalRole } from '@/lib/roles';
+import styles from './MobileBottomNavigation.module.css';
 
-const icons = { charging: Zap, marketplace: Store, services: Wrench };
+type Item = { label: string; href: string; Icon: LucideIcon; active: boolean };
+
+const under = (pathname: string, ...prefixes: string[]) =>
+  prefixes.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
 
 export default function MobileBottomNavigation() {
   const auth = useAuth();
   const pathname = usePathname();
   const params = useSearchParams();
-  const selected = activeModule(pathname, params.get('section'));
+  const section = params.get('section');
+  const view = params.get('view');
   const isDriver = portalRole(auth.roles) === 'driver';
-  const browsing = pathname === '/' || selected === 'marketplace' || selected === 'services';
+  const browsing = pathname === '/' || under(pathname, '/marketplace', '/services');
   const visible = auth.user
-    ? isDriver && !/^\/(login|register|reset-password|collaborator|maintenance)(\/|$)/.test(pathname)
+    ? isDriver && !/^\/(login|register|reset-password|collaborator|maintenance|dashboard\/welcome)(\/|$)/.test(pathname)
     : !auth.loading && browsing;
 
   useEffect(() => {
@@ -27,18 +32,41 @@ export default function MobileBottomNavigation() {
   }, [visible]);
 
   if (!visible) return null;
+
+  const findActive = (pathname === '/dashboard/driver' && (view === 'explore' || view === 'saved'))
+    || (pathname === '/' && section === 'Find Chargers');
+  const commerce: Item[] = commerceVisible ? [
+    { label: 'Market', href: '/marketplace', Icon: Store, active: under(pathname, '/marketplace') },
+    { label: 'Services', href: '/services', Icon: Wrench, active: under(pathname, '/services') },
+  ] : [];
+
+  const items: Item[] = auth.user ? [
+    { label: 'Home', href: '/dashboard/driver', Icon: House, active: pathname === '/dashboard/driver' && !findActive },
+    { label: 'Find', href: '/dashboard/driver?view=explore', Icon: MapPin, active: findActive },
+    { label: 'Bookings', href: '/dashboard/bookings', Icon: CalendarDays, active: under(pathname, '/dashboard/bookings', '/dashboard/sessions') },
+    // With the marketplace on, it takes the journey slot; Plan a journey stays in the portal menu.
+    ...(commerceVisible ? commerce.slice(0, 1) : [{ label: 'Journey', href: '/dashboard/journey', Icon: Route, active: under(pathname, '/dashboard/journey', '/journey') }]),
+    { label: 'Account', href: '/profile', Icon: UserRound,
+      active: under(pathname, '/profile', '/notifications', '/messages', '/vehicles', '/dashboard/vehicles') },
+  ] : [
+    { label: 'Home', href: '/', Icon: House, active: pathname === '/' && !section },
+    { label: 'Chargers', href: '/?section=Find%20Chargers', Icon: MapPin, active: findActive },
+    ...commerce,
+    { label: 'Log in', href: '/login', Icon: LogIn, active: false },
+  ];
+
   return (
-    <nav className="ev-bottom-nav" aria-label="Main sections">
-      {modules.map(module => {
-        const Icon = icons[module.id];
-        const { href, label } = moduleLink(module, isDriver);
-        return <Link key={module.id} href={href} aria-current={selected === module.id ? 'location' : undefined}>
-          <Icon size={20} aria-hidden="true"/><span>{label}</span>
-        </Link>;
-      })}
-      <Link href={auth.user ? '/profile' : '/login'} aria-current={pathname === '/profile' ? 'page' : undefined}>
-        <UserRound size={20} aria-hidden="true"/><span>{auth.user ? 'Account' : 'Log in'}</span>
-      </Link>
+    <nav className={`ev-bottom-nav ${styles.nav}`} aria-label="Main sections">
+      <ul className={styles.list} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+        {items.map(({ label, href, Icon, active }) => (
+          <li key={label}>
+            <Link href={href} className={styles.item} aria-current={active ? 'page' : undefined}>
+              <span className={styles.indicator}><Icon size={21} strokeWidth={active ? 2.3 : 1.9} aria-hidden="true" /></span>
+              <span className={styles.label}>{label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

@@ -1,0 +1,74 @@
+/* Docked bottom navigation for phones and small tablets. */
+.nav {
+  --teal: var(--ev-teal, #005b57);
+  --mint: var(--ev-mint-surface, #ddf5ef);
+  --ink: var(--ev-ink-strong, #102a36);
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 90;
+  padding: 6px max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-right));
+  border-top: 1px solid rgba(16, 42, 54, .08);
+  background: rgba(255, 255, 255, .94);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  box-shadow: 0 -8px 24px rgba(16, 42, 54, .06);
+}
+
+.list { display: grid; max-width: 560px; margin: 0 auto; padding: 0; list-style: none; }
+.list li { min-width: 0; }
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 54px;
+  padding: 4px 2px 2px;
+  border-radius: 14px;
+  color: #5d6c7a;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.indicator {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  max-width: 100%;
+  height: 30px;
+  border-radius: 999px;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: .7rem;
+  font-weight: 650;
+  letter-spacing: .01em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item:hover { color: var(--ink); }
+.item:hover .indicator { background: rgba(16, 42, 54, .05); }
+.item:active .indicator { transform: scale(.94); }
+
+.item[aria-current='page'] { color: var(--teal); }
+.item[aria-current='page'] .indicator { background: var(--mint); color: var(--teal); }
+.item[aria-current='page'] .label { font-weight: 800; }
+
+.item:focus-visible { outline: none; }
+.item:focus-visible .indicator { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+@media (min-width: 992px) { .nav { display: none; } }
+
+@media (prefers-reduced-transparency: reduce) {
+  .nav { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator { transition: none; }
+  .item:active .indicator { transform: none; }
+}
