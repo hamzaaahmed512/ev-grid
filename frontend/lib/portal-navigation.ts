@@ -16,6 +16,7 @@ export const portalLinks: Record<AccountRole,PortalLink[]> = {
  driver:[
   {label:'Overview',href:'/dashboard/driver',icon:'overview',action:'Dashboard'},
   {label:'Find chargers',href:'/dashboard/driver?view=explore',icon:'explore',action:'Find Chargers'},
+  {label:'Plan Your Journey',href:'/journey',icon:'journey'},
   {label:'My bookings',href:'/dashboard/bookings',icon:'bookings'},
   {label:'Messages',href:'/messages',icon:'messages'},
   {label:'My vehicles',href:'/dashboard/vehicles',icon:'vehicles'},

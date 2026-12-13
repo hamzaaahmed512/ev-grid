@@ -3,13 +3,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname, useRouter} from 'next/navigation';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
-import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,LogOut,MapPin,Menu,MessageCircle,PlugZap,Settings,ShieldCheck,Star,Store,UserRound,Wallet,Wrench,X} from 'lucide-react';
+import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,LogOut,MapPin,Menu,MessageCircle,PlugZap,Route,Settings,ShieldCheck,Star,Store,UserRound,Wallet,Wrench,X} from 'lucide-react';
 import {useMessageUnread} from '@/lib/use-message-unread';
 import {useAuth} from '@/lib/auth-context';
 import {portalRole,type AccountRole} from '@/lib/roles';
 import {portalLinks,portalLabels,type PortalLink} from '@/lib/portal-navigation';
 import {activeModule,moduleLink,modules} from '@/lib/module-navigation';
-const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,messages:MessageCircle,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings,listings:Store,inquiries:MessageCircle,services:Wrench,profile:UserRound};
+const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,messages:MessageCircle,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,journey:Route,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings,listings:Store,inquiries:MessageCircle,services:Wrench,profile:UserRound};
 type PortalWorkspace = "seller" | "provider";
 type Props={workspace?:PortalWorkspace;children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
 export default function PortalFrame({children,workspace,role:suppliedRole,title,active,links:suppliedLinks,onNavigate}:Props){
@@ -55,7 +55,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
  }
 
  const groups = workspace ? [{label: workspace === 'seller' ? 'Selling' : 'Services', icons: links.map(item => item.icon)}] : role === 'driver'
-  ? [{label:'Charging', icons:['overview','explore','bookings','messages','saved']}, {label:'Garage', icons:['vehicles','history']}]
+  ? [{label:'Charging', icons:['overview','explore','journey','bookings','messages','saved']}, {label:'Garage', icons:['vehicles','history']}]
   : role === 'host' || role === 'station_operator'
    ? [{label:'Operations', icons:['overview','locations','chargers','bookings','messages','calendar']}, {label:'Performance', icons:['analytics','earnings','reviews']}]
    : [{label:'Moderation', icons:['applications','reviews']}, {label:'Configuration', icons:['settings']}];
