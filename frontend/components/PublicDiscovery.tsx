@@ -390,7 +390,7 @@ export default function PublicDiscovery({ stations, loading, error, onBook, onRe
           <span className="sr-only">Search locations</span>
           <Search size={18} aria-hidden="true" />
           <input type="search" maxLength={160} value={filters.query} enterKeyHint="search"
-            onChange={event => change('query', event.target.value)} placeholder="Search area, city or station" />
+            onChange={event => change('query', event.target.value)} placeholder="Area, city or station" />
         </label>
         <div className={styles.quick}>
           <label>

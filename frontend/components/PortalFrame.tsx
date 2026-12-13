@@ -35,7 +35,9 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
  const unreadLabel = unread ? `${unread} unread ${unread === 1 ? 'message' : 'messages'}` : undefined;
  const drawer=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),id=useId();
  const selected=(item:PortalLink)=>workspace ? pathname === item.href : active?item.action===active||item.label.toLowerCase()===active.toLowerCase():!item.href.includes('?')&&(pathname===item.href||item.href!=='/business'&&item.href!=='/dashboard/host'&&item.href!=='/dashboard/station'&&item.href!=='/dashboard/driver'&&pathname.startsWith(item.href+'/'));
- const heading=title||links.find(selected)?.label||(pathname==='/profile'?'Profile':pathname==='/settings'?'Settings':pathname==='/notifications'?'Notifications':pathname==='/application-status'?'Verification':label);
+ const current=links.find(selected);
+ // Internal page keys ("Dashboard", "Find Chargers", "Favorites") show as the menu label so the header matches the sidebar.
+ const heading=(current&&title&&(title===current.action||title.toLowerCase()===current.label.toLowerCase())?current.label:title)||current?.label||(pathname==='/profile'?'Profile':pathname==='/settings'?'Settings':pathname==='/notifications'?'Notifications':pathname==='/application-status'?'Verification':label);
  useEffect(()=>setOpen(false),[pathname,active]);
  useEffect(()=>{
   if(!open)return;

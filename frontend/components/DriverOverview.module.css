@@ -262,7 +262,7 @@
 @media (max-width: 640px) {
   .overview { gap: 16px; }
   .hero { min-height: 0; border-radius: 22px; }
-  .mascot { position: absolute; right: -18px; bottom: -14px; width: 120px; opacity: .55; }
+  .mascot { display: none; }
   .heroActions > a { flex: 1 1 auto; justify-content: center; }
   .stats { gap: 10px; }
   .stat { padding: 14px; }

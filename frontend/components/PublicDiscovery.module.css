@@ -488,7 +488,7 @@
   .panel { padding: 14px; }
   .panelGrid { gap: 10px; }
   .panelGrid > button.mobileOnly { grid-column: 1 / -1; }
-  .page.page .sort select { max-width: 150px; }
+  .page.page .sort select { max-width: 158px; padding-inline-start: 12px; font-size: .84rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
