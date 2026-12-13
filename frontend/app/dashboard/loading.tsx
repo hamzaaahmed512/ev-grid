@@ -1,5 +1,5 @@
-import { LoadingState } from '@/components/Interface';
+import { PortalSkeleton } from '@/components/Interface';
 
 export default function Loading() {
-  return <LoadingState label="Loading your dashboard…" />;
+  return <PortalSkeleton label="Loading your dashboard…" />;
 }

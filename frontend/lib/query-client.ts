@@ -34,3 +34,6 @@ export const ownerQueryKeys = {
 export function invalidateOwnerQueries(): Promise<void> {
   return ownerQueryClient.invalidateQueries({ queryKey: ownerQueryKeys.all });
 }
+
+/** The signed-in driver's bookings, shared by the overview and My Bookings. */
+export const driverBookingsKey = (userId: string | number | undefined) => ['driver-bookings', userId] as const;

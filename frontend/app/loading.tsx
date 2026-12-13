@@ -1,5 +1,5 @@
 import { LoadingState } from '@/components/Interface';
 
 export default function Loading() {
-  return <div className="container standalone-page"><LoadingState label="Loading page" /></div>;
+  return <div className="container standalone-page"><LoadingState label="Loading page" variant="page" /></div>;
 }

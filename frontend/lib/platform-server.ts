@@ -1,11 +1,12 @@
 import { createClient } from './supabase/server';
 import { json } from './partner-server';
+import { getVerifiedUser } from '@/lib/supabase/verified-user';
 export async function platformSession(request: Request) {
   const origin = request.headers.get('origin');
   if (request.method !== 'GET' && origin && origin !== new URL(request.url).origin) throw new Response('Invalid request origin.', { status: 403 });
   const client = await createClient();
-  const { data: { user }, error } = await client.auth.getUser();
-  if (error || !user) throw new Response('Please sign in to continue.', { status: 401 });
+  const user = await getVerifiedUser(client);
+  if (!user) throw new Response('Please sign in to continue.', { status: 401 });
   return { client, user };
 }
 export function platformFailure(error: unknown) {

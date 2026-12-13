@@ -1,5 +1,5 @@
-import { LoadingState } from '@/components/Interface';
+import { PortalSkeleton } from '@/components/Interface';
 
 export default function Loading() {
-  return <LoadingState label="Loading the admin workspace…" />;
+  return <PortalSkeleton label="Loading the admin workspace…" />;
 }

@@ -21,6 +21,9 @@ const nextConfig = {
   // Tree-shaking for large icon/chart libraries
   experimental: {
     optimizePackageImports: ['lucide-react', 'recharts'],
+    // Keep pages already visited in the browser's router cache, so moving back
+    // and forth in the portal doesn't wait on the server each time.
+    staleTimes: { dynamic: 30, static: 180 },
   },
 
   async headers() {

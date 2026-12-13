@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { sessionApi, connectorApi, ApiChargingSession, ApiError } from "@/lib/api";
 import { useLiveStations } from "@/lib/useLiveStations";
+import { LoadingState } from "@/components/Interface";
 
 interface Props {
   bookingId: number;
@@ -101,7 +102,7 @@ export default function LiveSessionCard({
   const power = liveMeter?.power_kw ?? liveConnector?.power_kw ?? null;
   const cost = liveMeter?.cost ?? session?.cost ?? 0.0;
 
-  if (loading) return <div className="ui-loading" role="status">Connecting to the charger…</div>;
+  if (loading) return <LoadingState label="Connecting to the charger…" />;
   if(!session)return <section className="ui-live-session"><h3>Waiting for charger details</h3><p className="ui-muted">{error||'Session measurements are not available yet. Your reservation is still visible in your bookings.'}</p><button className="btn btn-outline" onClick={()=>setRefresh(v=>v+1)}>Check again</button></section>;
   return <section className="ui-live-session"><div className="ui-card-top"><span className="ui-status positive"><i/>Charging in progress</span><span className="ui-record-id">Session {session?`#${session.id}`:'pending'}</span></div><h3>{stationName}</h3><p className="ui-muted">Booking #{bookingId} · Connector #{connectorId}</p><div className="ui-meter-grid"><div><small>Battery</small><strong>{soc===null?'—':soc.toFixed(1)}<span>%</span></strong>{soc!==null&&<meter min={0} max={100} value={Math.min(100,Math.max(0,soc))}/>}</div><div><small>Energy delivered</small><strong>{kwh.toFixed(2)}<span>kWh</span></strong></div><div><small>Charging power</small><strong>{power===null?'—':power.toFixed(1)}<span>kW</span></strong></div><div><small>Running cost</small><strong><span>PKR</span>{cost.toFixed(2)}</strong></div></div>{error&&<p className="ui-notice error" role="alert">{error}</p>}{stopMessage&&<p className="ui-notice success" role="status">{stopMessage}</p>}<div className="ui-card-actions"><button className="btn btn-danger-quiet" disabled={stopLoading||!session} onClick={handleStop}>{stopLoading?'Sending stop request…':'Stop charging'}</button></div></section>;
 }

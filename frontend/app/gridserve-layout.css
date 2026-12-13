@@ -77,7 +77,7 @@
 .gs-price-intro h2 {font-size:clamp(28px,2.64vw,38px)}
 .gs-price-intro p {font-size:20px;line-height:1.45;margin:14px 0 16px;color:var(--gs-muted)}
 .gs-price-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.gs-price-cards > .ui-loading,.gs-price-cards > [role="alert"] {grid-column:1 / -1}
+.gs-price-cards > .ui-skeleton,.gs-price-cards > [role="alert"] {grid-column:1 / -1}
 .gs-price-cards > article,.gs-price-member {display:block;padding:clamp(20px,3vw,40px);min-height:174px;align-content:center;border-radius:var(--gs-radius);background:var(--gs-paper);color:var(--gs-ink)}
 .gs-price-member {background:var(--gs-dark);color:var(--gs-paper)}
 .gs-price-member h3 {font-size:clamp(24px,2.6vw,38px);margin-bottom:10px}

@@ -1,17 +1,16 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { portalRole, readRoles } from '@/lib/roles';
+import { getVerifiedUser } from '@/lib/supabase/verified-user';
+import { portalRole, readRolesCached } from '@/lib/roles';
 import NotificationCenter, { type NotificationInbox } from '@/components/NotificationCenter';
 
 export default async function Page() {
   const client = await createClient();
-  const {
-    data: { user },
-  } = await client.auth.getUser();
+  const user = await getVerifiedUser(client);
   if (!user) redirect('/login');
 
   const [rolesResult, inboxResult] = await Promise.all([
-    readRoles(client, user.id).catch(() => []),
+    readRolesCached(client, user.id).catch(() => []),
     client.rpc('read_platform_notifications', { requested_page: 1 }),
   ]);
 

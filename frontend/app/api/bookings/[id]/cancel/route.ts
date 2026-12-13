@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getLegacyUserId } from '@/lib/supabase/identity';
+import { getVerifiedUser } from '@/lib/supabase/verified-user';
 
 export async function PUT(
   _request: Request,
@@ -14,13 +15,10 @@ export async function PUT(
     }
 
     const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+    const user = await getVerifiedUser(supabase);
 
     // Guard: Return clean 401 if not authenticated
-    if (!user || authError) {
+    if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
