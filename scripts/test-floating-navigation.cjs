@@ -21,6 +21,7 @@ function loader(mocks = {}) {
       process: { env: mocks.__env || {} },
       require: name => {
         if (Object.hasOwn(mocks, name)) return mocks[name];
+        if (name.endsWith('.module.css')) return new Proxy({}, { get: (_, key) => String(key) });
         if (name.startsWith('@/') || name.startsWith('.')) {
           const base = name.startsWith('@/') ? path.join(frontend, name.slice(2)) : path.resolve(path.dirname(file), name);
           const resolved = ['.ts', '.tsx'].map(extension => base + extension).find(fs.existsSync);
@@ -84,7 +85,7 @@ check('driver navigation replaces auth CTAs with account controls', () => {
   assert.ok(markup.includes('href="/dashboard/bookings"'));
   assert.ok(!markup.includes('href="/marketplace') && !markup.includes('href="/services'));
   assert.match(markup, /href="\/dashboard\/driver\?view=explore">Driver<\/a>/);
-  assert.ok(markup.includes('href="/profile#account-settings"'));
+  assert.ok(markup.includes('href="/settings#account-settings"'));
   assert.ok(!markup.includes('href="/login?signup=1"'));
   assert.ok(!markup.includes('href="/admin/applications"'));
   assert.ok(markup.includes('inert=""'));
@@ -125,12 +126,12 @@ check('mobile tabs let drivers switch modules and keep saved stations in Driver'
   const markup = renderShortcuts(['driver'], '/dashboard/driver', 'view=saved');
   for (const href of ['/dashboard/driver?view=explore', '/profile']) assert.ok(markup.includes(`href="${href}"`));
   for (const href of ['/marketplace', '/services']) assert.ok(!markup.includes(`href="${href}"`));
-  assert.match(markup, /aria-current="location" href="\/dashboard\/driver\?view=explore"/);
-  assert.ok(markup.includes('<span>Driver</span>'));
+  assert.match(markup, /<a(?=[^>]*href="\/dashboard\/driver\?view=explore")(?=[^>]*aria-current="page")[^>]*>/);
+  assert.ok(markup.includes('<span>Find</span>'));
 });
 check('guest tabs support public browsing and stay hidden on authentication screens', () => {
   const markup = renderShortcuts([], '/', 'section=Find+Chargers', false);
-  assert.match(markup, /aria-current="location" href="\/\?section=Find%20Chargers"/);
+  assert.match(markup, /<a(?=[^>]*href="\/\?section=Find%20Chargers")(?=[^>]*aria-current="page")[^>]*>/);
   assert.ok(markup.includes('href="/login"'));
   assert.equal(renderShortcuts(['host']), '');
   assert.equal(renderShortcuts(['driver'], '/login'), '');

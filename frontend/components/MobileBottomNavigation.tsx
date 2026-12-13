@@ -47,7 +47,7 @@ export default function MobileBottomNavigation() {
     // With the marketplace on, it takes the journey slot; Plan a journey stays in the portal menu.
     ...(commerceVisible ? commerce.slice(0, 1) : [{ label: 'Journey', href: '/dashboard/journey', Icon: Route, active: under(pathname, '/dashboard/journey', '/journey') }]),
     { label: 'Account', href: '/profile', Icon: UserRound,
-      active: under(pathname, '/profile', '/notifications', '/messages', '/vehicles', '/dashboard/vehicles') },
+active: under(pathname, '/profile', '/settings', '/notifications', '/messages', '/vehicles', '/dashboard/vehicles') },
   ] : [
     { label: 'Home', href: '/', Icon: House, active: pathname === '/' && !section },
     { label: 'Chargers', href: '/?section=Find%20Chargers', Icon: MapPin, active: findActive },
