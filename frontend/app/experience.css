@@ -217,10 +217,6 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
 .ui-data-table td:first-child {min-width:220px;}
 .ui-data-table td:first-child>strong {font-size:12px;}
 .ui-nowrap {white-space:nowrap;}
-.ui-loading {min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--muted);font-size:13px;padding:32px;}
-.ui-loading-bar {width:min(360px,100%);height:8px;overflow:hidden;border-radius:999px;background:#e4eee6;}
-.ui-loading-bar>span {display:block;width:40%;height:100%;border-radius:inherit;background:var(--green);animation:ui-loading-sweep 1.4s ease-in-out infinite;}
-@media(prefers-reduced-motion:reduce){.ui-loading-bar>span{animation:none;transform:translateX(75%);}}
 .ui-empty {padding:64px 24px;text-align:center;border:1px dashed #cfded4;border-radius:18px;background:#ffffffb3;}
 .ui-empty>span {display:grid;place-items:center;margin:0 auto 18px;width:64px;height:64px;background:#eaf5ee;border:1px solid #dfebe2;color:#5a9570;border-radius:20px;}
 .ui-empty h2 {font-size:20px;margin:0 0 9px;}
@@ -362,7 +358,6 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
 .policy-section {scroll-margin-top:120px;}
 .partner-preview {backdrop-filter:blur(5px);}
 .partner-preview>div {border-radius:18px;max-height:90dvh;overflow-y:auto;}
-@keyframes ui-loading-sweep {from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media(min-width:1600px){.portal-content{padding-top:44px}.portal-topbar{padding-inline:max(48px,calc((100vw - 248px - 1440px)/2))}}
 @media(max-width:1280px){.portal-secure{display:none}.ui-booking-grid{grid-template-columns:1fr}.ui-profile-layout{grid-template-columns:230px minmax(0,1fr)}.portal-topbar-end{gap:12px}.ui-heading-actions{padding-top:4px}}
 @media(max-width:1099px){
@@ -675,3 +670,45 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
   .discovery-sort > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .portal-avatar img {width:100%;height:100%;object-fit:cover;display:block;}
+
+/* ── Skeleton loading ─────────────────────────────────────────────
+   Shaped placeholders instead of a progress bar. They fade in after a
+   short delay so quick loads never flash. */
+.ui-skeleton {animation:sk-appear .25s ease-out .15s both;}
+.sk {display:block;border-radius:8px;background:linear-gradient(90deg,#edf2f1 0%,#f6f9f8 45%,#edf2f1 90%);background-size:220% 100%;animation:sk-shimmer 1.5s ease-in-out infinite;}
+.sk-list {display:grid;gap:10px;}
+.sk-row {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;border:1px solid rgba(16,42,54,.08);border-radius:16px;background:#fff;}
+.sk-avatar {width:40px;height:40px;border-radius:12px;}
+.sk-lines {display:grid;gap:8px;min-width:0;}
+.sk-line {height:12px;width:72%;}
+.sk-short {width:42%;}
+.sk-pill {width:76px;height:28px;border-radius:999px;}
+.sk-page {display:grid;gap:20px;}
+.sk-heading {display:grid;gap:10px;padding:26px;border-radius:26px;background:#fff;border:1px solid rgba(16,42,54,.08);}
+.sk-eyebrow {width:110px;height:10px;}
+.sk-title {width:min(340px,70%);height:30px;border-radius:10px;}
+.sk-tiles {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.sk-tile {display:grid;gap:10px;padding:16px 18px;border:1px solid rgba(16,42,54,.08);border-radius:20px;background:#fff;}
+.sk-icon {width:36px;height:36px;border-radius:11px;}
+.sk-number {width:46px;height:26px;}
+.sk-split {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:20px;}
+.sk-panel {display:grid;gap:14px;padding:18px;border:1px solid rgba(16,42,54,.08);border-radius:24px;background:#fff;}
+.sk-panel .sk-row {border:0;padding:6px 0;}
+.sk-portal {display:flex;min-height:100dvh;background:var(--ev-bg-light,#f8fbfa);}
+.sk-sidebar {display:flex;flex-direction:column;gap:12px;width:248px;flex:none;padding:24px 20px;border-right:1px solid rgba(16,42,54,.08);background:#fff;}
+.sk-brand {width:120px;height:32px;margin-bottom:18px;}
+.sk-nav {height:36px;border-radius:12px;}
+.sk-portal-body {flex:1;min-width:0;}
+.sk-topbar {display:flex;align-items:center;justify-content:space-between;height:72px;margin:16px clamp(20px,3.2vw,48px) 0;padding:0 20px;border-radius:22px;background:#fff;border:1px solid rgba(16,42,54,.06);}
+.sk-crumb {width:160px;height:14px;}
+.sk-topbar .sk-avatar {border-radius:50%;}
+.sk-portal-content {max-width:1540px;margin:0 auto;padding:28px clamp(20px,3.2vw,48px) 48px;}
+/* Inside an existing portal frame, only the content placeholder is needed. */
+.portal-frame .sk-portal {display:contents;}
+.portal-frame :is(.sk-sidebar,.sk-topbar) {display:none;}
+.portal-frame .sk-portal-content {padding:0;}
+@keyframes sk-shimmer {from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes sk-appear {from{opacity:0}to{opacity:1}}
+@media(max-width:1100px){.sk-sidebar{display:none}.sk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-split{grid-template-columns:1fr}}
+@media(max-width:640px){.sk-topbar{margin:12px 12px 0;height:64px}.sk-portal-content{padding:20px 16px 40px}.sk-heading{padding:20px}.sk-row{padding:12px}}
+@media(prefers-reduced-motion:reduce){.sk,.ui-skeleton{animation:none}}

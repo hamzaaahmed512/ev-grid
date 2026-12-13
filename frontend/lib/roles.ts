@@ -20,3 +20,21 @@ export async function readRoles(client: SupabaseClient, userId: string): Promise
 export function workspaceRole(role: string): AccountRole {
   return role === 'business' ? 'station_operator' : role as AccountRole;
 }
+
+const ROLE_CACHE_MS = 30_000;
+const roleCache = new Map<string, { roles: AccountRole[]; expires: number }>();
+
+/**
+ * readRoles() with a short per-server-instance memory cache, for routing
+ * decisions (middleware, portal pages, navigation) that run on every request.
+ * A granted or revoked role takes effect within 30 seconds. Admin and partner
+ * actions that change data keep calling readRoles() directly.
+ */
+export async function readRolesCached(client: SupabaseClient, userId: string): Promise<AccountRole[]> {
+  const hit = roleCache.get(userId);
+  if (hit && hit.expires > Date.now()) return hit.roles;
+  const roles = await readRoles(client, userId);
+  if (roleCache.size > 5_000) roleCache.clear();
+  roleCache.set(userId, { roles, expires: Date.now() + ROLE_CACHE_MS });
+  return roles;
+}

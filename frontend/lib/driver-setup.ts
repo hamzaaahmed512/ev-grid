@@ -20,10 +20,14 @@ export function needsDriverSetup(metadata: Metadata, phone?: string | null) {
 
 export async function setDriverSetupStatus(status: DriverSetupStatus): Promise<string | null> {
   try {
-    const { error } = await createClient().auth.updateUser({
+    const client = createClient();
+    const { error } = await client.auth.updateUser({
       data: { [DRIVER_SETUP_KEY]: status, [`${DRIVER_SETUP_KEY}_at`]: new Date().toISOString() },
     });
-    return error ? error.message : null;
+    if (error) return error.message;
+    // Server pages read the user from the session token, so issue a new one that carries the flag.
+    await client.auth.refreshSession();
+    return null;
   } catch (e) {
     return (e as Error)?.message || 'Please try again.';
   }

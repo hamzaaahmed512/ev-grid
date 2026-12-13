@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { readRoles, type AccountRole } from '../roles';
+import { readRolesCached, type AccountRole } from '../roles';
 import { dashboardDestination } from '../navigation';
 import { SESSION_ONLY_COOKIE, sessionCookieOptions } from './session-cookies';
 
@@ -80,7 +80,7 @@ export async function updateSession(request: NextRequest) {
       : isUnder('/dashboard/station') || isUnder('/business') ? 'station_operator'
       : partnerApi || (driverApi || isUnder('/dashboard') || isUnder('/vehicles') ? 'driver' : null);
     try {
-      const roles = await readRoles(supabase, userId);
+      const roles = await readRolesCached(supabase, userId);
       if (required && !roles.includes(required)) return withCookies(api
         ? NextResponse.json({error:'This action belongs to a different account portal.'},{status:403})
         : NextResponse.redirect(new URL(dashboardDestination(roles) || '/application-status',request.url)));

@@ -35,3 +35,4 @@ obj/
 TestResults/
 
 .next-verify/
+.next-*/

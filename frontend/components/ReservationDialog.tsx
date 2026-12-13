@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { vehicleApi, bookingApi, type ApiStation, type ApiVehicle } from '@/lib/api';
+import { ownerQueryClient } from '@/lib/query-client';
 import { recommendationsApi } from '@/lib/api/recommendations';
 import { connectorKey } from '@/lib/discovery';
 
@@ -179,6 +180,8 @@ export default function ReservationDialog({ station, isOpen, onClose, onSuccess 
                   start_time: new Date(start).toISOString(),
                   duration_minutes: duration,
                 });
+                // The cached booking list is now out of date.
+                ownerQueryClient.removeQueries({ queryKey: ['driver-bookings'] });
                 onSuccess();
                 onClose();
               } catch (e) {

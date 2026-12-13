@@ -1,13 +1,14 @@
 import { createClient } from '@/lib/supabase/server';
-import { readRoles } from '@/lib/roles';
+import { getVerifiedUser } from '@/lib/supabase/verified-user';
+import { readRolesCached } from '@/lib/roles';
 import { json } from '@/lib/partner-server';
 export async function GET() {
   try {
     const client = await createClient();
-    const { data: { user }, error } = await client.auth.getUser();
-    if (error || !user) return json({ error: 'Please sign in to view account navigation.' }, 401);
+    const user = await getVerifiedUser(client);
+    if (!user) return json({ error: 'Please sign in to view account navigation.' }, 401);
     const [roles, applications, inbox] = await Promise.all([
-      readRoles(client, user.id),
+      readRolesCached(client, user.id),
       client.from('partner_applications').select('id').eq('user_id', user.id).limit(3),
       client.rpc('read_platform_notifications', { requested_page: 1 }),
     ]);

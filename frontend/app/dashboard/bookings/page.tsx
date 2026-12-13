@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {CalendarDays,Car,Clock,MapPin,MessageCircle,PlugZap,Plus,RefreshCw,Search,X} from 'lucide-react';
 import {bookingApi,ApiError,type ApiBooking} from '@/lib/api';
 import {useAuth} from '@/lib/auth-context';
+import {driverBookingsKey,ownerQueryClient} from '@/lib/query-client';
 import {useLiveStations} from '@/lib/useLiveStations';
 import {EmptyState,ErrorNotice,LoadingState,PageHeading,StatusBadge} from '@/components/Interface';
 import BookingPlatformActions from '@/components/BookingPlatformActions';
@@ -13,9 +14,12 @@ import BookingTimeline from '@/components/BookingTimeline';
 type View='upcoming'|'active'|'history'|'all';
 const date=(value:string)=>new Date(value).toLocaleString('en-PK',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 export default function BookingsPage(){
- const {user,loading:authLoading}=useAuth();const [rows,setRows]=useState<ApiBooking[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[view,setView]=useState<View>('upcoming'),[search,setSearch]=useState(''),[cancelling,setCancelling]=useState<ApiBooking|null>(null),[busy,setBusy]=useState(false);
+ const {user,loading:authLoading}=useAuth();
+ // Show the last known bookings at once (from the overview or an earlier visit), then refresh them.
+ const cached=ownerQueryClient.getQueryData<ApiBooking[]>(driverBookingsKey(user?.id));
+ const [rows,setRows]=useState<ApiBooking[]>(cached??[]),[loading,setLoading]=useState(!cached),[error,setError]=useState(''),[notice,setNotice]=useState(''),[view,setView]=useState<View>('upcoming'),[search,setSearch]=useState(''),[cancelling,setCancelling]=useState<ApiBooking|null>(null),[busy,setBusy]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null),{bookingStates}=useLiveStations();
- const load=useCallback(async()=>{setLoading(true);setError('');try{setRows(await bookingApi.list());}catch(e){setError(e instanceof ApiError?e.detail:'Your bookings could not be loaded. Please try again.');}finally{setLoading(false);}},[]);
+ const load=useCallback(async()=>{setLoading(!ownerQueryClient.getQueryData(driverBookingsKey(user?.id)));setError('');try{const fresh=await bookingApi.list();setRows(fresh);ownerQueryClient.setQueryData(driverBookingsKey(user?.id),fresh);}catch(e){setError(e instanceof ApiError?e.detail:'Your bookings could not be loaded. Please try again.');}finally{setLoading(false);}},[user?.id]);
  useEffect(()=>{if(!authLoading&&user?.id)load();else if(!authLoading)setLoading(false);},[authLoading,user?.id,load]);
  useEffect(()=>{if(!cancelling)return;const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();return()=>{dialog.current?.close();previous?.focus();};},[cancelling]);
  const bookings=useMemo(()=>rows.map(b=>bookingStates[b.id]?{...b,status:bookingStates[b.id] as ApiBooking['status']}:b),[rows,bookingStates]);
