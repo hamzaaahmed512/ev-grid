@@ -44,7 +44,9 @@ export function ChargingStationCard({
   const source = station.status_source === 'manual' ? 'Operator reported' : 'Last reported';
   const location = station.address?.trim() || station.city?.trim();
   const kind = station.type === 'B2P' ? 'Commercial' : station.type === 'P2P' ? 'Private host' : '';
-  const hasRating = (station.review_count ?? 0) >= 5 && station.rating != null && Number.isFinite(Number(station.rating));
+  const reviewCount = Number(station.review_count ?? 0);
+  const rawRating = station.avg_rating ?? station.rating;
+  const hasRating = reviewCount > 0 && rawRating != null && Number.isFinite(Number(rawRating));
   const photo = station.photo_id
     ? `/api/stations/${station.id}/photo?photo=${encodeURIComponent(station.photo_id)}`
     : station.demo_image;
@@ -74,22 +76,16 @@ export function ChargingStationCard({
               loading={firstResult ? 'eager' : 'lazy'} fetchPriority={firstResult ? 'high' : undefined}
               onError={() => setFailedPhoto(photo)} />
           : <PlugZap size={42} strokeWidth={1.4} aria-hidden="true" />}
-        {kind && <span className={styles.kind}>{kind}{station.verified_partner && <>
-          <ShieldCheck size={12} aria-hidden="true" /><span className="sr-only">Verified partner</span>
-        </>}</span>}
         <div className={styles.mediaActions}>
           <button className={styles.iconButton} type="button" aria-pressed={saved}
             aria-label={saved ? `Remove ${station.name} from saved stations` : `Save ${station.name}`}
             onClick={independentAction(onSave)}>
-            <Bookmark size={18} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+            <Heart size={19} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
           </button>
           <a className={styles.iconButton} href={whatsappStationUrl(station.id, station.name)} target="_blank"
             rel="noopener noreferrer" aria-label={`Share ${station.name} on WhatsApp`}
             onClick={event => event.stopPropagation()}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 20l1.1-3.5A8.5 8.5 0 1 1 8 19.2L4 20Z" />
-              <path d="M9 8l-1 1c0 3 4 7 7 7l1-1-2-2-1 1c-1.6-.6-2.4-1.4-3-3l1-1-2-2Z" />
-            </svg>
+            <Share2 size={18} aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -97,25 +93,37 @@ export function ChargingStationCard({
         <div className={styles.heading}>
           <h2 className={styles.name}><a className={styles.detailsLink} href={`/${new URL(stationShareUrl(station.id)).search}`}
             onClick={openDetails}><bdi>{station.name}</bdi></a></h2>
-          {(hasRating || (station.review_count ?? 0) < 5) && <span className={styles.rating}>
-            {hasRating ? <><Star size={12} aria-hidden="true" /> {Number(station.rating).toFixed(1)} ({station.review_count})</> : 'New'}
-          </span>}
+          <span className={styles.rating}>
+            {hasRating ? (
+              <>
+                <StarRating mode="display" value={Number(rawRating)} size={12} />
+                <span>{Number(rawRating).toFixed(1)} ({reviewCount})</span>
+              </>
+            ) : (
+              <>
+                <Star size={12} aria-hidden="true" />
+                <span>New</span>
+              </>
+            )}
+          </span>
         </div>
-        {(location || distance != null) && <div className={styles.location}>
+        {(location || distance != null || kind) && <div className={styles.location}>
           {location && <bdi className={styles.place} title={location}>{location}</bdi>}
           {distance != null && <span className={styles.distance}>{location && '· '}{station.approximate_location ? '≈ ' : ''}{formatDistance.format(distance)} km</span>}
+          {kind && <span className={styles.chip}>{kind}{station.verified_partner && <>
+            <ShieldCheck size={12} aria-hidden="true" /><span className="sr-only">Verified partner</span>
+          </>}</span>}
         </div>}
         <div className={styles.availability}>
           <span className={styles.status} data-tone={tone}>
             <span className={styles.dot} aria-hidden="true" />
-            {status}
+            {status}{status !== 'Status unknown' && ports.length > 0 && ` · ${available} of ${ports.length} free`}
           </span>
-          {status !== 'Status unknown' && ports.length > 0 && <span className={styles.count}>{available} of {ports.length} free</span>}
           {station.status_source !== 'manual' && freshness
             ? <time className={styles.source} dateTime={freshness.dateTime}>{freshness.label}</time>
             : ports.length > 0 && <span className={styles.source} tabIndex={0} aria-describedby={sourceId}
                 onClick={event => { event.stopPropagation(); event.currentTarget.focus(); }}>
-                {source}
+                {source} <Info size={12} aria-hidden="true" />
                 <span className={styles.tooltip} id={sourceId} role="tooltip">
                   {station.status_source === 'manual'
                     ? 'The station operator reported this status. Availability can change before you arrive.'
@@ -127,20 +135,18 @@ export function ChargingStationCard({
           {power > 0 && <span className={styles.power}><Zap size={13} aria-hidden="true" /> {formatNumber.format(power)} kW</span>}
           {labels.size > 0 && <ul className={styles.connectors} aria-label="Connector types">
             {[...labels].map(([key, label]) => <li className={styles.chip} key={key} data-compatible={compatibleKey === key}>
-              {compatibleKey === key && <Check size={12} aria-hidden="true" />}
+              {compatibleKey === key ? <Check size={12} aria-hidden="true" /> : <PlugZap size={12} aria-hidden="true" />}
               <bdi>{label}</bdi>
               {compatibleKey === key && <span className="sr-only">compatible</span>}
             </li>)}
           </ul>}
-          {price != null && <div className={styles.price}><strong>{tariffs.size > 1 && 'From '}PKR {formatNumber.format(price)}</strong><span>/kWh</span></div>}
+          {price != null && <strong className={styles.price}>{tariffs.size > 1 && 'From '}PKR {formatNumber.format(price)}/kWh</strong>}
         </div>}
         {(compatible || bestMatch) && <div className={styles.extra}>
           {compatible && <span className={styles.chip} data-compatible="true">Compatible with your car</span>}
           {bestMatch && <span className={styles.chip}><Sparkles size={12} aria-hidden="true" /> Best match</span>}
         </div>}
         <div className={styles.actions}>
-          {onDirections && <button className={styles.directions} type="button" aria-label={`Get directions to ${station.name}`}
-            onClick={independentAction(onDirections)}><MapPin size={19} aria-hidden="true" /> Get directions</button>}
           {status === 'Available'
             ? <button className="btn btn-primary" type="button" onClick={independentAction(onBook)}>Book now</button>
             : status === 'Busy'
@@ -148,6 +154,8 @@ export function ChargingStationCard({
                   {watching ? 'Stop availability alert' : 'Notify me when free'}
                 </button>
               : <button className="btn btn-primary" type="button" disabled>{status === 'Offline' ? 'Offline' : 'Booking unavailable'}</button>}
+          {onDirections && <button className={styles.directions} type="button" title="Get directions" aria-label={`Get directions to ${station.name}`}
+            onClick={independentAction(onDirections)}><Navigation size={18} aria-hidden="true" /></button>}
         </div>
       </div>
     </article>
@@ -156,10 +164,9 @@ export function ChargingStationCard({
 
 export function ChargingStationCardSkeleton() {
   return <div className={`${styles.card} ${styles.skeleton}`} aria-hidden="true">
-    <div className={styles.media}><i className={styles.kind} /><div className={styles.mediaActions}><i /><i /></div></div>
+    <div className={styles.media}><div className={styles.mediaActions}><i /><i /></div></div>
     <div className={styles.body}>
       <i className={styles.placeholderName} />
-      <i className={styles.placeholderRating} />
       <i className={styles.placeholderLocation} />
       <i className={styles.placeholderStatus} />
       <i className={styles.placeholderSpecs} />
