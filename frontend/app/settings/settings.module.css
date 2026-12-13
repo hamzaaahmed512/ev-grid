@@ -1,0 +1,85 @@
+/* Settings — same tokens as the other redesigned portal pages. */
+.page.page {
+  --teal: var(--ev-teal, #005b57);
+  --teal-deep: var(--ev-teal-deep, #004d49);
+  --mint: var(--ev-mint-surface, #ddf5ef);
+  --mint-soft: var(--ev-mint-soft, #eefaf6);
+  --ink: var(--ev-ink-strong, #102a36);
+  --muted: #526173;
+  --line: rgba(16, 42, 54, .1);
+  display: grid;
+  grid-template-columns: minmax(0, 860px);
+  gap: 22px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.page :is(a, button, input):focus-visible { outline: 3px solid #0d8a7d; outline-offset: 2px; }
+.page :is(h1, h2) { margin: 0; letter-spacing: -.03em; }
+
+.header h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 800; line-height: 1.1; }
+.header p { margin: 6px 0 0; color: var(--muted); }
+
+.section { display: grid; gap: 10px; }
+.section h2 { color: var(--muted); font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+
+.card { overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: #fff; }
+.card > * + * { border-top: 1px solid var(--line); }
+
+.row, .linkRow { display: flex; align-items: center; gap: 14px; padding: 16px 20px; }
+.linkRow { color: var(--ink); transition: background-color .15s; }
+.linkRow:hover { background: var(--mint-soft); color: var(--ink); }
+.rowIcon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--mint-soft); color: var(--teal); }
+.rowText { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.rowText strong { font-size: .96rem; font-weight: 800; }
+.rowText p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.45; overflow-wrap: anywhere; }
+.rowAction { flex: none; }
+.chevron { flex: none; color: var(--muted); }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: #e6f7ef; color: #0f7a55; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+
+.button, .dangerButton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 42px; padding: 0 18px; border-radius: 999px;
+  font: inherit; font-size: .88rem; font-weight: 800; white-space: nowrap; cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+.button { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.button:hover:not(:disabled) { border-color: rgba(0, 91, 87, .35); background: var(--mint-soft); color: var(--ink); }
+.dangerButton { border: 0; background: #c0392b; color: #fff; }
+.dangerButton:hover:not(:disabled) { background: #a2301f; }
+.page button:disabled { opacity: .55; cursor: default; }
+
+.danger { border-color: rgba(192, 57, 43, .25); }
+.danger .rowIcon { background: #fdecea; color: #b42318; }
+
+/* ── Delete dialog ──────────────────────────────────── */
+.dialog {
+  width: min(460px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 26px;
+  background: #fff; color: var(--ink); box-shadow: 0 30px 90px rgba(16, 42, 54, .3);
+}
+.dialog::backdrop { background: rgba(16, 42, 54, .45); backdrop-filter: blur(4px); }
+.dialog form { position: relative; display: grid; justify-items: center; gap: 12px; padding: 30px 26px 24px; text-align: center; }
+.dialog h2 { font-size: 1.3rem; font-weight: 800; }
+.dialog p { margin: 0; color: var(--muted); line-height: 1.5; }
+.dialog p strong { color: var(--ink); }
+.close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f3f6f5; color: var(--ink); cursor: pointer; }
+.dialogIcon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #fdecea; color: #b42318; }
+.dialog label { display: grid; gap: 6px; width: 100%; margin-top: 4px; font-size: .86rem; font-weight: 700; text-align: left; }
+.dialog label input {
+  width: 100%; min-height: 48px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: #f8fbfa; box-shadow: none;
+  color: var(--ink); font: inherit; font-size: 1rem; font-weight: 700; letter-spacing: .08em;
+}
+.dialog label input:focus { border-color: #c0392b; background: #fff; outline: none; box-shadow: 0 0 0 3px rgba(192, 57, 43, .14); }
+.dialogActions { display: flex; gap: 10px; width: 100%; margin-top: 6px; }
+.dialogActions > * { flex: 1; }
+
+@media (max-width: 640px) {
+  .row { flex-wrap: wrap; padding: 16px; }
+  .rowAction { width: 100%; padding-left: 54px; }
+  .rowAction .button, .rowAction .dangerButton { width: 100%; }
+  .linkRow { padding: 16px; }
+  .dialog { width: 100vw; max-width: none; margin: auto 0 0; border-radius: 24px 24px 0 0; }
+  .dialogActions { flex-direction: column-reverse; }
+}
