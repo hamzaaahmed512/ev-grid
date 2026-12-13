@@ -378,7 +378,6 @@ export default function PublicDiscovery({ stations, loading, error, onBook, onRe
         <p className={styles.eyebrow}>Charging network</p>
         <h1>Find a charger</h1>
       </div>
-      <p className={styles.lede}>Commercial stations and private hosts across Pakistan, on one map.</p>
     </header>
 
     <div className={styles.controls}>

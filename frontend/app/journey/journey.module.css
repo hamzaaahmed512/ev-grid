@@ -32,16 +32,6 @@
   margin-block-end: 18px;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-block-end: 14px;
-  color: var(--teal);
-  font-size: .84rem;
-  font-weight: 750;
-}
-.back:hover { color: var(--teal-deep); text-decoration: underline; text-underline-offset: 3px; }
 
 .eyebrow {
   margin: 0 0 6px;
@@ -153,11 +143,12 @@
   z-index: 1;
 }
 
-.fieldLabel { padding-inline-start: 12px; color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.page .fieldLabel { padding-inline-start: 12px; color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 
 .inputWrap { position: relative; display: flex; align-items: center; }
 
-.inputWrap input {
+/* Outranks the portal's global input rule on /dashboard/journey. */
+.page.page .inputWrap input[type='text'] {
   width: 100%;
   min-height: 46px;
   padding: 0 44px 0 12px;
@@ -169,11 +160,11 @@
   text-overflow: ellipsis;
 }
 
-.inputWrap input::placeholder { color: #66758a; opacity: 1; }
-.inputWrap input:hover { border-color: var(--line); }
-.inputWrap input:focus-visible { outline: none; background: #fff; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(0, 91, 87, .14); }
+.inputWrap input[type='text']::placeholder { color: #66758a; opacity: 1; }
+.page.page .inputWrap input[type='text']:hover { border-color: var(--line); }
+.page.page .inputWrap input[type='text']:focus-visible { outline: none; background: #fff; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(0, 91, 87, .14); }
 
-.inputWrap:has(.locate) input { padding-inline-end: 84px; }
+.page.page .inputWrap:has(.locate) input[type='text'] { padding-inline-end: 84px; }
 
 .clear, .locate {
   position: absolute;
