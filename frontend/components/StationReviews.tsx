@@ -42,6 +42,9 @@ export default function StationReviews({ station, onStatsChange }: Props) {
   const [rating, setRating] = useState<number>(0);
   const [comment, setComment] = useState<string>('');
   const [hasExistingReview, setHasExistingReview] = useState<boolean>(false);
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
+
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [deleting, setDeleting] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>('');
@@ -76,6 +79,8 @@ export default function StationReviews({ station, onStatsChange }: Props) {
         setComment(mine.comment ?? '');
       } else {
         setHasExistingReview(false);
+        setIsEditing(false);
+        setConfirmDelete(false);
         setRating(0);
         setComment('');
       }
@@ -93,8 +98,43 @@ export default function StationReviews({ station, onStatsChange }: Props) {
   }, [station]);
 
   useEffect(() => {
+    setIsEditing(false);
+    setConfirmDelete(false);
+    setStatusMessage('');
+    setFormError('');
     void loadReviews();
   }, [loadReviews]);
+
+  function handleOpenUpdateForm() {
+    const mine = reviews.find(item => Boolean(item.is_owner));
+    setFormError('');
+    setStatusMessage('');
+    setConfirmDelete(false);
+    setRating(Number(mine?.rating ?? rating) || 0);
+    setComment(mine?.comment ?? comment);
+    setIsEditing(true);
+  }
+
+  function handleCancelUpdate() {
+    const mine = reviews.find(item => Boolean(item.is_owner));
+    setFormError('');
+    setRating(Number(mine?.rating) || 0);
+    setComment(mine?.comment ?? '');
+    setIsEditing(false);
+  }
+
+  function handleRequestDelete() {
+    if (!hasExistingReview || deleting || submitting) return;
+    setFormError('');
+    setStatusMessage('');
+    setIsEditing(false);
+    setConfirmDelete(true);
+  }
+
+  function handleCancelDelete() {
+    if (deleting) return;
+    setConfirmDelete(false);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -132,7 +172,9 @@ export default function StationReviews({ station, onStatsChange }: Props) {
         throw new Error(payload?.error || 'Could not save your review.');
       }
 
-      setStatusMessage('Thanks for your review');
+      setIsEditing(false);
+      setConfirmDelete(false);
+      setStatusMessage(hasExistingReview ? 'Review updated.' : 'Thanks for your review');
       await loadReviews();
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Could not save your review.');
@@ -142,7 +184,7 @@ export default function StationReviews({ station, onStatsChange }: Props) {
     }
   }
 
-  async function handleDelete() {
+  async function handleConfirmDelete() {
     if (!hasExistingReview || deleting || submitting) return;
     setFormError('');
     setStatusMessage('');
@@ -173,6 +215,8 @@ export default function StationReviews({ station, onStatsChange }: Props) {
     ? `/login?next=${encodeURIComponent(pathname)}`
     : '/login';
 
+  const shouldShowForm = !hasExistingReview || isEditing;
+
   return (
     <section className="platform-reviews station-detail-section" aria-label="Driver ratings and reviews">
       <h3>Driver ratings and reviews</h3>
@@ -187,11 +231,71 @@ export default function StationReviews({ station, onStatsChange }: Props) {
         </div>
       )}
 
-      {!authLoading && user && (
+      {!authLoading && user && !loading && hasExistingReview && !isEditing && (
+        <div className="partner-panel">
+          <p style={{ margin: 0 }}>
+            <strong>You have already reviewed this station.</strong>
+          </p>
+
+          <div className="inline-actions" style={{ marginTop: 12 }}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={submitting || deleting}
+              onClick={handleOpenUpdateForm}
+            >
+              Update review
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-outline"
+              disabled={submitting || deleting}
+              onClick={handleRequestDelete}
+            >
+              Delete review
+            </button>
+          </div>
+
+          {confirmDelete && (
+            <div className="partner-alert" role="alert" style={{ marginTop: 12 }}>
+              <p style={{ margin: 0 }}>
+                Are you sure you want to delete your review? This action cannot be undone.
+              </p>
+              <div className="inline-actions" style={{ marginTop: 10 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={deleting}
+                  onClick={handleConfirmDelete}
+                >
+                  {deleting ? 'Deleting…' : 'Yes, delete'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  disabled={deleting}
+                  onClick={handleCancelDelete}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+
+          {formError && (
+            <p className="partner-alert" role="alert" style={{ marginTop: 10 }}>
+              {formError}
+            </p>
+          )}
+        </div>
+      )}
+
+      {!authLoading && user && shouldShowForm && (
         <form className="partner-panel" onSubmit={handleSubmit}>
           <div>
             <label htmlFor={`station-rating-${station}`}>
-              {hasExistingReview ? 'Your rating (update)' : 'Your rating (1 to 5 stars)'}
+              {hasExistingReview ? 'Update your rating (1 to 5 stars)' : 'Your rating (1 to 5 stars)'}
             </label>
             <div style={{ marginTop: 6 }}>
               <StarRating
@@ -234,12 +338,6 @@ export default function StationReviews({ station, onStatsChange }: Props) {
             </p>
           )}
 
-          {statusMessage && (
-            <p role="status" style={{ marginTop: 10 }}>
-              {statusMessage}
-            </p>
-          )}
-
           <div className="inline-actions" style={{ marginTop: 12 }}>
             <button
               type="submit"
@@ -251,22 +349,28 @@ export default function StationReviews({ station, onStatsChange }: Props) {
                   ? 'Updating…'
                   : 'Submitting…'
                 : hasExistingReview
-                  ? 'Update review'
+                  ? 'Save changes'
                   : 'Submit'}
             </button>
 
-            {hasExistingReview && (
+            {hasExistingReview && isEditing && (
               <button
                 type="button"
                 className="btn btn-outline"
                 disabled={submitting || deleting}
-                onClick={handleDelete}
+                onClick={handleCancelUpdate}
               >
-                {deleting ? 'Deleting…' : 'Delete review'}
+                Cancel
               </button>
             )}
           </div>
         </form>
+      )}
+
+      {statusMessage && (
+        <p role="status" style={{ marginTop: 10 }}>
+          {statusMessage}
+        </p>
       )}
 
       {error && (
