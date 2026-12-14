@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { messageUnreadKey } from '@/lib/use-message-unread';
-import { MessageCircle, Send } from 'lucide-react';
+import { MessageCircle, Send, X } from 'lucide-react';
+import styles from './BookingConversation.module.css';
 import { partnerRequest } from '@/lib/partner-request';
 
 type Message = { id: string; fromMe: boolean; sentAt: string; text: string };
@@ -110,44 +111,72 @@ export function useBookingConversation(booking: number) {
   };
 }
 
+const timeOf = (value: string) => new Date(value).toLocaleString('en-PK', { timeZone: 'Asia/Karachi', hour: 'numeric', minute: '2-digit' });
+const dayOf = (value: string) => new Date(value).toLocaleDateString('en-PK', { timeZone: 'Asia/Karachi', weekday: 'short', day: 'numeric', month: 'short' });
+
 export function Conversation({ booking, contact }: { booking: number; contact: string }) {
   const { messages, draft, sending, readError, sendError, history, retry, send, setDraft, onScroll } = useBookingConversation(booking);
-  return <div className="booking-conversation">
-    {readError ? <p role="status">{readError} <button type="button" className="link-button"
-      onClick={retry}>Retry</button></p>
-      : messages === null && <p role="status">Loading messages…</p>}
-    {messages?.length === 0 && <p>No messages yet.</p>}
-    {!!messages?.length && <>
-      {messages.length === 50 && <p className="small-note">Showing the latest 50 messages.</p>}
-      <ol className="booking-message-list" aria-label="Reservation messages" ref={history}
-        onScroll={event => onScroll(event.currentTarget)}>
-        {messages.map(message => <li key={message.id} data-from-me={message.fromMe}>
-          <strong>{message.fromMe ? 'You' : contact}</strong>{' '}
-          <time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleString('en-PK', {
-            timeZone: 'Asia/Karachi', dateStyle: 'short', timeStyle: 'short',
-          })}</time>
-          <p>{message.text}</p>
-        </li>)}
-      </ol>
-    </>}
-    {messages !== null && <form onSubmit={send}>
-      <label className="form-field">
-        <span>Message</span>
-        <textarea value={draft} maxLength={1000} rows={3} disabled={sending} required
-          onChange={event => setDraft(event.target.value)}/>
-      </label>
-      {sendError && <p role="alert">{sendError}</p>}
-      <button type="submit" className="btn btn-primary" disabled={sending || !draft.trim()}>
-        <Send size={16} aria-hidden="true"/> {sending ? 'Sending…' : 'Send message'}
-      </button>
+  return <div className={styles.conversation}>
+    <div className={styles.history}>
+      {readError ? <p className={styles.state} role="status">{readError} <button type="button" className={styles.retry} onClick={retry}>Retry</button></p>
+        : messages === null ? <p className={styles.state} role="status">Loading messages…</p>
+        : messages.length === 0 ? <div className={styles.empty}><MessageCircle size={26} aria-hidden="true" /><strong>No messages yet</strong><p>Send a note about arrival, parking or access. The {contact} gets a notification.</p></div>
+        : <>
+          {messages.length === 50 && <p className={styles.state}>Showing the latest 50 messages.</p>}
+          <ol className={styles.list} aria-label="Reservation messages" ref={history} onScroll={event => onScroll(event.currentTarget)}>
+            {messages.map((message, index) => {
+              const day = dayOf(message.sentAt);
+              const newDay = index === 0 || dayOf(messages[index - 1].sentAt) !== day;
+              return <li key={message.id} data-from-me={message.fromMe || undefined}>
+                {newDay && <span className={styles.day}>{day}</span>}
+                <div className={styles.bubble}>
+                  <span className="sr-only">{message.fromMe ? 'You' : contact}: </span>
+                  <p>{message.text}</p>
+                  <time dateTime={message.sentAt}>{timeOf(message.sentAt)}</time>
+                </div>
+              </li>;
+            })}
+          </ol>
+        </>}
+    </div>
+    {messages !== null && <form className={styles.composer} onSubmit={send}>
+      {sendError && <p className={styles.error} role="alert">{sendError}</p>}
+      <div>
+        <label className="sr-only" htmlFor={`message-${booking}`}>Message</label>
+        <textarea id={`message-${booking}`} value={draft} maxLength={1000} rows={1} disabled={sending} required placeholder={`Message the ${contact}…`}
+          onChange={event => setDraft(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} />
+        <button type="submit" disabled={sending || !draft.trim()} aria-label={sending ? 'Sending' : 'Send message'}><Send size={18} aria-hidden="true" /></button>
+      </div>
+      <small>Enter to send · Shift + Enter for a new line</small>
     </form>}
   </div>;
 }
 
-export default function BookingConversation({ booking, contact }: { booking: number; contact: string }) {
+export default function BookingConversation({ booking, contact, title, details }: { booking: number; contact: string; title?: string; details?: string }) {
   const [open, setOpen] = useState(false);
-  return <details className="booking-chat" onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary><MessageCircle size={16} aria-hidden="true"/> Message {contact}</summary>
-    {open && <Conversation key={booking} booking={booking} contact={contact}/>}
-  </details>;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const node = dialog.current; if (!node) return;
+    if (open && !node.open) node.showModal();
+    if (!open && node.open) node.close();
+  }, [open]);
+  return <>
+    <button ref={trigger} type="button" className={styles.trigger} onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <MessageCircle size={16} aria-hidden="true" />Message
+    </button>
+    <dialog ref={dialog} className={styles.panel} aria-labelledby={`chat-title-${booking}`}
+      onClose={() => { setOpen(false); trigger.current?.focus(); }}
+      onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
+      {open && <div className={styles.inner}>
+        <header className={styles.head}>
+          <span className={styles.avatar} aria-hidden="true">{(title || contact).trim().charAt(0).toUpperCase()}</span>
+          <div><h2 id={`chat-title-${booking}`}>{title || `Message ${contact}`}</h2><p>{details || `Reservation #${booking}`}</p></div>
+          <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label="Close messages"><X size={20} aria-hidden="true" /></button>
+        </header>
+        <Conversation key={booking} booking={booking} contact={contact} />
+      </div>}
+    </dialog>
+  </>;
 }

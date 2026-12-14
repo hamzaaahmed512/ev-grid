@@ -316,7 +316,7 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
           <section className={styles.card}>
             <label className={styles.select}><span>Location</span><select value={selectedTarget} onChange={e => setCalendarTarget(e.target.value)}>{!calendarOptions.length && <option value="">No locations available</option>}{calendarOptions.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
           </section>
-          {selectedTarget && <div className={styles.legacy}><PartnerAvailability kind={kind} key={selectedTarget + ':' + (calendar?.version || 0)} calendar={calendar} target={{ resource: selectedResource, station: selectedStation }} busy={busy} save={save} bookings={data.operations.upcomingBookings.filter(booking => booking.station_id === selectedStation)} /></div>}
+          {selectedTarget && <div><PartnerAvailability kind={kind} key={selectedTarget + ':' + (calendar?.version || 0)} calendar={calendar} target={{ resource: selectedResource, station: selectedStation }} busy={busy} save={save} bookings={data.operations.upcomingBookings.filter(booking => booking.station_id === selectedStation)} /></div>}
         </>}
 
         {section === 'bookings' && <section className={styles.bookings}>
@@ -354,7 +354,7 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
               <StatusBadge status={booking.status} />
               <div className={styles.bookingActions}>
                 {actions.map(action => <button type="button" disabled={busy} className={['accept', 'start', 'complete'].includes(action) ? styles.primarySmall : ['reject', 'cancel', 'no_show'].includes(action) ? styles.dangerSmall : styles.secondary} key={action} onClick={() => openAction(booking, action)}>{actionLabels[action]}</button>)}
-                <BookingConversation booking={booking.id} contact="driver"/>
+                <BookingConversation booking={booking.id} contact="driver" title={booking.driver_name || 'Driver'} details={`#${booking.id} · ${booking.station_name} · ${pk(booking.start_time, { weekday: 'short', day: 'numeric', month: 'short' })}, ${time(booking.start_time)}`}/>
               </div>
             </li>;
           })}</ul> : <div className={styles.emptyCard}><span className={styles.resourceIcon} aria-hidden="true"><CalendarDays size={24} /></span><h2>No reservations match</h2><p>Bookings for your locations will appear here.</p></div>}
