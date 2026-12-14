@@ -18,6 +18,7 @@ import {
   validateServiceMediaFile,
 } from '@/lib/api/services';
 import { ProviderDashboardLayout } from './ProviderDashboardLayout';
+import { phoneDigits, phoneInputProps, toLocalPhone } from '@/lib/phone';
 
 function ProfileEditorForm({
   profile,
@@ -36,7 +37,7 @@ function ProfileEditorForm({
   );
   const [city, setCity] = useState(profile.city);
   const [area, setArea] = useState(profile.area || '');
-  const [contactPhone, setContactPhone] = useState(profile.contact_phone || '');
+  const [contactPhone, setContactPhone] = useState(toLocalPhone(profile.contact_phone));
   const [contactEmail, setContactEmail] = useState(profile.contact_email || '');
   const [website, setWebsite] = useState(profile.website || '');
   const [workshopAddress, setWorkshopAddress] = useState(profile.workshop_address || '');
@@ -244,8 +245,9 @@ function ProfileEditorForm({
           <input
             id="prof-phone"
             className="mp-input"
+            {...phoneInputProps}
             value={contactPhone}
-            onChange={(e) => setContactPhone(e.target.value)}
+            onChange={(e) => setContactPhone(phoneDigits(e.target.value).slice(0, 11))}
           />
         </div>
         <div className="mp-field">

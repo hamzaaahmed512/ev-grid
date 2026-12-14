@@ -35,6 +35,7 @@ import {
 } from '@/lib/api/marketplace';
 import { useAuth } from '@/lib/auth-context';
 import { useMarketplaceFavorites } from '@/lib/use-marketplace-favorites';
+import { phoneDigits, phoneInputProps } from '@/lib/phone';
 
 const REPORT_REASONS = [
   'Misleading or inaccurate specifications',
@@ -525,11 +526,9 @@ export default function ListingDetailView({ listingId }: { listingId: number }) 
                   <label htmlFor="mp-inquiry-phone">Contact phone (optional)</label>
                   <input
                     id="mp-inquiry-phone"
-                    type="tel"
-                    maxLength={50}
+                    {...phoneInputProps}
                     value={contactPhone}
-                    onChange={e => setContactPhone(e.target.value)}
-                    placeholder="+92 300 1234567"
+                    onChange={e => setContactPhone(phoneDigits(e.target.value).slice(0, 11))}
                   />
                 </div>
 

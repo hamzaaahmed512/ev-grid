@@ -11,6 +11,7 @@ function isControl(target: EventTarget | null): target is Control {
 
 function messageFor(field: Control) {
   if (!field.willValidate) return '';
+  if (field.validity.patternMismatch && field.dataset.patternMessage) return field.dataset.patternMessage;
   if (!field.validity.valid) return field.validationMessage;
 
   if (field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement) {
@@ -30,6 +31,22 @@ function messageFor(field: Control) {
   return '';
 }
 
+/**
+ * Put the message below the whole input box. When the input sits inside a wrapper that only holds
+ * decorations (an icon, a show-password button, a unit suffix), the message goes after that wrapper,
+ * so it never squeezes in beside the input on narrow screens.
+ */
+function anchorFor(field: Control): Element {
+  const explicit = field.closest('.password-wrap, [data-validation-anchor]');
+  if (explicit) return explicit;
+  const parent = field.parentElement;
+  if (!parent || parent.tagName === 'LABEL' || parent.tagName === 'FORM' || parent.tagName === 'FIELDSET') return field;
+  const decorationsOnly = Array.from(parent.children).every(child =>
+    child === field || child.classList.contains('inline-field-error') || child.tagName === 'svg' || child.tagName === 'BUTTON' ||
+    child.getAttribute('aria-hidden') === 'true');
+  return decorationsOnly ? parent : field;
+}
+
 export default function InlineFormValidation() {
   useEffect(() => {
     const touched = new WeakSet<Control>();
@@ -46,7 +63,7 @@ export default function InlineFormValidation() {
         note.id = `ev-field-validation-${++sequence}`;
         note.className = 'inline-field-error';
         note.setAttribute('aria-live', 'polite');
-        const anchor = field.closest('.password-wrap') || field;
+        const anchor = anchorFor(field);
         anchor.after(note);
         messages.set(field, note);
       }

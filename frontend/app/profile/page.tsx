@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Camera, CheckCircle2, ChevronRight, LockKeyhole, Mail, MapPin, Phone, Settings, ShieldCheck, Trash2, UserRound } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { avatarSource } from '@/lib/navigation';
+import { PHONE_MESSAGE, isValidPhone, phoneDigits, phoneInputProps, toLocalPhone } from '@/lib/phone';
 import { portalLabels } from '@/lib/portal-navigation';
 import { createClient } from '@/lib/supabase/client';
 import AccountSettings from '@/components/AccountSettings';
@@ -34,7 +35,7 @@ export default function ProfilePage() {
   const reset = () => {
     if (!auth.user) return;
     setName(auth.user.name || '');
-    setPhone(auth.user.phone || '');
+    setPhone(toLocalPhone(auth.user.phone));
     setCity(auth.user.city || '');
     setRemovePhoto(false);
     setUpload(null);
@@ -54,7 +55,7 @@ export default function ProfilePage() {
   const initials = (name || auth.user?.name || 'EV').trim().split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase();
   const provider = auth.session?.user.app_metadata?.provider === 'google' ? 'Google' : 'Email & password';
   const savedPreset = isPresetAvatar(auth.user?.profile_image_url) ? auth.user?.profile_image_url : '';
-  const dirty = !!auth.user && (name !== (auth.user.name || '') || phone !== (auth.user.phone || '') || city !== (auth.user.city || '')
+  const dirty = !!auth.user && (name !== (auth.user.name || '') || phone !== toLocalPhone(auth.user.phone) || city !== (auth.user.city || '')
     || removePhoto || !!upload || preset !== (savedPreset || ''));
 
   const checklist = [
@@ -72,6 +73,7 @@ export default function ProfilePage() {
     const userId = auth.user?.id;
     if (!userId || busy) return;
 
+    if (phone && !isValidPhone(phone)) { setError(PHONE_MESSAGE); return; }
     const photo = removePhoto ? undefined : upload ?? undefined;
     if (photo && (!photoTypes.includes(photo.type) || !photo.size || photo.size > maxPhotoBytes)) {
       setError('Choose a JPEG, PNG or WebP image up to 5 MB.');
@@ -175,7 +177,7 @@ export default function ProfilePage() {
                 </label>
                 <label><span>Mobile number</span>
                   <span className={styles.withIcon}><Phone size={16} aria-hidden="true" />
-                    <input type="tel" autoComplete="tel" placeholder="+92 300 1234567" maxLength={30} value={phone} onChange={e => { setPhone(e.target.value); changed(); }} />
+                    <input {...phoneInputProps} value={phone} onChange={e => { setPhone(phoneDigits(e.target.value).slice(0, 11)); changed(); }} />
                   </span>
                 </label>
                 <label><span>City</span>

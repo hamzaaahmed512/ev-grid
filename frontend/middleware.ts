@@ -25,7 +25,8 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - public assets like .svg, .png, .jpg, .webp, .woff2
+     * - app downloads (/downloads/*, *.apk), so the Android app can be downloaded even during maintenance
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|downloads/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2|apk)$).*)',
   ],
 };

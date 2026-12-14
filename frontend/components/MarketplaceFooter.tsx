@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Download, Mail } from 'lucide-react';
 import { commerceVisible } from '@/lib/commerce-visibility';
-import { androidApkUrl } from '@/lib/app-download';
+import { androidApkReady, androidApkUrl } from '@/lib/app-download';
 import { ChargerSearch } from './MarketplaceHome';
 import styles from './MarketplaceFooter.module.css';
 
@@ -12,7 +12,7 @@ const groups: { heading: string; links: [string, string][] }[] = [
     ['Plan a journey', '/journey'],
     ['How it works', '/?section=How+It+Works'],
     ['Pricing', '/?section=Pricing'],
-    ['Download the app', '/#download-app'],
+    ...(androidApkReady ? [['Download the app', '/#download-app'] as [string, string]] : []),
   ] },
   { heading: 'Marketplace', links: [
     ['EV marketplace', '/marketplace'],
@@ -49,7 +49,7 @@ export default function MarketplaceFooter({ showSearch = true }: { showSearch?: 
             </Link>
             <p>Charging for drivers, hosts and station operators across Pakistan.</p>
             <div className={styles.actions}>
-              <a className={styles.apk} href={androidApkUrl} download><Download size={17} aria-hidden="true" />Android app (APK)</a>
+              {androidApkReady && <a className={styles.apk} href={androidApkUrl} download><Download size={17} aria-hidden="true" />Android app (APK)</a>}
               <Link className={styles.news} href="/features/newsletter" prefetch={false}><Mail size={16} aria-hidden="true" />Get news by email</Link>
             </div>
           </div>

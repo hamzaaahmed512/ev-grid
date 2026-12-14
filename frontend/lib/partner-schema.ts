@@ -1,3 +1,4 @@
+import { PHONE_MESSAGE, isValidPhone } from './phone';
 export type PartnerKind = 'host' | 'station';
 export type PartnerData = Record<string, string | boolean | string[] | Charger[]>;
 export type Charger = { name: string; manufacturer: string; model: string; serial: string; chargingType: string; connectors: string[]; power: string; ports: string; price: string };
@@ -28,7 +29,6 @@ export function initialData(): PartnerData { return {country:'Pakistan',privacyC
 const coordinate = /^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/;
 const decimal = /^[0-9]+(?:[.][0-9]+)?$/;
 const positiveInteger = /^[1-9][0-9]*$/;
-const phone = /^[+]?[0-9 ()-]+$/;
 const chargerKeys = ['name','manufacturer','model','serial','chargingType','connectors','power','ports','price'] as const;
 const metadata = ['country','privacyConsent','acceptedPolicies','policyVersion'];
 const boundedNumber = (value: string, pattern: RegExp, min: number, max: number) =>
@@ -62,7 +62,7 @@ export function validateStep(kind: PartnerKind, step: number, data: PartnerData)
     if (!v) errors[f.key] = 'This field is required.';
     else if (v.length > (f.type === 'textarea' ? 500 : 150)) errors[f.key] = `Use ${f.type === 'textarea' ? 500 : 150} characters or fewer.`;
     else if (f.options && !f.options.includes(String(value))) errors[f.key] = 'Choose one of the available options.';
-    else if (f.type === 'tel' && (!phone.test(v) || !/^\d{10,15}$/.test(v.replace(/[ ()+-]/g,'')))) errors[f.key] = 'Enter a phone number with 10 to 15 digits.';
+    else if (f.type === 'tel' && !isValidPhone(v)) errors[f.key] = PHONE_MESSAGE;
     else if (f.type === 'number') {
       const message = numberError(f.key,String(value));
       if (message) errors[f.key] = message;

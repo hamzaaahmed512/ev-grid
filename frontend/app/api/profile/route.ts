@@ -1,6 +1,7 @@
 import { readRoles } from '@/lib/roles';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { PHONE_MESSAGE, isValidPhone } from '@/lib/phone';
 
 export async function GET() {
   try {
@@ -55,7 +56,12 @@ export async function PATCH(request: NextRequest) {
     const updates: Record<string, unknown> = {};
 
     if (body.name !== undefined) updates.full_name = body.name;
-    if (body.phone !== undefined) updates.phone = body.phone;
+    if (body.phone !== undefined) {
+      if (body.phone !== null && body.phone !== '' && !isValidPhone(String(body.phone))) {
+        return NextResponse.json({ error: PHONE_MESSAGE }, { status: 400 });
+      }
+      updates.phone = body.phone || null;
+    }
     if (body.city !== undefined) updates.city = body.city;
     if (body.profile_image_url !== undefined) updates.avatar_url = body.profile_image_url;
 
