@@ -190,7 +190,7 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
         await ownerApi.createStation(payload as StationCreateInput);
       }
 
-      router.push('/business/stations');
+      router.push('/dashboard/station/locations');
     } catch (err: any) {
       if (err instanceof OwnerApiError) {
         setGeneralError(err.message);
@@ -222,11 +222,11 @@ export default function StationForm({ initialData, isEdit = false }: StationForm
       data-custom-field-validation
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-        <Link href="/business/stations" className="back-link" style={{ marginBottom: 0 }}>
+        <Link href="/dashboard/station/locations" className="back-link" style={{ marginBottom: 0 }}>
           <ArrowLeft size={16} /> Back to Stations
         </Link>
         <div className="inline-actions">
-          <Link href="/business/stations" className="btn btn-light btn-sm">
+          <Link href="/dashboard/station/locations" className="btn btn-light btn-sm">
             Cancel
           </Link>
           <button type="submit" disabled={submitting} className="btn btn-primary btn-sm">

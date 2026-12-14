@@ -1,17 +1,31 @@
 'use client';
 import { useRef, useState, type FormEvent } from 'react';
+import dynamic from 'next/dynamic';
+import { LocateFixed } from 'lucide-react';
 import { connectors } from '@/lib/partner-schema';
 import type { Resource, ResourceData } from '@/lib/workspace-types';
 import SuggestedPriceHint from './SuggestedPriceHint';
 
-type Props = { resource?: Resource; type: 'location' | 'charger'; locations: Resource[]; busy: boolean; save: (body: object) => Promise<boolean>; cancel: () => void };
+const LocationMap = dynamic(() => import('./PartnerLocation'), { ssr: false, loading: () => <p role="status" className="small-note">Loading map…</p> });
 
-export default function PartnerResourceEditor({ resource, type, locations, busy, save, cancel }: Props) {
+type Props = { resource?: Resource; type: 'location' | 'charger'; locations: Resource[]; parent?: string; busy: boolean; save: (body: object) => Promise<boolean>; cancel: () => void };
+
+export default function PartnerResourceEditor({ resource, type, locations, parent: initialParent, busy, save, cancel }: Props) {
   const [data, setData] = useState<ResourceData>(resource?.data || (type === 'location' ? { name: '', address: '', city: '', latitude: '', longitude: '', accessInstructions: '', parkingInstructions: '', amenities: [] } : { name: '', manufacturer: '', model: '', serial: '', chargingType: 'AC', connectors: [], power: '', ports: '1', price: '' }));
-  const [parent, setParent] = useState(resource?.parent_id || locations[0]?.id || '');
+  const [parent, setParent] = useState(resource?.parent_id || initialParent || locations[0]?.id || '');
   const [enabled, setEnabled] = useState(resource?.enabled ?? true);
   const [manualStatus, setManualStatus] = useState(resource?.manual_status || 'available');
   const priceInputRef = useRef<HTMLInputElement>(null);
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState('');
+  function locate() {
+    if (!navigator.geolocation) { setLocateError('Your browser can’t share its location. Tap the map instead.'); return; }
+    setLocating(true); setLocateError('');
+    navigator.geolocation.getCurrentPosition(
+      p => { setData(d => ({ ...d, latitude: p.coords.latitude.toFixed(6), longitude: p.coords.longitude.toFixed(6) })); setLocating(false); },
+      () => { setLocateError('Location access wasn’t allowed. Tap the map instead.'); setLocating(false); },
+      { timeout: 15000, enableHighAccuracy: true });
+  }
 
   function field(key: string, label: string, inputType = 'text', required = true) {
     return (
@@ -51,8 +65,16 @@ export default function PartnerResourceEditor({ resource, type, locations, busy,
               <>
                 {field('address', 'Complete private address', 'textarea')}
                 {field('city', 'City')}
-                {field('latitude', 'Latitude', 'number')}
-                {field('longitude', 'Longitude', 'number')}
+                <div className="workspace-map">
+                  <div className="workspace-map-head">
+                    <div><strong>Pin on the map</strong><small>Tap the map or drag the pin to the exact charger spot.</small></div>
+                    <button type="button" className="btn btn-outline" onClick={locate} disabled={locating}><LocateFixed size={16} aria-hidden="true" />{locating ? 'Finding you…' : 'Use my location'}</button>
+                  </div>
+                  {locateError && <p className="small-note" role="alert">{locateError}</p>}
+                  <LocationMap latitude={String(data.latitude ?? '')} longitude={String(data.longitude ?? '')} onChange={(lat, lng) => setData(d => ({ ...d, latitude: lat, longitude: lng }))} />
+                </div>
+                {field('latitude', 'Latitude (filled in from the pin)', 'number')}
+                {field('longitude', 'Longitude (filled in from the pin)', 'number')}
                 {field('accessInstructions', 'Private access instructions', 'textarea', false)}
                 {field('parkingInstructions', 'Parking instructions', 'textarea', false)}
                 <label>

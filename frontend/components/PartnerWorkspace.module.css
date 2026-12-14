@@ -308,3 +308,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .spin, .skeletonGrid span { animation: none; } }
+
+/* Go-live prompts */
+.golive { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid rgba(0, 91, 87, .18); border-radius: 18px; background: linear-gradient(120deg, #eefaf6, #fff); }
+.golive > div { flex: 1; min-width: 0; }
+.golive strong { display: block; color: #102a36; }
+.golive p { margin: 2px 0 0; color: #526173; font-size: .88rem; }
+.golive[data-tone='todo'] { border-color: rgba(16, 42, 54, .1); background: #fff; }
+.goliveIcon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 14px; background: #005b57; color: #fff; }
+.golive[data-tone='todo'] .goliveIcon { background: #f3f5f7; color: #526173; }
+@media (max-width: 560px) { .golive { flex-wrap: wrap; } .golive > button { width: 100%; } }
