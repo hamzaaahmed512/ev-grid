@@ -181,14 +181,6 @@
 }
 
 .portal-frame[data-portal='driver'] .ui-empty::before,
-.portal-frame[data-portal='driver'] .portal-empty-state::before {
-  content: '';
-  display: block;
-  width: 76px;
-  height: 76px;
-  margin: 0 auto 12px;
-  background: url('/ev-grid-markhor.webp') 0 0 / 200% 200% no-repeat;
-}
 
 @media (max-width: 700px) {
   .portal-frame[data-portal='driver'] .driver-header-markhor { width: 38px; height: 38px; margin-inline-start: 6px; }
@@ -205,3 +197,32 @@
   12% { transform: translateY(-4px) rotate(-5deg); }
   24% { transform: translateY(-2px) rotate(3deg); }
 }
+
+/* Page-title accent: three rounded dashes in the brand palette, under every portal page title. */
+:root {
+  --title-accent-1: #005b57;
+  --title-accent-2: #2bb3a3;
+  --title-accent-3: #f5a524;
+}
+:is(.portal-content, .portal-page-intro) h1::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 5px;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  background: linear-gradient(to right,
+    var(--title-accent-1) 0 28px, transparent 28px 34px,
+    var(--title-accent-2) 34px 48px, transparent 48px 54px,
+    var(--title-accent-3) 54px 60px);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='5'%3E%3Crect width='28' height='5' rx='2.5'/%3E%3Crect x='34' width='14' height='5' rx='2.5'/%3E%3Crect x='54' width='6' height='5' rx='2.5'/%3E%3C/svg%3E") no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='5'%3E%3Crect width='28' height='5' rx='2.5'/%3E%3Crect x='34' width='14' height='5' rx='2.5'/%3E%3Crect x='54' width='6' height='5' rx='2.5'/%3E%3C/svg%3E") no-repeat;
+  transform-origin: left center;
+  animation: title-accent-in .5s cubic-bezier(.2, .8, .2, 1) both;
+}
+/* Centred titles get a centred accent. */
+:is(.portal-content, .portal-page-intro) h1:where([style*='center'], .center-text h1)::after { margin-inline: auto; }
+/* On the dark teal welcome cards, swap the first dash to white so it stays visible. */
+.portal-content :where([class*='hero'], [class*='Hero']) h1::after { --title-accent-1: #ffffff; --title-accent-2: #7fe0d3; }
+@keyframes title-accent-in { from { transform: scaleX(.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { :is(.portal-content, .portal-page-intro) h1::after { animation: none; } }
