@@ -215,8 +215,9 @@ export default function PartnerWorkspace({ kind, section = 'overview', editing }
     if (status === 'IN_PROGRESS' || status === 'ACTIVE') return ['complete'];
     if (status !== 'CONFIRMED') return [];
     const list: string[] = [];
-    if (now >= start - 30 * 60000 && now < end) list.push('start');
-    if (now >= start - 30 * 60000) list.push('complete');
+    // Drivers sometimes arrive early, so partners can start or complete a confirmed booking at any time.
+    if (now < end) list.push('start');
+    list.push('complete');
     if (now >= start) list.push('no_show');
     if (start > now) list.push('cancel');
     return list;
@@ -427,7 +428,7 @@ export default function PartnerWorkspace({ kind, section = 'overview', editing }
           })}</ul> : <div className={styles.emptyCard}><span className={styles.resourceIcon} aria-hidden="true"><CalendarDays size={24} /></span><h2>No reservations match</h2><p>Bookings for your locations will appear here.</p></div>}
 
           {pages > 1 && <nav className={styles.pager} aria-label="Reservation pages"><button type="button" className={styles.secondary} disabled={busy || page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span><button type="button" className={styles.secondary} disabled={busy || page >= pages} onClick={() => setPage(page + 1)}>Next</button></nav>}
-          <p className={styles.footnote}>Times are in Pakistan time. Start charging and Mark completed open 30 minutes before a reservation starts. Completed sessions feed your Analytics and Earnings.</p>
+          <p className={styles.footnote}>Times are in Pakistan time. You can start or complete a confirmed booking at any time, for example when a driver arrives early. Completed sessions feed your Analytics and Earnings.</p>
         </section>}
       </>}
       </>}

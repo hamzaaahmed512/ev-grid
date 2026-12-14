@@ -8,6 +8,7 @@ import { useBookingConversation } from './BookingConversation';
 import { EmptyState, ErrorNotice, LoadingState, StatusBadge } from './Interface';
 import PortalFrame from './PortalFrame';
 import { bookingApi } from '@/lib/api';
+import { avatarSource } from '@/lib/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { partnerRequest } from '@/lib/partner-request';
 import type { WorkspaceData } from '@/lib/workspace-types';
@@ -70,6 +71,16 @@ function tone(id: number) {
   return ['#ddf5ef', '#e6efff', '#fdf0dc', '#f1e8fd', '#fde8ec', '#e3f4fb'][id % 6];
 }
 
+function Avatar({ name, photo, background }: { name: string; photo?: string; background: string }) {
+  const [failed, setFailed] = useState(false);
+  return <span className={styles.avatar} style={{ background }} aria-hidden="true">
+    {photo && !failed
+      // eslint-disable-next-line @next/next/no-img-element -- profile photo or preset avatar
+      ? <img src={photo} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+      : initials(name)}
+  </span>;
+}
+
 const QUICK_REPLIES: Record<'driver' | 'partner', string[]> = {
   driver: ['I’m on my way.', 'I’ll be about 10 minutes late.', 'Is the charger free right now?', 'Where exactly should I park?'],
   partner: ['Your charger is ready.', 'Please park in the marked EV bay.', 'Let me know when you arrive.', 'Thanks for charging with us!'],
@@ -89,6 +100,15 @@ export default function MessagesInbox({ role, initialBooking }: { role: Role; in
     staleTime: 15_000,
   });
   const rows = query.data?.rows ?? [];
+  // Profile photos of the other person on each reservation; initials show until (or unless) one exists.
+  const photoIds = rows.map(row => row.id).join(',');
+  const photoQuery = useQuery({
+    queryKey: ['booking-photos', auth.user?.id, photoIds],
+    queryFn: async ({ signal }) => (await fetch(`/api/booking-photos?ids=${photoIds}`, { signal }).then(r => r.ok ? r.json() : { photos: {} })).photos as Record<string, string>,
+    enabled: !!auth.user && !!photoIds,
+    staleTime: 5 * 60_000,
+  });
+  const photoFor = (id: number) => avatarSource(photoQuery.data?.[id]);
   const term = search.trim().toLowerCase();
   const visibleRows = rows.filter(row => `${row.title} ${row.subtitle ?? ''} ${row.id}`.toLowerCase().includes(term));
   const sections = [
@@ -138,7 +158,7 @@ export default function MessagesInbox({ role, initialBooking }: { role: Role; in
                   {section.items.map(row => <li key={row.id}>
                     <button type="button" className={styles.item} aria-current={row.id === selectedId || undefined}
                       onClick={() => setSelectedId(row.id)}>
-                      <span className={styles.avatar} style={{ background: tone(row.id) }} aria-hidden="true">{initials(row.title)}</span>
+                      <Avatar name={row.title} photo={photoFor(row.id)} background={tone(row.id)} />
                       <span className={styles.itemText}>
                         <span className={styles.itemTop}>
                           <strong>{row.title}</strong>
@@ -169,7 +189,7 @@ export default function MessagesInbox({ role, initialBooking }: { role: Role; in
                   setSelectedId(null);
                   requestAnimationFrame(() => searchInput.current?.focus());
                 }}><ArrowLeft size={20} aria-hidden="true"/></button>
-                <span className={styles.avatar} style={{ background: tone(selected.id) }} aria-hidden="true">{initials(selected.title)}</span>
+                <Avatar name={selected.title} photo={photoFor(selected.id)} background={tone(selected.id)} />
                 <div className={styles.threadTitle}>
                   <h2 ref={threadHeading} tabIndex={-1}>{selected.title}</h2>
                   <p><CalendarDays size={13} aria-hidden="true"/>Reservation #{selected.id} · {longDate.format(new Date(selected.start))}</p>

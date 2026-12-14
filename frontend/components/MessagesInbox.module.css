@@ -78,6 +78,8 @@
   width: 44px; height: 44px; border-radius: 50%;
   color: var(--teal-deep); font-size: .86rem; font-weight: 800; letter-spacing: .02em;
 }
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
 
 .itemText { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; min-width: 0; flex: 1; }
 .itemTop { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; }

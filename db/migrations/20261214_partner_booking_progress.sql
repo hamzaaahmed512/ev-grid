@@ -103,7 +103,6 @@ BEGIN
  SELECT * INTO b FROM public.bookings WHERE id=booking FOR UPDATE;
  IF b.status IS DISTINCT FROM expected_status THEN RAISE EXCEPTION 'Booking changed; reload first' USING ERRCODE='40001'; END IF;
  IF decision NOT IN ('start','complete','no_show') THEN RAISE EXCEPTION 'Unsupported booking action' USING ERRCODE='22023'; END IF;
- IF now()<b.start_time-interval '30 minutes' THEN RAISE EXCEPTION 'This reservation hasn''t started yet. You can update it from 30 minutes before the start time.' USING ERRCODE='22023'; END IF;
  connector:=coalesce(b.connector_id,(SELECT min(id) FROM public.connectors WHERE station_id=b.station_id));
 
  IF decision='start' THEN
