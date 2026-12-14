@@ -87,7 +87,6 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
    {(role==='host'||role==='station_operator')&&<Link href="/application-status" aria-current={pathname==='/application-status'?'page':undefined}><ShieldCheck size={18}/> Verification</Link>}
   </div>
   <div className="portal-sidebar-end">
-   <Link href="/">Back to website <ArrowUpRight size={15}/></Link>
    {auth.user && <button disabled={busy} onClick={logout}><LogOut size={17}/>{busy?'Signing out…':'Sign out'}</button>}
   </div>
  </>;

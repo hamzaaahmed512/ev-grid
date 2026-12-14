@@ -37,6 +37,15 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // Android app download: correct file type so phones offer to install it, and a friendly file name.
+        source: '/downloads/:file*.apk',
+        headers: [
+          { key: 'Content-Type', value: 'application/vnd.android.package-archive' },
+          { key: 'Content-Disposition', value: 'attachment; filename="EV-Grid.apk"' },
+          { key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' },
+        ],
+      },
     ];
   },
 };

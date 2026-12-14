@@ -26,6 +26,7 @@ import {
   validateServiceMediaFile,
 } from '@/lib/api/services';
 import { ServicesAuthPrompt } from './ServicesShell';
+import { phoneDigits, phoneInputProps } from '@/lib/phone';
 
 const DISALLOWED_HOUSEHOLD_TERMS = [
   'plumbing',
@@ -701,11 +702,11 @@ export function ProviderRegisterView() {
               <div className="mp-field">
                 <label htmlFor="apply-phone">Contact Phone</label>
                 <input
-                  id="apply-phone" maxLength={50}
+                  id="apply-phone"
                   className="mp-input"
+                  {...phoneInputProps}
                   value={contactPhone}
-                  onChange={(e) => setContactPhone(e.target.value)}
-                  placeholder="+92 300 0000000"
+                  onChange={(e) => setContactPhone(phoneDigits(e.target.value).slice(0, 11))}
                 />
               </div>
               <div className="mp-field">

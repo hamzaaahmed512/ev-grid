@@ -168,10 +168,19 @@
 .stateMeta { color: var(--muted); font-size: .82rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.publication { padding: 14px; border-radius: 16px; background: var(--mint-soft); }
-.publication :global(.platform-publication) { display: grid; gap: 8px; }
+.publication { padding: 12px 12px 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.publication:has(:global(.platform-publication[data-live])) { border-color: rgba(15, 122, 85, .2); background: var(--mint-soft); }
+.publication :global(.platform-publication) { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.publication :global(.publication-row) { display: flex; align-items: center; gap: 10px; }
+.publication :global(.publication-row > div) { display: grid; flex: 1; min-width: 0; }
+.publication :global(.publication-row strong) { font-size: .92rem; color: var(--ink); }
+.publication :global(.publication-row small) { color: var(--muted); font-size: .8rem; }
+.publication :global(.publication-dot) { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #b8c2cc; }
+.publication :global([data-live] .publication-dot) { background: #12a36f; box-shadow: 0 0 0 4px rgba(18, 163, 111, .15); }
+.publication :global(.publication-row .btn) { flex: none; min-height: 36px; padding: 6px 14px; font-size: .84rem; }
 .publication :global(.small-note) { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
-.publication :global(.btn) { justify-self: start; }
+.publication :global(form) { display: grid; gap: 10px; }
+.publication :global(form .btn) { min-height: 38px; padding: 8px 16px; font-size: .86rem; }
 
 .disclosure { border: 1px solid var(--line); border-radius: 16px; }
 .disclosure summary { display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-size: .9rem; font-weight: 800; cursor: pointer; list-style: none; }
@@ -301,7 +310,12 @@
 }
 
 @media (max-width: 480px) {
-  .heroActions > * { flex: 1; }
+  .heroActions { flex-direction: column; }
+  .heroActions > * { width: 100%; justify-content: center; }
+  .page .hero h1 { font-size: 1.75rem; }
+  .verify { padding: 14px; gap: 8px; }
+  .verify span { min-width: 32px; height: 32px; border-radius: 10px; }
+  .verify small { font-size: .8rem; line-height: 1.3; }
   .headerActions { width: 100%; }
   .headerActions .primary { flex: 1; }
   .resourceHead { grid-template-columns: auto minmax(0, 1fr); }

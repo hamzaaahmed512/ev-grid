@@ -213,4 +213,20 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.read_partner_session_metrics(text) FROM PUBLIC;
 
+-- Reviews: a completed booking can be reviewed straight away, even when the partner completed it
+-- before the booked end time (early completion is allowed above).
+CREATE OR REPLACE FUNCTION public.write_station_review(booking integer,stars integer,comment text) RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE b public.bookings; reviewer uuid; owner uuid; rid bigint;
+BEGIN
+ SELECT * INTO b FROM public.bookings WHERE id=booking FOR UPDATE;
+ SELECT supabase_uid INTO reviewer FROM public.users WHERE id=b.user_id;
+ SELECT u.supabase_uid INTO owner FROM public.stations s JOIN public.users u ON u.id=s.owner_id WHERE s.id=b.station_id;
+ IF reviewer IS DISTINCT FROM auth.uid() OR reviewer IS NULL OR reviewer=owner OR upper(b.status)<>'COMPLETED' THEN RAISE EXCEPTION 'Only your completed reservations can be reviewed' USING ERRCODE='42501'; END IF;
+ IF stars IS NULL OR stars NOT BETWEEN 1 AND 5 OR comment IS NULL OR length(btrim(comment)) NOT BETWEEN 3 AND 2000 THEN RAISE EXCEPTION 'Enter a rating and review' USING ERRCODE='22023'; END IF;
+ INSERT INTO public.station_reviews(booking_id,station_id,author_id,rating,body) VALUES(b.id,b.station_id,reviewer,stars,btrim(comment)) RETURNING id INTO rid;
+ PERFORM public.enqueue_platform_notification(owner,'review:'||rid,'A driver reviewed a completed reservation.','/notifications'); RETURN rid;
+END $$;
+REVOKE ALL ON FUNCTION public.write_station_review(integer,integer,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.write_station_review(integer,integer,text) TO authenticated;
+
 COMMIT;

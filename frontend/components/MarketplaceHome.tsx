@@ -37,7 +37,7 @@ import motion from './MarkhorMotion.module.css';
 import { useAudience } from '@/lib/use-audience';
 import { commerceVisible } from '@/lib/commerce-visibility';
 import { trackConversion } from '@/lib/conversion-events';
-import { androidApkUrl } from '@/lib/app-download';
+import { androidApkReady, androidApkUrl } from '@/lib/app-download';
 import type { ApiStation } from '@/lib/api';
 
 const discovery = '/?section=Find+Chargers';
@@ -348,7 +348,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
       {!isBusiness && <Pricing stations={stations} loading={loading} error={error} />}
 
       {/* ── Download the app ─────────────────────────────── */}
-      <section className={ui.section} id="download-app" aria-labelledby="home-app">
+      {androidApkReady && <section className={ui.section} id="download-app" aria-labelledby="home-app">
         <div className={ui.wrap}>
           <div className={ui.appCard}>
             <div className={ui.appCopy}>
@@ -373,7 +373,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── Partner call-out (drivers view) ──────────────── */}
       {!isBusiness && <section className={ui.section} aria-labelledby="home-partners">
@@ -432,7 +432,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
           <div className={ui.faq}>
             <span className={ui.eyebrow}>Questions</span>
             <h2 id="home-faq">Frequently asked</h2>
-            {faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+            {faqs.filter(([question]) => androidApkReady || !question.includes('Android app')).map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
             <Link className={ui.textLink} href="/faq">See all FAQs <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <aside className={ui.help}>

@@ -34,6 +34,7 @@ import {
 import { preferredWorkspace } from '@/lib/workspace-preference';
 import { moduleLink, modules } from '@/lib/module-navigation';
 import { commerceVisible } from '@/lib/commerce-visibility';
+import { androidApkReady } from '@/lib/app-download';
 
 type Props = {
   active?: string;
@@ -380,7 +381,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     ['Charging locations', '/?section=Find+Chargers'],
     ['Plan a journey', '/journey'],
     ['Pricing', '/?section=Pricing'],
-    ['Download the app', '/#download-app'],
+    ...(androidApkReady ? [['Download the app', '/#download-app'] as [string, string]] : []),
   ];
   const businessLinks = [
     ['Register a station', '/collaborator/register?kind=station'],

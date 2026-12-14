@@ -1,4 +1,5 @@
 'use client';
+import type React from 'react';
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Car, Check, CircleCheck, Pencil, UserRound, Zap } from 'lucide-react';
@@ -6,6 +7,7 @@ import { useAuth } from '@/lib/auth-context';
 import { ApiError, vehicleApi, type ApiVehicle } from '@/lib/api';
 import { DRIVER_SETUP_KEY, PARTNER_SETUP_KEY, setDriverSetupStatus } from '@/lib/driver-setup';
 import { avatarSource } from '@/lib/navigation';
+import { PHONE_MESSAGE, isValidPhone, phoneDigits, phoneInputProps, toLocalPhone } from '@/lib/phone';
 import { isPresetAvatar } from '@/lib/avatars';
 import AvatarPicker from './AvatarPicker';
 import styles from './ProfileSetup.module.css';
@@ -44,12 +46,9 @@ const STEPS = [
 ] as const;
 
 /** Accepts 03xx xxxxxxx, +92 3xx xxxxxxx or another international number; returns it tidied, or null. */
+/** A valid mobile number (11 digits starting with 03), or null. */
 export function normalizePhone(raw: string) {
-  const compact = raw.replace(/[\s()-]/g, '');
-  const pakistan = /^(?:\+92|0092|92|0)(3\d{9})$/.exec(compact);
-  if (pakistan) return `+92 ${pakistan[1].slice(0, 3)} ${pakistan[1].slice(3)}`;
-  if (/^\+[1-9]\d{7,14}$/.test(compact)) return compact;
-  return null;
+  return isValidPhone(raw) ? raw : null;
 }
 
 type CarForm = { make: string; model: string; year: string; battery: string; connector: string; power: string; plate: string; nickname: string };
@@ -86,7 +85,7 @@ export default function ProfileSetup({ variant, onDone, onSkip, audience = 'driv
     if (!auth.user || loadedFor.current === auth.user.id) return;
     loadedFor.current = auth.user.id;
     setName(auth.user.name === auth.user.email.split('@')[0] ? '' : auth.user.name || '');
-    setPhone(auth.user.phone || '');
+    setPhone(toLocalPhone(auth.user.phone));
     setCity(auth.user.city || '');
     const photo = avatarSource(auth.user.profile_image_url);
     setAvatar(photo ?? '');
@@ -117,7 +116,7 @@ export default function ProfileSetup({ variant, onDone, onSkip, audience = 'driv
   const phoneValue = normalizePhone(phone);
   const aboutErrors = {
     name: name.trim().length < 2 ? 'Enter your full name.' : '',
-    phone: !phone.trim() ? 'Enter your mobile number.' : !phoneValue ? 'Use a mobile number like 0300 1234567 or +92 300 1234567.' : '',
+    phone: !phone.trim() ? 'Enter your mobile number.' : !phoneValue ? PHONE_MESSAGE : '',
     city: city.trim().length < 2 ? 'Enter the city you mostly drive in.' : '',
   };
   const battery = Number(car.battery);
@@ -220,7 +219,7 @@ export default function ProfileSetup({ variant, onDone, onSkip, audience = 'driv
 
   return (
     <div className={styles.setup} data-variant={variant}>
-      <ol className={styles.stepper} aria-label="Setup progress">
+      <ol className={styles.stepper} aria-label="Setup progress" style={{ '--steps': steps.length } as React.CSSProperties}>
         {steps.map(({ title, Icon }, index) => (
           <li key={title} data-state={index < shownStep ? 'done' : index === shownStep ? 'current' : 'next'} aria-current={index === shownStep ? 'step' : undefined}>
             <span className={styles.stepDot}>{index < shownStep ? <Check size={15} aria-hidden="true" /> : <Icon size={15} aria-hidden="true" />}</span>
@@ -246,8 +245,8 @@ export default function ProfileSetup({ variant, onDone, onSkip, audience = 'driv
             </label>
             <label>
               <span>Mobile number</span>
-              <input type="tel" inputMode="tel" autoComplete="tel" value={phone} maxLength={20} placeholder="0300 1234567"
-                onChange={e => setPhone(e.target.value)} onBlur={() => phoneValue && setPhone(phoneValue)} {...invalid(aboutErrors.phone, 'phone')} />
+              <input {...phoneInputProps} value={phone}
+                onChange={e => setPhone(phoneDigits(e.target.value).slice(0, 11))} {...invalid(aboutErrors.phone, 'phone')} />
               {fieldError(aboutErrors.phone, 'phone') ?? <small>For booking updates. Never shown publicly.</small>}
             </label>
             <label>

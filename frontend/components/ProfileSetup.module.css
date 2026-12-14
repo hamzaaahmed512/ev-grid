@@ -17,14 +17,15 @@
 .setup h2:focus { outline: none; }
 
 /* ── Stepper ─────────────────────────────────────── */
-.stepper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.stepper { display: grid; grid-template-columns: repeat(var(--steps, 3), minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .stepper li { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding-top: 12px; }
 .stepper li::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; border-radius: 99px; background: #e3ebe9; }
 .stepper li[data-state='done']::before, .stepper li[data-state='current']::before { background: var(--teal); }
 .stepDot { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #eef3f2; color: #7b8a96; }
 [data-state='current'] .stepDot { background: var(--teal); color: #fff; }
 [data-state='done'] .stepDot { background: var(--mint); color: var(--teal); }
-.stepText { display: grid; min-width: 0; color: #7b8a96; font-size: .86rem; font-weight: 750; white-space: nowrap; }
+.stepText { display: grid; min-width: 0; color: #7b8a96; font-size: .86rem; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepText small { overflow: hidden; text-overflow: ellipsis; }
 .stepText small { font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 [data-state='current'] .stepText, [data-state='done'] .stepText { color: var(--ink); }
 
@@ -125,4 +126,12 @@
   .footer { flex-direction: column-reverse; align-items: stretch; }
   .footerEnd { flex-direction: column-reverse; margin: 0; }
   .footer :is(.primary, .ghost) { width: 100%; }
+}
+
+/* Narrow screens: only the current step shows its name and takes the spare room; the others are just dots. */
+@media (max-width: 520px) {
+  .stepper { display: flex; }
+  .stepper li { flex: 0 0 48px; }
+  .stepper li[data-state='current'] { flex: 1 1 auto; }
+  .stepper li:not([data-state='current']) .stepText { display: none; }
 }
