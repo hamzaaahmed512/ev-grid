@@ -8,9 +8,10 @@ import { getServerRoles, getServerUser } from '@/lib/server-auth';
 import type { AccountRole } from '@/lib/roles';
 import type { WorkspaceSection } from '@/lib/workspace-types';
 
-export default async function ProtectedWorkspace({ role, section, driverView }: {
+export default async function ProtectedWorkspace({ role, section, driverView, editing }: {
   role: AccountRole;
   section?: WorkspaceSection;
+  editing?: { id: string; parent?: string };
   driverView?: 'explore' | 'saved';
 }) {
   const user = await getServerUser();
@@ -22,10 +23,10 @@ export default async function ProtectedWorkspace({ role, section, driverView }: 
   if (role === 'host' || role === 'station_operator') {
     const kind = role === 'host' ? 'host' : 'station';
     if (needsPartnerSetup(user.user_metadata, user.phone) && await stillNeedsSetup(true)) {
-      redirect(`/dashboard/welcome?next=${encodeURIComponent(`/dashboard/${kind}${section ? `/${section}` : ''}`)}`);
+      redirect(`/dashboard/welcome?next=${encodeURIComponent(`/dashboard/${kind}${section ? `/${section}` : ''}${editing ? `/${editing.id}` : ''}`)}`);
     }
   }
-  if (role === 'host' || role === 'station_operator') return <PartnerWorkspace kind={role === 'host' ? 'host' : 'station'} section={section} />;
+  if (role === 'host' || role === 'station_operator') return <PartnerWorkspace kind={role === 'host' ? 'host' : 'station'} section={section} editing={editing} />;
   if (role === 'admin') redirect('/admin/applications');
   // The session token can predate finishing setup, so confirm with Supabase before redirecting.
   if (needsDriverSetup(user.user_metadata, user.phone) && await stillNeedsSetup(false)) {

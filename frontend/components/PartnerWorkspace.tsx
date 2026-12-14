@@ -6,6 +6,7 @@ import DriverProfileReminder from './DriverProfileReminder';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Building2, CalendarDays, CalendarClock, LayoutDashboard, PlugZap, Plus, ArrowRight, RefreshCw, ShieldCheck, X, Camera, BarChart3, Wallet, Star, MapPin, Zap, Image as ImageIcon, Lock, CheckCircle2, Clock3, ChevronRight } from 'lucide-react';
 import styles from './PartnerWorkspace.module.css';
 import { useAuth } from '@/lib/auth-context';
@@ -19,14 +20,15 @@ const PartnerPlatform = dynamic(() => import('./PartnerPlatform'), { ssr: false 
 
 const sections = { overview: 'Overview', locations: 'Locations', chargers: 'Chargers', calendar: 'Availability', bookings: 'Bookings', analytics: 'Analytics', earnings: 'Earnings', reviews: 'Reviews' };
 const icons = { overview: LayoutDashboard, locations: Building2, chargers: PlugZap, calendar: CalendarClock, bookings: CalendarDays, analytics: BarChart3, earnings: Wallet, reviews: Star };
-type Editor = { type: 'location' | 'charger'; resource?: Resource ; parent?: string };
-export default function PartnerWorkspace({ kind, section = 'overview' }: { kind: WorkspaceKind; section?: WorkspaceSection }) {
+const NOTICE_KEY = 'evgrid-workspace-notice';
+
+export default function PartnerWorkspace({ kind, section = 'overview', editing }: { kind: WorkspaceKind; section?: WorkspaceSection; editing?: { id: string; parent?: string } }) {
   const auth = useAuth();
+  const router = useRouter();
   const reportSection = section === 'analytics' || section === 'earnings' || section === 'reviews' ? section : null;
   const [data, setData] = useState<WorkspaceData | null>(null);
   const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false);
   const [error, setError] = useState(''); const [success, setSuccess] = useState('');
-  const [editor, setEditor] = useState<Editor | null>(null);
   const [page, setPage] = useState(1); const [station, setStation] = useState(''); const [status, setStatus] = useState('');
   const [calendarTarget, setCalendarTarget] = useState('');
   const [bookingAction, setBookingAction] = useState<{ booking: PartnerBooking; action: string } | null>(null);
@@ -58,14 +60,28 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
     setBusy(true); setError(''); setSuccess('');
     try {
       const result = await partnerRequest(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const notice = result?.listing === 'needs_attention'
+        ? { tone: 'error', text: `Saved, but your live listing couldn’t be updated${result.listingMessage ? `: ${result.listingMessage}` : '.'} Fix it and save again, or republish the location.` }
+        : { tone: 'success', text: result?.listing === 'updated' ? 'Saved. Your live listing is updated.' : 'Changes saved.' };
+      if (editing) {
+        // Back to the list; it shows the result once it has loaded.
+        sessionStorage.setItem(NOTICE_KEY, JSON.stringify(notice));
+        router.push(`${base}/${section}`);
+        return true;
+      }
       await load();
-      if (result?.listing === 'needs_attention') setError(`Saved, but your live listing couldn’t be updated${result.listingMessage ? `: ${result.listingMessage}` : '.'} Fix it and save again, or republish the location.`);
-      else setSuccess(result?.listing === 'updated' ? 'Saved. Your live listing is updated.' : 'Changes saved.');
+      if (notice.tone === 'error') setError(notice.text); else setSuccess(notice.text);
       return true;
     }
     catch (e) { setError((e as Error).message); return false; } finally { setBusy(false); }
   }
-  async function reload() { setBusy(true); setError(''); try { await load(); setEditor(null); setBookingAction(null); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }
+  useEffect(() => {
+    if (editing) return;
+    const saved = sessionStorage.getItem(NOTICE_KEY); if (!saved) return;
+    sessionStorage.removeItem(NOTICE_KEY);
+    try { const notice = JSON.parse(saved) as { tone: string; text: string }; if (notice.tone === 'error') setError(notice.text); else setSuccess(notice.text); } catch { /* ignore */ }
+  }, [editing]);
+  async function reload() { setBusy(true); setError(''); try { await load(); setBookingAction(null); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }
   async function photo(resource: Resource, action:
     | { type: 'upload'; file: File; listing: boolean }
     | { type: 'preview' | 'primary' | 'remove'; id: string }) {
@@ -172,7 +188,7 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
       </div>
 
       <div className={styles.actions}>
-        <button type="button" className={styles.secondary} disabled={busy || !editable} onClick={() => setEditor({ type: resource.resource_type, resource })}>Edit details</button>
+        <button type="button" className={styles.secondary} disabled={busy || !editable} onClick={() => router.push(`${base}/${resource.resource_type === 'location' ? 'locations' : 'chargers'}/${resource.id}`)}>Edit details</button>
         <button type="button" className={styles.secondary} disabled={busy || !editable} onClick={() => save({ action: 'resource', id: resource.id, version: resource.version, type: resource.resource_type, parent: resource.parent_id, data: resource.data, enabled: !resource.enabled, manualStatus: resource.manual_status })}>{resource.enabled ? 'Disable' : 'Enable'}</button>
       </div>
 
@@ -246,14 +262,31 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
   const list = section === 'locations' ? locations : chargers;
   const pages = data ? Math.max(1, Math.ceil(data.operations.totals.filtered / 20)) : 1;
 
+  function editPage() {
+    const type = section === 'locations' ? 'location' : 'charger';
+    const resource = editing && editing.id !== 'new' ? resources.find(item => item.id === editing.id && item.resource_type === type) : undefined;
+    const back = `${base}/${section}`;
+    return <>
+      <Link href={back} className={styles.backLink}><ChevronRight size={16} aria-hidden="true" style={{ transform: 'rotate(180deg)' }} />Back to {section === 'locations' ? (kind === 'host' ? 'my locations' : 'locations') : 'chargers'}</Link>
+      {error && <div className={styles.alert} role="alert">{error}</div>}
+      {loading ? <div className={styles.skeletonGrid} role="status" aria-label="Loading"><span /><span /></div>
+        : !data ? null
+        : !editable ? <div className={styles.notice}><ShieldCheck size={22} aria-hidden="true" /><div><strong>Your partner application needs approval before you can add or edit {section}.</strong></div></div>
+        : editing?.id !== 'new' && !resource ? <div className={styles.emptyCard}><h2>We couldn’t find this {type}</h2><p>It may have been removed.</p><Link className={styles.secondary} href={back}>Back</Link></div>
+        : type === 'charger' && !locations.length ? <div className={styles.emptyCard}><h2>Add a location first</h2><p>Chargers belong to a location.</p><Link className={styles.primary} href={`${base}/locations/new`}>Add a location</Link></div>
+        : <PartnerResourceEditor resource={resource} type={type} locations={locations} parent={editing?.parent} busy={busy} save={save} cancel={() => router.push(back)} />}
+    </>;
+  }
+
   return <><PortalFrame role={kind==='host'?'host':'station_operator'} title={sections[section]} active={section==='locations'&&kind==='host'?'My locations':sections[section]}>
     <div className={styles.page}>
+      {editing ? editPage() : <>
       {section !== 'overview' && <header className={styles.header}>
         <span className={styles.headerIcon} aria-hidden="true"><SectionIcon size={22} /></span>
         <div><h1>{section === 'locations' && kind === 'host' ? 'My locations' : sections[section]}</h1><p>{descriptions[section]}</p></div>
         <div className={styles.headerActions}>
           {!reportSection && <button type="button" className={styles.iconButton} disabled={busy || loading} onClick={reload} aria-label="Refresh" title="Refresh"><RefreshCw size={18} aria-hidden="true" className={busy ? styles.spin : undefined} /></button>}
-          {(section === 'locations' || section === 'chargers') && <button type="button" className={styles.primary} disabled={busy || loading || !editable || section === 'chargers' && !locations.length} onClick={() => setEditor({ type: section === 'locations' ? 'location' : 'charger' })}><Plus size={17} aria-hidden="true" />Add {section === 'locations' ? 'location' : 'charger'}</button>}
+          {(section === 'locations' || section === 'chargers') && <button type="button" className={styles.primary} disabled={busy || loading || !editable || section === 'chargers' && !locations.length} onClick={() => router.push(`${base}/${section}/new`)}><Plus size={17} aria-hidden="true" />Add {section === 'locations' ? 'location' : 'charger'}</button>}
         </div>
       </header>}
 
@@ -268,7 +301,7 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
         {section !== 'chargers' && needsCharger.map(location => <div key={location.id} className={styles.golive} data-tone="todo">
           <span className={styles.goliveIcon} aria-hidden="true"><PlugZap size={20} /></span>
           <div><strong>{String(location.data.name)} isn’t visible to drivers yet</strong><p>Add at least one enabled charger, then publish it.</p></div>
-          <button type="button" className={styles.secondary} disabled={busy} onClick={() => setEditor({ type: 'charger', parent: location.id })}>Add a charger</button>
+          <button type="button" className={styles.secondary} disabled={busy} onClick={() => router.push(`${base}/chargers/new?location=${location.id}`)}>Add a charger</button>
         </div>)}
       </>}
 
@@ -276,7 +309,6 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
         : loading ? <div className={styles.skeletonGrid} role="status" aria-label="Loading your workspace"><span /><span /><span /><span /></div>
         : data && <>
         {!editable && <div className={styles.notice}><ShieldCheck size={22} aria-hidden="true" /><div><strong>Your partner application needs approval before you can add or edit locations.</strong><p>Your existing records stay available in the meantime.</p></div><Link href="/application-status">Application status <ArrowRight size={15} aria-hidden="true" /></Link></div>}
-        {editor && <div className={`${styles.editor} ${styles.legacy}`}><PartnerResourceEditor key={editor.resource?.id || 'new-' + editor.type} resource={editor.resource} type={editor.type} locations={locations} parent={editor.parent} busy={busy} save={save} cancel={() => setEditor(null)} /></div>}
 
         {section === 'overview' && <>
           <DriverProfileReminder profile={auth.user} audience="partner" />
@@ -397,6 +429,7 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
           {pages > 1 && <nav className={styles.pager} aria-label="Reservation pages"><button type="button" className={styles.secondary} disabled={busy || page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span><button type="button" className={styles.secondary} disabled={busy || page >= pages} onClick={() => setPage(page + 1)}>Next</button></nav>}
           <p className={styles.footnote}>Times are in Pakistan time. Start charging and Mark completed open 30 minutes before a reservation starts. Completed sessions feed your Analytics and Earnings.</p>
         </section>}
+      </>}
       </>}
     </div>
   </PortalFrame>

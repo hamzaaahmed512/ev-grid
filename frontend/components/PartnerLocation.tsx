@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 export default function PartnerLocation({latitude,longitude,onChange}:{latitude:string;longitude:string;onChange:(lat:string,lng:string)=>void}) {
   const node=useRef<HTMLDivElement>(null);const instance=useRef<import('leaflet').Map|null>(null);
   const marker=useRef<import('leaflet').Marker|null>(null);const callback=useRef(onChange);callback.current=onChange;
-  const [ready,setReady]=useState(false);const [error,setError]=useState('');
+  const resize=useRef<ResizeObserver|null>(null);const [ready,setReady]=useState(false);const [error,setError]=useState('');
   useEffect(()=>{
     let alive=true;
     import('leaflet').then(L=>{
@@ -12,9 +12,12 @@ export default function PartnerLocation({latitude,longitude,onChange}:{latitude:
       const map=L.map(node.current,{scrollWheelZoom:false}).setView([30.3753,69.3451],5);instance.current=map;
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);
       map.on('click',event=>callback.current(event.latlng.lat.toFixed(6),event.latlng.lng.toFixed(6)));
+      // Leaflet measures its box once; redraw tiles whenever the box settles or resizes (otherwise grey gaps appear).
+      const observer=new ResizeObserver(()=>map.invalidateSize());observer.observe(node.current);resize.current=observer;
+      window.setTimeout(()=>map.invalidateSize(),150);
       setReady(true);
     }).catch(()=>setError('The map could not load. Enter coordinates manually.'));
-    return()=>{alive=false;instance.current?.remove();instance.current=null;marker.current=null;};
+    return()=>{alive=false;resize.current?.disconnect();resize.current=null;instance.current?.remove();instance.current=null;marker.current=null;};
   },[]);
   useEffect(()=>{
     if(!ready||!latitude||!longitude||!Number.isFinite(Number(latitude))||!Number.isFinite(Number(longitude)))return;
