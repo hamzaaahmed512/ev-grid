@@ -1089,3 +1089,25 @@
     transition: none !important;
   }
 }
+
+/* ── Clean mobile menu ───────────────────────────────────────── */
+.public-header.ev-header.gs-header .ev-mobile-panel { flex-direction: column; gap: 4px; padding: 10px; background: #fff; color: #102a36; border: 1px solid rgba(16, 42, 54, .08); border-radius: 22px; box-shadow: 0 24px 60px rgba(16, 42, 54, .18); }
+.public-header.ev-header .ev-menu { display: grid; gap: 6px; }
+.public-header.ev-header .ev-menu-group + .ev-menu-group { padding-top: 6px; border-top: 1px solid rgba(16, 42, 54, .07); }
+.public-header.ev-header .ev-menu-title { margin: 6px 10px 4px; color: #6b7a88; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.public-header.ev-header .ev-menu ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.public-header.ev-header .ev-menu-link { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 8px; border-radius: 14px; color: #102a36; font-size: .98rem; font-weight: 650; text-decoration: none; }
+.public-header.ev-header .ev-menu-link:hover, .public-header.ev-header .ev-menu-link:focus-visible { background: #eefaf6; }
+.public-header.ev-header .ev-menu-link[aria-current='page'] { background: #ddf5ef; color: #004d49; }
+.public-header.ev-header .ev-menu-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: #eefaf6; color: #005b57; }
+.public-header.ev-header .ev-menu-label-text { flex: 1; min-width: 0; }
+.public-header.ev-header .ev-menu-chevron { flex: none; color: #a3b0bb; }
+
+/* Account / sign-in buttons pinned at the bottom of the menu */
+.public-header.ev-header .ev-mobile-panel .ev-mobile-account { position: sticky; bottom: -10px; margin: 4px -10px -10px; padding: 12px 10px; border-top: 1px solid rgba(16, 42, 54, .07); background: #fff; }
+.public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions :is(.ev-login, .ev-get-started) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 0; padding: 0 16px; border-radius: 999px; font-size: .95rem; font-weight: 750; }
+.public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions .ev-login { border: 1px solid rgba(16, 42, 54, .14); background: #fff; color: #102a36; }
+.public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions .ev-get-started { border: 0; background: #005b57; color: #fff; }
+.public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions .ev-get-started svg { color: inherit; }
+.public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions .ev-get-started > span:last-child { background: transparent; width: auto; height: auto; }

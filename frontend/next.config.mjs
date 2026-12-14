@@ -14,7 +14,7 @@ const nextConfig = {
 
   // Image optimization
   images: {
-    formats: ['image/webp', 'image/avif'],
+    formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 86400,
   },
 
@@ -36,6 +36,11 @@ const nextConfig = {
             value: 'same-origin-allow-popups',
           },
         ],
+      },
+      {
+        // Static files in public/ have fixed names, so cache them for a week and refresh quietly in the background.
+        source: '/:path((?:fonts|avatars)/.*|.*\\.(?:webp|png|jpg|jpeg|svg|mp4|woff2))',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
       },
       {
         // Android app download: correct file type so phones offer to install it, and a friendly file name.

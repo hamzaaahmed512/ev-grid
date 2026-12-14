@@ -12,6 +12,15 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  Handshake,
+  House,
+  Info,
+  LifeBuoy,
+  MapPin,
+  Route,
+  Wallet,
   FileCheck2,
   LayoutDashboard,
   LogOut,
@@ -22,6 +31,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { portalRole } from '@/lib/roles';
 import { useAuth } from '@/lib/auth-context';
 import { useAudience } from '@/lib/use-audience';
@@ -516,6 +526,26 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
     </Link>
   ));
 
+  const mobileGroups: { title: string; links: { label: string; href: string; Icon: LucideIcon }[] }[] = [
+    { title: 'For drivers', links: [
+      { label: 'Find chargers', href: '/?section=Find+Chargers', Icon: MapPin },
+      { label: 'Plan a journey', href: '/journey', Icon: Route },
+      { label: 'Pricing', href: '/?section=Pricing', Icon: Wallet },
+      ...(commerceVisible ? [{ label: 'EV marketplace', href: '/marketplace', Icon: Store }] : []),
+    ] },
+    { title: 'For businesses', links: [
+      { label: 'Register a station', href: '/collaborator/register?kind=station', Icon: Building2 },
+      { label: 'Become a host', href: '/collaborator/register?kind=host', Icon: House },
+      { label: 'Charging partners', href: '/become-a-partner', Icon: Handshake },
+    ] },
+    { title: 'EV Grid', links: [
+      { label: 'News', href: '/features/news', Icon: Newspaper },
+      { label: 'About us', href: '/about', Icon: Info },
+      { label: 'FAQs', href: '/faq', Icon: CircleHelp },
+      { label: 'Support', href: '/support', Icon: LifeBuoy },
+    ] },
+  ];
+
   const primaryCta =
     audience === 'businesses' ? (
       <Link
@@ -844,61 +874,27 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
             aria-modal={mobileOpen ? true : undefined}
             aria-label="Navigation"
           >
-            <div className="ev-mobile-heading">
-              <strong>Menu</strong>
-              <button
-                type="button"
-                className="ev-icon-button"
-                aria-label="Close mobile navigation"
-                onClick={() => {
-                  closeAll();
-                  mobileTrigger.current?.focus();
-                }}
-              >
-                <X size={21} aria-hidden="true" />
-              </button>
-            </div>
-            <div className="ev-mobile-audience">{audienceSwitch()}</div>
-            <nav className="ev-mobile-links" aria-label="Mobile main navigation">
-              {navItems()}
-              <Link
-                className="ev-nav-link"
-                href="/journey"
-                onClick={closeAll}
-                data-active={pathname.startsWith('/journey') ? 'true' : undefined}
-                aria-current={pathname.startsWith('/journey') ? 'page' : undefined}
-              >
-                Plan a journey
-              </Link>
-              <Link className="ev-nav-link" href="/features/news" onClick={closeAll}>
-                <Newspaper size={17} aria-hidden="true" /> News
-              </Link>
-              <Link className="ev-nav-link" href="/?section=Pricing" onClick={closeAll}>
-                Pricing
-              </Link>
-              {informationItems}
-              <details className="ev-mobile-group">
-                <summary>
-                  More for drivers <ChevronDown size={17} aria-hidden="true" />
-                </summary>
-                {chargingLinks
-                  .filter(([, href]) => href.startsWith('/features/'))
-                  .map(([label, href]) => (
-                    <Link className="ev-nav-link" key={href} href={href} onClick={closeAll}>
-                      {label}
-                    </Link>
-                  ))}
-              </details>
-              <details className="ev-mobile-group">
-                <summary>
-                  For businesses <ChevronDown size={17} aria-hidden="true" />
-                </summary>
-                {businessLinks.map(([label, href]) => (
-                  <Link className="ev-nav-link" key={href} href={href} onClick={closeAll}>
-                    {label}
-                  </Link>
-                ))}
-              </details>
+            {/* One clean list: short labelled groups, one row per link. The header button closes it. */}
+            <nav className="ev-menu" aria-label="Mobile main navigation">
+              {mobileGroups.map(group => (
+                <section key={group.title} className="ev-menu-group" aria-label={group.title}>
+                  <p className="ev-menu-title">{group.title}</p>
+                  <ul>
+                    {group.links.map(({ label, href, Icon }) => {
+                      const current = pathname === href.split('?')[0] && !href.includes('?') ? 'page' : undefined;
+                      return (
+                        <li key={href}>
+                          <Link className="ev-menu-link" href={href} onClick={closeAll} aria-current={current}>
+                            <span className="ev-menu-icon" aria-hidden="true"><Icon size={18} /></span>
+                            <span className="ev-menu-label-text">{label}</span>
+                            <ChevronRight size={17} className="ev-menu-chevron" aria-hidden="true" />
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
             </nav>
             <div
               className={`ev-mobile-account${!auth.user && !auth.loading ? ' ev-mobile-guest-actions' : ''}`}
