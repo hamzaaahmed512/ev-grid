@@ -78,6 +78,8 @@ export async function updateSession(request: NextRequest) {
     const required: AccountRole | null = isUnder('/admin') || isUnder('/api/admin') ? 'admin'
       : isUnder('/dashboard/host') ? 'host'
       : isUnder('/dashboard/station') || isUnder('/business') ? 'station_operator'
+      // The first-sign-in setup page serves drivers, hosts and stations, and checks roles itself.
+      : isUnder('/dashboard/welcome') ? null
       : partnerApi || (driverApi || isUnder('/dashboard') || isUnder('/vehicles') ? 'driver' : null);
     try {
       const roles = await readRolesCached(supabase, userId);
