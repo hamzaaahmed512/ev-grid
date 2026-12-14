@@ -75,7 +75,8 @@
 .portal-module-nav {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 4px;
   width: min(100%, 480px);
   justify-self: center;

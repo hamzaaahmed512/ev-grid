@@ -36,6 +36,12 @@ export async function POST(request: Request, { params }: Context) {
     } else if (body.action === 'booking') {
       if (!Number.isInteger(body.booking) || body.booking < 1 || !['accept', 'reject', 'cancel'].includes(body.decision) || typeof body.status !== 'string' || typeof body.reason !== 'string' || body.reason.trim().length < 3 || body.reason.length > 1000) return json({ error: 'Choose a booking action and enter a reason.' }, 400);
       result = await client.rpc('partner_booking_action', { partner_kind: kind, booking: body.booking, expected_status: body.status, decision: body.decision, reason: body.reason });
+    } else if (body.action === 'progress') {
+      const energy = body.energy == null ? null : Number(body.energy), amount = body.amount == null ? null : Number(body.amount);
+      if (!Number.isInteger(body.booking) || body.booking < 1 || !['start', 'complete', 'no_show'].includes(body.decision) || typeof body.status !== 'string' || body.note != null && (typeof body.note !== 'string' || body.note.length > 900)
+        || energy !== null && !Number.isFinite(energy) || amount !== null && !Number.isFinite(amount)) return json({ error: 'Invalid reservation update.' }, 400);
+      result = await client.rpc('partner_booking_progress', { partner_kind: kind, booking: body.booking, expected_status: body.status, decision: body.decision, energy_kwh: energy, amount_pkr: amount, note: body.note || null });
+      if (result.error?.code === '22023') return json({ error: result.error.message }, 400);
     } else return json({ error: 'Unsupported action.' }, 400);
     if (result.error) throw result.error;
     return json({ saved: true, result: result.data });

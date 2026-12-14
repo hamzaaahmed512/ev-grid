@@ -30,6 +30,8 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
   const [calendarTarget, setCalendarTarget] = useState('');
   const [bookingAction, setBookingAction] = useState<{ booking: PartnerBooking; action: string } | null>(null);
   const [reason, setReason] = useState('');
+  const [energy, setEnergy] = useState('');
+  const [amount, setAmount] = useState('');
   const [preview, setPreview] = useState<string | null>(null); const closeRef = useRef<HTMLButtonElement>(null);
   const base = `/dashboard/${kind}`;
   const endpoint = `/api/workspaces/${kind}`;
@@ -167,7 +169,32 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
       {originals.length>0&&<details className={styles.disclosure}><summary><ShieldCheck size={16} aria-hidden="true" />Original application photos<span>{originals.length}</span></summary><ul className={styles.photoList}>{originals.map(doc=><li key={doc.id}><ImageIcon size={16} aria-hidden="true" /><span>{doc.filename}</span><button type="button" disabled={busy} className={styles.linkButton} onClick={()=>originalPhoto(doc.id)}>Preview</button></li>)}</ul></details>}
     </article>;
   }
-  const upcoming = (data?.operations.upcomingBookings || []).filter(booking => ['CONFIRMED', 'REQUESTED'].includes(booking.status) && new Date(booking.end_time) > new Date()).sort((a, b) => a.start_time.localeCompare(b.start_time)).slice(0, 5);
+  const actionLabels: Record<string, string> = { accept: 'Accept', reject: 'Reject', cancel: 'Cancel', start: 'Start charging', complete: 'Mark completed', no_show: 'No-show' };
+  function actionsFor(booking: PartnerBooking) {
+    const now = Date.now(), start = new Date(booking.start_time).getTime(), end = new Date(booking.end_time).getTime();
+    const status = booking.status.toUpperCase();
+    if (status === 'REQUESTED') return start > now ? ['accept', 'reject'] : [];
+    if (status === 'IN_PROGRESS' || status === 'ACTIVE') return ['complete'];
+    if (status !== 'CONFIRMED') return [];
+    const list: string[] = [];
+    if (now >= start - 30 * 60000 && now < end) list.push('start');
+    if (now >= start - 30 * 60000) list.push('complete');
+    if (now >= start) list.push('no_show');
+    if (start > now) list.push('cancel');
+    return list;
+  }
+  function openAction(booking: PartnerBooking, action: string) { setBookingAction({ booking, action }); setReason(''); setEnergy(''); setAmount(''); }
+  async function submitAction() {
+    if (!bookingAction) return;
+    const { booking, action } = bookingAction;
+    const progress = ['start', 'complete', 'no_show'].includes(action);
+    const ok = progress
+      ? await save({ action: 'progress', booking: booking.id, status: booking.status, decision: action, note: reason.trim() || null, energy: action === 'complete' ? Number(energy) : null, amount: action === 'complete' ? Number(amount) : null })
+      : await save({ action: 'booking', booking: booking.id, status: booking.status, decision: action, reason });
+    if (ok) { setBookingAction(null); setReason(''); setEnergy(''); setAmount(''); }
+  }
+  const pkr = (value: number) => `PKR ${value.toLocaleString('en-PK', { maximumFractionDigits: 0 })}`;
+  const upcoming = (data?.operations.upcomingBookings || []).filter(booking => ['CONFIRMED', 'REQUESTED', 'IN_PROGRESS'].includes(booking.status) && new Date(booking.end_time) > new Date()).sort((a, b) => a.start_time.localeCompare(b.start_time)).slice(0, 5);
   const descriptions: Record<WorkspaceSection, string> = {
     overview: 'Your locations, charging equipment and upcoming reservations.',
     locations: 'Listing details, photos and publication status.',
@@ -295,36 +322,45 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
         {section === 'bookings' && <section className={styles.bookings}>
           <div className={styles.filters}>
             <label className={styles.select}><span>Station</span><select value={station} onChange={e => { setStation(e.target.value); setPage(1); }}><option value="">All stations</option>{legacy.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-            <label className={styles.select}><span>Status</span><select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">All statuses</option>{['REQUESTED', 'CONFIRMED', 'ACTIVE', 'COMPLETED', 'CANCELLED'].map(value => <option key={value} value={value}>{value[0] + value.slice(1).toLowerCase()}</option>)}</select></label>
+            <label className={styles.select}><span>Status</span><select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">All statuses</option>{([['REQUESTED', 'Requested'], ['CONFIRMED', 'Confirmed'], ['IN_PROGRESS', 'Charging'], ['COMPLETED', 'Completed'], ['CANCELLED', 'Cancelled']] as const).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             <span className={styles.count}>{data.operations.totals.filtered.toLocaleString('en-PK')} {data.operations.totals.filtered === 1 ? 'reservation' : 'reservations'}</span>
           </div>
 
-          {bookingAction && <form className={styles.confirm} onSubmit={async e => { e.preventDefault(); if (await save({ action: 'booking', booking: bookingAction.booking.id, status: bookingAction.booking.status, decision: bookingAction.action, reason })) { setBookingAction(null); setReason(''); } }}>
-            <h3>{bookingAction.action[0].toUpperCase() + bookingAction.action.slice(1)} booking #{bookingAction.booking.id}?</h3>
-            <p>{bookingAction.booking.station_name} · {pk(bookingAction.booking.start_time, { dateStyle: 'medium', timeStyle: 'short' })}</p>
-            <label><span>Reason (shared with the driver)</span><textarea required minLength={3} maxLength={1000} rows={3} value={reason} onChange={e => setReason(e.target.value)} /></label>
-            <div className={styles.actions}><button className={bookingAction.action === 'accept' ? styles.primary : styles.dangerButton} disabled={busy}>Confirm {bookingAction.action}</button><button className={styles.secondary} type="button" disabled={busy} onClick={() => setBookingAction(null)}>Keep unchanged</button></div>
+          {bookingAction && <form className={styles.confirm} data-tone={['accept', 'start', 'complete'].includes(bookingAction.action) ? 'positive' : 'danger'} onSubmit={e => { e.preventDefault(); void submitAction(); }}>
+            <h3>{bookingAction.action === 'complete' ? `Complete reservation #${bookingAction.booking.id}` : bookingAction.action === 'start' ? `Start charging for #${bookingAction.booking.id}?` : bookingAction.action === 'no_show' ? `Mark #${bookingAction.booking.id} as a no-show?` : `${actionLabels[bookingAction.action]} booking #${bookingAction.booking.id}?`}</h3>
+            <p>{bookingAction.booking.station_name} · {pk(bookingAction.booking.start_time, { dateStyle: 'medium', timeStyle: 'short' })}{bookingAction.booking.driver_name ? ` · ${bookingAction.booking.driver_name}` : ''}</p>
+            {bookingAction.action === 'complete' && <div className={styles.metrics}>
+              <label><span>Energy delivered (kWh)</span><input type="number" inputMode="decimal" required min={0.01} max={1000} step={0.01} value={energy} onChange={e => setEnergy(e.target.value)} placeholder="e.g. 24.5" /></label>
+              <label><span>Amount charged (PKR)</span><input type="number" inputMode="decimal" required min={0} max={10000000} step={1} value={amount} onChange={e => setAmount(e.target.value)} placeholder="e.g. 1500" /></label>
+              {Number(energy) > 0 && Number(amount) >= 0 && amount !== '' && <p className={styles.note}>That’s PKR {(Number(amount) / Number(energy)).toFixed(2)} per kWh.</p>}
+            </div>}
+            {bookingAction.action === 'start'
+              ? <p className={styles.note}>The driver will see the reservation as charging. Mark it completed when they finish.</p>
+              : <label><span>{bookingAction.action === 'complete' ? 'Note (optional)' : bookingAction.action === 'no_show' ? 'Note (shared with the driver)' : 'Reason (shared with the driver)'}</span><textarea required={bookingAction.action !== 'complete'} minLength={bookingAction.action === 'complete' ? undefined : 3} maxLength={900} rows={bookingAction.action === 'complete' ? 2 : 3} value={reason} onChange={e => setReason(e.target.value)} /></label>}
+            <div className={styles.actions}><button className={['accept', 'start', 'complete'].includes(bookingAction.action) ? styles.primary : styles.dangerButton} disabled={busy}>{bookingAction.action === 'complete' ? 'Save and complete' : `Confirm ${actionLabels[bookingAction.action].toLowerCase()}`}</button><button className={styles.secondary} type="button" disabled={busy} onClick={() => setBookingAction(null)}>Keep unchanged</button></div>
           </form>}
 
           {data.operations.bookings.length ? <ul className={styles.bookingList}>{data.operations.bookings.map(booking => {
-            const actions = new Date(booking.start_time) > new Date() ? (booking.status === 'REQUESTED' ? ['accept', 'reject'] : booking.status === 'CONFIRMED' ? ['cancel'] : []) : [];
+            const actions = actionsFor(booking);
+            const kwh = booking.energy_kwh == null ? null : Number(booking.energy_kwh), paid = booking.amount_pkr == null ? null : Number(booking.amount_pkr);
             return <li key={booking.id} className={styles.booking}>
               <span className={styles.dateTile}><small>{pk(booking.start_time, { month: 'short' })}</small><b>{pk(booking.start_time, { day: 'numeric' })}</b></span>
               <div className={styles.bookingMain}>
                 <strong>{booking.station_name}</strong>
                 <p><Clock3 size={13} aria-hidden="true" />{pk(booking.start_time, { weekday: 'short' })} · {time(booking.start_time)} – {time(booking.end_time)}</p>
                 <small>#{booking.id} · Connector {booking.connector_id} · {booking.driver_name || 'Driver'}</small>
+                {kwh !== null && <span className={styles.sessionChip}><Zap size={13} aria-hidden="true" />{kwh.toLocaleString('en-PK', { maximumFractionDigits: 2 })} kWh{paid !== null ? ` · ${pkr(paid)}` : ''}</span>}
               </div>
               <StatusBadge status={booking.status} />
               <div className={styles.bookingActions}>
-                {actions.map(action => <button type="button" disabled={busy} className={action === 'accept' ? styles.primarySmall : action === 'reject' || action === 'cancel' ? styles.dangerSmall : styles.secondary} key={action} onClick={() => { setBookingAction({ booking, action }); setReason(''); }}>{action[0].toUpperCase() + action.slice(1)}</button>)}
+                {actions.map(action => <button type="button" disabled={busy} className={['accept', 'start', 'complete'].includes(action) ? styles.primarySmall : ['reject', 'cancel', 'no_show'].includes(action) ? styles.dangerSmall : styles.secondary} key={action} onClick={() => openAction(booking, action)}>{actionLabels[action]}</button>)}
                 <BookingConversation booking={booking.id} contact="driver"/>
               </div>
             </li>;
           })}</ul> : <div className={styles.emptyCard}><span className={styles.resourceIcon} aria-hidden="true"><CalendarDays size={24} /></span><h2>No reservations match</h2><p>Bookings for your locations will appear here.</p></div>}
 
           {pages > 1 && <nav className={styles.pager} aria-label="Reservation pages"><button type="button" className={styles.secondary} disabled={busy || page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span><button type="button" className={styles.secondary} disabled={busy || page >= pages} onClick={() => setPage(page + 1)}>Next</button></nav>}
-          <p className={styles.footnote}>Times are in Pakistan time. Accept and reject appear only for requested reservations that haven’t started.</p>
+          <p className={styles.footnote}>Times are in Pakistan time. Start charging and Mark completed open 30 minutes before a reservation starts. Completed sessions feed your Analytics and Earnings.</p>
         </section>}
       </>}
     </div>
