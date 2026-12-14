@@ -5,10 +5,10 @@ import BookingConversation from './BookingConversation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { Building2, CalendarDays, CalendarClock, LayoutDashboard, PlugZap, Plus, ArrowRight, RefreshCw, ShieldCheck, Settings, LogOut, X, Camera } from 'lucide-react';
+import { Building2, CalendarDays, CalendarClock, LayoutDashboard, PlugZap, Plus, ArrowRight, RefreshCw, ShieldCheck, X, Camera, BarChart3, Wallet, Star, MapPin, Zap, Image as ImageIcon, Lock, CheckCircle2, Clock3, ChevronRight } from 'lucide-react';
+import styles from './PartnerWorkspace.module.css';
 import { useAuth } from '@/lib/auth-context';
 import { partnerRequest } from '@/lib/partner-request';
-import WorkspaceSwitcher from './WorkspaceSwitcher';
 import type { Resource, WorkspaceKind, WorkspaceSection, WorkspaceData, PartnerBooking } from '@/lib/workspace-types';
 
 const PartnerResourceEditor = dynamic(() => import('./PartnerResourceEditor'), { ssr: false });
@@ -17,7 +17,7 @@ const PublicationControls = dynamic(() => import('./PublicationControls'), { ssr
 const PartnerPlatform = dynamic(() => import('./PartnerPlatform'), { ssr: false });
 
 const sections = { overview: 'Overview', locations: 'Locations', chargers: 'Chargers', calendar: 'Availability', bookings: 'Bookings', analytics: 'Analytics', earnings: 'Earnings', reviews: 'Reviews' };
-const icons = { overview: LayoutDashboard, locations: Building2, chargers: PlugZap, calendar: CalendarClock, bookings: CalendarDays, analytics: LayoutDashboard, earnings: PlugZap, reviews: ShieldCheck };
+const icons = { overview: LayoutDashboard, locations: Building2, chargers: PlugZap, calendar: CalendarClock, bookings: CalendarDays, analytics: BarChart3, earnings: Wallet, reviews: Star };
 type Editor = { type: 'location' | 'charger'; resource?: Resource };
 export default function PartnerWorkspace({ kind, section = 'overview' }: { kind: WorkspaceKind; section?: WorkspaceSection }) {
   const auth = useAuth();
@@ -100,14 +100,15 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
   function photoControls(resource: Resource, listing: boolean) {
     const photos = resource.photos.filter(item => item.is_listing_photo === listing);
     return <>
-      <div className="workspace-photo-list">{photos.map(item => <div key={item.id}>
-        <span>{item.filename}{item.is_primary && <strong> · Primary</strong>}</span>
-        <button className="link-button" disabled={busy} onClick={() => photo(resource, { type: 'preview', id: item.id })}>Preview</button>
-        {listing && !item.is_primary && <button className="link-button" disabled={busy || !editable} onClick={() => photo(resource, { type: 'primary', id: item.id })}>Set as primary</button>}
-        <button className="link-button" disabled={busy || !editable} onClick={() => photo(resource, { type: 'remove', id: item.id })}>Remove</button>
-      </div>)}</div>
-      <label className="btn btn-outline partner-upload workspace-upload">
-        <Camera size={16} /> {listing ? 'Upload listing photo' : 'Upload verification photo'}
+      {photos.length > 0 && <ul className={styles.photoList}>{photos.map(item => <li key={item.id}>
+        <ImageIcon size={16} aria-hidden="true" />
+        <span>{item.filename}{item.is_primary && <b>Primary</b>}</span>
+        <button type="button" className={styles.linkButton} disabled={busy} onClick={() => photo(resource, { type: 'preview', id: item.id })}>Preview</button>
+        {listing && !item.is_primary && <button type="button" className={styles.linkButton} disabled={busy || !editable} onClick={() => photo(resource, { type: 'primary', id: item.id })}>Make primary</button>}
+        <button type="button" className={`${styles.linkButton} ${styles.danger}`} disabled={busy || !editable} onClick={() => photo(resource, { type: 'remove', id: item.id })}>Remove</button>
+      </li>)}</ul>}
+      <label className={styles.upload} data-disabled={busy || !editable || photos.length >= 10 || undefined}>
+        <Camera size={16} aria-hidden="true" /> {listing ? 'Upload listing photo' : 'Upload verification photo'}
         <input aria-label={`Upload ${listing ? 'listing' : 'verification'} photo for ${resource.data.name}`} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || !editable || photos.length >= 10} onChange={e => {
           const file = e.target.files?.[0];
           e.target.value = '';
@@ -116,74 +117,218 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
       </label>
     </>;
   }
+  const reviewLabel = (value: string) => value === 'pending' ? 'Verification pending' : value === 'approved' ? 'Verified' : 'Review needed';
   function resourceCard(resource: Resource) {
     const parent = locations.find(location => location.id === resource.parent_id);
     const originals=resource.review.unit_key.startsWith('workspace:')?[]:(data?.application?.verification_documents||[]).filter(doc=>resource.resource_type==='location'?['stationPhoto','parkingPhoto'].includes(doc.kind):doc.kind==='chargerPhoto'&&(kind==='host'||doc.unit_serial===resource.review.unit_key));
-    return <article className="partner-panel workspace-resource" key={resource.id}>
-      <div className="workspace-resource-top"><span className="workspace-resource-icon">{resource.resource_type === 'location' ? <Building2 size={23} /> : <PlugZap size={23} />}</span><span className={`partner-status ${resource.review.status}`}>{resource.review.status === 'pending' ? 'Verification pending' : resource.review.status === 'approved' ? 'Verified' : 'Review needed'}</span></div>
-      <h2>{String(resource.data.name)}</h2>{parent && <p className="small-note">{String(parent.data.name)}</p>}
-      <p>{resource.resource_type === 'location' ? `${resource.data.address} · ${resource.data.city}` : `${resource.data.manufacturer} ${resource.data.model} · ${resource.data.power} kW · ${resource.data.ports} port(s)`}</p>
-      {resource.resource_type === 'charger' && <p className="small-note">{(resource.data.connectors as string[] || []).join(' / ')} · Proposed PKR {resource.data.price} / kWh</p>}
-      <div className="workspace-resource-state"><span className={resource.enabled ? 'workspace-dot enabled' : 'workspace-dot'} />{resource.enabled ? 'Enabled in workspace' : 'Disabled'} · {resource.manual_status}</div>
-      <p className="small-note">Manually reported availability · verification gates apply</p>{resource.resource_type==='location'&&<PublicationControls resource={resource} kind={kind} publication={data?.publications?.find(p=>p.resource_id===resource.id)} stations={legacy} refresh={async()=>{await load();}}/>}
-      <div className="inline-actions"><button className="btn btn-outline" disabled={busy || !editable} onClick={() => setEditor({ type: resource.resource_type, resource })}>Edit details</button><button className="btn btn-outline" disabled={busy || !editable} onClick={() => save({ action: 'resource', id: resource.id, version: resource.version, type: resource.resource_type, parent: resource.parent_id, data: resource.data, enabled: !resource.enabled, manualStatus: resource.manual_status })}>{resource.enabled ? 'Disable' : 'Enable'}</button></div>
-      {originals.length>0&&<details><summary>Original application photographs</summary>{originals.map(doc=><div className="partner-file" key={doc.id}><span>{doc.filename}</span><button disabled={busy} className="link-button" onClick={()=>originalPhoto(doc.id)}>Preview</button></div>)}</details>}
-      {resource.resource_type === 'location' && <section>
-        <h3>Public listing photos</h3>
-        <p className="small-note">Photos appear when this location is published. The primary photo appears in Find Chargers. Upload up to 10 JPG, PNG or WebP photos, 4 MB each. Keep addresses and other private details out of the frame.</p>
+    const isLocation = resource.resource_type === 'location';
+    const listingCount = resource.photos.filter(item => item.is_listing_photo).length;
+    const privateCount = resource.photos.length - listingCount;
+    return <article className={styles.resource} key={resource.id}>
+      <header className={styles.resourceHead}>
+        <span className={styles.resourceIcon} aria-hidden="true">{isLocation ? <Building2 size={22} /> : <PlugZap size={22} />}</span>
+        <div className={styles.resourceTitle}>
+          <h3>{String(resource.data.name)}</h3>
+          <p>{isLocation ? <><MapPin size={14} aria-hidden="true" />{`${resource.data.address} · ${resource.data.city}`}</> : parent ? <><Building2 size={14} aria-hidden="true" />{String(parent.data.name)}</> : 'Charging equipment'}</p>
+        </div>
+        <span className={styles.review} data-status={resource.review.status}>{reviewLabel(resource.review.status)}</span>
+      </header>
+
+      {!isLocation && <dl className={styles.specs}>
+        <div><dt>Equipment</dt><dd>{`${resource.data.manufacturer} ${resource.data.model}`}</dd></div>
+        <div><dt>Power</dt><dd>{String(resource.data.power)} kW</dd></div>
+        <div><dt>Ports</dt><dd>{String(resource.data.ports)}</dd></div>
+        <div><dt>Price</dt><dd>PKR {String(resource.data.price)}/kWh</dd></div>
+        <div className={styles.specWide}><dt>Connectors</dt><dd>{(resource.data.connectors as string[] || []).join(' · ') || '—'}</dd></div>
+      </dl>}
+
+      <div className={styles.stateRow}>
+        <span className={styles.state} data-on={resource.enabled || undefined}><span aria-hidden="true" />{resource.enabled ? 'Enabled' : 'Disabled'}</span>
+        <span className={styles.stateMeta}>Reported status: {resource.manual_status}</span>
+      </div>
+
+      <div className={styles.actions}>
+        <button type="button" className={styles.secondary} disabled={busy || !editable} onClick={() => setEditor({ type: resource.resource_type, resource })}>Edit details</button>
+        <button type="button" className={styles.secondary} disabled={busy || !editable} onClick={() => save({ action: 'resource', id: resource.id, version: resource.version, type: resource.resource_type, parent: resource.parent_id, data: resource.data, enabled: !resource.enabled, manualStatus: resource.manual_status })}>{resource.enabled ? 'Disable' : 'Enable'}</button>
+      </div>
+
+      {isLocation && <div className={styles.publication}><PublicationControls resource={resource} kind={kind} publication={data?.publications?.find(p=>p.resource_id===resource.id)} stations={legacy} refresh={async()=>{await load();}}/></div>}
+
+      {isLocation && <details className={styles.disclosure}>
+        <summary><ImageIcon size={16} aria-hidden="true" />Public listing photos<span>{listingCount}/10</span></summary>
+        <p className={styles.note}>Published locations show these photos; the primary one appears in Find chargers. JPG, PNG or WebP up to 4 MB. Keep addresses and other private details out of the frame.</p>
         {photoControls(resource, true)}
-      </section>}
-      <section>
-        <h3>Private verification photos</h3>
+      </details>}
+      <details className={styles.disclosure}>
+        <summary><Lock size={16} aria-hidden="true" />Private verification photos<span>{privateCount}</span></summary>
+        <p className={styles.note}>Only EV Grid reviewers see these.</p>
         {photoControls(resource, false)}
-      </section>
+      </details>
+      {originals.length>0&&<details className={styles.disclosure}><summary><ShieldCheck size={16} aria-hidden="true" />Original application photos<span>{originals.length}</span></summary><ul className={styles.photoList}>{originals.map(doc=><li key={doc.id}><ImageIcon size={16} aria-hidden="true" /><span>{doc.filename}</span><button type="button" disabled={busy} className={styles.linkButton} onClick={()=>originalPhoto(doc.id)}>Preview</button></li>)}</ul></details>}
     </article>;
   }
   const upcoming = (data?.operations.upcomingBookings || []).filter(booking => ['CONFIRMED', 'REQUESTED'].includes(booking.status) && new Date(booking.end_time) > new Date()).sort((a, b) => a.start_time.localeCompare(b.start_time)).slice(0, 5);
   const descriptions: Record<WorkspaceSection, string> = {
-    overview: 'See your locations, charging equipment, and upcoming reservations.',
-    locations: 'Manage listing details, photos, and publication status.',
-    chargers: 'Manage charging equipment, connector types, power, and tariffs.',
+    overview: 'Your locations, charging equipment and upcoming reservations.',
+    locations: 'Listing details, photos and publication status.',
+    chargers: 'Charging equipment, connector types, power and prices.',
     bookings: 'Review and manage reservations across your locations.',
     calendar: 'Set weekly hours and block times when charging is unavailable.',
-    analytics: 'Track booking activity and charging performance across your locations.',
-    earnings: 'Review recorded revenue and how it changes over time.',
+    analytics: 'Booking activity and charging performance across your locations.',
+    earnings: 'Recorded revenue and how it changes over time.',
     reviews: 'Read driver feedback and reply to reviews.',
   };
+  const pk = (value: string, options: Intl.DateTimeFormatOptions) => new Date(value).toLocaleString('en-PK', { timeZone: 'Asia/Karachi', ...options });
+  const time = (value: string) => pk(value, { hour: 'numeric', minute: '2-digit' });
+  const portalName = kind === 'host' ? 'Host portal' : 'Station portal';
+  const firstName = auth.user?.name?.split(' ')[0];
+  const verified = resources.filter(item => item.review.status === 'approved').length;
+  const pending = resources.filter(item => item.review.status === 'pending').length;
+  const shortcuts = [
+    { label: kind === 'host' ? 'My locations' : 'Locations', note: `${locations.length} ${locations.length === 1 ? 'location' : 'locations'}`, href: `${base}/locations`, Icon: Building2 },
+    { label: 'Chargers', note: `${chargers.length} ${chargers.length === 1 ? 'charger' : 'chargers'}`, href: `${base}/chargers`, Icon: PlugZap },
+    { label: 'Availability', note: 'Hours and closures', href: `${base}/calendar`, Icon: CalendarClock },
+    { label: 'Analytics', note: 'Activity by location', href: `${base}/analytics`, Icon: BarChart3 },
+    { label: 'Earnings', note: 'Revenue and payouts', href: `${base}/earnings`, Icon: Wallet },
+    { label: 'Reviews', note: 'Driver feedback', href: `${base}/reviews`, Icon: Star },
+  ];
+  const sectionIcon = icons[section] || LayoutDashboard;
+  const SectionIcon = sectionIcon;
+  const list = section === 'locations' ? locations : chargers;
+  const pages = data ? Math.max(1, Math.ceil(data.operations.totals.filtered / 20)) : 1;
 
-  return <><PortalFrame role={kind==='host'?'host':'station_operator'} title={sections[section]} active={section==='locations'&&kind==='host'?'My locations':sections[section]}><div className="workspace-content"><div className="workspace-page-heading"><div><h1>{section === 'overview' ? 'Your charging workspace.' : sections[section]}</h1><p>{descriptions[section]}</p></div>{!reportSection && <button className="btn btn-outline" disabled={busy || loading} onClick={reload}><RefreshCw size={16} /> Refresh</button>}</div>
-        {error && <div className="partner-alert workspace-message" role="alert">{error}</div>}{success && <p className="partner-success workspace-message" role="status">{success}</p>}
-        {reportSection ? <PartnerPlatform kind={kind} section={reportSection}/> : loading ? <div className="partner-panel" role="status">Loading your workspace…</div> : data && <>
-          {!editable && <div className="partner-footnote"><ShieldCheck size={24} /><div><h3>Partner application approval is needed for new resources.</h3><p>Your existing records remain available. New location and charger management opens after application approval.</p><Link className="link-button" href="/application-status">View application status <ArrowRight size={15} /></Link></div></div>}
-          {editor && <PartnerResourceEditor key={editor.resource?.id || 'new-' + editor.type} resource={editor.resource} type={editor.type} locations={locations} busy={busy} save={save} cancel={() => setEditor(null)} />}
-          {section === 'overview' && <>
-            <dl className="workspace-stats workspace-overview-metrics" aria-label="Workspace totals">
-              {([
-                { icon: Building2, label: 'Workspace locations', value: locations.length, tone: 'teal' },
-                { icon: PlugZap, label: 'Workspace chargers', value: chargers.length, tone: 'blue' },
-                { icon: CalendarDays, label: 'Reservations', value: data.operations.totals.total, tone: 'violet' },
-                { icon: CalendarClock, label: 'Upcoming reservations', value: data.operations.totals.upcoming, tone: 'amber' },
-              ] as const).map(({ icon: Icon, label, value, tone }) => <div className="workspace-metric" key={label} data-tone={tone}>
-                <dt><span className="workspace-metric-icon"><Icon size={22} aria-hidden="true"/></span>{label}</dt>
-                <dd>{value.toLocaleString('en-PK')}</dd>
-              </div>)}
-            </dl>
-            <div className="workspace-overview-grid"><section className="partner-panel workspace-overview-intro"><span className="workspace-resource-icon"><PlugZap size={27} /></span><h2>Your next charging location starts here.</h2><p>Add a private location, configure its equipment and submit the details for verification. Publish verified locations when their details and equipment are ready.</p><Link className="btn btn-primary" href={`${base}/locations`}>Manage locations <ArrowRight size={16} /></Link><p className="small-note">Availability shown here is manually reported. No live charger connection is implied.</p></section><section className="partner-panel"><div className="workspace-section-heading"><h2>Upcoming reservations</h2><Link className="link-button" href={`${base}/bookings`}>All bookings <ArrowRight size={16} /></Link></div>{upcoming.length ? upcoming.map(booking => <article className="partner-event" key={booking.id}><strong>{booking.station_name}</strong><p>{new Date(booking.start_time).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })} · {booking.status}</p></article>) : <div className="workspace-empty"><CalendarDays size={32} /><h3>No upcoming reservations.</h3><p>Your next confirmed bookings and pending requests will appear here.</p></div>}</section></div>
-            <section className="partner-panel"><h2>Verification at a glance</h2><p>{resources.filter(item => item.review.status === 'approved').length} verified resources · {resources.filter(item => item.review.status === 'pending').length} waiting for review · {data.operations.totals.completed} completed reservations.</p><p className="small-note">Completed reservations do not establish delivered energy or paid revenue. View recorded transactions and completed-reservation reviews in the dedicated tabs.</p></section>
-          </>}
-          {(section === 'locations' || section === 'chargers') && <>
-            <div className="workspace-section-heading"><div><h2>{section === 'locations' ? 'Private workspace locations' : 'Charging equipment'}</h2><p className="small-note">Verification is separate from publication. Only explicitly published, currently verified locations appear publicly.</p></div><button className="btn btn-primary" disabled={busy || !editable || section === 'chargers' && !locations.length} onClick={() => setEditor({ type: section === 'locations' ? 'location' : 'charger' })}><Plus size={16} /> Add {section === 'locations' ? 'location' : 'charger'}</button></div>
-            <div className="workspace-resource-grid">{(section === 'locations' ? locations : chargers).map(resourceCard)}</div>{!(section === 'locations' ? locations : chargers).length && <div className="partner-panel workspace-empty"><PlugZap size={36} /><h2>{section === 'locations' ? 'No workspace locations yet.' : 'No chargers yet.'}</h2><p>{section === 'locations' ? 'Approved applications create the first private location automatically.' : 'Add a location first, then register its charging units.'}</p></div>}
-            {section === 'locations' && legacy.length > 0 && <section className="partner-panel"><h2>Existing station records</h2><p className="small-note">These keep their current ownership and IDs. Availability and reservations can be managed here; existing business editing tools remain available.</p>{legacy.map(item => <div className="workspace-existing" key={item.id}><div><strong>{item.name}</strong><p>{item.address}</p></div>{kind === 'station' ? <Link className="btn btn-outline" href={`/business/stations/${item.id}`}>Open station tools</Link> : <Link className="btn btn-outline" href={`${base}/bookings`}>View bookings</Link>}</div>)}</section>}
-          </>}
-          {section === 'calendar' && <><section className="partner-panel"><label>Choose a location<select value={selectedTarget} onChange={e => setCalendarTarget(e.target.value)}>{!calendarOptions.length && <option value="">No locations available</option>}{calendarOptions.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label></section>{selectedTarget && <PartnerAvailability kind={kind} key={selectedTarget + ':' + (calendar?.version || 0)} calendar={calendar} target={{ resource: selectedResource, station: selectedStation }} busy={busy} save={save} bookings={data.operations.upcomingBookings.filter(booking => booking.station_id === selectedStation)} />}</>}
-          {section === 'bookings' && <section className="partner-panel"><div className="workspace-section-heading"><h2>Reservations</h2><span className="small-note">{data.operations.totals.filtered} matching records</span></div><div className="workspace-booking-filters"><label>Station<select value={station} onChange={e => { setStation(e.target.value); setPage(1); }}><option value="">All owned stations</option>{legacy.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label>Status<select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">All statuses</option>{['REQUESTED', 'CONFIRMED', 'ACTIVE', 'COMPLETED', 'CANCELLED'].map(value => <option key={value}>{value}</option>)}</select></label></div><p className="small-note">Times use Pakistan time (Asia/Karachi). The existing booking flow confirms reservations immediately. Accept/reject controls appear only for real requested reservations; charging sessions are not inferred from elapsed booking times.</p>
-            {bookingAction && <form className="workspace-booking-confirm" onSubmit={async e => { e.preventDefault(); if (await save({ action: 'booking', booking: bookingAction.booking.id, status: bookingAction.booking.status, decision: bookingAction.action, reason })) { setBookingAction(null); setReason(''); } }}><h3>Confirm {bookingAction.action} · booking #{bookingAction.booking.id}</h3><p>{bookingAction.booking.station_name} · {new Date(bookingAction.booking.start_time).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })}</p><label>Reason<textarea required minLength={3} maxLength={1000} rows={3} value={reason} onChange={e => setReason(e.target.value)} /></label><div className="inline-actions"><button className="btn btn-primary" disabled={busy}>Confirm {bookingAction.action}</button><button className="btn btn-outline" type="button" disabled={busy} onClick={() => setBookingAction(null)}>Keep booking unchanged</button></div></form>}
-            {data.operations.bookings.length ? <div className="table-wrap workspace-booking-table ev-table-region" role="region" aria-label="Partner reservations" tabIndex={0}><table className="ev-data-table"><thead><tr><th scope="col">Reservation</th><th scope="col">Driver</th><th scope="col">When</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>{data.operations.bookings.map(booking => <tr key={booking.id}><td><strong>#{booking.id} · {booking.station_name}</strong><small>Connector #{booking.connector_id}</small></td><td>{booking.driver_name || 'Driver'}</td><td>{new Date(booking.start_time).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })}<small>Until {new Date(booking.end_time).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })}</small></td><td><StatusBadge status={booking.status}/></td><td>{new Date(booking.start_time) > new Date() && (booking.status === 'REQUESTED' ? ['accept', 'reject'] : booking.status === 'CONFIRMED' ? ['cancel'] : []).map(action => <button disabled={busy} className="btn btn-outline" key={action} onClick={() => { setBookingAction({ booking, action }); setReason(''); }}>{action}</button>)}<BookingConversation booking={booking.id} contact="driver"/></td></tr>)}</tbody></table></div> : <div className="workspace-empty"><CalendarDays size={32} /><h3>No reservations match.</h3><p>Real bookings for your owned locations will appear here.</p></div>}
-            <div className="admin-pagination"><button className="btn btn-outline" disabled={busy || page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {Math.max(1, Math.ceil(data.operations.totals.filtered / 20))}</span><button className="btn btn-outline" disabled={busy || page * 20 >= data.operations.totals.filtered} onClick={() => setPage(page + 1)}>Next</button></div>
+  return <><PortalFrame role={kind==='host'?'host':'station_operator'} title={sections[section]} active={section==='locations'&&kind==='host'?'My locations':sections[section]}>
+    <div className={styles.page}>
+      {section !== 'overview' && <header className={styles.header}>
+        <span className={styles.headerIcon} aria-hidden="true"><SectionIcon size={22} /></span>
+        <div><h1>{section === 'locations' && kind === 'host' ? 'My locations' : sections[section]}</h1><p>{descriptions[section]}</p></div>
+        <div className={styles.headerActions}>
+          {!reportSection && <button type="button" className={styles.iconButton} disabled={busy || loading} onClick={reload} aria-label="Refresh" title="Refresh"><RefreshCw size={18} aria-hidden="true" className={busy ? styles.spin : undefined} /></button>}
+          {(section === 'locations' || section === 'chargers') && <button type="button" className={styles.primary} disabled={busy || loading || !editable || section === 'chargers' && !locations.length} onClick={() => setEditor({ type: section === 'locations' ? 'location' : 'charger' })}><Plus size={17} aria-hidden="true" />Add {section === 'locations' ? 'location' : 'charger'}</button>}
+        </div>
+      </header>}
+
+      {error && <div className={styles.alert} role="alert">{error}</div>}
+      {success && <p className={styles.success} role="status"><CheckCircle2 size={18} aria-hidden="true" />{success}</p>}
+
+      {reportSection ? <div className={styles.legacy}><PartnerPlatform kind={kind} section={reportSection}/></div>
+        : loading ? <div className={styles.skeletonGrid} role="status" aria-label="Loading your workspace"><span /><span /><span /><span /></div>
+        : data && <>
+        {!editable && <div className={styles.notice}><ShieldCheck size={22} aria-hidden="true" /><div><strong>Your partner application needs approval before you can add or edit locations.</strong><p>Your existing records stay available in the meantime.</p></div><Link href="/application-status">Application status <ArrowRight size={15} aria-hidden="true" /></Link></div>}
+        {editor && <div className={`${styles.editor} ${styles.legacy}`}><PartnerResourceEditor key={editor.resource?.id || 'new-' + editor.type} resource={editor.resource} type={editor.type} locations={locations} busy={busy} save={save} cancel={() => setEditor(null)} /></div>}
+
+        {section === 'overview' && <>
+          <section className={styles.hero}>
+            <div className={styles.heroText}>
+              <span className={styles.eyebrow}>{portalName}</span>
+              <h1>{firstName ? `Welcome back, ${firstName}` : 'Your charging workspace'}</h1>
+              <p>{upcoming.length ? `You have ${upcoming.length === 5 ? '5+' : upcoming.length} upcoming ${upcoming.length === 1 ? 'reservation' : 'reservations'}.` : 'No upcoming reservations right now.'} {pending ? `${pending} ${pending === 1 ? 'item is' : 'items are'} waiting for verification.` : ''}</p>
+              <div className={styles.heroActions}>
+                <Link className={styles.heroPrimary} href={`${base}/bookings`}><CalendarDays size={17} aria-hidden="true" />View bookings</Link>
+                <Link className={styles.heroSecondary} href={`${base}/locations`}><Building2 size={17} aria-hidden="true" />Manage locations</Link>
+              </div>
+            </div>
+            <div className={styles.verify} aria-label="Verification">
+              <strong>Verification</strong>
+              <div><span data-tone="ok">{verified}</span><small>Verified</small></div>
+              <div><span data-tone="wait">{pending}</span><small>Pending review</small></div>
+              <div><span>{data.operations.totals.completed}</span><small>Completed reservations</small></div>
+            </div>
+          </section>
+
+          <dl className={styles.stats}>
+            {([
+              { icon: Building2, label: 'Locations', value: locations.length, href: `${base}/locations` },
+              { icon: PlugZap, label: 'Chargers', value: chargers.length, href: `${base}/chargers` },
+              { icon: CalendarDays, label: 'Reservations', value: data.operations.totals.total, href: `${base}/bookings` },
+              { icon: CalendarClock, label: 'Upcoming', value: data.operations.totals.upcoming, href: `${base}/bookings` },
+            ] as const).map(({ icon: Icon, label, value, href }) => <Link href={href} className={styles.stat} key={label}>
+              <span className={styles.statIcon} aria-hidden="true"><Icon size={20} /></span>
+              <dd>{value.toLocaleString('en-PK')}</dd><dt>{label}</dt>
+              <ChevronRight size={16} aria-hidden="true" className={styles.statArrow} />
+            </Link>)}
+          </dl>
+
+          <div className={styles.split}>
+            <section className={styles.card} aria-labelledby="upcoming-title">
+              <div className={styles.cardHead}><h2 id="upcoming-title">Upcoming reservations</h2><Link href={`${base}/bookings`}>All bookings <ArrowRight size={15} aria-hidden="true" /></Link></div>
+              {upcoming.length ? <ul className={styles.upcoming}>{upcoming.map(booking => <li key={booking.id}>
+                <span className={styles.dateTile}><small>{pk(booking.start_time, { month: 'short' })}</small><b>{pk(booking.start_time, { day: 'numeric' })}</b></span>
+                <div><strong>{booking.station_name}</strong><p><Clock3 size={13} aria-hidden="true" />{time(booking.start_time)} – {time(booking.end_time)}{booking.driver_name ? ` · ${booking.driver_name}` : ''}</p></div>
+                <StatusBadge status={booking.status} />
+              </li>)}</ul>
+                : <div className={styles.empty}><CalendarDays size={28} aria-hidden="true" /><strong>No upcoming reservations</strong><p>New bookings and pending requests will show up here.</p></div>}
+            </section>
+            <nav className={styles.card} aria-labelledby="manage-title">
+              <div className={styles.cardHead}><h2 id="manage-title">Manage</h2></div>
+              <ul className={styles.shortcuts}>{shortcuts.map(({ label, note, href, Icon }) => <li key={label}><Link href={href}>
+                <span className={styles.shortcutIcon} aria-hidden="true"><Icon size={18} /></span><span><strong>{label}</strong><small>{note}</small></span><ChevronRight size={16} aria-hidden="true" />
+              </Link></li>)}</ul>
+            </nav>
+          </div>
+
+          {!locations.length && <section className={styles.cta}>
+            <span className={styles.resourceIcon} aria-hidden="true"><Zap size={22} /></span>
+            <div><h2>Add your first charging location</h2><p>Add a location and its equipment, then submit them for verification. Publish once everything is verified.</p></div>
+            <Link className={styles.primary} href={`${base}/locations`}>Get started <ArrowRight size={16} aria-hidden="true" /></Link>
+          </section>}
+          <p className={styles.footnote}>Availability is reported manually. Completed reservations don’t confirm delivered energy or paid revenue; see Earnings for recorded transactions.</p>
+        </>}
+
+        {(section === 'locations' || section === 'chargers') && <>
+          <p className={styles.note}>Verification and publication are separate. Only published, verified locations appear in Find chargers.</p>
+          {list.length ? <div className={styles.resourceGrid}>{list.map(resourceCard)}</div>
+            : <div className={styles.emptyCard}><span className={styles.resourceIcon} aria-hidden="true"><PlugZap size={24} /></span><h2>{section === 'locations' ? 'No locations yet' : 'No chargers yet'}</h2><p>{section === 'locations' ? 'Approved applications create the first location automatically.' : 'Add a location first, then register its charging units.'}</p></div>}
+          {section === 'locations' && legacy.length > 0 && <section className={styles.card}>
+            <div className={styles.cardHead}><div><h2>Existing station records</h2><p className={styles.note}>These keep their current ownership and IDs. Manage availability and reservations here.</p></div></div>
+            <ul className={styles.legacyList}>{legacy.map(item => <li key={item.id}><span className={styles.shortcutIcon} aria-hidden="true"><Building2 size={18} /></span><div><strong>{item.name}</strong><small>{item.address}</small></div>{kind === 'station' ? <Link className={styles.secondary} href={`/business/stations/${item.id}`}>Open station tools</Link> : <Link className={styles.secondary} href={`${base}/bookings`}>View bookings</Link>}</li>)}</ul>
           </section>}
         </>}
-      </div></PortalFrame>
+
+        {section === 'calendar' && <>
+          <section className={styles.card}>
+            <label className={styles.select}><span>Location</span><select value={selectedTarget} onChange={e => setCalendarTarget(e.target.value)}>{!calendarOptions.length && <option value="">No locations available</option>}{calendarOptions.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+          </section>
+          {selectedTarget && <div className={styles.legacy}><PartnerAvailability kind={kind} key={selectedTarget + ':' + (calendar?.version || 0)} calendar={calendar} target={{ resource: selectedResource, station: selectedStation }} busy={busy} save={save} bookings={data.operations.upcomingBookings.filter(booking => booking.station_id === selectedStation)} /></div>}
+        </>}
+
+        {section === 'bookings' && <section className={styles.bookings}>
+          <div className={styles.filters}>
+            <label className={styles.select}><span>Station</span><select value={station} onChange={e => { setStation(e.target.value); setPage(1); }}><option value="">All stations</option>{legacy.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+            <label className={styles.select}><span>Status</span><select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">All statuses</option>{['REQUESTED', 'CONFIRMED', 'ACTIVE', 'COMPLETED', 'CANCELLED'].map(value => <option key={value} value={value}>{value[0] + value.slice(1).toLowerCase()}</option>)}</select></label>
+            <span className={styles.count}>{data.operations.totals.filtered.toLocaleString('en-PK')} {data.operations.totals.filtered === 1 ? 'reservation' : 'reservations'}</span>
+          </div>
+
+          {bookingAction && <form className={styles.confirm} onSubmit={async e => { e.preventDefault(); if (await save({ action: 'booking', booking: bookingAction.booking.id, status: bookingAction.booking.status, decision: bookingAction.action, reason })) { setBookingAction(null); setReason(''); } }}>
+            <h3>{bookingAction.action[0].toUpperCase() + bookingAction.action.slice(1)} booking #{bookingAction.booking.id}?</h3>
+            <p>{bookingAction.booking.station_name} · {pk(bookingAction.booking.start_time, { dateStyle: 'medium', timeStyle: 'short' })}</p>
+            <label><span>Reason (shared with the driver)</span><textarea required minLength={3} maxLength={1000} rows={3} value={reason} onChange={e => setReason(e.target.value)} /></label>
+            <div className={styles.actions}><button className={bookingAction.action === 'accept' ? styles.primary : styles.dangerButton} disabled={busy}>Confirm {bookingAction.action}</button><button className={styles.secondary} type="button" disabled={busy} onClick={() => setBookingAction(null)}>Keep unchanged</button></div>
+          </form>}
+
+          {data.operations.bookings.length ? <ul className={styles.bookingList}>{data.operations.bookings.map(booking => {
+            const actions = new Date(booking.start_time) > new Date() ? (booking.status === 'REQUESTED' ? ['accept', 'reject'] : booking.status === 'CONFIRMED' ? ['cancel'] : []) : [];
+            return <li key={booking.id} className={styles.booking}>
+              <span className={styles.dateTile}><small>{pk(booking.start_time, { month: 'short' })}</small><b>{pk(booking.start_time, { day: 'numeric' })}</b></span>
+              <div className={styles.bookingMain}>
+                <strong>{booking.station_name}</strong>
+                <p><Clock3 size={13} aria-hidden="true" />{pk(booking.start_time, { weekday: 'short' })} · {time(booking.start_time)} – {time(booking.end_time)}</p>
+                <small>#{booking.id} · Connector {booking.connector_id} · {booking.driver_name || 'Driver'}</small>
+              </div>
+              <StatusBadge status={booking.status} />
+              <div className={styles.bookingActions}>
+                {actions.map(action => <button type="button" disabled={busy} className={action === 'accept' ? styles.primarySmall : action === 'reject' || action === 'cancel' ? styles.dangerSmall : styles.secondary} key={action} onClick={() => { setBookingAction({ booking, action }); setReason(''); }}>{action[0].toUpperCase() + action.slice(1)}</button>)}
+                <BookingConversation booking={booking.id} contact="driver"/>
+              </div>
+            </li>;
+          })}</ul> : <div className={styles.emptyCard}><span className={styles.resourceIcon} aria-hidden="true"><CalendarDays size={24} /></span><h2>No reservations match</h2><p>Bookings for your locations will appear here.</p></div>}
+
+          {pages > 1 && <nav className={styles.pager} aria-label="Reservation pages"><button type="button" className={styles.secondary} disabled={busy || page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span><button type="button" className={styles.secondary} disabled={busy || page >= pages} onClick={() => setPage(page + 1)}>Next</button></nav>}
+          <p className={styles.footnote}>Times are in Pakistan time. Accept and reject appear only for requested reservations that haven’t started.</p>
+        </section>}
+      </>}
+    </div>
+  </PortalFrame>
     {preview && <div className="partner-preview" role="dialog" aria-modal="true" aria-labelledby="workspace-photo-title"><div><button ref={closeRef} className="btn btn-outline" onClick={() => setPreview(null)}><X size={16} /> Close</button><h2 id="workspace-photo-title">Private location photograph</h2><p className="small-note">This preview closes before its link expires.</p><img src={preview} alt="Private partner resource" referrerPolicy="no-referrer" /></div></div>}
   </>;
 }
