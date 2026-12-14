@@ -79,11 +79,6 @@ export default function AuthScreen(props: Props) {
 
       <div className={styles.card}>
         {credentials ? <>
-          <div className={styles.switch} role="tablist" aria-label="Account">
-            <button type="button" role="tab" aria-selected={!signUp} onClick={() => !signUp || onPage('Login')}>Sign in</button>
-            <button type="button" role="tab" aria-selected={signUp} onClick={() => signUp || onPage('Sign Up')}>Create account</button>
-          </div>
-
           <header className={styles.heading}>
             <h1>{signUp ? 'Create your account' : 'Welcome back'}</h1>
             <p>{signUp ? 'Free to join. It takes less than a minute.' : 'Sign in to manage your bookings and charging.'}</p>

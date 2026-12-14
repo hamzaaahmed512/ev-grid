@@ -2,10 +2,6 @@
 import { createClient as createAuthClient } from '@/lib/supabase/client';
 import {useQuery} from '@tanstack/react-query';
 import {LoadingState} from './Interface';
-import PublicSiteHeader from './PublicSiteHeader';
-import MarketplaceFooter from './MarketplaceFooter';
-import DriverOverview from './DriverOverview';
-import MarketplaceHome, {MarketplaceInfo, Pricing} from './MarketplaceHome';
 import { useSavedStations } from '@/lib/use-saved-stations';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
 import { preferredWorkspace } from '../lib/workspace-preference';
@@ -48,6 +44,14 @@ function mapApiStation(s: ApiStation): Station {
   };
 }
 const PortalFrame = dynamic(() => import('./PortalFrame'));
+// Loaded only when shown: the public site pieces aren't needed in the portals or on sign-in,
+// and the driver overview isn't needed by signed-out visitors. Still server-rendered for SEO.
+const PublicSiteHeader = dynamic(() => import('./PublicSiteHeader'));
+const MarketplaceFooter = dynamic(() => import('./MarketplaceFooter'));
+const MarketplaceHome = dynamic(() => import('./MarketplaceHome'));
+const MarketplaceInfo = dynamic(() => import('./MarketplaceHome').then(m => m.MarketplaceInfo));
+const Pricing = dynamic(() => import('./MarketplaceHome').then(m => m.Pricing));
+const DriverOverview = dynamic(() => import('./DriverOverview'), { loading: () => <LoadingState label="Loading your overview…"/> });
 const AuthScreen = dynamic(() => import('./AuthScreen'));
 const PublicDiscovery = dynamic(() => import('./PublicDiscovery'), {
   loading: () => <section className="container standalone-page discovery-route-loading" aria-busy="true">
