@@ -318,3 +318,6 @@
 .goliveIcon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 14px; background: #005b57; color: #fff; }
 .golive[data-tone='todo'] .goliveIcon { background: #f3f5f7; color: #526173; }
 @media (max-width: 560px) { .golive { flex-wrap: wrap; } .golive > button { width: 100%; } }
+
+.backLink { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: var(--teal); font-weight: 800; font-size: .9rem; text-decoration: none; }
+.backLink:hover { text-decoration: underline; }
