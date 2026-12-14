@@ -140,7 +140,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
        </>
       )}
      </div>
-     {(role !== 'driver' || modules.length > 1) && <nav className="portal-module-nav" aria-label="Main sections">
+     {modules.length > 1 && <nav className="portal-module-nav" aria-label="Main sections">
       {modules.map(module => {
        const { id } = module;
        const Icon = moduleIcons[id];
