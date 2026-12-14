@@ -200,6 +200,8 @@ export default function StationReviews({ station, onStatsChange }: Props) {
       }
 
       setHasExistingReview(false);
+      setIsEditing(false);
+      setConfirmDelete(false);
       setRating(0);
       setComment('');
       setStatusMessage('Your review was removed.');
