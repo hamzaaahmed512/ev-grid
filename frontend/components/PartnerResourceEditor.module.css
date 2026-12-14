@@ -101,3 +101,7 @@
   .saveBar { bottom: calc(10px + env(safe-area-inset-bottom)); }
   .saveBar button { flex: 1; }
 }
+
+.fieldFoot { display: flex; justify-content: space-between; gap: 12px; }
+.counter { margin-left: auto; font-variant-numeric: tabular-nums; }
+.editor .counter[data-full] { color: #b42318; font-weight: 700; }

@@ -40,20 +40,23 @@ export default function PartnerResourceEditor({ resource, type, locations, paren
       { timeout: 15000, enableHighAccuracy: true });
   }
 
-  function field(key: string, label: string, options: { type?: string; required?: boolean; wide?: boolean; hint?: string; placeholder?: string; rows?: number; suffix?: string } = {}) {
-    const { type: inputType = 'text', required = true, wide, hint, placeholder, rows, suffix } = options;
+  function field(key: string, label: string, options: { type?: string; required?: boolean; wide?: boolean; hint?: string; placeholder?: string; rows?: number; suffix?: string; max?: number; min?: number; maxValue?: number; integer?: boolean } = {}) {
+    const { type: inputType = 'text', required = true, wide, hint, placeholder, rows, suffix, min, maxValue, integer } = options;
+    const max = options.max ?? (inputType === 'textarea' ? 500 : 80);
+    const text = String(data[key] ?? '');
+    const near = inputType !== 'number' && text.length >= max * 0.8;
     const id = `resource-${key}`;
     return <div className={styles.field} data-wide={wide || undefined} key={key}>
       <label htmlFor={id}>{label}{!required && <span className={styles.optional}>Optional</span>}</label>
       {inputType === 'textarea'
-        ? <textarea id={id} rows={rows || 3} maxLength={4000} value={String(data[key] ?? '')} placeholder={placeholder} onChange={e => set(key, e.target.value)} required={required} />
+        ? <textarea id={id} rows={rows || 3} maxLength={max} value={text} placeholder={placeholder} onChange={e => set(key, e.target.value)} required={required} />
         : <div className={styles.inputWrap} data-suffix={suffix || undefined}>
-          <input id={id} ref={key === 'price' ? priceInputRef : undefined} type={inputType} required={required} maxLength={150} placeholder={placeholder}
-            step={inputType === 'number' ? 'any' : undefined} inputMode={inputType === 'number' ? 'decimal' : undefined}
-            value={String(data[key] ?? '')} onChange={e => set(key, e.target.value)} />
+          <input id={id} ref={key === 'price' ? priceInputRef : undefined} type={inputType} required={required} maxLength={inputType === 'number' ? undefined : max} placeholder={placeholder}
+            min={min} max={maxValue} step={inputType === 'number' ? (integer ? 1 : 'any') : undefined} inputMode={inputType === 'number' ? (integer ? 'numeric' : 'decimal') : undefined}
+            value={text} onChange={e => set(key, e.target.value)} />
           {suffix && <span aria-hidden="true">{suffix}</span>}
         </div>}
-      {hint && <small>{hint}</small>}
+      {(hint || near) && <div className={styles.fieldFoot}>{hint && <small>{hint}</small>}{near && <small className={styles.counter} data-full={text.length >= max || undefined}>{text.length}/{max}</small>}</div>}
     </div>;
   }
 
@@ -80,9 +83,9 @@ export default function PartnerResourceEditor({ resource, type, locations, paren
       <fieldset disabled={busy} className={styles.body}>
         {type === 'location' ? <>
           <Card icon={<Building2 size={18} />} title="Basics" hint="How drivers see this location.">
-            {field('name', 'Location name', { placeholder: 'e.g. EV Grid DHA Power Hub' })}
-            {field('city', 'City', { placeholder: 'e.g. Lahore' })}
-            {field('address', 'Full address', { type: 'textarea', wide: true, rows: 2, placeholder: 'Street, block, area', hint: 'Shared with drivers only after they book.' })}
+            {field('name', 'Location name', { max: 60, placeholder: 'e.g. EV Grid DHA Power Hub' })}
+            {field('city', 'City', { max: 40, placeholder: 'e.g. Lahore' })}
+            {field('address', 'Full address', { type: 'textarea', wide: true, rows: 2, max: 200, placeholder: 'Street, block, area', hint: 'Shared with drivers only after they book.' })}
           </Card>
 
           <Card icon={<MapPin size={18} />} title="Map pin" hint="Tap the map or drag the pin to the exact charger spot.">
@@ -91,16 +94,16 @@ export default function PartnerResourceEditor({ resource, type, locations, paren
               {locateError && <p className={styles.error} role="alert">{locateError}</p>}
               <LocationMap latitude={String(data.latitude ?? '')} longitude={String(data.longitude ?? '')} onChange={(lat, lng) => setData(d => ({ ...d, latitude: lat, longitude: lng }))} />
             </div>
-            {field('latitude', 'Latitude', { type: 'number', placeholder: '31.4697' })}
-            {field('longitude', 'Longitude', { type: 'number', placeholder: '74.4097' })}
+            {field('latitude', 'Latitude', { type: 'number', min: -90, maxValue: 90, placeholder: '31.4697' })}
+            {field('longitude', 'Longitude', { type: 'number', min: -180, maxValue: 180, placeholder: '74.4097' })}
           </Card>
 
           <Card icon={<KeyRound size={18} />} title="Access & parking" hint="Shown to drivers with a booking.">
-            {field('accessInstructions', 'Access instructions', { type: 'textarea', required: false, placeholder: 'e.g. Enter from Gate 2, tell the guard you’re charging' })}
-            {field('parkingInstructions', 'Parking', { type: 'textarea', required: false, placeholder: 'e.g. Bay 3 next to the generator room' })}
+            {field('accessInstructions', 'Access instructions', { type: 'textarea', required: false, max: 300, placeholder: 'e.g. Enter from Gate 2, tell the guard you’re charging' })}
+            {field('parkingInstructions', 'Parking', { type: 'textarea', required: false, max: 300, placeholder: 'e.g. Bay 3 next to the generator room' })}
             <div className={styles.field} data-wide>
               <label htmlFor="resource-amenities">Amenities<span className={styles.optional}>Optional</span></label>
-              <input id="resource-amenities" maxLength={1000} placeholder="e.g. Café, Restroom, Wi-Fi" value={(data.amenities as string[] || []).join(', ')}
+              <input id="resource-amenities" maxLength={200} placeholder="e.g. Café, Restroom, Wi-Fi" value={(data.amenities as string[] || []).join(', ')}
                 onChange={e => set('amenities', e.target.value.split(',').map(v => v.trim()).filter(Boolean))} />
               <small>Separate with commas.</small>
             </div>
@@ -115,10 +118,10 @@ export default function PartnerResourceEditor({ resource, type, locations, paren
               </select>
               {resource && <small>A charger can’t move to another location.</small>}
             </div>
-            {field('name', 'Charger name', { placeholder: 'e.g. Bay 1 fast charger' })}
-            {field('serial', 'Serial number', { placeholder: 'From the charger’s label' })}
-            {field('manufacturer', 'Manufacturer', { placeholder: 'e.g. ABB' })}
-            {field('model', 'Model', { placeholder: 'e.g. Terra 54' })}
+            {field('name', 'Charger name', { max: 50, placeholder: 'e.g. Bay 1 fast charger' })}
+            {field('serial', 'Serial number', { max: 40, placeholder: 'From the charger’s label' })}
+            {field('manufacturer', 'Manufacturer', { max: 40, placeholder: 'e.g. ABB' })}
+            {field('model', 'Model', { max: 40, placeholder: 'e.g. Terra 54' })}
           </Card>
 
           <Card icon={<Zap size={18} />} title="Power & price">
@@ -130,10 +133,10 @@ export default function PartnerResourceEditor({ resource, type, locations, paren
                 </button>)}
               </div>
             </div>
-            {field('ports', 'Number of ports', { type: 'number', placeholder: '1' })}
-            {field('power', 'Maximum power', { type: 'number', suffix: 'kW', placeholder: '60' })}
+            {field('ports', 'Number of ports', { type: 'number', integer: true, min: 1, maxValue: 20, placeholder: '1' })}
+            {field('power', 'Maximum power', { type: 'number', suffix: 'kW', min: 1, maxValue: 400, placeholder: '60' })}
             <div className={styles.field}>
-              {field('price', 'Price per kWh', { type: 'number', suffix: 'PKR', placeholder: '95' })}
+              {field('price', 'Price per kWh', { type: 'number', suffix: 'PKR', min: 0, maxValue: 1000, placeholder: '95' })}
               <SuggestedPriceHint stationId={parent || resource?.id || 'partner-charger'} baseTariff={String(data.price || '')}
                 onAccept={suggested => set('price', String(suggested))} onEdit={() => priceInputRef.current?.focus()} />
             </div>

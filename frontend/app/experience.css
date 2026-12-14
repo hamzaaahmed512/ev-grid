@@ -728,3 +728,16 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
 .platform-booking .booking-add-car fieldset .btn { grid-column: 1 / -1; }
 .platform-booking .booking-add-car > small { color: #526173; font-size: 12px; }
 @media (max-width: 560px) { .platform-booking .booking-add-car fieldset { grid-template-columns: minmax(0, 1fr); } }
+
+/* Five-star rating for reviews */
+.star-rating {border:0;margin:0;padding:0;min-width:0;}
+.star-rating legend {padding:0;margin-bottom:8px;font-size:.8125rem;font-weight:650;}
+.star-rating-row {display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.platform-booking-actions .star-rating label {display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;cursor:pointer;color:#c9d3d1;transition:color .15s, transform .15s;}
+.star-rating label:hover {transform:scale(1.1);}
+.star-rating label[data-on] {color:#f5a524;}
+.star-rating label[data-on] svg {fill:currentColor;}
+.star-rating input {position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
+.star-rating label:has(input:focus-visible) {outline:3px solid rgba(0,91,87,.35);outline-offset:2px;}
+.star-rating-word {margin-left:10px;font-size:.95rem;font-weight:700;color:var(--teal-deep,#004d49);}
+@media (prefers-reduced-motion:reduce){.star-rating label{transition:none;}.star-rating label:hover{transform:none;}}

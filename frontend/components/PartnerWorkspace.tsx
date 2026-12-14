@@ -168,14 +168,14 @@ export default function PartnerWorkspace({ kind, section = 'overview', editing }
       <header className={styles.resourceHead}>
         <span className={styles.resourceIcon} aria-hidden="true">{isLocation ? <Building2 size={22} /> : <PlugZap size={22} />}</span>
         <div className={styles.resourceTitle}>
-          <h3>{String(resource.data.name)}</h3>
+          <h3 title={String(resource.data.name)}>{String(resource.data.name)}</h3>
           <p>{isLocation ? <><MapPin size={14} aria-hidden="true" />{`${resource.data.address} · ${resource.data.city}`}</> : parent ? <><Building2 size={14} aria-hidden="true" />{String(parent.data.name)}</> : 'Charging equipment'}</p>
         </div>
         <span className={styles.review} data-status={resource.review.status}>{reviewLabel(resource.review.status)}</span>
       </header>
 
       {!isLocation && <dl className={styles.specs}>
-        <div><dt>Equipment</dt><dd>{`${resource.data.manufacturer} ${resource.data.model}`}</dd></div>
+        <div className={styles.specWide}><dt>Equipment</dt><dd title={`${resource.data.manufacturer} ${resource.data.model}`}>{`${resource.data.manufacturer} ${resource.data.model}`.trim() || '—'}</dd></div>
         <div><dt>Power</dt><dd>{String(resource.data.power)} kW</dd></div>
         <div><dt>Ports</dt><dd>{String(resource.data.ports)}</dd></div>
         <div><dt>Price</dt><dd>PKR {String(resource.data.price)}/kWh</dd></div>
