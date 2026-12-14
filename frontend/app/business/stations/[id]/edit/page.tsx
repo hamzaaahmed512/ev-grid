@@ -66,7 +66,7 @@ export default function EditStationPage() {
         <AlertCircle size={40} color="#dc2626" style={{ margin: '0 auto 16px' }} />
         <h3 style={{ fontSize: 20, marginBottom: 8 }}>Station not found</h3>
         <p style={{ color: 'var(--muted)', marginBottom: 20 }}>{error || 'Unable to load the requested station.'}</p>
-        <Link href="/business/stations" className="btn btn-primary">
+        <Link href="/dashboard/station/locations" className="btn btn-primary">
           Back to Stations
         </Link>
       </div>

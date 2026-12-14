@@ -1,12 +1,28 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { vehicleApi, bookingApi, type ApiStation, type ApiVehicle } from '@/lib/api';
+import { ApiError, vehicleApi, bookingApi, type ApiStation, type ApiVehicle } from '@/lib/api';
 import { ownerQueryClient } from '@/lib/query-client';
 import { recommendationsApi } from '@/lib/api/recommendations';
 import { connectorKey } from '@/lib/discovery';
 
 const durations = [30, 60, 90, 120, 180];
+const CONNECTORS = ['CCS2', 'TYPE2', 'CHADEMO', 'GB/T', 'CCS1', 'TYPE1', 'TESLA'];
+const pkr = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 0 });
+type Port = NonNullable<ApiStation['connectors']>[number];
+
+/** Rough energy and cost for a slot: charging power limited by the car, capped at most of the battery. */
+function estimate(port: Port | undefined, car: ApiVehicle | undefined, minutes: number) {
+  const price = Number(port?.price_per_kwh);
+  const portKw = Number(port?.max_power_kw);
+  if (!port || !(price >= 0) || !(portKw > 0)) return null;
+  const carKw = Number(car?.max_power_kw);
+  const kw = carKw > 0 ? Math.min(portKw, carKw) : portKw;
+  let kwh = kw * (minutes / 60) * 0.9;
+  const battery = Number(car?.battery_capacity_kwh ?? car?.battery_kwh);
+  if (battery > 0) kwh = Math.min(kwh, battery * 0.8);
+  return { kwh: Math.max(1, Math.round(kwh)), cost: Math.round(kwh * price), price };
+}
 const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
 function quickTimes(start: string) {
@@ -34,6 +50,9 @@ export default function ReservationDialog({ station, isOpen, onClose, onSuccess 
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [signedOut, setSignedOut] = useState(false);
+  const [newCar, setNewCar] = useState({ make: '', model: '', battery: '', connector: '' });
+  const [savingCar, setSavingCar] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -42,6 +61,7 @@ export default function ReservationDialog({ station, isOpen, onClose, onSuccess 
     dialog.current?.showModal();
     setConnector('');
     setError('');
+    setSignedOut(false);
     setLoading(true);
     setSuggestedDuration(null);
     const time = new Date(Date.now() + 3600000);
@@ -54,11 +74,13 @@ export default function ReservationDialog({ station, isOpen, onClose, onSuccess 
       .then(rows => {
         if (alive) {
           setVehicles(rows);
-          setVehicle(String(rows[0]?.id || ''));
+          setVehicle(String((rows.find(v => v.is_primary) || rows[0])?.id || ''));
         }
       })
-      .catch(() => {
-        if (alive) setError('Sign in and add a vehicle to reserve this charger.');
+      .catch(e => {
+        if (!alive) return;
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) setSignedOut(true);
+        else setError('We couldn’t load your vehicles. Close this and try again.');
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -127,6 +149,31 @@ export default function ReservationDialog({ station, isOpen, onClose, onSuccess 
   const durationIndex = durationOptions.indexOf(duration);
   const times = quickTimes(timeAnchor);
   const compatible = (type: string) => !chosen || connectorKey(type) === connectorKey(chosen.connector_type);
+  const usable = ports.filter(p => compatible(p.connector_type) && p.status === 'AVAILABLE');
+  // Pick the fastest port that fits the car, so most drivers never need to touch this field.
+  useEffect(() => {
+    if (!isOpen || loading) return;
+    if (selectedPort && compatible(selectedPort.connector_type) && selectedPort.status === 'AVAILABLE') return;
+    const best = [...usable].sort((a, b) => (Number(b.max_power_kw) || 0) - (Number(a.max_power_kw) || 0))[0];
+    setConnector(best ? String(best.id) : '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, loading, vehicle, ports]);
+  const quote = estimate(selectedPort, chosen, duration);
+  const stationTypes = [...new Set(ports.map(p => p.connector_type))];
+  const carTypes = [...stationTypes, ...CONNECTORS.filter(type => !stationTypes.some(t => connectorKey(t) === connectorKey(type)))];
+
+  async function addCar(e: React.FormEvent) {
+    e.preventDefault();
+    const battery = Number(newCar.battery);
+    if (!newCar.make.trim() || !newCar.model.trim() || !(battery > 0 && battery <= 250)) { setError('Enter the make, model and a battery size between 1 and 250 kWh.'); return; }
+    setSavingCar(true); setError('');
+    try {
+      const created = await vehicleApi.create({ make: newCar.make.trim(), model: newCar.model.trim(), year: new Date().getFullYear(), battery_capacity_kwh: battery, connector_type: newCar.connector || carTypes[0] || 'CCS2', is_primary: true });
+      setVehicles([created]); setVehicle(String(created.id));
+    } catch (e) {
+      setError(e instanceof ApiError ? `Your car couldn’t be saved. ${e.detail}` : 'Your car couldn’t be saved. Please try again.');
+    } finally { setSavingCar(false); }
+  }
   if (!isOpen) return null;
 
   return (
@@ -167,6 +214,12 @@ export default function ReservationDialog({ station, isOpen, onClose, onSuccess 
         )}
         {loading ? (
           <p role="status">Loading your vehicles…</p>
+        ) : signedOut ? (
+          <div className="booking-signin">
+            <p>Sign in to reserve this charger. We’ll bring you straight back here.</p>
+            <Link className="btn btn-primary" href={`/login?reserve=${station.id}`}>Sign in to reserve</Link>
+            <Link className="btn btn-outline" href={`/login?reserve=${station.id}&signup=1`}>Create a free account</Link>
+          </div>
         ) : vehicles.length ? (
           <form
             onSubmit={async e => {
@@ -213,7 +266,7 @@ export default function ReservationDialog({ station, isOpen, onClose, onSuccess 
               <label>
                 Charging port
                 <select required value={connector} onChange={e => setConnector(e.target.value)}>
-                  <option value="">Choose a compatible port</option>
+                  <option value="">{usable.length ? 'Choose a port' : 'No free port fits this car'}</option>
                   {ports.map(c => (
                     <option
                       key={c.id}
@@ -229,6 +282,8 @@ export default function ReservationDialog({ station, isOpen, onClose, onSuccess 
                     </option>
                   ))}
                 </select>
+                {!usable.length ? <small className="booking-hint" data-tone="warn">None of the free ports here fit your {chosen?.connector_type} connector. Try another time or station.</small>
+                  : usable.length > 1 ? <small className="booking-hint">We picked the fastest port that fits your car.</small> : null}
               </label>
               <label>
                 Start time · Your local time
@@ -281,19 +336,28 @@ export default function ReservationDialog({ station, isOpen, onClose, onSuccess 
                   +
                 </button>
               </div>
-              <p className="small-note">
-                Availability is checked again when you confirm. This creates a reservation; payment is not collected
-                here. Final charging cost depends on measured energy.
-              </p>
-              <button className="btn btn-primary" disabled={busy}>
+              {quote && <div className="booking-estimate" aria-live="polite">
+                <span>Estimated cost</span>
+                <strong>≈ PKR {pkr.format(quote.cost)}</strong>
+                <small>About {quote.kwh} kWh at PKR {pkr.format(quote.price)}/kWh. You pay for the energy actually delivered, at the station.</small>
+              </div>}
+              <button className="btn btn-primary" disabled={busy || !connector}>
                 {busy ? 'Reserving…' : 'Confirm reservation'}
               </button>
             </fieldset>
           </form>
         ) : (
-          <p>
-            Add a vehicle in <Link href="/dashboard/vehicles">your garage</Link> before reserving.
-          </p>
+          <form className="booking-add-car" onSubmit={addCar}>
+            <p><strong>Add your car to continue.</strong> We use it to pick a port that fits and estimate the cost.</p>
+            <fieldset disabled={savingCar}>
+              <label>Make<input value={newCar.make} maxLength={60} placeholder="e.g. BYD" onChange={e => setNewCar({ ...newCar, make: e.target.value })} required /></label>
+              <label>Model<input value={newCar.model} maxLength={60} placeholder="e.g. Atto 3" onChange={e => setNewCar({ ...newCar, model: e.target.value })} required /></label>
+              <label>Battery (kWh)<input type="number" inputMode="decimal" min={1} max={250} step="0.1" value={newCar.battery} placeholder="e.g. 60" onChange={e => setNewCar({ ...newCar, battery: e.target.value })} required /></label>
+              <label>Connector<select value={newCar.connector || carTypes[0] || ''} onChange={e => setNewCar({ ...newCar, connector: e.target.value })}>{carTypes.map(type => <option key={type} value={type}>{type}</option>)}</select></label>
+              <button className="btn btn-primary" disabled={savingCar}>{savingCar ? 'Saving…' : 'Save car and continue'}</button>
+            </fieldset>
+            <small>You can add more details later in <Link href="/dashboard/vehicles">My vehicles</Link>.</small>
+          </form>
         )}
       </div>
     </dialog>

@@ -712,3 +712,19 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
 @media(max-width:1100px){.sk-sidebar{display:none}.sk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-split{grid-template-columns:1fr}}
 @media(max-width:640px){.sk-topbar{margin:12px 12px 0;height:64px}.sk-portal-content{padding:20px 16px 40px}.sk-heading{padding:20px}.sk-row{padding:12px}}
 @media(prefers-reduced-motion:reduce){.sk,.ui-skeleton{animation:none}}
+
+/* Reservation form helpers */
+.platform-booking .booking-hint { display: block; margin-top: 6px; color: #526173; font-size: 12px; font-weight: 600; }
+.platform-booking .booking-hint[data-tone="warn"] { color: #a4461a; }
+.platform-booking .booking-estimate { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; margin: 14px 0; padding: 14px 16px; border-radius: 14px; background: #eefaf6; border: 1px solid rgba(0, 91, 87, .14); }
+.platform-booking .booking-estimate span { color: #005b57; font-size: 12px; font-weight: 800; }
+.platform-booking .booking-estimate strong { color: #102a36; font-size: 18px; }
+.platform-booking .booking-estimate small { grid-column: 1 / -1; color: #526173; font-size: 12px; line-height: 1.5; }
+.platform-booking .booking-signin { display: grid; gap: 10px; margin-top: 12px; }
+.platform-booking .booking-signin p { margin: 0 0 4px; color: #526173; }
+.platform-booking .booking-add-car { display: grid; gap: 10px; }
+.platform-booking .booking-add-car > p { margin: 4px 0; color: #526173; line-height: 1.5; }
+.platform-booking .booking-add-car fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
+.platform-booking .booking-add-car fieldset .btn { grid-column: 1 / -1; }
+.platform-booking .booking-add-car > small { color: #526173; font-size: 12px; }
+@media (max-width: 560px) { .platform-booking .booking-add-car fieldset { grid-template-columns: minmax(0, 1fr); } }

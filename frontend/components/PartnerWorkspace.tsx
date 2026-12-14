@@ -19,7 +19,7 @@ const PartnerPlatform = dynamic(() => import('./PartnerPlatform'), { ssr: false 
 
 const sections = { overview: 'Overview', locations: 'Locations', chargers: 'Chargers', calendar: 'Availability', bookings: 'Bookings', analytics: 'Analytics', earnings: 'Earnings', reviews: 'Reviews' };
 const icons = { overview: LayoutDashboard, locations: Building2, chargers: PlugZap, calendar: CalendarClock, bookings: CalendarDays, analytics: BarChart3, earnings: Wallet, reviews: Star };
-type Editor = { type: 'location' | 'charger'; resource?: Resource };
+type Editor = { type: 'location' | 'charger'; resource?: Resource ; parent?: string };
 export default function PartnerWorkspace({ kind, section = 'overview' }: { kind: WorkspaceKind; section?: WorkspaceSection }) {
   const auth = useAuth();
   const reportSection = section === 'analytics' || section === 'earnings' || section === 'reviews' ? section : null;
@@ -99,6 +99,21 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
   const resources = data?.resources || [];
   const locations = resources.filter(item => item.resource_type === 'location');
   const chargers = resources.filter(item => item.resource_type === 'charger');
+  // Locations that drivers can't see yet: ready ones get a one-tap publish, the rest a hint about what's missing.
+  const isLive = (location: Resource) => !!data?.publications?.some(p => p.resource_id === location.id && p.published);
+  const usableCharger = (location: Resource) => chargers.some(c => c.parent_id === location.id && c.enabled && c.review.status !== 'rejected');
+  const unpublished = locations.filter(location => location.enabled && location.review.status !== 'rejected' && !isLive(location));
+  const readyToPublish = unpublished.filter(usableCharger);
+  const needsCharger = unpublished.filter(location => !usableCharger(location));
+  const [publishing, setPublishing] = useState('');
+  async function publishNow(location: Resource) {
+    setPublishing(location.id); setError(''); setSuccess('');
+    try {
+      await partnerRequest(`${endpoint}/platform`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'publish', id: location.id, version: location.version, published: true, existingStation: null }) });
+      await load();
+      setSuccess(`${String(location.data.name)} is live. Drivers can now find and book it.`);
+    } catch (e) { setError((e as Error).message); } finally { setPublishing(''); }
+  }
   const legacy = data?.operations.stations || [];
   const calendarOptions = [...locations.map(item => ({ value: 'r:' + item.id, label: String(item.data.name) + ' · private workspace' })), ...legacy.map(item => ({ value: 's:' + item.id, label: item.name + ' · existing station' }))];
   const selectedTarget = calendarOptions.some(item => item.value === calendarTarget) ? calendarTarget : calendarOptions[0]?.value || '';
@@ -244,12 +259,24 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
 
       {error && <div className={styles.alert} role="alert">{error}</div>}
       {success && <p className={styles.success} role="status"><CheckCircle2 size={18} aria-hidden="true" />{success}</p>}
+      {!loading && editable && !reportSection && (section === 'overview' || section === 'locations' || section === 'chargers') && <>
+        {readyToPublish.map(location => <div key={location.id} className={styles.golive} role="status">
+          <span className={styles.goliveIcon} aria-hidden="true"><Zap size={20} /></span>
+          <div><strong>{String(location.data.name)} is ready to go live</strong><p>It has a charger set up. Publish it so drivers can find and book it.</p></div>
+          <button type="button" className={styles.primary} disabled={!!publishing || busy} onClick={() => void publishNow(location)}>{publishing === location.id ? 'Publishing…' : 'Publish now'}</button>
+        </div>)}
+        {section !== 'chargers' && needsCharger.map(location => <div key={location.id} className={styles.golive} data-tone="todo">
+          <span className={styles.goliveIcon} aria-hidden="true"><PlugZap size={20} /></span>
+          <div><strong>{String(location.data.name)} isn’t visible to drivers yet</strong><p>Add at least one enabled charger, then publish it.</p></div>
+          <button type="button" className={styles.secondary} disabled={busy} onClick={() => setEditor({ type: 'charger', parent: location.id })}>Add a charger</button>
+        </div>)}
+      </>}
 
       {reportSection ? <div className={styles.legacy}><PartnerPlatform kind={kind} section={reportSection}/></div>
         : loading ? <div className={styles.skeletonGrid} role="status" aria-label="Loading your workspace"><span /><span /><span /><span /></div>
         : data && <>
         {!editable && <div className={styles.notice}><ShieldCheck size={22} aria-hidden="true" /><div><strong>Your partner application needs approval before you can add or edit locations.</strong><p>Your existing records stay available in the meantime.</p></div><Link href="/application-status">Application status <ArrowRight size={15} aria-hidden="true" /></Link></div>}
-        {editor && <div className={`${styles.editor} ${styles.legacy}`}><PartnerResourceEditor key={editor.resource?.id || 'new-' + editor.type} resource={editor.resource} type={editor.type} locations={locations} busy={busy} save={save} cancel={() => setEditor(null)} /></div>}
+        {editor && <div className={`${styles.editor} ${styles.legacy}`}><PartnerResourceEditor key={editor.resource?.id || 'new-' + editor.type} resource={editor.resource} type={editor.type} locations={locations} parent={editor.parent} busy={busy} save={save} cancel={() => setEditor(null)} /></div>}
 
         {section === 'overview' && <>
           <DriverProfileReminder profile={auth.user} audience="partner" />
@@ -315,8 +342,8 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
           {list.length ? <div className={styles.resourceGrid}>{list.map(resourceCard)}</div>
             : <div className={styles.emptyCard}><span className={styles.resourceIcon} aria-hidden="true"><PlugZap size={24} /></span><h2>{section === 'locations' ? 'No locations yet' : 'No chargers yet'}</h2><p>{section === 'locations' ? 'Approved applications create the first location automatically.' : 'Add a location first, then register its charging units.'}</p></div>}
           {section === 'locations' && legacy.length > 0 && <section className={styles.card}>
-            <div className={styles.cardHead}><div><h2>Existing station records</h2><p className={styles.note}>These keep their current ownership and IDs. Manage availability and reservations here.</p></div></div>
-            <ul className={styles.legacyList}>{legacy.map(item => <li key={item.id}><span className={styles.shortcutIcon} aria-hidden="true"><Building2 size={18} /></span><div><strong>{item.name}</strong><small>{item.address}</small></div>{kind === 'station' ? <Link className={styles.secondary} href={`/business/stations/${item.id}`}>Open station tools</Link> : <Link className={styles.secondary} href={`${base}/bookings`}>View bookings</Link>}</li>)}</ul>
+            <div className={styles.cardHead}><div><h2>Older station records</h2><p className={styles.note}>Stations you added before this portal. Their bookings, availability and earnings already show here. To manage one fully in this portal, publish a location and choose to link it to that station.</p></div></div>
+            <ul className={styles.legacyList}>{legacy.map(item => <li key={item.id}><span className={styles.shortcutIcon} aria-hidden="true"><Building2 size={18} /></span><div><strong>{item.name}</strong><small>{item.address}</small></div>{kind === 'station' ? <Link className={styles.secondary} href={`/business/stations/${item.id}`}>Edit ports</Link> : <Link className={styles.secondary} href={`${base}/bookings`}>View bookings</Link>}</li>)}</ul>
           </section>}
         </>}
 

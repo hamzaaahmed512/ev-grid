@@ -353,7 +353,7 @@ export default function StationDetailPage() {
         <p style={{ color: 'var(--muted)', marginBottom: 20 }}>
           This station does not exist, or it is no longer available to your account.
         </p>
-        <Link href="/business/stations" className="btn btn-primary">
+        <Link href="/dashboard/station/locations" className="btn btn-primary">
           Back to Stations
         </Link>
       </div>
@@ -370,7 +370,7 @@ export default function StationDetailPage() {
           <button onClick={() => fetchStation(false, true)} className="btn btn-primary">
             Retry
           </button>
-          <Link href="/business/stations" className="btn btn-light">Back to Stations</Link>
+          <Link href="/dashboard/station/locations" className="btn btn-light">Back to locations</Link>
         </div>
       </div>
     );
@@ -383,7 +383,7 @@ export default function StationDetailPage() {
     <div>
       {/* Navigation Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-        <Link href="/business/stations" className="back-link" style={{ marginBottom: 0 }}>
+        <Link href="/dashboard/station/locations" className="back-link" style={{ marginBottom: 0 }}>
           <ArrowLeft size={16} /> Back to Stations
         </Link>
         <div className="inline-actions">

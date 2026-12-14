@@ -31,5 +31,5 @@ export default function PartnerLocation({latitude,longitude,onChange}:{latitude:
     });
     return()=>{alive=false;};
   },[latitude,longitude,ready]);
-  return <><div ref={node} className="partner-location" aria-label="Click map to select charger location"/><p className="small-note">Click the map or drag the green marker. Keyboard users can enter latitude and longitude above.</p>{error&&<p role="alert">{error}</p>}</>;
+  return <><div ref={node} className="partner-location" aria-label="Click map to select charger location"/><p className="small-note">Click the map or drag the green marker. Keyboard users can type the latitude and longitude instead.</p>{error&&<p role="alert">{error}</p>}</>;
 }

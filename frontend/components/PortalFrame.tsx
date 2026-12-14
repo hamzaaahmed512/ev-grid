@@ -86,7 +86,6 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
    <Link href="/settings" aria-current={pathname==='/settings'?'page':undefined}><Settings size={18}/> Settings</Link>
    <Link href="/notifications" aria-current={pathname==='/notifications'?'page':undefined}><Bell size={18}/> Notifications</Link>
    {(role==='host'||role==='station_operator')&&<Link href="/application-status" aria-current={pathname==='/application-status'?'page':undefined}><ShieldCheck size={18}/> Verification</Link>}
-   {role==='station_operator'&&!suppliedLinks&&<Link href="/business/stations"><Building2 size={18}/> Station management</Link>}
   </div>
   <div className="portal-sidebar-end">
    <Link href="/">Back to website <ArrowUpRight size={15}/></Link>
