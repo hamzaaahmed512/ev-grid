@@ -313,7 +313,7 @@ async function request<T>(
 
   if (!response.ok) {
     const errorObj = data as Record<string, unknown> | null;
-    let message = "The request failed.";
+    let message = "Something went wrong. Please try again.";
 
     if (typeof errorObj?.detail === "string") {
       message = errorObj.detail;

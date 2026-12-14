@@ -445,7 +445,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
           {item.href === dashboard && <Check size={15} className="ev-current-check" />}
         </Link>
       ))}
-<Link className="ev-account-link" href="/settings#account-settings" onClick={closeAll}>
+<Link className="ev-account-link" href="/profile#account" onClick={closeAll}>
         <Settings size={18} /> Account settings
       </Link>
       <button type="button" className="ev-account-link ev-logout" disabled={loggingOut} onClick={logout}>

@@ -1,3 +1,3 @@
-import PortalFrame from '@/components/PortalFrame';
-import GaragePage from '@/components/GaragePage';
-export default function Page(){return <PortalFrame role="driver" title="My vehicles"><GaragePage/></PortalFrame>;}
+import { redirect } from 'next/navigation';
+// One garage page: the driver portal's My vehicles.
+export default function Page() { redirect('/dashboard/vehicles'); }

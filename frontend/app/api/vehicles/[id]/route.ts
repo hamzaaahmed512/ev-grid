@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getLegacyUserId } from '@/lib/supabase/identity';
 import { getVerifiedUser } from '@/lib/supabase/verified-user';
+import { friendlyDbMessage } from '@/lib/friendly-errors';
 
 export async function GET(
   _request: NextRequest,
@@ -143,7 +144,7 @@ export async function DELETE(
 
     if (deleteError) {
       return NextResponse.json(
-        { error: 'Failed to delete vehicle', detail: deleteError.message },
+        { error: friendlyDbMessage(deleteError) || 'This car couldn’t be removed. Please try again.' },
         { status: 500 }
       );
     }

@@ -8,5 +8,5 @@ export async function POST(request: Request) {
     const {data,error}=await client.rpc('simulate_testing_booking',{booking,action});
     if(error)throw error;
     return json(data);
-  }catch(error){return platformFailure(error);}
+  }catch(error){return platformFailure(error, 'testing');}
 }

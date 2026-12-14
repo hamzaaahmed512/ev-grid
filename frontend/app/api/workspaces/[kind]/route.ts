@@ -1,5 +1,6 @@
 import { workspaceSession, workspaceFailure } from '@/lib/workspace-server';
 import { json, readBody, uuid } from '@/lib/partner-server';
+import { friendlyDbMessage } from '@/lib/friendly-errors';
 type Context = { params: Promise<{ kind: string }> };
 export async function GET(request: Request, { params }: Context) {
   try {
@@ -53,7 +54,7 @@ export async function POST(request: Request, { params }: Context) {
         const current = await client.from('partner_workspace_resources').select('version').eq('id', location).maybeSingle();
         const sync = current.data ? await client.rpc('publish_partner_location', { location, expected_version: current.data.version, wants_public: true, existing_station: null }) : null;
         if (sync && !sync.error) listing = 'updated';
-        else { listing = 'needs_attention'; listingMessage = sync?.error?.message; }
+        else { listing = 'needs_attention'; listingMessage = friendlyDbMessage(sync?.error); }
       }
     }
     return json({ saved: true, result: result.data, listing, listingMessage });

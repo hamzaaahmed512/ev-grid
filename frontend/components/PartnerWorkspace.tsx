@@ -115,7 +115,7 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
     } catch (e) { setError((e as Error).message); } finally { setPublishing(''); }
   }
   const legacy = data?.operations.stations || [];
-  const calendarOptions = [...locations.map(item => ({ value: 'r:' + item.id, label: String(item.data.name) + ' · private workspace' })), ...legacy.map(item => ({ value: 's:' + item.id, label: item.name + ' · existing station' }))];
+  const calendarOptions = [...locations.map(item => ({ value: 'r:' + item.id, label: String(item.data.name) + '' })), ...legacy.map(item => ({ value: 's:' + item.id, label: item.name + ' · older station' }))];
   const selectedTarget = calendarOptions.some(item => item.value === calendarTarget) ? calendarTarget : calendarOptions[0]?.value || '';
   const selectedStation = selectedTarget.startsWith('s:') ? Number(selectedTarget.slice(2)) : null;
   const selectedResource = selectedTarget.startsWith('r:') ? selectedTarget.slice(2) : null;
@@ -400,6 +400,6 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
       </>}
     </div>
   </PortalFrame>
-    {preview && <div className="partner-preview" role="dialog" aria-modal="true" aria-labelledby="workspace-photo-title"><div><button ref={closeRef} className="btn btn-outline" onClick={() => setPreview(null)}><X size={16} /> Close</button><h2 id="workspace-photo-title">Private location photograph</h2><p className="small-note">This preview closes before its link expires.</p><img src={preview} alt="Private partner resource" referrerPolicy="no-referrer" /></div></div>}
+    {preview && <div className="partner-preview" role="dialog" aria-modal="true" aria-labelledby="workspace-photo-title"><div><button ref={closeRef} className="btn btn-outline" onClick={() => setPreview(null)}><X size={16} /> Close</button><h2 id="workspace-photo-title">Private location photograph</h2><p className="small-note">This preview closes before its link expires.</p><img src={preview} alt="Location photo" referrerPolicy="no-referrer" /></div></div>}
   </>;
 }

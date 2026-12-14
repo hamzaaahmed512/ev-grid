@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getLegacyUserId } from '@/lib/supabase/identity';
 import { getVerifiedUser } from '@/lib/supabase/verified-user';
+import { friendlyDbMessage } from '@/lib/friendly-errors';
 
 function normalizeConnectorType(value: string): string {
   return value.trim().toLowerCase().replace(/[\s_-]/g, '');
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
     if (dbError) {
       console.error('Error fetching compatible stations:', dbError);
       return NextResponse.json(
-        { error: 'Failed to retrieve compatible stations', detail: dbError.message },
+        { error: friendlyDbMessage(dbError) || 'Stations for your car couldn’t be loaded. Please try again.' },
         { status: 500 }
       );
     }

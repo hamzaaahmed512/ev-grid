@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     if (error) throw error;
     return json({ unread: count ?? 0 });
   } catch (error) {
-    return platformFailure(error);
+    return platformFailure(error, 'messages');
   }
 }
 
@@ -36,6 +36,6 @@ export async function PATCH(request: Request) {
     if (error) throw error;
     return json({ success: true });
   } catch (error) {
-    return platformFailure(error);
+    return platformFailure(error, 'messages');
   }
 }

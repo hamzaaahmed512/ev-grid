@@ -37,7 +37,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
  const selected=(item:PortalLink)=>workspace ? pathname === item.href : active?item.action===active||item.label.toLowerCase()===active.toLowerCase():!item.href.includes('?')&&(pathname===item.href||item.href!=='/business'&&item.href!=='/dashboard/host'&&item.href!=='/dashboard/station'&&item.href!=='/dashboard/driver'&&pathname.startsWith(item.href+'/'));
  const current=links.find(selected);
  // Internal page keys ("Dashboard", "Find Chargers", "Favorites") show as the menu label so the header matches the sidebar.
- const heading=(current&&title&&(title===current.action||title.toLowerCase()===current.label.toLowerCase())?current.label:title)||current?.label||(pathname==='/profile'?'Profile':pathname==='/settings'?'Settings':pathname==='/notifications'?'Notifications':pathname==='/application-status'?'Verification':label);
+ const heading=(current&&title&&(title===current.action||title.toLowerCase()===current.label.toLowerCase())?current.label:title)||current?.label||(pathname==='/profile'?'Profile & settings':pathname==='/notifications'?'Notifications':pathname==='/application-status'?'Verification':label);
  useEffect(()=>setOpen(false),[pathname,active]);
  useEffect(()=>{
   if(!open)return;
@@ -82,8 +82,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
   </nav>
   <div className="portal-account-nav">
    <p className="portal-nav-label">Account</p>
-   <Link href="/profile" aria-current={pathname==='/profile'?'page':undefined}><UserRound size={18}/> Profile</Link>
-   <Link href="/settings" aria-current={pathname==='/settings'?'page':undefined}><Settings size={18}/> Settings</Link>
+   <Link href="/profile" aria-current={pathname==='/profile'?'page':undefined}><UserRound size={18}/> Profile &amp; settings</Link>
    <Link href="/notifications" aria-current={pathname==='/notifications'?'page':undefined}><Bell size={18}/> Notifications</Link>
    {(role==='host'||role==='station_operator')&&<Link href="/application-status" aria-current={pathname==='/application-status'?'page':undefined}><ShieldCheck size={18}/> Verification</Link>}
   </div>

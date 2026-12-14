@@ -126,9 +126,9 @@ export default function PartnerResourceEditor({ resource, type, locations, paren
                 </div>
               </>
             )}
-            <label className="workspace-check"><input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> Enabled in my workspace</label>
+            <label className="workspace-check"><input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> Enabled (drivers can book it once published)</label>
             <label>
-              Manually reported availability
+              Current status
               <select value={manualStatus} onChange={e => setManualStatus(e.target.value)}><option value="available">Available</option><option value="offline">Offline</option><option value="maintenance">Maintenance</option></select>
             </label>
           </div>

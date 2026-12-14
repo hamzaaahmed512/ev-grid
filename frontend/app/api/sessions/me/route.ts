@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getLegacyUserId } from '@/lib/supabase/identity';
 import { getVerifiedUser } from '@/lib/supabase/verified-user';
+import { friendlyDbMessage } from '@/lib/friendly-errors';
 
 export async function GET(request: NextRequest) {
   try {
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
     if (dbError) {
       console.error('Error fetching charging sessions:', dbError);
       return NextResponse.json(
-        { error: 'Failed to retrieve charging sessions', detail: dbError.message },
+        { error: friendlyDbMessage(dbError) || 'Your charging history couldn’t be loaded. Please try again.' },
         { status: 500 }
       );
     }
