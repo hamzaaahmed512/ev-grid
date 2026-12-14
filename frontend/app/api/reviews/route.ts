@@ -359,9 +359,10 @@ export async function POST(request: Request) {
       }
 
       const completedBookingId = Number(completedBookings[0].id);
+      const dbWriter = getServiceLookupClient() ?? client;
 
       // Never trust author_id or user_id from request body; always use verified session user.id UUID.
-      const { data: existingReview, error: existingError } = await client
+      const { data: existingReview, error: existingError } = await dbWriter
         .from('station_reviews')
         .select('id, booking_id')
         .eq('station_id', stationId)
@@ -373,7 +374,7 @@ export async function POST(request: Request) {
       }
 
       if (existingReview) {
-        const { data: updatedRow, error: updateError } = await client
+        const { data: updatedRow, error: updateError } = await dbWriter
           .from('station_reviews')
           .update({
             rating: ratingValue,
@@ -402,7 +403,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const { data: insertedRow, error: insertError } = await client
+      const { data: insertedRow, error: insertError } = await dbWriter
         .from('station_reviews')
         .insert({
           station_id: stationId,
@@ -509,7 +510,9 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const { data: deletedRows, error: deleteError } = await client
+    const dbWriter = getServiceLookupClient() ?? client;
+
+    const { data: deletedRows, error: deleteError } = await dbWriter
       .from('station_reviews')
       .delete()
       .eq('station_id', stationId)
