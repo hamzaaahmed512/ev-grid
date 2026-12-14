@@ -153,10 +153,11 @@
 .review[data-status='pending'] { background: #fff4db; color: #8a5a0b; }
 .review[data-status='rejected'], .review[data-status='changes_requested'] { background: #fdecea; color: #b42318; }
 
-.specs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.specs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .specs div { padding: 10px 12px; border-radius: 14px; background: #f6f9f8; }
 .specs dt { color: var(--muted); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
-.specs dd { margin-top: 2px; font-size: .92rem; font-weight: 800; overflow-wrap: anywhere; }
+.specs dd { margin: 2px 0 0; font-size: .92rem; font-weight: 800; overflow-wrap: break-word; }
+.specWide dd { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .specWide { grid-column: 1 / -1; }
 
 .stateRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -321,3 +322,6 @@
 
 .backLink { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: var(--teal); font-weight: 800; font-size: .9rem; text-decoration: none; }
 .backLink:hover { text-decoration: underline; }
+
+/* Long resource names stay on at most two lines in cards. */
+.resourceTitle h3 { overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
