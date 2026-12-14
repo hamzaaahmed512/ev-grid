@@ -80,7 +80,7 @@ export default function PartnerAnalytics({ report }: { report: Report }) {
             <i><b style={{ width: `${share}%` }} /></i>
             <small>{s.completed} of {s.bookings} reservations completed · {kwh(num(x?.kwh))}</small>
           </li>;
-        })}</ul> : <p className={styles.muted}>Publish a verified location to start receiving reservations.</p>}
+        })}</ul> : <p className={styles.muted}>Publish a location to start receiving reservations.</p>}
       </section>
     </div>
     <p className={styles.footnote}><BatteryCharging size={14} aria-hidden="true" />Figures come from the energy and amount you enter when you mark a reservation completed.</p>

@@ -11,7 +11,10 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const user = await getServerUser();
   if (!user) redirect('/login');
   const roles = await getServerRoles(user.id).catch((): AccountRole[] => []);
-  if (!roles.includes('driver')) redirect('/dashboard/driver');
+  const partner = roles.includes('host') || roles.includes('station_operator');
+  if (!roles.includes('driver') && !partner) redirect('/dashboard/driver');
   const { next } = await searchParams;
-  return <WelcomeSetup next={safeNext(next)} />;
+  const audience = !roles.includes('driver') || next?.startsWith('/dashboard/host') || next?.startsWith('/dashboard/station') ? 'partner' : 'driver';
+  const fallback = audience === 'partner' ? (roles.includes('host') ? '/dashboard/host' : '/dashboard/station') : '/dashboard/driver';
+  return <WelcomeSetup next={safeNext(next, fallback)} audience={audience} />;
 }

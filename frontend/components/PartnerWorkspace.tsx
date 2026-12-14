@@ -2,6 +2,7 @@
 import PortalFrame from './PortalFrame';
 import { StatusBadge } from './Interface';
 import BookingConversation from './BookingConversation';
+import DriverProfileReminder from './DriverProfileReminder';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -55,7 +56,13 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
   }, [preview]);
   async function save(body: object) {
     setBusy(true); setError(''); setSuccess('');
-    try { await partnerRequest(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); await load(); setSuccess('Changes saved to your account.'); return true; }
+    try {
+      const result = await partnerRequest(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      await load();
+      if (result?.listing === 'needs_attention') setError(`Saved, but your live listing couldn’t be updated${result.listingMessage ? `: ${result.listingMessage}` : '.'} Fix it and save again, or republish the location.`);
+      else setSuccess(result?.listing === 'updated' ? 'Saved. Your live listing is updated.' : 'Changes saved.');
+      return true;
+    }
     catch (e) { setError((e as Error).message); return false; } finally { setBusy(false); }
   }
   async function reload() { setBusy(true); setError(''); try { await load(); setEditor(null); setBookingAction(null); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }
@@ -72,7 +79,7 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
         if (listing) form.set('listing', 'true');
         await partnerRequest(path, { method: 'POST', body: form });
         await load();
-        setSuccess(listing ? 'Listing photo uploaded.' : 'Photograph uploaded privately. Verification is pending.');
+        setSuccess(listing ? 'Listing photo uploaded.' : 'Photo uploaded privately.');
       } else {
         const url = `${path}?photo=${action.id}&version=${resource.version}`;
         if (action.type === 'preview') {
@@ -119,7 +126,7 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
       </label>
     </>;
   }
-  const reviewLabel = (value: string) => value === 'pending' ? 'Verification pending' : value === 'approved' ? 'Verified' : 'Review needed';
+  const reviewLabel = (value: string) => value === 'rejected' ? 'Taken down by EV Grid' : value === 'approved' ? 'Checked by EV Grid' : 'Ready';
   function resourceCard(resource: Resource) {
     const parent = locations.find(location => location.id === resource.parent_id);
     const originals=resource.review.unit_key.startsWith('workspace:')?[]:(data?.application?.verification_documents||[]).filter(doc=>resource.resource_type==='location'?['stationPhoto','parkingPhoto'].includes(doc.kind):doc.kind==='chargerPhoto'&&(kind==='host'||doc.unit_serial===resource.review.unit_key));
@@ -209,8 +216,8 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
   const time = (value: string) => pk(value, { hour: 'numeric', minute: '2-digit' });
   const portalName = kind === 'host' ? 'Host portal' : 'Station portal';
   const firstName = auth.user?.name?.split(' ')[0];
-  const verified = resources.filter(item => item.review.status === 'approved').length;
-  const pending = resources.filter(item => item.review.status === 'pending').length;
+  const publishedCount = (data?.publications || []).filter(p => p.published && locations.some(l => l.id === p.resource_id)).length;
+  const takenDown = resources.filter(item => item.review.status === 'rejected').length;
   const shortcuts = [
     { label: kind === 'host' ? 'My locations' : 'Locations', note: `${locations.length} ${locations.length === 1 ? 'location' : 'locations'}`, href: `${base}/locations`, Icon: Building2 },
     { label: 'Chargers', note: `${chargers.length} ${chargers.length === 1 ? 'charger' : 'chargers'}`, href: `${base}/chargers`, Icon: PlugZap },
@@ -245,20 +252,21 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
         {editor && <div className={`${styles.editor} ${styles.legacy}`}><PartnerResourceEditor key={editor.resource?.id || 'new-' + editor.type} resource={editor.resource} type={editor.type} locations={locations} busy={busy} save={save} cancel={() => setEditor(null)} /></div>}
 
         {section === 'overview' && <>
+          <DriverProfileReminder profile={auth.user} audience="partner" />
           <section className={styles.hero}>
             <div className={styles.heroText}>
               <span className={styles.eyebrow}>{portalName}</span>
               <h1>{firstName ? `Welcome back, ${firstName}` : 'Your charging workspace'}</h1>
-              <p>{upcoming.length ? `You have ${upcoming.length === 5 ? '5+' : upcoming.length} upcoming ${upcoming.length === 1 ? 'reservation' : 'reservations'}.` : 'No upcoming reservations right now.'} {pending ? `${pending} ${pending === 1 ? 'item is' : 'items are'} waiting for verification.` : ''}</p>
+              <p>{upcoming.length ? `You have ${upcoming.length === 5 ? '5+' : upcoming.length} upcoming ${upcoming.length === 1 ? 'reservation' : 'reservations'}.` : 'No upcoming reservations right now.'} {takenDown ? `${takenDown} ${takenDown === 1 ? 'item was' : 'items were'} taken down by EV Grid. Check Locations and Chargers.` : ''}</p>
               <div className={styles.heroActions}>
                 <Link className={styles.heroPrimary} href={`${base}/bookings`}><CalendarDays size={17} aria-hidden="true" />View bookings</Link>
                 <Link className={styles.heroSecondary} href={`${base}/locations`}><Building2 size={17} aria-hidden="true" />Manage locations</Link>
               </div>
             </div>
-            <div className={styles.verify} aria-label="Verification">
-              <strong>Verification</strong>
-              <div><span data-tone="ok">{verified}</span><small>Verified</small></div>
-              <div><span data-tone="wait">{pending}</span><small>Pending review</small></div>
+            <div className={styles.verify} aria-label="Listings">
+              <strong>Listings</strong>
+              <div><span data-tone="ok">{publishedCount}</span><small>Live in Find chargers</small></div>
+              <div><span data-tone="wait">{Math.max(0, locations.length - publishedCount)}</span><small>Not published yet</small></div>
               <div><span>{data.operations.totals.completed}</span><small>Completed reservations</small></div>
             </div>
           </section>
@@ -296,14 +304,14 @@ export default function PartnerWorkspace({ kind, section = 'overview' }: { kind:
 
           {!locations.length && <section className={styles.cta}>
             <span className={styles.resourceIcon} aria-hidden="true"><Zap size={22} /></span>
-            <div><h2>Add your first charging location</h2><p>Add a location and its equipment, then submit them for verification. Publish once everything is verified.</p></div>
+            <div><h2>Add your first charging location</h2><p>Add a location and its chargers, then publish it. Drivers can find and book it right away.</p></div>
             <Link className={styles.primary} href={`${base}/locations`}>Get started <ArrowRight size={16} aria-hidden="true" /></Link>
           </section>}
           <p className={styles.footnote}>Availability is reported manually. Completed reservations don’t confirm delivered energy or paid revenue; see Earnings for recorded transactions.</p>
         </>}
 
         {(section === 'locations' || section === 'chargers') && <>
-          <p className={styles.note}>Verification and publication are separate. Only published, verified locations appear in Find chargers.</p>
+          <p className={styles.note}>Your account is verified, so you can publish straight away: add a location, add at least one enabled charger, then publish. Edits to a live location update it automatically. EV Grid may spot-check listings and can take one down if something’s wrong.</p>
           {list.length ? <div className={styles.resourceGrid}>{list.map(resourceCard)}</div>
             : <div className={styles.emptyCard}><span className={styles.resourceIcon} aria-hidden="true"><PlugZap size={24} /></span><h2>{section === 'locations' ? 'No locations yet' : 'No chargers yet'}</h2><p>{section === 'locations' ? 'Approved applications create the first location automatically.' : 'Add a location first, then register its charging units.'}</p></div>}
           {section === 'locations' && legacy.length > 0 && <section className={styles.card}>

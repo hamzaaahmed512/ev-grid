@@ -7,22 +7,28 @@ import { createClient } from './supabase/client';
 export type DriverSetupStatus = 'completed' | 'skipped';
 
 export const DRIVER_SETUP_KEY = 'driver_setup';
+/** Hosts and station operators go through a shorter setup (no car), tracked separately. */
+export const PARTNER_SETUP_KEY = 'partner_setup';
 
 type Metadata = Record<string, unknown> | null | undefined;
 
 /** True when the first-sign-in setup should be shown for this account. */
-export function needsDriverSetup(metadata: Metadata, phone?: string | null) {
+export function needsDriverSetup(metadata: Metadata, phone?: string | null, key: string = DRIVER_SETUP_KEY) {
   if (!metadata) return true;
-  if (metadata[DRIVER_SETUP_KEY]) return false;
+  if (metadata[key]) return false;
   // Accounts that already filled in their profile before setup existed skip it.
   return !(phone || metadata.phone) || !metadata.city;
 }
 
-export async function setDriverSetupStatus(status: DriverSetupStatus): Promise<string | null> {
+export function needsPartnerSetup(metadata: Metadata, phone?: string | null) {
+  return needsDriverSetup(metadata, phone, PARTNER_SETUP_KEY);
+}
+
+export async function setDriverSetupStatus(status: DriverSetupStatus, key: string = DRIVER_SETUP_KEY): Promise<string | null> {
   try {
     const client = createClient();
     const { error } = await client.auth.updateUser({
-      data: { [DRIVER_SETUP_KEY]: status, [`${DRIVER_SETUP_KEY}_at`]: new Date().toISOString() },
+      data: { [key]: status, [`${key}_at`]: new Date().toISOString() },
     });
     if (error) return error.message;
     // Server pages read the user from the session token, so issue a new one that carries the flag.

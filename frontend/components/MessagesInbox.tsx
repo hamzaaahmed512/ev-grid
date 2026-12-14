@@ -176,6 +176,10 @@ export default function MessagesInbox({ role, initialBooking }: { role: Role; in
                 </div>
                 <StatusBadge status={selected.status}/>
                 <Link className={styles.viewBooking} href={bookingsHref}>View booking</Link>
+                <button type="button" className={styles.closeThread} aria-label="Close conversation" title="Close" onClick={() => {
+                  setSelectedId(null);
+                  requestAnimationFrame(() => searchInput.current?.focus());
+                }}><X size={20} aria-hidden="true"/></button>
               </header>
               <Chat key={selected.id} booking={selected.id} contact={selected.title}
                 quickReplies={QUICK_REPLIES[role === 'driver' ? 'driver' : 'partner']}/>

@@ -42,7 +42,7 @@ export default function PartnerResourceEditor({ resource, type, locations, busy,
   return (
     <section className="partner-panel workspace-editor">
       <h2>{resource ? 'Edit' : 'Add'} {type === 'location' ? 'location' : 'charger'}</h2>
-      <p className="small-note">Changes to location or equipment details require a new verification review. Changes hide outdated public details until review and republication. Publish one connector type per unit; add separate units for different port types.</p>
+      <p className="small-note">If this location is live, saving updates the listing straight away. Choose one connector type per charger; add a separate charger for each different port type.</p>
       <form onSubmit={submit}>
         <fieldset disabled={busy}>
           <div className="workspace-fields">
