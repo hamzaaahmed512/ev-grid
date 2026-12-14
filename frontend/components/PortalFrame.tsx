@@ -73,7 +73,6 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
  const nav = () => <>
   <div className="portal-brand-row">
    <Link className="portal-brand" href="/" aria-label="EV Grid home"><span><Image src="/ev-grid-logo-teal.webp?v=2" width={39} height={39} sizes="39px" alt=""/></span><strong>EV Grid<span>.</span></strong></Link>
-   <span className="portal-edition">{label}</span>
   </div>
   <nav className="portal-navigation" aria-label={`${label} navigation`}>
    {navigationGroups.map(group => <div key={group.label}>

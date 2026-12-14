@@ -18,7 +18,7 @@
 .stack button:disabled { opacity: .5; cursor: default; }
 .stack :is(button, select, input, summary):focus-visible { outline: 3px solid #0d8a7d; outline-offset: 2px; }
 
-.card { display: grid; gap: 16px; min-width: 0; padding: clamp(18px, 2.6vw, 24px); border: 1px solid var(--line); border-radius: 24px; background: #fff; }
+.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; padding: clamp(18px, 2.6vw, 24px); border: 1px solid var(--line); border-radius: 24px; background: #fff; }
 .cardHead { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; }
 .cardHead > div:first-child { flex: 1; min-width: 180px; }
 .stack .cardHead h3 { color: var(--ink); font-size: 1.1rem; font-weight: 800; letter-spacing: -.02em; }
