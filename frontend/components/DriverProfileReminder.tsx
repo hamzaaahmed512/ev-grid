@@ -14,7 +14,7 @@ const fields = [
 
 const formatFields = new Intl.ListFormat('en', { type: 'conjunction' });
 
-export default function DriverProfileReminder({ profile }: { profile?: Pick<ApiUser, 'name' | 'phone' | 'city'> | null }) {
+export default function DriverProfileReminder({ profile, audience = 'driver' }: { profile?: Pick<ApiUser, 'name' | 'phone' | 'city'> | null; audience?: 'driver' | 'partner' }) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -37,7 +37,7 @@ export default function DriverProfileReminder({ profile }: { profile?: Pick<ApiU
         <TriangleAlert size={22} className={styles.icon} aria-hidden="true" />
         <div>
           <h2 id="driver-profile-reminder">Complete your profile</h2>
-          <p>Add your {formatFields.format(missing)} to keep your EV Grid profile up to date.</p>
+          <p>Add your {formatFields.format(missing)} {audience === 'partner' ? 'so drivers and EV Grid can reach you about bookings.' : 'to keep your EV Grid profile up to date.'}</p>
         </div>
         <button ref={trigger} type="button" className="btn btn-primary" onClick={() => setOpen(true)}>Complete profile</button>
       </section>}
@@ -50,7 +50,7 @@ export default function DriverProfileReminder({ profile }: { profile?: Pick<ApiU
             <h2 id="profile-setup-title">Complete your profile</h2>
             <button type="button" className={styles.close} aria-label="Close" onClick={() => setOpen(false)}><X size={20} aria-hidden="true" /></button>
           </div>
-          <ProfileSetup variant="dialog" onDone={() => setOpen(false)} onSkip={() => setOpen(false)} />
+          <ProfileSetup variant="dialog" audience={audience} onDone={() => setOpen(false)} onSkip={() => setOpen(false)} />
         </div>
       </dialog>}
     </>

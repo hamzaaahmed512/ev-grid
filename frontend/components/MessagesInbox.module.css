@@ -105,6 +105,9 @@
 .threadTitle h2 { overflow: hidden; font-size: 1.05rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; outline: none; }
 .threadTitle p { display: flex; align-items: center; gap: 5px; margin: 3px 0 0; color: var(--muted); font-size: .8rem; }
 .viewBooking { flex: none; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: .82rem; font-weight: 750; }
+.closeThread { display: grid; place-items: center; width: 40px; height: 40px; flex: none; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #f3f5f7; color: var(--ink); cursor: pointer; }
+.closeThread:hover { background: #e6ebee; }
+.closeThread:focus-visible { outline: 3px solid #0d8a7d; outline-offset: 2px; }
 .viewBooking:hover { border-color: rgba(0, 91, 87, .35); background: var(--mint-soft); color: var(--ink); }
 
 .placeholder { display: grid; flex: 1; place-content: center; justify-items: center; gap: 8px; padding: 24px; text-align: center; }
@@ -185,6 +188,7 @@
   .threadHeader { gap: 10px; padding: 10px 12px; }
   .threadHeader .avatar { width: 38px; height: 38px; }
   .viewBooking { display: none; }
+  .closeThread { display: none; }
   .threadHeader > :global(.ui-status) { display: none; }
   .bubble { max-width: 86%; }
   .hint { display: none; }

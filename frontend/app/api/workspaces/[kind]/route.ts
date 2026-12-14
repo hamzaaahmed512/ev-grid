@@ -44,6 +44,18 @@ export async function POST(request: Request, { params }: Context) {
       if (result.error?.code === '22023') return json({ error: result.error.message }, 400);
     } else return json({ error: 'Unsupported action.' }, 400);
     if (result.error) throw result.error;
-    return json({ saved: true, result: result.data });
+    let listing: 'updated' | 'needs_attention' | undefined, listingMessage: string | undefined;
+    if (body.action === 'resource') {
+      // Approved partners don't wait for review: keep a live listing in step with the edit.
+      const location = body.type === 'location' ? (result.data as string) : body.parent as string;
+      const published = await client.from('partner_publications').select('published').eq('resource_id', location).maybeSingle();
+      if (published.data?.published) {
+        const current = await client.from('partner_workspace_resources').select('version').eq('id', location).maybeSingle();
+        const sync = current.data ? await client.rpc('publish_partner_location', { location, expected_version: current.data.version, wants_public: true, existing_station: null }) : null;
+        if (sync && !sync.error) listing = 'updated';
+        else { listing = 'needs_attention'; listingMessage = sync?.error?.message; }
+      }
+    }
+    return json({ saved: true, result: result.data, listing, listingMessage });
   } catch (error) { return workspaceFailure(error); }
 }

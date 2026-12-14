@@ -7,7 +7,7 @@ import ProfileSetup from '@/components/ProfileSetup';
 import { useAuth } from '@/lib/auth-context';
 import styles from './welcome.module.css';
 
-export default function WelcomeSetup({ next }: { next: string }) {
+export default function WelcomeSetup({ next, audience = 'driver' }: { next: string; audience?: 'driver' | 'partner' }) {
   const router = useRouter();
   const auth = useAuth();
   const leave = () => { router.replace(next); router.refresh(); };
@@ -27,12 +27,12 @@ export default function WelcomeSetup({ next }: { next: string }) {
           <div>
             <p className={styles.eyebrow}>Welcome to EV Grid</p>
             <h1>{first ? `Hi ${first}, let’s set up your account` : 'Let’s set up your account'}</h1>
-            <p>Two quick steps so you can book chargers that fit your car. It takes about a minute.</p>
+            <p>{audience === 'partner' ? 'Add your contact details so drivers and the EV Grid team can reach you about bookings. It takes less than a minute.' : 'Two quick steps so you can book chargers that fit your car. It takes about a minute.'}</p>
           </div>
         </div>
         <div className={styles.card}>
           {auth.loading ? <p className={styles.loading} aria-busy="true">Loading your account&hellip;</p>
-            : <ProfileSetup variant="page" onDone={leave} onSkip={leave} />}
+            : <ProfileSetup variant="page" audience={audience} onDone={leave} onSkip={leave} />}
         </div>
       </main>
     </div>

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Car, Check, CircleCheck, Pencil, UserRound, Zap } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { ApiError, vehicleApi, type ApiVehicle } from '@/lib/api';
-import { setDriverSetupStatus } from '@/lib/driver-setup';
+import { DRIVER_SETUP_KEY, PARTNER_SETUP_KEY, setDriverSetupStatus } from '@/lib/driver-setup';
 import { avatarSource } from '@/lib/navigation';
 import { isPresetAvatar } from '@/lib/avatars';
 import AvatarPicker from './AvatarPicker';
@@ -60,12 +60,18 @@ type Props = {
   variant: 'page' | 'dialog';
   onDone: () => void;
   onSkip: () => void;
+  /** Hosts and station operators skip the car step. */
+  audience?: 'driver' | 'partner';
 };
 
-export default function ProfileSetup({ variant, onDone, onSkip }: Props) {
+export default function ProfileSetup({ variant, onDone, onSkip, audience = 'driver' }: Props) {
   const auth = useAuth();
+  const partner = audience === 'partner';
+  const setupKey = partner ? PARTNER_SETUP_KEY : DRIVER_SETUP_KEY;
+  const steps = partner ? [STEPS[0], STEPS[STEPS.length - 1]] : STEPS;
   const id = useId();
   const [step, setStep] = useState(0);
+  const shownStep = partner && step === 2 ? 1 : step;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [touched, setTouched] = useState(false);
@@ -93,12 +99,13 @@ export default function ProfileSetup({ variant, onDone, onSkip }: Props) {
   const [addingCar, setAddingCar] = useState(false);
   const [skippedCar, setSkippedCar] = useState(false);
   useEffect(() => {
+    if (partner) { setVehicles([]); return; }
     let active = true;
     vehicleApi.list()
       .then(rows => { if (active) { setVehicles(rows); setAddingCar(!rows.length); } })
       .catch(() => { if (active) { setVehicles([]); setAddingCar(true); setVehiclesError('We couldn’t check your saved cars.'); } });
     return () => { active = false; };
-  }, []);
+  }, [partner]);
 
   const heading = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -146,7 +153,7 @@ export default function ProfileSetup({ variant, onDone, onSkip }: Props) {
     setBusy(false);
     if (failure) { setError(`Your details couldn’t be saved. ${failure}`); return; }
     setPhone(phoneValue);
-    goTo(1);
+    goTo(partner ? 2 : 1);
   }
 
   async function saveCar(event: FormEvent) {
@@ -185,7 +192,7 @@ export default function ProfileSetup({ variant, onDone, onSkip }: Props) {
   async function finish() {
     setBusy(true);
     setError('');
-    const failure = await setDriverSetupStatus('completed');
+    const failure = await setDriverSetupStatus('completed', setupKey);
     if (failure) { setBusy(false); setError(`Setup couldn’t be finished. ${failure}`); return; }
     await auth.refreshUser();
     onDone();
@@ -196,7 +203,7 @@ export default function ProfileSetup({ variant, onDone, onSkip }: Props) {
     if (variant === 'dialog') { onSkip(); return; }
     setBusy(true);
     // Remember the choice so the first-sign-in screen doesn't come back; failures here aren't worth blocking on.
-    await setDriverSetupStatus('skipped');
+    await setDriverSetupStatus('skipped', setupKey);
     await auth.refreshUser();
     onSkip();
   }
@@ -214,10 +221,10 @@ export default function ProfileSetup({ variant, onDone, onSkip }: Props) {
   return (
     <div className={styles.setup} data-variant={variant}>
       <ol className={styles.stepper} aria-label="Setup progress">
-        {STEPS.map(({ title, Icon }, index) => (
-          <li key={title} data-state={index < step ? 'done' : index === step ? 'current' : 'next'} aria-current={index === step ? 'step' : undefined}>
-            <span className={styles.stepDot}>{index < step ? <Check size={15} aria-hidden="true" /> : <Icon size={15} aria-hidden="true" />}</span>
-            <span className={styles.stepText}><small>Step {index + 1} of {STEPS.length}</small>{title}</span>
+        {steps.map(({ title, Icon }, index) => (
+          <li key={title} data-state={index < shownStep ? 'done' : index === shownStep ? 'current' : 'next'} aria-current={index === shownStep ? 'step' : undefined}>
+            <span className={styles.stepDot}>{index < shownStep ? <Check size={15} aria-hidden="true" /> : <Icon size={15} aria-hidden="true" />}</span>
+            <span className={styles.stepText}><small>Step {index + 1} of {steps.length}</small>{title}</span>
           </li>
         ))}
       </ol>
@@ -228,7 +235,7 @@ export default function ProfileSetup({ variant, onDone, onSkip }: Props) {
         <form className={styles.form} onSubmit={saveAbout} noValidate aria-labelledby={`${id}-title`}>
           <header className={styles.header}>
             <h2 id={`${id}-title`} ref={heading} tabIndex={-1}>Tell us about you</h2>
-            <p>Hosts and station staff use these details to confirm your bookings.</p>
+            <p>{partner ? 'Drivers and the EV Grid team use these details to reach you about bookings.' : 'Hosts and station staff use these details to confirm your bookings.'}</p>
           </header>
           <fieldset disabled={busy} className={styles.fields}>
             <label className={styles.wide}>
@@ -248,7 +255,7 @@ export default function ProfileSetup({ variant, onDone, onSkip }: Props) {
               <input autoComplete="address-level2" list={`${id}-cities`} value={city} maxLength={100} placeholder="e.g. Lahore"
                 onChange={e => setCity(e.target.value)} {...invalid(aboutErrors.city, 'city')} />
               <datalist id={`${id}-cities`}>{CITIES.map(option => <option key={option} value={option} />)}</datalist>
-              {fieldError(aboutErrors.city, 'city') ?? <small>We show chargers near you first.</small>}
+              {fieldError(aboutErrors.city, 'city') ?? <small>{partner ? 'Where you mainly operate.' : 'We show chargers near you first.'}</small>}
             </label>
             <div className={styles.wide}>
               <AvatarPicker legend="Profile picture (optional)" value={avatar} onChange={setAvatar}
@@ -388,17 +395,17 @@ export default function ProfileSetup({ variant, onDone, onSkip }: Props) {
               <dd><strong>{name.trim()}</strong><span>{phoneValue ?? phone} · {city.trim()}</span><span>{auth.user?.email}</span></dd>
               <button type="button" className={styles.edit} onClick={() => goTo(0)}><Pencil size={14} aria-hidden="true" /> Edit<span className="sr-only"> your details</span></button>
             </div>
-            <div>
+            {!partner && <div>
               <dt><Car size={16} aria-hidden="true" /> Your car</dt>
               <dd>{primary
                 ? <><strong>{primary.nickname || `${primary.make} ${primary.model}`}</strong><span>{primary.year} · {primary.battery_capacity_kwh} kWh · {primary.connector_type}{savedCars.length > 1 ? ` · +${savedCars.length - 1} more` : ''}</span></>
                 : <><strong>No car added</strong><span>{skippedCar ? 'You can add one any time from My vehicles.' : 'Add one to see chargers that fit.'}</span></>}</dd>
               <button type="button" className={styles.edit} onClick={() => { setAddingCar(!savedCars.length); goTo(1); }}><Pencil size={14} aria-hidden="true" /> {primary ? 'Edit' : 'Add'}<span className="sr-only"> your car</span></button>
-            </div>
+            </div>}
           </dl>
-          <p className={styles.tip}><Zap size={16} aria-hidden="true" /> You can change any of this later in Profile &amp; settings and My vehicles.</p>
+          <p className={styles.tip}><Zap size={16} aria-hidden="true" /> {partner ? <>You can change these later in Profile &amp; settings.</> : <>You can change any of this later in Profile &amp; settings and My vehicles.</>}</p>
           <footer className={styles.footer}>
-            <button type="button" className={styles.ghost} onClick={() => goTo(1)} disabled={busy}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
+            <button type="button" className={styles.ghost} onClick={() => goTo(partner ? 0 : 1)} disabled={busy}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
             <button type="button" className={styles.primary} onClick={finish} disabled={busy}>{busy ? 'Finishing…' : <>Finish setup <Check size={16} aria-hidden="true" /></>}</button>
           </footer>
         </section>
