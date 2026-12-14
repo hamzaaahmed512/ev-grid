@@ -6,5 +6,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (!Number.isSafeInteger(booking) || booking < 1) return json({ error: 'Invalid reservation.' }, 400);
     const result = await client.rpc('reservation_private_location', { booking });
     if (result.error) throw result.error; return json(result.data);
-  } catch (error) { return platformFailure(error); }
+  } catch (error) { return platformFailure(error, 'stations'); }
 }

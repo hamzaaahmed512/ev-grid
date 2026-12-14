@@ -8,7 +8,7 @@ export type SessionMetrics = {
   by_station?: { station_id: number; sessions: number; kwh: number | string; revenue: number | string }[];
 };
 export type Report = {
-  sessions?: SessionMetrics; booking_hours?: { hour: number; reservations: number }[]; commission_bps: number; production_enabled: boolean;
+  sessions?: SessionMetrics; booking_hours?: { hour: number; reservations: number }[]; commission_bps: number; production_enabled: boolean; testing?: boolean;
   transactions: Entry[]; monthly: { month: string; gross_minor: number; net_minor: number }[];
   stations: { id: number; name: string; bookings: number; completed: number }[]; reviews: PartnerReview[];
 };

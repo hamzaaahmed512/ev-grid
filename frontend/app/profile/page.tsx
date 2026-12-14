@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import { avatarSource } from '@/lib/navigation';
 import { portalLabels } from '@/lib/portal-navigation';
 import { createClient } from '@/lib/supabase/client';
+import AccountSettings from '@/components/AccountSettings';
 import PortalFrame from '@/components/PortalFrame';
 import { ErrorNotice, LoadingState } from '@/components/Interface';
 import AvatarPicker from '@/components/AvatarPicker';
@@ -116,7 +117,7 @@ export default function ProfilePage() {
 
   const changed = () => setSuccess('');
 
-  return <PortalFrame title="Profile">
+  return <PortalFrame title="Profile & settings">
     <div className={styles.page}>
       {auth.loading ? <LoadingState label="Loading your account…" variant="page" /> : <>
         <section className={styles.identity} aria-label="Your account">
@@ -185,11 +186,6 @@ export default function ProfilePage() {
               </div>
             </section>
 
-            <Link href="/settings" className={styles.settingsLink}>
-              <span className={styles.cardIcon}><Settings size={19} aria-hidden="true" /></span>
-              <span><strong>Password, notifications and account</strong><small>Manage these in Settings</small></span>
-              <ChevronRight size={18} aria-hidden="true" />
-            </Link>
           </fieldset>
 
           <fieldset disabled={busy} className={styles.column}>
@@ -224,6 +220,7 @@ export default function ProfilePage() {
             </div>
           </div>}
         </form>
+        <AccountSettings />
       </>}
     </div>
   </PortalFrame>;

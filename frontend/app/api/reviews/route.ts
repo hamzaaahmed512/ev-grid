@@ -275,7 +275,7 @@ export async function GET(request: Request) {
     return json(result.data);
   } catch (error) {
     console.error('GET /api/reviews failed:', error);
-    return platformFailure(error);
+    return platformFailure(error, 'reviews');
   }
 }
 
@@ -475,7 +475,7 @@ export async function POST(request: Request) {
     return json({ saved: true });
   } catch (error) {
     console.error('POST /api/reviews failed:', error);
-    return platformFailure(error);
+    return platformFailure(error, 'reviews');
   }
 }
 
@@ -530,6 +530,6 @@ export async function DELETE(request: Request) {
     return json({ deleted: true, id: deletedRows[0].id });
   } catch (error) {
     console.error('DELETE /api/reviews failed:', error);
-    return platformFailure(error);
+    return platformFailure(error, 'reviews');
   }
 }

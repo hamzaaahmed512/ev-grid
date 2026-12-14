@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getLegacyUserId } from '@/lib/supabase/identity';
 import { getVerifiedUser } from '@/lib/supabase/verified-user';
+import { friendlyDbMessage } from '@/lib/friendly-errors';
 
 const BOOKING_SELECT =
   'id, user_id, vehicle_id, station_id, connector_id, start_time, end_time, status, created_at, vehicle:vehicles(id, nickname, make, model, connector_type), station:stations(id, name, city, address, latitude, longitude), connector:connectors(id, connector_type, max_power_kw, price_per_kwh)';
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
     if (dbError) {
       console.error('Error fetching bookings:', dbError);
       return NextResponse.json(
-        { error: 'Failed to retrieve bookings', detail: dbError.message },
+        { error: friendlyDbMessage(dbError) || 'Your bookings couldn’t be loaded. Please try again.' },
         { status: 500 }
       );
     }
@@ -162,7 +163,7 @@ export async function POST(request: NextRequest) {
     if (clashError) {
       console.error('Error verifying booking slot availability:', clashError);
       return NextResponse.json(
-        { error: 'Could not verify slot availability', detail: clashError.message },
+        { error: friendlyDbMessage(clashError) || 'We couldn’t check if this time is free. Please try again.' },
         { status: 500 }
       );
     }
@@ -175,7 +176,7 @@ export async function POST(request: NextRequest) {
     }
 
     const preferences=await supabase.rpc('catalog_booking_preferences',{station:connector.station_id});
-    if(preferences.error)return NextResponse.json({error:'Booking preferences are unavailable. Apply the testing-environment migration.'},{status:503});
+    if(preferences.error)return NextResponse.json({error:'Booking isn’t available for this charger right now. Please try again shortly.'},{status:503});
     // 5. Insert new reservation
     const { data: newBooking, error: insertError } = await supabase
       .from('bookings')
@@ -197,7 +198,7 @@ export async function POST(request: NextRequest) {
       }
       console.error('Error inserting booking:', insertError);
       return NextResponse.json(
-        { error: 'Failed to record reservation', detail: insertError.message },
+        { error: friendlyDbMessage(insertError) || 'Your reservation couldn’t be saved. Please try again.' },
         { status: 500 }
       );
     }

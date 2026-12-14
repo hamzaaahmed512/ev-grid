@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getLegacyUserId } from '@/lib/supabase/identity';
 import { getVerifiedUser } from '@/lib/supabase/verified-user';
+import { friendlyDbMessage } from '@/lib/friendly-errors';
 
 export async function GET(_request: NextRequest) {
   try {
@@ -27,7 +28,7 @@ export async function GET(_request: NextRequest) {
     if (dbError) {
       console.error('Error fetching vehicles:', dbError);
       return NextResponse.json(
-        { error: 'Failed to retrieve vehicles', detail: dbError.message },
+        { error: friendlyDbMessage(dbError) || 'Your vehicles couldn’t be loaded. Please try again.' },
         { status: 500 }
       );
     }
@@ -120,7 +121,7 @@ export async function POST(request: NextRequest) {
     if (insertError) {
       console.error('Error inserting vehicle:', insertError);
       return NextResponse.json(
-        { error: 'Failed to create vehicle record', detail: insertError.message },
+        { error: friendlyDbMessage(insertError) || 'Your car couldn’t be saved. Check the details and try again.' },
         { status: 500 }
       );
     }

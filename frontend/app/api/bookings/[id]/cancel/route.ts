@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getLegacyUserId } from '@/lib/supabase/identity';
 import { getVerifiedUser } from '@/lib/supabase/verified-user';
+import { friendlyDbMessage } from '@/lib/friendly-errors';
 
 export async function PUT(
   _request: Request,
@@ -62,7 +63,7 @@ export async function PUT(
 
     if (updateError) {
       return NextResponse.json(
-        { error: 'Failed to cancel booking', detail: updateError.message },
+        { error: friendlyDbMessage(updateError) || 'This booking couldn’t be cancelled. Please try again.' },
         { status: 500 }
       );
     }

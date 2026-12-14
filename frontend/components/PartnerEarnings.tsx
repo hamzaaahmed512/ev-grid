@@ -59,8 +59,8 @@ export default function PartnerEarnings({ kind, report, reload }: { kind: Worksp
 
     <section className={styles.card} aria-labelledby="income-title">
       <div className={styles.cardHead}>
-        <div><h3 id="income-title">Monthly income</h3><p>Amounts you recorded when completing reservations{confirmedTotal ? ', with provider-confirmed earnings alongside' : ''}.</p></div>
-        <button type="button" className={styles.ghost} onClick={() => download([['Month', 'Recorded by you PKR', 'Provider-confirmed earnings PKR'], ...series.map(x => [x.month, x.recorded, x.confirmed])], 'ev-grid-earnings.csv')}><Download size={15} aria-hidden="true" />CSV</button>
+        <div><h3 id="income-title">Monthly income</h3><p>Amounts you recorded when completing reservations{confirmedTotal ? ', plus payments EV Grid has confirmed (gold)' : ''}.</p></div>
+        <button type="button" className={styles.ghost} onClick={() => download([['Month', 'Recorded by you PKR', 'Confirmed by EV Grid PKR'], ...series.map(x => [x.month, x.recorded, x.confirmed])], 'ev-grid-earnings.csv')}><Download size={15} aria-hidden="true" />CSV</button>
       </div>
       <ol className={styles.columns} data-paired={confirmedTotal ? '' : undefined} aria-label="Monthly income">
         {series.map(x => <li key={x.month} title={`${monthLabel(x.month, true)}: ${pkr(x.recorded)} recorded${confirmedTotal ? `, ${pkr(x.confirmed)} confirmed` : ''}`}>
@@ -86,10 +86,10 @@ export default function PartnerEarnings({ kind, report, reload }: { kind: Worksp
       <section className={styles.card} aria-labelledby="journal-title">
         <div className={styles.cardHead}>
           <div><h3 id="journal-title">Transactions</h3><p>Most recent 100. Corrections appear as new entries.</p></div>
-          <div className={styles.segmented} role="group" aria-label="Transaction records">
+          {report.testing && <div className={styles.segmented} role="group" aria-label="Transaction records">
             <button type="button" aria-pressed={mode === 'production'} onClick={() => setMode('production')}>Real</button>
             <button type="button" aria-pressed={mode === 'sandbox'} onClick={() => setMode('sandbox')}>Test</button>
-          </div>
+          </div>}
         </div>
         {entries.length ? <ul className={styles.entries}>{entries.map(t => {
           const Icon = entryIcons[t.entry_type as keyof typeof entryIcons] || ReceiptText;
@@ -103,7 +103,7 @@ export default function PartnerEarnings({ kind, report, reload }: { kind: Worksp
       </section>
     </div>
 
-    <details className={styles.sandbox}>
+    {report.testing && <details className={styles.sandbox}>
       <summary><FlaskConical size={17} aria-hidden="true" />Payment sandbox<span>Try payments, refunds and payouts with test money</span></summary>
       <form onSubmit={recordSandbox}>
         <label><span>Test operation</span><select value={action} onChange={e => setAction(e.target.value)}><option value="payment">Record a test payment</option><option value="refund">Refund a test payment</option><option value="payout">Make a test payout</option></select></label>
@@ -115,6 +115,6 @@ export default function PartnerEarnings({ kind, report, reload }: { kind: Worksp
       {error && <p className={styles.error} role="alert">{error}</p>}
       {notice && <p className={styles.success} role="status">{notice}</p>}
       <p className={styles.muted}>Test entries never move real money and don’t count towards your earnings.</p>
-    </details>
+    </details>}
   </div>;
 }

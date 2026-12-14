@@ -8,8 +8,10 @@
   --muted: #526173;
   --line: rgba(16, 42, 54, .1);
   display: grid;
-  grid-template-columns: minmax(0, 860px);
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
+  margin-top: 28px;
+  scroll-margin-top: 96px;
   min-width: 0;
   color: var(--ink);
 }

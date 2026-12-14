@@ -48,7 +48,7 @@ async function exchange(request: Request) {
     }));
     return json({ messages });
   } catch (error) {
-    return platformFailure(error);
+    return platformFailure(error, 'messages');
   }
 }
 

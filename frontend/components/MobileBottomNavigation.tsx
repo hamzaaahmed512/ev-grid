@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { CalendarDays, House, LogIn, MapPin, Route, Store, UserRound, Wrench, type LucideIcon } from 'lucide-react';
@@ -21,10 +21,13 @@ export default function MobileBottomNavigation() {
   const section = params.get('section');
   const view = params.get('view');
   const isDriver = portalRole(auth.roles) === 'driver';
+  // Sign-in state is only known in the browser, so render after mount to match the server HTML.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const browsing = pathname === '/' || under(pathname, '/marketplace', '/services');
-  const visible = auth.user
+  const visible = mounted && (auth.user
     ? isDriver && !/^\/(login|register|reset-password|collaborator|maintenance|dashboard\/welcome)(\/|$)/.test(pathname)
-    : !auth.loading && browsing;
+    : !auth.loading && browsing);
 
   useEffect(() => {
     document.documentElement.classList.toggle('ev-has-bottom-nav', visible);

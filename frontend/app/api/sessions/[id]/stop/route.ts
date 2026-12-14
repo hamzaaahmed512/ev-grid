@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getLegacyUserId } from '@/lib/supabase/identity';
 import { getVerifiedUser } from '@/lib/supabase/verified-user';
+import { friendlyDbMessage } from '@/lib/friendly-errors';
 
 export async function POST(
   _request: Request,
@@ -60,7 +61,7 @@ export async function POST(
     if (updateError) {
       console.error('Error stopping charging session:', updateError);
       return NextResponse.json(
-        { error: 'Failed to stop charging session', detail: updateError.message },
+        { error: friendlyDbMessage(updateError) || 'The charging session couldn’t be stopped. Please try again.' },
         { status: 500 }
       );
     }
