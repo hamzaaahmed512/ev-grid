@@ -1,10 +1,12 @@
 .page.page {
   --teal: var(--ev-teal, #005b57);
   --teal-deep: var(--ev-teal-deep, #004d49);
+  --mint: #ddf5ef;
   --mint-soft: var(--ev-mint-soft, #eefaf6);
   --ink: var(--ev-ink-strong, #102a36);
   --muted: #526173;
   --line: rgba(16, 42, 54, 0.1);
+  --star: #f5a524;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
@@ -110,145 +112,306 @@
 
 .grid {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 
+/* Cards matching PartnerReviews.module.css */
 .card {
   display: grid;
   gap: 14px;
-  padding: 20px;
+  padding: clamp(18px, 2.6vw, 24px);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 22px;
   background: #fff;
 }
 
+.card[data-hidden] {
+  background: #f8f9fa;
+}
+
+.card[data-hidden] .commentBody {
+  color: var(--muted);
+}
+
 .cardHead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.ratingBadge {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--mint);
+  color: var(--teal);
+  font-size: 1.1rem;
+  font-weight: 800;
 }
 
 .cardTitleGroup {
   display: grid;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
 }
 
 .cardTitleGroup h3 {
   margin: 0;
-  font-size: 1.06rem;
+  font-size: 1.04rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .stationLink {
-  color: var(--teal-deep);
+  color: var(--ink);
   text-decoration: none;
 }
 
 .stationLink:hover {
+  color: var(--teal);
   text-decoration: underline;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
+  align-items: center;
+  gap: 4px 10px;
   margin: 0;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
 }
 
-.meta span {
+.metaItem {
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
 
-.ratingRow {
-  display: flex;
+/* Exact PartnerReviews star styling */
+.stars {
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  gap: 2px;
+  color: #d5dde2;
+}
+
+.stars svg {
+  fill: currentColor;
+}
+
+.stars svg[data-on] {
+  color: var(--star);
+}
+
+.starGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.starButton {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #fff;
+  color: #d5dde2;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s, background-color 0.12s, color 0.12s;
+}
+
+.starButton svg {
+  fill: currentColor;
+}
+
+.starButton[data-on] {
+  color: var(--star);
+}
+
+.starButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(245, 165, 36, 0.4);
+  background: #fffaf0;
+}
+
+.starButton:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.hiddenBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #eef2f5;
+  color: #4f6475;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .commentBody {
   margin: 0;
+  font-size: 1rem;
   line-height: 1.6;
-  white-space: pre-wrap;
+  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
 .mutedNote {
   margin: 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
+/* Station reply matching PartnerReviews .response */
 .replyBox {
+  display: grid;
+  gap: 6px;
   margin: 0;
-  padding: 12px 14px;
-  border-left: 3px solid #8beae3;
-  border-radius: 0 12px 12px 0;
-  background: #f2faf9;
+  padding: 14px 16px;
+  border-left: 3px solid var(--teal);
+  border-radius: 4px 16px 16px 4px;
+  background: var(--mint-soft);
 }
 
 .replyBox strong {
-  display: block;
-  font-size: 0.82rem;
-  color: var(--teal-deep);
-  margin-bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--teal);
+  font-size: 0.8rem;
+  font-weight: 800;
 }
 
 .replyBox p {
   margin: 0;
-  font-size: 0.92rem;
   line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
+/* Inline form matching PartnerReviews .form */
 .form {
   display: grid;
   gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--mint-soft);
 }
 
 .fieldLabel {
   display: block;
   margin-bottom: 6px;
   font-size: 0.86rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .textarea {
   width: 100%;
   min-height: 90px;
-  padding: 12px;
-  border: 1px solid #dbe6e6;
-  border-radius: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
   background: #fff;
   color: var(--ink);
   font: inherit;
+  line-height: 1.5;
   resize: vertical;
 }
 
-.counterRow {
+.textarea:focus {
+  border-color: var(--teal);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 91, 87, 0.12);
+}
+
+.formFoot {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
-  margin-top: 4px;
+  gap: 8px;
+}
+
+.formFoot small {
+  margin-right: auto;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.primaryBtn,
+.ghostBtn,
+.dangerOutlineBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.primaryBtn {
+  border: 0;
+  background: var(--teal);
+  color: #fff;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background: var(--teal-deep);
+}
+
+.ghostBtn {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.ghostBtn:hover:not(:disabled) {
+  background: var(--mint-soft);
+}
+
+.dangerOutlineBtn {
+  border: 1px solid rgba(180, 35, 24, 0.25);
+  background: #fff;
+  color: #b42318;
+}
+
+.dangerOutlineBtn:hover:not(:disabled) {
+  background: #fef3f2;
 }
 
 .confirmBox {
   display: grid;
   gap: 10px;
   padding: 14px;
-  border: 1px solid rgba(180, 35, 24, 0.22);
-  border-radius: 14px;
-  background: #fef3f2;
+  border: 1px solid rgba(192, 57, 43, 0.2);
+  border-radius: 16px;
+  background: #fffafa;
 }
 
 .confirmBox p {
@@ -256,14 +419,25 @@
   font-size: 0.92rem;
 }
 
-.dangerButton {
-  border-color: rgba(180, 35, 24, 0.3);
-  color: #b42318;
-  background: #fff;
+.dangerSolidBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #c0392b;
+  color: #fff;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
 }
 
-.dangerButton:hover:not(:disabled) {
-  background: #fef3f2;
+.dangerSolidBtn:hover:not(:disabled) {
+  background: #a2301f;
 }
 
 @media (max-width: 640px) {
@@ -276,17 +450,33 @@
     justify-content: space-between;
   }
 
-  .card {
-    padding: 16px;
+  .cardHead {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .cardHead .btn {
+  .hiddenBadge,
+  .cardActionEnd {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
+  .cardActionEnd {
     width: 100%;
+  }
+
+  .formFoot small {
+    width: 100%;
+  }
+
+  .formFoot button {
+    flex: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spin {
+  .spin,
+  .starButton {
     animation: none;
+    transition: none;
   }
 }
