@@ -1,0 +1,290 @@
+.section {
+  --teal: var(--ev-teal, #005b57);
+  --teal-deep: var(--ev-teal-deep, #004d49);
+  --mint-soft: var(--ev-mint-soft, #eefaf6);
+  --surface: #f8fbfa;
+  --ink: var(--ev-ink-strong, #102a36);
+  --muted: #526173;
+  --line: rgba(16, 42, 54, 0.1);
+  --star: #f5a524;
+  display: grid;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.section :is(a, button, textarea):focus-visible {
+  outline: 3px solid #0d8a7d;
+  outline-offset: 2px;
+}
+
+/* Form and existing-review cards (higher specificity than .platform-reviews form/article) */
+.section .formPanel {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--mint-soft);
+}
+
+.existingPanel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.existingTitle {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  display: block;
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 96px;
+  padding: 12px 14px;
+  border: 1px solid rgba(16, 42, 54, 0.14);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.textarea:focus {
+  border-color: var(--teal);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 91, 87, 0.12);
+}
+
+.formFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.charCount {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Rounded amber/gold stars matching Driver & Station portals */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #d5dde2;
+}
+
+.stars svg {
+  fill: currentColor;
+}
+
+.stars svg[data-on] {
+  color: var(--star);
+}
+
+.starGroup {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.starButton {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #fff;
+  color: #d5dde2;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s, background-color 0.12s, color 0.12s;
+}
+
+.starButton svg {
+  fill: currentColor;
+}
+
+.starButton[data-on] {
+  color: var(--star);
+}
+
+.starButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(245, 165, 36, 0.4);
+  background: #fffaf0;
+}
+
+.starButton:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.primaryBtn,
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.primaryBtn {
+  border: 0;
+  background: var(--teal);
+  color: #fff;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background: var(--teal-deep);
+}
+
+.ghostBtn {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.ghostBtn:hover:not(:disabled) {
+  background: var(--mint-soft);
+}
+
+.primaryBtn:disabled,
+.ghostBtn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.statusText {
+  margin: 0;
+  color: #0f7a55;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.confirmBox {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(192, 57, 43, 0.22);
+  border-radius: 14px;
+  background: #fffafa;
+}
+
+.confirmBox p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.reviewList {
+  display: grid;
+  gap: 10px;
+}
+
+.section .reviewCard {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.reviewHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.reviewMeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.reviewDate {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.reviewComment {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .formFoot {
+    justify-content: stretch;
+  }
+
+  .charCount {
+    width: 100%;
+  }
+
+  .formFoot button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starButton {
+    transition: none;
+  }
+}
