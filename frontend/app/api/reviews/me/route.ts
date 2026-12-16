@@ -1,4 +1,3 @@
-import { createClient as createServiceClient } from '@supabase/supabase-js';
 import { readRoles } from '@/lib/roles';
 import { getLegacyUserId } from '@/lib/supabase/identity';
 import { platformSession, platformFailure } from '@/lib/platform-server';
@@ -8,6 +7,7 @@ type ReviewRow = {
   id: number | string;
   booking_id: number | null;
   station_id: number;
+  author_id: string;
   rating: number;
   body: string | null;
   reply: string | null;
@@ -16,32 +16,23 @@ type ReviewRow = {
   updated_at?: string | null;
 };
 
-type CompletedBookingRow = {
-  id: number;
-  station_id: number;
-  end_time: string | null;
-  updated_at: string | null;
-  start_time: string;
-};
-
-type StationLookupRow = {
+type StationSummary = {
   id: number;
   name: string | null;
   city: string | null;
   address: string | null;
-  owner_id: number | null;
 };
 
-function getServiceLookupClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
-    return null;
-  }
-  return createServiceClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
+type CompletedBookingRow = {
+  id: number;
+  user_id: number;
+  station_id: number;
+  start_time: string;
+  end_time: string | null;
+  status: string;
+  created_at: string | null;
+  station: StationSummary | StationSummary[] | null;
+};
 
 export async function GET(request: Request) {
   try {
@@ -52,29 +43,26 @@ export async function GET(request: Request) {
       return json({ error: 'Only driver accounts can access ratings and reviews.' }, 403);
     }
 
-    const appUserId = await getLegacyUserId(client, user);
-    if (!appUserId) {
+    const legacyUserId = await getLegacyUserId(client, user);
+    if (!legacyUserId) {
       console.error('GET /api/reviews/me missing public.users profile for auth user:', user.id);
-      return json(
-        { error: 'Your account profile is not set up yet. Please contact support.' },
-        403
-      );
+      return json({ error: 'User profile not provisioned' }, 401);
     }
 
-    const dbReader = getServiceLookupClient() ?? client;
-
     const [reviewsResult, bookingsResult] = await Promise.all([
-      dbReader
+      client
         .from('station_reviews')
-        .select('id, booking_id, station_id, rating, body, reply, hidden, created_at, updated_at')
+        .select('id, booking_id, station_id, author_id, rating, body, reply, hidden, created_at, updated_at')
         .eq('author_id', user.id)
         .order('created_at', { ascending: false }),
       client
         .from('bookings')
-        .select('id, station_id, end_time, updated_at, start_time')
-        .eq('user_id', appUserId)
-        .ilike('status', 'COMPLETED')
-        .order('end_time', { ascending: false }),
+        .select(
+          'id, user_id, station_id, start_time, end_time, status, created_at, station:stations(id, name, city, address)'
+        )
+        .eq('user_id', legacyUserId)
+        .eq('status', 'COMPLETED')
+        .order('start_time', { ascending: false }),
     ]);
 
     if (reviewsResult.error) {
@@ -90,27 +78,34 @@ export async function GET(request: Request) {
     const reviewRows = (reviewsResult.data ?? []) as ReviewRow[];
     const bookingRows = (bookingsResult.data ?? []) as CompletedBookingRow[];
 
-    const stationIds = [
+    const stationMap = new Map<number, StationSummary>();
+    for (const booking of bookingRows) {
+      const station = Array.isArray(booking.station) ? booking.station[0] : booking.station;
+      if (station && Number.isSafeInteger(Number(station.id))) {
+        stationMap.set(Number(station.id), station);
+      }
+    }
+
+    const missingReviewStationIds = [
       ...new Set(
-        [...reviewRows.map(r => Number(r.station_id)), ...bookingRows.map(b => Number(b.station_id))].filter(
-          id => Number.isSafeInteger(id) && id > 0
-        )
+        reviewRows
+          .map(r => Number(r.station_id))
+          .filter(id => Number.isSafeInteger(id) && id > 0 && !stationMap.has(id))
       ),
     ];
 
-    const stationMap = new Map<number, StationLookupRow>();
-    if (stationIds.length > 0) {
-      const { data: stationRows, error: stationsError } = await dbReader
+    if (missingReviewStationIds.length > 0) {
+      const { data: stationRows, error: stationsError } = await client
         .from('stations')
-        .select('id, name, city, address, owner_id')
-        .in('id', stationIds);
+        .select('id, name, city, address')
+        .in('id', missingReviewStationIds);
 
       if (stationsError) {
         console.error('GET /api/reviews/me stations lookup failed:', stationsError);
         throw stationsError;
       }
 
-      for (const station of (stationRows ?? []) as StationLookupRow[]) {
+      for (const station of (stationRows ?? []) as StationSummary[]) {
         stationMap.set(Number(station.id), station);
       }
     }
@@ -151,8 +146,6 @@ export async function GET(request: Request) {
       if (reviewedStationIds.has(stationId) || seenPendingStations.has(stationId)) continue;
 
       const station = stationMap.get(stationId);
-      if (station?.owner_id != null && Number(station.owner_id) === appUserId) continue;
-
       seenPendingStations.add(stationId);
       pending.push({
         booking_id: Number(booking.id),
@@ -160,7 +153,7 @@ export async function GET(request: Request) {
         station_name: station?.name?.trim() || `Station #${stationId}`,
         station_city: station?.city?.trim() || null,
         station_address: station?.address?.trim() || null,
-        completed_at: booking.end_time ?? booking.updated_at ?? booking.start_time,
+        completed_at: booking.end_time ?? booking.start_time,
       });
     }
 
