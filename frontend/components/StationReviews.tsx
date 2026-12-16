@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Star } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
-import StarRating from './StarRating';
+import styles from './StationReviews.module.css';
 
 type StationReviewItem = {
   id: number;
@@ -30,6 +31,82 @@ type Props = {
 };
 
 const MAX_COMMENT_LENGTH = 500;
+
+function ModalStars({ value, size = 16, label }: { value: number; size?: number; label: string }) {
+  const rounded = Math.max(0, Math.min(5, Math.round(Number(value) || 0)));
+  return (
+    <span className={styles.stars} role="img" aria-label={`${label}: ${rounded} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map(n => (
+        <Star key={n} size={size} aria-hidden="true" data-on={n <= rounded || undefined} />
+      ))}
+    </span>
+  );
+}
+
+function ModalStarInput({
+  value,
+  onChange,
+  disabled,
+  label,
+}: {
+  value: number;
+  onChange: (next: number) => void;
+  disabled: boolean;
+  label: string;
+}) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const active = hovered !== null ? hovered : value;
+
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: number) {
+    if (disabled) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      onChange(current >= 5 ? 1 : current + 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      onChange(current <= 1 ? 5 : current - 1);
+    }
+  }
+
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={styles.starGroup}
+      onMouseLeave={() => setHovered(null)}
+    >
+      {[1, 2, 3, 4, 5].map(n => {
+        const starText = `${n} ${n === 1 ? 'star' : 'stars'}`;
+        return (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={value === n}
+            aria-label={starText}
+            disabled={disabled}
+            data-on={n <= active || undefined}
+            className={styles.starButton}
+            onMouseEnter={() => {
+              if (!disabled) setHovered(n);
+            }}
+            onFocus={() => {
+              if (!disabled) setHovered(n);
+            }}
+            onBlur={() => setHovered(null)}
+            onClick={() => {
+              if (!disabled) onChange(n);
+            }}
+            onKeyDown={event => handleKeyDown(event, n)}
+          >
+            <Star size={22} aria-hidden="true" />
+            <span className="sr-only">{starText}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function StationReviews({ station, onStatsChange }: Props) {
   const { user, loading: authLoading } = useAuth();
@@ -220,7 +297,7 @@ export default function StationReviews({ station, onStatsChange }: Props) {
   const shouldShowForm = !hasExistingReview || isEditing;
 
   return (
-    <section className="platform-reviews station-detail-section" aria-label="Driver ratings and reviews">
+    <section className={`platform-reviews station-detail-section ${styles.section}`} aria-label="Driver ratings and reviews">
       <h3>Driver ratings and reviews</h3>
 
       {!authLoading && !user && (
@@ -234,15 +311,15 @@ export default function StationReviews({ station, onStatsChange }: Props) {
       )}
 
       {!authLoading && user && !loading && hasExistingReview && !isEditing && (
-        <div className="partner-panel">
-          <p style={{ margin: 0 }}>
+        <div className={styles.existingPanel}>
+          <p className={styles.existingTitle}>
             <strong>You have already reviewed this station.</strong>
           </p>
 
-          <div className="inline-actions" style={{ marginTop: 12 }}>
+          <div className={styles.actions}>
             <button
               type="button"
-              className="btn btn-primary"
+              className={styles.primaryBtn}
               disabled={submitting || deleting}
               onClick={handleOpenUpdateForm}
             >
@@ -251,7 +328,7 @@ export default function StationReviews({ station, onStatsChange }: Props) {
 
             <button
               type="button"
-              className="btn btn-outline"
+              className={styles.ghostBtn}
               disabled={submitting || deleting}
               onClick={handleRequestDelete}
             >
@@ -260,14 +337,12 @@ export default function StationReviews({ station, onStatsChange }: Props) {
           </div>
 
           {confirmDelete && (
-            <div className="partner-alert" role="alert" style={{ marginTop: 12 }}>
-              <p style={{ margin: 0 }}>
-                Are you sure you want to delete your review? This action cannot be undone.
-              </p>
-              <div className="inline-actions" style={{ marginTop: 10 }}>
+            <div className={styles.confirmBox} role="alert">
+              <p>Are you sure you want to delete your review? This action cannot be undone.</p>
+              <div className={styles.actions}>
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className={styles.primaryBtn}
                   disabled={deleting}
                   onClick={handleConfirmDelete}
                 >
@@ -275,7 +350,7 @@ export default function StationReviews({ station, onStatsChange }: Props) {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-outline"
+                  className={styles.ghostBtn}
                   disabled={deleting}
                   onClick={handleCancelDelete}
                 >
@@ -286,7 +361,7 @@ export default function StationReviews({ station, onStatsChange }: Props) {
           )}
 
           {formError && (
-            <p className="partner-alert" role="alert" style={{ marginTop: 10 }}>
+            <p className="partner-alert" role="alert">
               {formError}
             </p>
           )}
@@ -294,29 +369,29 @@ export default function StationReviews({ station, onStatsChange }: Props) {
       )}
 
       {!authLoading && user && shouldShowForm && (
-        <form className="partner-panel" onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor={`station-rating-${station}`}>
+        <form className={styles.formPanel} onSubmit={handleSubmit}>
+          <div className={styles.field}>
+            <span className={styles.fieldLabel} id={`station-rating-${station}`}>
               {hasExistingReview ? 'Update your rating (1 to 5 stars)' : 'Your rating (1 to 5 stars)'}
-            </label>
-            <div style={{ marginTop: 6 }}>
-              <StarRating
-                mode="input"
-                value={rating}
-                onChange={next => {
-                  setRating(next);
-                  if (formError) setFormError('');
-                }}
-                disabled={submitting || deleting}
-                label={`Rate station ${station} from 1 to 5 stars`}
-              />
-            </div>
+            </span>
+            <ModalStarInput
+              value={rating}
+              onChange={next => {
+                setRating(next);
+                if (formError) setFormError('');
+              }}
+              disabled={submitting || deleting}
+              label={`Rate station ${station} from 1 to 5 stars`}
+            />
           </div>
 
-          <div style={{ marginTop: 12 }}>
-            <label htmlFor={`station-comment-${station}`}>Optional review comment</label>
+          <div className={styles.field}>
+            <label className={styles.fieldLabel} htmlFor={`station-comment-${station}`}>
+              Optional review comment
+            </label>
             <textarea
               id={`station-comment-${station}`}
+              className={styles.textarea}
               rows={3}
               maxLength={MAX_COMMENT_LENGTH}
               value={comment}
@@ -327,23 +402,33 @@ export default function StationReviews({ station, onStatsChange }: Props) {
               }}
               placeholder="Share your experience charging at this station (optional)"
             />
-            <div className="inline-actions" style={{ justifyContent: 'space-between', marginTop: 4 }}>
-              <small>
-                {comment.length} / {MAX_COMMENT_LENGTH} characters
-              </small>
-            </div>
           </div>
 
           {formError && (
-            <p className="partner-alert" role="alert" style={{ marginTop: 10 }}>
+            <p className="partner-alert" role="alert">
               {formError}
             </p>
           )}
 
-          <div className="inline-actions" style={{ marginTop: 12 }}>
+          <div className={styles.formFoot}>
+            <small className={styles.charCount}>
+              {comment.length} / {MAX_COMMENT_LENGTH} characters
+            </small>
+
+            {hasExistingReview && isEditing && (
+              <button
+                type="button"
+                className={styles.ghostBtn}
+                disabled={submitting || deleting}
+                onClick={handleCancelUpdate}
+              >
+                Cancel
+              </button>
+            )}
+
             <button
               type="submit"
-              className="btn btn-primary"
+              className={styles.primaryBtn}
               disabled={submitting || deleting}
             >
               {submitting
@@ -354,51 +439,40 @@ export default function StationReviews({ station, onStatsChange }: Props) {
                   ? 'Save changes'
                   : 'Submit'}
             </button>
-
-            {hasExistingReview && isEditing && (
-              <button
-                type="button"
-                className="btn btn-outline"
-                disabled={submitting || deleting}
-                onClick={handleCancelUpdate}
-              >
-                Cancel
-              </button>
-            )}
           </div>
         </form>
       )}
 
       {statusMessage && (
-        <p role="status" style={{ marginTop: 10 }}>
+        <p className={styles.statusText} role="status">
           {statusMessage}
         </p>
       )}
 
       {error && (
-        <p className="partner-alert" role="alert" style={{ marginTop: 12 }}>
+        <p className="partner-alert" role="alert">
           {error}
         </p>
       )}
 
       {loading ? (
-        <p role="status" style={{ marginTop: 12 }}>
+        <p className={styles.emptyText} role="status">
           Loading reviews…
         </p>
       ) : !error && reviews.length === 0 ? (
-        <p style={{ marginTop: 12 }}>No reviews yet.</p>
+        <p className={styles.emptyText}>No reviews yet.</p>
       ) : (
-        <div style={{ marginTop: 12 }}>
+        <div className={styles.reviewList}>
           {reviews.map(item => (
-            <article key={item.id} className="partner-panel" style={{ marginBottom: 10 }}>
-              <div className="inline-actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="inline-actions" style={{ gap: 8, alignItems: 'center' }}>
-                  <StarRating mode="display" value={item.rating} size={15} label={`${item.rating} star rating`} />
+            <article key={item.id} className={styles.reviewCard}>
+              <div className={styles.reviewHead}>
+                <span className={styles.reviewMeta}>
+                  <ModalStars value={item.rating} size={16} label={`${item.rating} star rating`} />
                   <strong>{item.author_name || 'EV Driver'}</strong>
                 </span>
-                <small>{new Date(item.created_at).toLocaleDateString()}</small>
+                <small className={styles.reviewDate}>{new Date(item.created_at).toLocaleDateString()}</small>
               </div>
-              {item.comment && <p style={{ marginTop: 8 }}>{item.comment}</p>}
+              {item.comment && <p className={styles.reviewComment}>{item.comment}</p>}
             </article>
           ))}
         </div>
