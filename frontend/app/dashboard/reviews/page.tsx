@@ -1,11 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { CalendarDays, MapPin, MessageSquareText, Pencil, RefreshCw, ShieldAlert, Star, Trash2 } from 'lucide-react';
+import { CalendarDays, EyeOff, MapPin, MessageSquareText, Pencil, RefreshCw, Star, Trash2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { EmptyState, ErrorNotice, LoadingState } from '@/components/Interface';
-import StarRating from '@/components/StarRating';
 import styles from './reviews.module.css';
 
 type MyReview = {
@@ -78,6 +77,84 @@ async function readErrorMessage(response: Response, fallback: string) {
   }
 }
 
+/** Read-only 5-star display matching Station portal Reviews (rounded Lucide stars in #f5a524 / #d5dde2). */
+function ReviewStars({ value, size = 16, label }: { value: number; size?: number; label: string }) {
+  const rounded = Math.round(Number(value) || 0);
+  return (
+    <span className={styles.stars} role="img" aria-label={`${label}: ${rounded} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map(n => (
+        <Star key={n} size={size} aria-hidden="true" data-on={n <= rounded || undefined} />
+      ))}
+    </span>
+  );
+}
+
+/** Interactive 1-5 star selector matching Station portal star SVG, rounded corners, and amber/gray colors. */
+function ReviewStarInput({
+  value,
+  onChange,
+  disabled,
+  label,
+}: {
+  value: number;
+  onChange: (next: number) => void;
+  disabled: boolean;
+  label: string;
+}) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const active = hovered !== null ? hovered : value;
+
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: number) {
+    if (disabled) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      onChange(current >= 5 ? 1 : current + 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      onChange(current <= 1 ? 5 : current - 1);
+    }
+  }
+
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={styles.starGroup}
+      onMouseLeave={() => setHovered(null)}
+    >
+      {[1, 2, 3, 4, 5].map(n => {
+        const starText = `${n} ${n === 1 ? 'star' : 'stars'}`;
+        return (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={value === n}
+            aria-label={starText}
+            disabled={disabled}
+            data-on={n <= active || undefined}
+            className={styles.starButton}
+            onMouseEnter={() => {
+              if (!disabled) setHovered(n);
+            }}
+            onFocus={() => {
+              if (!disabled) setHovered(n);
+            }}
+            onBlur={() => setHovered(null)}
+            onClick={() => {
+              if (!disabled) onChange(n);
+            }}
+            onKeyDown={event => handleKeyDown(event, n)}
+          >
+            <Star size={22} aria-hidden="true" />
+            <span className="sr-only">{starText}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function DriverReviewsPage() {
   const { user, loading: authLoading } = useAuth();
 
@@ -88,7 +165,6 @@ export default function DriverReviewsPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  // Form state shared safely so only one Rate-now or Edit form is open at a time.
   const [ratingStationId, setRatingStationId] = useState<number | null>(null);
   const [editingStationId, setEditingStationId] = useState<number | null>(null);
   const [confirmDeleteStationId, setConfirmDeleteStationId] = useState<number | null>(null);
@@ -355,14 +431,17 @@ export default function DriverReviewsPage() {
                   return (
                     <article key={`${item.station_id}-${item.booking_id}`} className={styles.card}>
                       <div className={styles.cardHead}>
+                        <span className={styles.ratingBadge} aria-hidden="true">
+                          <Star size={20} />
+                        </span>
                         <div className={styles.cardTitleGroup}>
                           <h3>{item.station_name}</h3>
                           <p className={styles.meta}>
-                            <span>
+                            <span className={styles.metaItem}>
                               <MapPin size={14} aria-hidden="true" />
                               {item.station_city || 'City unlisted'}
                             </span>
-                            <span>
+                            <span className={styles.metaItem}>
                               <CalendarDays size={14} aria-hidden="true" />
                               Completed {formatDate(item.completed_at)}
                             </span>
@@ -371,7 +450,7 @@ export default function DriverReviewsPage() {
                         {!isRating && (
                           <button
                             type="button"
-                            className="btn btn-primary"
+                            className={`${styles.primaryBtn} ${styles.cardActionEnd}`}
                             disabled={submitting || deleting}
                             onClick={() => openRateForm(item)}
                           >
@@ -436,46 +515,39 @@ export default function DriverReviewsPage() {
                   );
 
                   return (
-                    <article key={String(review.id)} className={styles.card}>
-                      <div className={styles.cardHead}>
+                    <article
+                      key={String(review.id)}
+                      className={styles.card}
+                      data-hidden={review.hidden || undefined}
+                    >
+                      <header className={styles.cardHead}>
+                        <span className={styles.ratingBadge} aria-hidden="true">
+                          {review.rating}
+                        </span>
                         <div className={styles.cardTitleGroup}>
-                          <h3>
+                          <ReviewStars value={review.rating} label={review.station_name} />
+                          <p className={styles.meta}>
                             <Link
                               className={styles.stationLink}
                               href={`/?section=Find+Chargers&station=${review.station_id}`}
                             >
-                              {review.station_name}
+                              <strong>{review.station_name}</strong>
                             </Link>
-                          </h3>
-                          <div className={styles.ratingRow}>
-                            <StarRating
-                              mode="display"
-                              value={review.rating}
-                              size={16}
-                              label={`${review.station_name} rating`}
-                            />
-                            <span className={styles.meta}>
-                              <span>
-                                {formatDate(review.created_at)}
-                                {wasEdited ? ' · Edited' : ''}
-                              </span>
-                              {review.station_city && (
-                                <span>
-                                  <MapPin size={14} aria-hidden="true" />
-                                  {review.station_city}
-                                </span>
-                              )}
+                            {review.station_city && <span>· {review.station_city}</span>}
+                            <span>
+                              · {formatDate(review.created_at)}
+                              {wasEdited ? ' · Edited' : ''}
                             </span>
-                          </div>
+                          </p>
                         </div>
 
                         {review.hidden && (
-                          <span className="badge amber">
-                            <ShieldAlert size={13} aria-hidden="true" />
+                          <span className={styles.hiddenBadge}>
+                            <EyeOff size={13} aria-hidden="true" />
                             Hidden by moderator
                           </span>
                         )}
-                      </div>
+                      </header>
 
                       {!isEditing && (
                         <>
@@ -488,11 +560,7 @@ export default function DriverReviewsPage() {
                           {review.reply && (
                             <blockquote className={styles.replyBox}>
                               <strong>
-                                <MessageSquareText
-                                  size={13}
-                                  aria-hidden="true"
-                                  style={{ verticalAlign: 'middle', marginRight: 5 }}
-                                />
+                                <MessageSquareText size={15} aria-hidden="true" />
                                 Station reply
                               </strong>
                               <p>{review.reply}</p>
@@ -500,10 +568,10 @@ export default function DriverReviewsPage() {
                           )}
 
                           {!isConfirmingDelete ? (
-                            <div className="inline-actions">
+                            <div className={styles.actions}>
                               <button
                                 type="button"
-                                className="btn btn-outline btn-sm"
+                                className={styles.ghostBtn}
                                 disabled={submitting || deleting}
                                 onClick={() => openEditForm(review)}
                               >
@@ -512,7 +580,7 @@ export default function DriverReviewsPage() {
                               </button>
                               <button
                                 type="button"
-                                className={`btn btn-outline btn-sm ${styles.dangerButton}`}
+                                className={styles.dangerOutlineBtn}
                                 disabled={submitting || deleting}
                                 onClick={() => {
                                   setFormError('');
@@ -537,10 +605,10 @@ export default function DriverReviewsPage() {
                                   {formError}
                                 </p>
                               )}
-                              <div className="inline-actions">
+                              <div className={styles.actions}>
                                 <button
                                   type="button"
-                                  className="btn btn-primary btn-sm"
+                                  className={styles.dangerSolidBtn}
                                   disabled={deleting}
                                   onClick={() => void handleConfirmDelete(review)}
                                 >
@@ -548,7 +616,7 @@ export default function DriverReviewsPage() {
                                 </button>
                                 <button
                                   type="button"
-                                  className="btn btn-outline btn-sm"
+                                  className={styles.ghostBtn}
                                   disabled={deleting}
                                   onClick={() => {
                                     if (!deleting) {
@@ -640,8 +708,7 @@ function ReviewForm({
     <form className={styles.form} onSubmit={onSubmit}>
       <div>
         <span className={styles.fieldLabel}>{ratingLabel}</span>
-        <StarRating
-          mode="input"
+        <ReviewStarInput
           value={rating}
           onChange={onRatingChange}
           disabled={submitting}
@@ -662,11 +729,6 @@ function ReviewForm({
           onChange={event => onCommentChange(event.target.value)}
           placeholder={placeholder}
         />
-        <div className={styles.counterRow}>
-          <span>
-            {comment.length} / {MAX_COMMENT_LENGTH} characters
-          </span>
-        </div>
       </div>
 
       {formError && (
@@ -675,12 +737,15 @@ function ReviewForm({
         </p>
       )}
 
-      <div className="inline-actions">
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? submittingLabel : submitLabel}
-        </button>
-        <button type="button" className="btn btn-outline" disabled={submitting} onClick={onCancel}>
+      <div className={styles.formFoot}>
+        <small>
+          {comment.length} / {MAX_COMMENT_LENGTH} characters
+        </small>
+        <button type="button" className={styles.ghostBtn} disabled={submitting} onClick={onCancel}>
           Cancel
+        </button>
+        <button type="submit" className={styles.primaryBtn} disabled={submitting}>
+          {submitting ? submittingLabel : submitLabel}
         </button>
       </div>
     </form>
