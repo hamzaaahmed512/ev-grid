@@ -1,0 +1,28 @@
+.card {
+  position: relative; display: flex; align-items: center; gap: 18px; width: min(1200px, calc(100% - 40px)); margin: 20px auto 0;
+  padding: 18px 22px; border: 1px solid rgba(0, 91, 87, .14); border-radius: 24px;
+  background: linear-gradient(120deg, #ddf5ef, #fff 62%); color: #102a36; box-shadow: 0 14px 34px rgba(16, 42, 54, .07);
+  animation: arrive .4s ease-out;
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+.card .logo { flex: none; width: 54px; height: 54px; border-radius: 15px; box-shadow: 0 8px 18px rgba(0, 91, 87, .22); }
+.text { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.text strong { font-size: 1.08rem; font-weight: 800; letter-spacing: -.02em; }
+.card .text p { margin: 0; color: #526173; font-size: .94rem; line-height: 1.5; }
+.card button { flex: none; border: 0; font: inherit; cursor: pointer; }
+.card .add {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px;
+  background: #005b57; color: #fff; font-size: .92rem; font-weight: 800; white-space: nowrap;
+}
+.card .add:hover { background: #004d49; }
+.card .close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: transparent; color: #526173; }
+.card .close:hover { background: rgba(0, 91, 87, .09); color: #102a36; }
+
+@media (max-width: 680px) {
+  .card { flex-wrap: wrap; gap: 14px; width: calc(100% - 28px); padding: 16px; border-radius: 22px; }
+  .card .logo { width: 46px; height: 46px; border-radius: 13px; }
+  .text { padding-right: 34px; }
+  .card .add { width: 100%; }
+  .card .close { position: absolute; top: 6px; right: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }

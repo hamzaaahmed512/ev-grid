@@ -143,7 +143,7 @@
 .gs-audience button {border:0;color:var(--gs-ink);background:none;min-height:28px;padding:4px 10px;border-radius:999px;font:600 12px/1 var(--gs-font);letter-spacing:-.02em;white-space:nowrap;cursor:pointer}
 .gs-audience button:hover {color:var(--gs-dark)}
 .gs-audience button[aria-pressed="true"] {background:#fff;color:var(--gs-dark);box-shadow:0 1px 3px #082e301c}
-.gs-header.ev-header .ev-partner-popover {width:min(595px,64vw);margin-left:0;left:0;top:calc(100% + 14px);gap:20px;padding:20px;border-radius:20px;background:var(--gs-paper);border:1px solid #d6dcda}
+.gs-header.ev-header .ev-partner-popover {--menu-width:min(595px,64vw);width:var(--menu-width);left:50%;margin-left:calc(var(--menu-width) / -2);top:calc(100% + 14px);gap:20px;padding:20px;border-radius:20px;background:var(--gs-paper);border:1px solid #d6dcda}
 .gs-header.ev-header .ev-partner-popover[data-open="true"] {display:grid;grid-template-columns:1fr 1fr}
 .gs-header.ev-header .ev-partner-popover .ev-account-link {justify-content:space-between;color:var(--gs-ink)}
 .gs-header .ev-partner-popover .ev-account-link > svg {color:var(--gs-dark)}

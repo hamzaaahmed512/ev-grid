@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import {
   ArrowRight,
   BarChart3,
@@ -34,6 +34,12 @@ import HomeInstall from './HomeInstall';
 import styles from './MarketplaceHome.module.css';
 import ui from './PublicHome.module.css';
 import motion from './MarkhorMotion.module.css';
+import effects from './motion/motion.module.css';
+import { motionConfig, motionRootProps } from './motion/config';
+import { useScrollEffects } from './motion/useScrollEffects';
+import HighlightText from './motion/HighlightText';
+import SmoothScroll from './motion/SmoothScroll';
+import StepPhone from './motion/StepPhone';
 import { useAudience } from '@/lib/use-audience';
 import { commerceVisible } from '@/lib/commerce-visibility';
 import { trackConversion } from '@/lib/conversion-events';
@@ -79,7 +85,7 @@ export function Pricing({ stations, loading, error }: { stations: ApiStation[]; 
   return (
     <section className={`${ui.home} ${ui.section}`} id="pricing" aria-labelledby="ev-pricing">
       <div className={ui.wrap}>
-        <div className={ui.sectionHead}>
+        <div className={ui.sectionHead} data-reveal-group="">
           <span className={ui.eyebrow}>Pricing</span>
           <h2 id="ev-pricing">See the cost before you book.</h2>
           <p>Each host or station sets its own rate. You’ll see the price per kWh and an estimate for your booking before you confirm.</p>
@@ -88,7 +94,7 @@ export function Pricing({ stations, loading, error }: { stations: ApiStation[]; 
           : error ? <p className={ui.alert} role="alert">{error}</p>
           : <div className={ui.priceGrid}>
             {categories.map(({ label, note, rate, Icon }) => (
-              <article key={label} className={ui.priceCard}>
+              <article key={label} className={ui.priceCard} data-reveal data-lift="">
                 <span className={ui.iconTile} aria-hidden="true"><Icon size={20} /></span>
                 <h3>{label}</h3>
                 <p className={ui.rate}>
@@ -177,19 +183,8 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
   const home = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!home.current || reduce.matches || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        entry.target.animate([{ opacity: 0.6, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease-out' });
-      }
-    }, { threshold: 0.12 });
-    home.current.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
+  // Scroll animations: settings live in ./motion/config.ts
+  useScrollEffects(home, `${audience}:${loading}`);
 
   const publicStations = stations.filter((station) => !station.is_demo);
   const totalAvailable = publicStations.reduce((count, station) => count + (station.connectors?.filter((port) => port.status === 'AVAILABLE').length ?? 0), 0);
@@ -211,11 +206,12 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
   const steps = isBusiness ? businessSteps : driverSteps;
 
   return (
-    <div ref={home} className={`${styles.home} ${ui.home}`} data-audience-view={audience}>
+    <div ref={home} className={`${styles.home} ${ui.home} ${effects.root}`} data-audience-view={audience} {...motionRootProps}>
+      <SmoothScroll />
       {/* ── Hero ─────────────────────────────────────────── */}
-      <section className={ui.hero}>
+      <section className={ui.hero} data-parallax-hero="">
         <div className={`${ui.wrap} ${ui.heroGrid}`}>
-          <div className={ui.heroCopy}>
+          <div className={ui.heroCopy} data-layer="copy">
             {isBusiness
               ? <span className={ui.pill}><Building2 size={14} aria-hidden="true" />For hosts and charging stations</span>
               : <span className={ui.pill}><span className={ui.liveDot} aria-hidden="true" />{ready ? `${totalAvailable.toLocaleString('en-PK')} charging points free right now` : 'Pakistan’s EV charging network'}</span>}
@@ -258,18 +254,18 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
             </dl>}
           </div>
 
-          <div className={ui.heroVisual}>
-            <figure className={ui.heroImage}>
+          <div className={ui.heroVisual} data-hero-visual="">
+            <figure className={ui.heroImage} data-layer="image">
               <Image src={isBusiness ? '/ev-grid-forecourt.webp' : '/ev-grid-lahore-hero.webp'}
                 alt={isBusiness ? 'A commercial EV charging forecourt with solar canopy' : 'An illustrated EV charging scene with Minar-e-Pakistan in the background'}
                 fill priority sizes="(max-width: 960px) 100vw, 50vw" />
               <figcaption><MapPin size={13} aria-hidden="true" />{isBusiness ? 'Commercial charging' : 'Lahore, Pakistan'} <span>Concept image</span></figcaption>
             </figure>
-            {!isBusiness && spotlight && <Link href={`${discovery}&station=${spotlight.id}`} className={`${ui.float} ${ui.floatTop}`} prefetch={false}>
+            {!isBusiness && spotlight && <Link href={`${discovery}&station=${spotlight.id}`} className={`${ui.float} ${ui.floatTop}`} data-layer="front" prefetch={false}>
               <span className={ui.floatIcon} aria-hidden="true"><Zap size={17} /></span>
               <span><strong>{spotlight.name}</strong><small>{spotlight.city} · {spotlightFree} free now</small></span>
             </Link>}
-            <div className={`${ui.float} ${ui.floatBottom}`} aria-hidden="true">
+            <div className={`${ui.float} ${ui.floatBottom}`} data-layer="front" aria-hidden="true">
               <span className={ui.floatIcon}>{isBusiness ? <BarChart3 size={17} /> : <CalendarCheck2 size={17} />}</span>
               <span><strong>{isBusiness ? 'Bookings and earnings' : 'Reserve ahead'}</strong><small>{isBusiness ? 'Tracked in your partner portal' : 'Your charger waits for you'}</small></span>
             </div>
@@ -282,13 +278,13 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
       {/* ── Features ─────────────────────────────────────── */}
       <section className={ui.section} aria-labelledby="home-features">
         <div className={ui.wrap}>
-          <div className={ui.sectionHead}>
+          <div className={ui.sectionHead} data-reveal-group="">
             <span className={ui.eyebrow}>{isBusiness ? 'For partners' : 'For drivers'}</span>
-            <h2 id="home-features">{isBusiness ? 'Everything you need to run a charger.' : 'Everything you need to charge with confidence.'}</h2>
+            <HighlightText id="home-features" text={isBusiness ? 'Everything you need to run a charger.' : 'Everything you need to charge with confidence.'} />
           </div>
           <div className={ui.featureGrid} data-layout={isBusiness ? 'even' : undefined}>
             {features.map(({ title, text, href, cta, Icon, wide }) => (
-              <Link key={title} href={href} className={ui.feature} data-wide={(wide && !isBusiness) || undefined} data-reveal>
+              <Link key={title} href={href} className={ui.feature} data-wide={(wide && !isBusiness) || undefined} data-reveal data-lift="">
                 <span className={ui.iconTile} aria-hidden="true"><Icon size={20} /></span>
                 <h3>{title}</h3>
                 <p>{text}</p>
@@ -301,15 +297,16 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
       </section>
 
       {/* ── How it works ─────────────────────────────────── */}
-      <section className={`${ui.section} ${ui.steps}`} id="charging-steps" aria-labelledby="home-steps">
-        <div className={ui.wrap}>
-          <div className={ui.sectionHead}>
+      <section className={`${ui.section} ${ui.steps} ${effects.pin}`} id="charging-steps" aria-labelledby="home-steps"
+        data-pin-steps={motionConfig.pinnedSteps.enabled || undefined} style={{ '--steps': steps.length } as CSSProperties}>
+        <div className={`${ui.wrap} ${effects.stage}`}>
+          <div className={ui.sectionHead} data-reveal-group="">
             <span className={ui.eyebrow}>How it works</span>
             <h2 id="home-steps">{isBusiness ? 'Start taking bookings in three steps.' : 'Charging in three simple steps.'}</h2>
           </div>
           <ol className={ui.stepList}>
             {steps.map(({ title, text, Icon }, index) => (
-              <li key={title} data-reveal>
+              <li key={title} data-reveal data-step="">
                 <span className={ui.stepNumber}>{index + 1}</span>
                 <Icon className={ui.stepIcon} size={30} strokeWidth={1.6} aria-hidden="true" />
                 <h3>{title}</h3>
@@ -320,19 +317,20 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
           <Link className={ui.primaryLight} href={isBusiness ? '/collaborator/register?kind=station' : '/?section=How+It+Works'}>
             {isBusiness ? 'Start your registration' : 'Read the charging guide'}<ArrowRight size={17} aria-hidden="true" />
           </Link>
+          <StepPhone screens={isBusiness ? ['list', 'shield', 'bars'] : ['map', 'plug', 'battery']} />
         </div>
       </section>
 
       {/* ── Network ──────────────────────────────────────── */}
       <section className={ui.section} aria-labelledby="home-network">
         <div className={ui.wrap}>
-          <div className={ui.film}>
+          <div data-parallax-film=""><div className={ui.film}>
             <ChargingFilm src="/charging-station.mp4" poster="/ev-grid-forecourt.webp" />
             <div className={ui.filmCopy}>
-              <h2 id="home-network">{isBusiness ? 'Charging infrastructure built for reliability.' : 'Welcome to the EV Grid network.'}</h2>
+              <HighlightText id="home-network" text={isBusiness ? 'Charging infrastructure built for reliability.' : 'Welcome to the EV Grid network.'} />
               <p>Private hosts and commercial stations, together in one searchable network.</p>
             </div>
-          </div>
+          </div></div>
           <dl className={ui.statGrid}>
             {stats.map(({ label, value, Icon }) => (
               <div key={label} data-reveal>
@@ -351,7 +349,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
       {androidApkReady && <section className={ui.section} id="download-app" aria-labelledby="home-app">
         <div className={ui.wrap}>
           <div className={ui.appCard}>
-            <div className={ui.appCopy}>
+            <div className={ui.appCopy} data-reveal-group="">
               <span className={ui.pillLight}><Smartphone size={14} aria-hidden="true" />EV Grid for Android</span>
               <h2 id="home-app">Take EV Grid with you.</h2>
               <p>Find chargers, book a slot and follow your charging session from your phone.</p>
@@ -379,16 +377,16 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
       {!isBusiness && <section className={ui.section} aria-labelledby="home-partners">
         <div className={ui.wrap}>
           <div className={ui.partner}>
-            <div>
+            <div data-reveal-group="">
               <span className={ui.eyebrow}>Have a charger?</span>
               <h2 id="home-partners">Earn by sharing it with EV drivers.</h2>
               <p>Hosts and stations set their own price and hours. We handle bookings and messages.</p>
             </div>
-            <div className={ui.partnerCards}>
-              <Link href="/collaborator/register?kind=host" className={ui.partnerCard}>
+            <div className={ui.partnerCards} data-reveal-group="">
+              <Link href="/collaborator/register?kind=host" className={ui.partnerCard} data-lift="">
                 <House size={22} aria-hidden="true" /><strong>Become a host</strong><small>Share a home or office charger</small><ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link href="/collaborator/register?kind=station" className={ui.partnerCard}>
+              <Link href="/collaborator/register?kind=station" className={ui.partnerCard} data-lift="">
                 <Building2 size={22} aria-hidden="true" /><strong>Register a station</strong><small>List a commercial charging site</small><ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
@@ -399,12 +397,12 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
       {/* ── Marketplace & services (when enabled) ────────── */}
       {commerceVisible && <section className={ui.section} aria-labelledby="home-ecosystem">
         <div className={ui.wrap}>
-          <div className={ui.sectionHead}>
+          <div className={ui.sectionHead} data-reveal-group="">
             <span className={ui.eyebrow}>Beyond charging</span>
             <h2 id="home-ecosystem">Buy EVs and parts, and book verified specialists.</h2>
           </div>
           <div className={ui.ecoGrid}>
-            <article className={ui.feature}>
+            <article className={ui.feature} data-reveal data-lift="">
               <span className={ui.iconTile} aria-hidden="true"><Store size={20} /></span>
               <h3>EV marketplace</h3>
               <p>Browse electric cars, bikes, batteries and charging accessories in PKR.</p>
@@ -413,7 +411,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
                 <Link href="/marketplace/sell" className={ui.secondary}>Sell on EV Grid</Link>
               </div>
             </article>
-            <article className={ui.feature}>
+            <article className={ui.feature} data-reveal data-lift="">
               <span className={ui.iconTile} aria-hidden="true"><Wrench size={20} /></span>
               <h3>Verified EV services</h3>
               <p>Find EV mechanics, battery specialists and charger installers.</p>
@@ -429,13 +427,13 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
       {/* ── FAQ & help ───────────────────────────────────── */}
       <section className={ui.section} aria-labelledby="home-faq">
         <div className={`${ui.wrap} ${ui.helpGrid}`}>
-          <div className={ui.faq}>
+          <div className={ui.faq} data-reveal-group="">
             <span className={ui.eyebrow}>Questions</span>
             <h2 id="home-faq">Frequently asked</h2>
             {faqs.filter(([question]) => androidApkReady || !question.includes('Android app')).map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
             <Link className={ui.textLink} href="/faq">See all FAQs <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
-          <aside className={ui.help}>
+          <aside className={ui.help} data-reveal>
             <span className={ui.iconTileLight} aria-hidden="true"><LifeBuoy size={22} /></span>
             <h2>{isBusiness ? 'Questions about partnering?' : 'Need a hand while charging?'}</h2>
             <p>{isBusiness ? 'Read the partner policy or track your application.' : 'Our team can help with bookings, access and payments.'}</p>
@@ -454,11 +452,11 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
       {/* ── Closing call to action ───────────────────────── */}
       <section className={`${ui.section} ${ui.last}`} aria-labelledby="home-final">
         <div className={ui.wrap}>
-          <div className={`${ui.film} ${ui.finalFilm}`}>
+          <div data-parallax-film=""><div className={`${ui.film} ${ui.finalFilm}`}>
             <ChargingFilm src="/charging-connector.mp4" poster="/ev-grid-charging.webp" />
             <div className={ui.filmCopy}>
               <span className={ui.pillLight}>{isBusiness ? 'Partner with EV Grid' : 'Go anywhere'}</span>
-              <h2 id="home-final">{isBusiness ? 'Power Pakistan’s electric transition at your site.' : 'Find a place to charge wherever the road takes you.'}</h2>
+              <HighlightText id="home-final" text={isBusiness ? 'Power Pakistan’s electric transition at your site.' : 'Find a place to charge wherever the road takes you.'} />
               <div className={ui.inlineActions}>
                 <Link className={ui.primaryLight} href={isBusiness ? '/collaborator/register?kind=station' : discovery}>{isBusiness ? 'Register a station' : 'Find a charger'}<ArrowRight size={17} aria-hidden="true" /></Link>
                 <button type="button" className={ui.ghostLight} onClick={() => { setAudience(isBusiness ? 'drivers' : 'businesses'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
@@ -466,7 +464,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
                 </button>
               </div>
             </div>
-          </div>
+          </div></div>
         </div>
       </section>
     </div>

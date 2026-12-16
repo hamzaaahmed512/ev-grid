@@ -1,0 +1,60 @@
+/* Home page motion. The values come from config.ts; only transform and opacity are animated. */
+
+/* Elements waiting below the fold (set by revealOnScroll, never in the server HTML). */
+[data-reveal-waiting].root, .root [data-reveal-waiting] { opacity: 0; }
+@media print { .root [data-reveal-waiting] { opacity: 1; } }
+
+/* Decorations that only exist in the pinned layout. */
+.phoneArea { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Hero: plays in CSS, so it starts with the first paint. */
+  .root[data-hero-motion] :is([data-layer='copy'] > *, [data-hero-visual]) {
+    animation: hero-in var(--hero-duration) var(--hero-ease) backwards;
+  }
+  .root[data-hero-motion] [data-layer='copy'] > * { transform-origin: left center; }
+  .root[data-hero-motion] [data-layer='copy'] > :nth-child(2) { animation-delay: var(--hero-stagger); }
+  .root[data-hero-motion] [data-layer='copy'] > :nth-child(3) { animation-delay: calc(var(--hero-stagger) * 2); }
+  .root[data-hero-motion] [data-layer='copy'] > :nth-child(n + 4) { animation-delay: calc(var(--hero-stagger) * 3); }
+  .root[data-hero-motion] [data-hero-visual] { animation-delay: var(--hero-stagger); }
+
+  /* 6. Cards */
+  .root[data-card-motion] [data-lift] { transition: transform var(--card-duration) cubic-bezier(.16, 1, .3, 1), box-shadow var(--card-duration), border-color .2s; }
+  .root[data-card-motion] [data-lift] :is(svg, img)[class*='mapArt'] { transition: transform calc(var(--card-duration) * 1.5) cubic-bezier(.16, 1, .3, 1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .root[data-card-motion] [data-lift]:hover { transform: translateY(var(--card-lift)); box-shadow: 0 28px 56px rgba(16, 42, 54, .12); }
+  .root[data-card-motion] [data-lift]:hover :is(svg, img)[class*='mapArt'] { transform: scale(var(--card-image-scale)); }
+}
+@keyframes hero-in { from { opacity: 0; transform: scale(var(--hero-scale)); } }
+
+/* 2. Pinned steps. Same conditions as SCRUB_QUERY in config.ts; everywhere else the three cards show as normal. */
+@media (min-width: 768px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .root .pin[data-pin-steps] { height: calc(100vh + var(--pin-screens) * var(--steps) * 100vh); padding-block: 0; }
+  /* Links to #charging-steps land exactly where the pin starts (cancels the page's 110px scroll-padding). */
+  .root .pin[data-pin-steps] { scroll-margin-top: -110px !important; }
+  .pin[data-pin-steps] .stage {
+    position: sticky; top: 0; height: 100vh; padding-top: 76px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr); grid-template-rows: 1fr auto 1fr;
+    column-gap: clamp(32px, 6vw, 90px);
+  }
+  .pin[data-pin-steps] .stage > * { grid-column: 1; }
+  .pin[data-pin-steps] .stage > :first-child { align-self: end; }
+  .pin[data-pin-steps] .stage > a { align-self: start; }
+  .root .pin[data-pin-steps] ol { grid-template-columns: minmax(0, 1fr); }
+  .pin[data-pin-steps] [data-step] { grid-area: 1 / 1; }
+  /* Until the script takes over, show the first step only. */
+  .pin[data-pin-steps] :is([data-step], [data-step-screen]):not(:first-child) { opacity: 0; }
+
+  .pin[data-pin-steps] .stage > .phoneArea { display: grid; grid-column: 2; grid-row: 1 / -1; align-self: center; justify-items: center; gap: 22px; }
+  .phone {
+    position: relative; overflow: hidden; height: min(62vh, 540px); aspect-ratio: 200 / 400;
+    border: 9px solid #06211f; border-radius: 44px; background: #fff; box-shadow: 0 40px 90px rgba(0, 0, 0, .35);
+  }
+  .screen { position: absolute; inset: 0; display: grid; place-items: center; }
+  .screen svg { width: 100%; height: auto; }
+  .fill { transform-box: fill-box; transform-origin: bottom; }
+  .bars { display: flex; gap: 8px; }
+  .bars span { width: 44px; height: 4px; overflow: hidden; border-radius: 4px; background: rgba(255, 255, 255, .22); }
+  .bars i { display: block; height: 100%; border-radius: inherit; background: #9fe9d4; transform-origin: left; scale: 0 1; }
+}

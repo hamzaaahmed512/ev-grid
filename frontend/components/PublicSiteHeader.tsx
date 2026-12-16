@@ -32,6 +32,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { AccountHead } from './ProfileMenu';
 import { portalRole } from '@/lib/roles';
 import { useAuth } from '@/lib/auth-context';
 import { useAudience } from '@/lib/use-audience';
@@ -780,11 +781,8 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
                 role="region"
                 aria-label="Profile options"
               >
-                <div className="ev-member">
-                  <span className="ev-menu-label">YOUR EV GRID</span>
-                  <strong>{name}</strong>
-                  <small>Your dedicated EV Grid portal.</small>
-                </div>
+                <AccountHead account={auth.user} />
+                <div className="ev-popover-divider" />
                 {accountLinks}
                 {error && (
                   <p className="ev-nav-error" role="alert">

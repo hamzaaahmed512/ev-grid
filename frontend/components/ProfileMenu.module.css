@@ -1,0 +1,40 @@
+.root { position: relative; }
+.root .trigger { border-width: 0 0 0 1px; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.chevron { order: 3; flex: none; color: #526173; transition: transform .16s; }
+.trigger[aria-expanded='true'] .chevron { transform: rotate(180deg); }
+.trigger[aria-expanded='true'] :global(.portal-avatar) { box-shadow: 0 0 0 3px #bfe6dc; }
+
+.panel {
+  position: absolute; top: calc(100% + 14px); right: 0; z-index: 60; width: 290px; overflow: hidden;
+  max-height: calc(100dvh - 120px); overflow-y: auto;
+  border: 1px solid rgba(16, 42, 54, .1); border-radius: 22px; background: #fff; color: #102a36;
+  box-shadow: 0 24px 60px rgba(16, 42, 54, .18); animation: open .16s ease-out;
+}
+@keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+
+.head { display: flex; align-items: center; gap: 12px; padding: 16px 18px; }
+.avatar { display: grid; place-items: center; flex: none; width: 46px; height: 46px; overflow: hidden; border-radius: 50%; background: #ddf5ef; color: #005b57; font-size: .95rem; font-weight: 800; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.who { display: grid; gap: 2px; min-width: 0; }
+.who strong, .who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who strong { color: #102a36; font-size: .98rem; font-weight: 800; }
+.who small { color: #526173; font-size: .82rem; font-weight: 500; }
+
+.links { padding: 8px; border-top: 1px solid rgba(16, 42, 54, .08); }
+.panel .links :is(a, button) {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 13px;
+  background: none; color: #102a36; font: inherit; font-size: .92rem; font-weight: 650; text-align: left; text-decoration: none; cursor: pointer;
+}
+.panel .links svg { flex: none; color: #005b57; }
+.panel .links :is(a, button):hover { background: #eefaf6; }
+.panel .links .signOut { color: #b42318; }
+.panel .links .signOut svg { color: inherit; }
+.panel .links .signOut:hover { background: #fdf1f0; }
+.panel .links .signOut:disabled { opacity: .6; cursor: default; }
+
+@media (max-width: 680px) {
+  .root .trigger { border: 0; border-radius: 50%; }
+  .chevron { display: none; }
+  .panel { width: min(290px, calc(100vw - 42px)); }
+}
+@media (prefers-reduced-motion: reduce) { .panel { animation: none; } .chevron { transition: none; } }

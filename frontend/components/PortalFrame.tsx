@@ -3,10 +3,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname, useRouter} from 'next/navigation';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
-import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,LogOut,MapPin,Menu,MessageCircle,PlugZap,Route,Settings,ShieldCheck,Star,Store,UserRound,Wallet,Wrench,X} from 'lucide-react';
+import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,Headset,LogOut,MapPin,Menu,MessageCircle,PlugZap,Route,Settings,ShieldCheck,Star,Store,UserRound,Wallet,Wrench,X} from 'lucide-react';
 import {useMessageUnread} from '@/lib/use-message-unread';
 import {useAuth} from '@/lib/auth-context';
-import {avatarSource} from '@/lib/navigation';
+import NotificationBell from './NotificationBell';
+import ProfileMenu from './ProfileMenu';
 import {portalRole,type AccountRole} from '@/lib/roles';
 import {portalLinks,portalLabels,type PortalLink} from '@/lib/portal-navigation';
 import {activeModule,moduleLink,modules} from '@/lib/module-navigation';
@@ -15,7 +16,6 @@ type PortalWorkspace = "seller" | "provider";
 type Props={workspace?:PortalWorkspace;children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
 export default function PortalFrame({children,workspace,role:suppliedRole,title,active,links:suppliedLinks,onNavigate}:Props){
  const auth=useAuth(),pathname=usePathname(),router=useRouter(),role=suppliedRole||portalRole(auth.roles);
- const [failedPicture,setFailedPicture]=useState<string>();
  const links=suppliedLinks||(role?portalLinks[role]:[]),label=workspace === "seller" ? "Seller portal" : workspace === "provider" ? "Provider portal" : role ? portalLabels[role] : "Your account";
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const unread = useMessageUnread(auth.user?.id, role === 'driver' || role === 'host' || role === 'station_operator');
@@ -85,13 +85,12 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
    <Link href="/profile" aria-current={pathname==='/profile'?'page':undefined}><UserRound size={18}/> Profile &amp; settings</Link>
    <Link href="/notifications" aria-current={pathname==='/notifications'?'page':undefined}><Bell size={18}/> Notifications</Link>
    {(role==='host'||role==='station_operator')&&<Link href="/application-status" aria-current={pathname==='/application-status'?'page':undefined}><ShieldCheck size={18}/> Verification</Link>}
+   {role!=='admin'&&<Link href="/help" aria-current={pathname==='/help'?'page':undefined}><Headset size={18}/> Help &amp; support</Link>}
   </div>
   <div className="portal-sidebar-end">
-   {auth.user && <button disabled={busy} onClick={logout}><LogOut size={17}/>{busy?'Signing out…':'Sign out'}</button>}
+   {auth.user && <button disabled={busy} onClick={logout}><LogOut size={17}/>{busy?'Logging out…':'Log out'}</button>}
   </div>
  </>;
- const initials=(auth.user?.name||'EV').trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
- const picture=avatarSource(auth.user?.profile_image_url);
  return (
   <div className="portal-frame" data-portal={workspace || role || 'account'}>
    <a className="skip-link" href={`#${id}-content`}>Skip to main content</a>
@@ -122,17 +121,8 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
        <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="btn btn-primary btn-sm">Sign in</Link>
       ) : (
        <>
-        <Link href="/notifications" className="portal-header-icon" aria-label={unreadLabel ? `Open notifications, ${unreadLabel}` : 'Open notifications'}>
-         <Bell size={19}/>
-         {!!unread && <span className="message-unread-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
-        </Link>
-        <Link href="/profile" className="portal-user" aria-label="Open profile">
-         <span className="portal-avatar">{picture && picture !== failedPicture
-          // eslint-disable-next-line @next/next/no-img-element -- uploaded or preset avatar
-          ? <img src={picture} alt="" width={44} height={44} onError={() => setFailedPicture(picture)}/>
-          : initials}</span>
-         <span><strong>{auth.user?.name || 'EV Grid account'}</strong><small>{label}</small></span>
-        </Link>
+        <NotificationBell userId={auth.user?.id} unreadMessages={unread}/>
+        <ProfileMenu account={auth.user} role={role} label={label} busy={busy} onSignOut={logout}/>
        </>
       )}
      </div>
