@@ -59,7 +59,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
  }
 
  const groups = workspace ? [{label: workspace === 'seller' ? 'Selling' : 'Services', icons: links.map(item => item.icon)}] : role === 'driver'
-  ? [{label:'Charging', icons:['overview','explore','journey','bookings','messages','saved']}, {label:'Garage', icons:['vehicles','history']}]
+  ? [{label:'Charging', icons:['overview','explore','journey','bookings','messages','saved','reviews']}, {label:'Garage', icons:['vehicles','history']}]
   : role === 'host' || role === 'station_operator'
    ? [{label:'Operations', icons:['overview','locations','chargers','bookings','messages','calendar']}, {label:'Performance', icons:['analytics','earnings','reviews']}]
    : [{label:'Moderation', icons:['applications','reviews']}, {label:'Configuration', icons:['settings']}];
