@@ -22,6 +22,7 @@ export const portalLinks: Record<AccountRole,PortalLink[]> = {
   {label:'My vehicles',href:'/dashboard/vehicles',icon:'vehicles'},
   {label:'Charging history',href:'/dashboard/sessions',icon:'history'},
   {label:'Saved locations',href:'/dashboard/driver?view=saved',icon:'saved',action:'Favorites'},
+  {label:'Ratings & reviews',href:'/dashboard/reviews',icon:'reviews'},
  ],
  host:partnerLinks('host'),station_operator:partnerLinks('station'),
  admin:[{label:'Applications',href:'/admin/applications',icon:'applications'},{label:'Review moderation',href:'/admin/reviews',icon:'reviews'},{label:'Marketplace settings',href:'/admin/settings',icon:'settings'}],
