@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { Download, X } from 'lucide-react';
+import styles from './HomeInstall.module.css';
 
 interface InstallPrompt extends Event {
   prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -54,23 +57,23 @@ export default function HomeInstall() {
 
   if (!prompt && !instructions) return null;
   return (
-    <aside className="gs-wrap" aria-label="Install EV Grid">
-      <div className="partner-alert">
-        <p>{instructions ? 'Open your browser’s Share or Install menu and look for Add to Home Screen.' : 'Add EV Grid to your home screen to find chargers faster next time.'}</p>
-        <div className="inline-actions">
-          {prompt && <button type="button" className="btn btn-primary" onClick={async () => {
-            try {
-              await prompt.prompt();
-            } catch {
-              setInstructions(true);
-              setPrompt(null);
-              return;
-            }
-            dismiss();
-          }}>Add to Home Screen</button>}
-          <button type="button" className="btn btn-outline" onClick={dismiss}>Dismiss</button>
-        </div>
+    <aside className={styles.card} aria-label="Install EV Grid">
+      <Image className={styles.logo} src="/ev-grid-logo-teal.webp?v=2" alt="" width={54} height={54} />
+      <div className={styles.text}>
+        <strong>Keep EV Grid one tap away</strong>
+        <p>{instructions ? 'Open your browser’s Share or Install menu and look for Add to Home Screen.' : 'Add it to your home screen to find chargers faster next time.'}</p>
       </div>
+      {prompt && <button type="button" className={styles.add} onClick={async () => {
+        try {
+          await prompt.prompt();
+        } catch {
+          setInstructions(true);
+          setPrompt(null);
+          return;
+        }
+        dismiss();
+      }}><Download size={17} aria-hidden="true" />Add to Home Screen</button>}
+      <button type="button" className={styles.close} aria-label="Dismiss" title="Dismiss" onClick={dismiss}><X size={19} aria-hidden="true" /></button>
     </aside>
   );
 }

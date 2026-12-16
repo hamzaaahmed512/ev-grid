@@ -1,0 +1,53 @@
+.root { position: relative; }
+.root > button { padding: 0; cursor: pointer; }
+.root > button[aria-expanded='true'] { border-color: #005b57; background: #eefaf6; color: #005b57; }
+
+.panel {
+  position: absolute; top: calc(100% + 14px); right: 0; z-index: 60;
+  display: flex; flex-direction: column; width: 380px; max-height: min(540px, calc(100dvh - 120px)); overflow: hidden;
+  border: 1px solid rgba(16, 42, 54, .1); border-radius: 22px; background: #fff; color: #102a36;
+  box-shadow: 0 24px 60px rgba(16, 42, 54, .18); animation: open .16s ease-out;
+}
+@keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 8px 10px 8px 18px; border-bottom: 1px solid rgba(16, 42, 54, .08); }
+.head strong { font-size: 1rem; font-weight: 800; }
+.panel .head button, .panel .empty button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px;
+  background: transparent; color: #005b57; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
+}
+.panel .head button:hover, .panel .empty button:hover { background: #eefaf6; }
+
+.list { flex: 1; min-height: 0; margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.panel .item { display: flex; align-items: flex-start; gap: 12px; padding: 10px; border-radius: 14px; color: #102a36; text-decoration: none; }
+.panel .item:hover { background: #f3f7f6; }
+.panel .item[data-unread] { background: #eefaf6; }
+.panel .item[data-unread]:hover { background: #ddf5ef; }
+.list li + li { margin-top: 2px; }
+.text { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: .88rem; line-height: 1.4; overflow-wrap: anywhere; }
+.item[data-unread] .text > span { font-weight: 700; }
+.text small { color: #526173; font-size: .76rem; }
+.dot { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: #005b57; }
+
+.icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: #eef2f5; color: #4f6475; }
+.icon[data-kind='booking'] { background: #e6efff; color: #2f5fb3; }
+.icon[data-kind='message'] { background: #ddf5ef; color: #005b57; }
+.icon[data-kind='review'] { background: #fff4dc; color: #a26a00; }
+.icon[data-kind='payment'] { background: #f1e8fd; color: #6b3fb0; }
+.icon[data-kind='application'] { background: #fdecef; color: #b4234c; }
+.icon[data-tone='negative'] { background: #fdecea; color: #b42318; }
+.icon[data-kind='charging'], .icon[data-tone='positive'] { background: #e3f7ee; color: #0f7a55; }
+
+.failure { margin: 8px 14px 0; color: #b42318; font-size: .82rem; }
+.empty { display: grid; justify-items: center; gap: 8px; padding: 34px 20px; color: #526173; font-size: .9rem; }
+.empty p { margin: 0; }
+.panel .all { display: grid; place-items: center; flex: none; min-height: 48px; border-top: 1px solid rgba(16, 42, 54, .08); color: #005b57; font-size: .88rem; font-weight: 750; text-decoration: none; }
+.panel .all:hover { background: #eefaf6; }
+
+/* Phones: hang from the whole header bar, so the panel fits the screen width. */
+@media (max-width: 680px) {
+  .root { position: static; }
+  .root > button { position: relative; }
+  .panel { top: 60px; right: 0; left: 0; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .panel { animation: none; } }

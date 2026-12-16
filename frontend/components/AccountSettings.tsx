@@ -75,8 +75,8 @@ export default function AccountSettings() {
                 ? <a className={styles.button} href="https://myaccount.google.com/security" target="_blank" rel="noreferrer">Google security <ExternalLink size={14} aria-hidden="true" /></a>
                 : <Link className={styles.button} href="/login?recovery=1">Change password</Link>}
             </Row>
-            <Row icon={<LogOut size={18} />} title="Sign out" description="Sign out of EV Grid on this device.">
-              <button type="button" className={styles.button} onClick={signOut} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
+            <Row icon={<LogOut size={18} />} title="Log out" description="Log out of EV Grid on this device.">
+              <button type="button" className={styles.button} onClick={signOut} disabled={signingOut}>{signingOut ? 'Logging out…' : 'Log out'}</button>
             </Row>
           </div>
         </section>

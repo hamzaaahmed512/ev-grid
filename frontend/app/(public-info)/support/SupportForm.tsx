@@ -5,7 +5,8 @@ import { useRef, useState, type FormEvent } from 'react';
 import { supportTopics } from '@/lib/support';
 import styles from '../public-info.module.css';
 
-export default function SupportForm() {
+/** Pass `name` and `email` to fill them in, locked, for someone who is signed in. */
+export default function SupportForm({ name, email }: { name?: string; email?: string }) {
   const active = useRef(false);
   const lastSubmission = useRef<{ content: string; id: string } | null>(null);
   const [pending, setPending] = useState(false);
@@ -56,8 +57,8 @@ export default function SupportForm() {
       <h2 id="support-form-title">Send a message</h2>
       <fieldset disabled={pending}>
         <div className={styles.fieldPair}>
-          <label>Your name <input name="name" autoComplete="name" required maxLength={100} /></label>
-          <label>Email address <input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+          <label>Your name <input name="name" defaultValue={name} readOnly={!!name} autoComplete="name" required maxLength={100} /></label>
+          <label>Email address <input name="email" defaultValue={email} readOnly={!!email} type="email" autoComplete="email" required maxLength={254} /></label>
         </div>
         <label>
           Topic
