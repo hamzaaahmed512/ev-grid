@@ -37,7 +37,7 @@
 .landing { background: #f7faf9; padding-bottom: clamp(40px, 7vw, 80px); }
 .hero {
   padding: clamp(48px, 8vw, 96px) 0 clamp(44px, 7vw, 80px); color: #fff;
-  background: radial-gradient(circle at 85% 15%, rgba(125, 226, 196, .3), transparent 38%), linear-gradient(150deg, #00615c, var(--teal-deep) 55%, var(--teal-dark));
+  background: var(--art-lahore) right 3% bottom -2px / min(34vw, 560px) auto no-repeat, var(--art-girih-light) 0 0 / 96px, radial-gradient(circle at 85% 15%, rgba(125, 226, 196, .3), transparent 38%), linear-gradient(150deg, #00615c, var(--teal-deep) 55%, var(--teal-dark));
 }
 .hero .wrap { display: grid; gap: 20px; justify-items: start; }
 .kicker { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: rgba(255, 255, 255, .08); color: #c9f3e7; font-size: .82rem; font-weight: 800; }
@@ -121,7 +121,7 @@
 .shell .topNav a:hover { background: var(--mint-soft); }
 .formHero {
   display: grid; gap: 10px; justify-items: start; margin-bottom: 20px; padding: clamp(24px, 4vw, 40px); border-radius: 28px; color: #fff;
-  background: radial-gradient(circle at 88% 10%, rgba(125, 226, 196, .28), transparent 40%), linear-gradient(140deg, #00615c, var(--teal-deep) 55%, var(--teal-dark));
+  background: var(--art-lahore) right 3% bottom -2px / auto 88% no-repeat, var(--art-girih-light) 0 0 / 96px, radial-gradient(circle at 88% 10%, rgba(125, 226, 196, .28), transparent 40%), linear-gradient(140deg, #00615c, var(--teal-deep) 55%, var(--teal-dark));
 }
 .shell .formHero h1 { margin: 0; color: #fff; font-size: clamp(1.8rem, 3.8vw, 2.7rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.06; }
 .shell .formHero p { max-width: 600px; margin: 0; color: rgba(255, 255, 255, .82); }

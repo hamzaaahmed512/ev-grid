@@ -44,6 +44,8 @@
   padding: clamp(22px, 3vw, 32px);
   border-radius: 28px;
   background:
+    var(--art-shamsa-light) right -150px top -170px / 460px no-repeat,
+    var(--art-girih-light) 0 0 / 96px,
     radial-gradient(circle at 95% 130%, rgba(109, 224, 196, .32), transparent 50%),
     linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
   color: #fff;
@@ -124,7 +126,7 @@
 .empty {
   display: grid; justify-items: center; gap: 10px;
   padding: clamp(36px, 6vw, 60px) 24px; border: 1px dashed rgba(0, 91, 87, .25); border-radius: 28px;
-  background: linear-gradient(180deg, #fff, var(--mint-soft)); text-align: center;
+  background: var(--art-shamsa-teal) center / 420px no-repeat, linear-gradient(180deg, #fff, var(--mint-soft)); text-align: center;
 }
 .emptyIcon { display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 4px; border-radius: 50%; background: var(--mint); color: var(--teal); }
 .empty h2 { font-size: 1.35rem; font-weight: 800; }

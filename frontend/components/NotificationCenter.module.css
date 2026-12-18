@@ -97,7 +97,7 @@
 .empty {
   display: grid; justify-items: center; gap: 10px;
   padding: clamp(36px, 6vw, 56px) 24px; border: 1px dashed rgba(0, 91, 87, .25); border-radius: 26px;
-  background: linear-gradient(180deg, #fff, var(--mint-soft)); text-align: center;
+  background: var(--art-shamsa-teal) center / 420px no-repeat, linear-gradient(180deg, #fff, var(--mint-soft)); text-align: center;
 }
 .emptyIcon { display: grid; place-items: center; width: 68px; height: 68px; margin-bottom: 4px; border-radius: 50%; background: var(--mint); color: var(--teal); }
 .empty h2 { font-size: 1.25rem; font-weight: 800; }

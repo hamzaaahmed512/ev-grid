@@ -14,6 +14,7 @@ import './gridserve-layout.css';
 import './data-tables.css';
 import './premium-landing.css';
 import './portals.css';
+import './artwork.css';
 import './account-delete.css';
 import './sign-in.css';
 import { AuthProvider } from '../lib/auth-context';
