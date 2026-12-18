@@ -89,7 +89,7 @@
 .hero {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center;
   padding: clamp(22px, 3.6vw, 32px); border-radius: 26px; color: #fff;
-  background: radial-gradient(circle at 92% 8%, rgba(125, 226, 196, .28), transparent 42%), linear-gradient(140deg, #00615c, var(--teal-deep) 55%, #00302d);
+  background: var(--art-shamsa-light) right -150px top -170px / 460px no-repeat, var(--art-girih-light) 0 0 / 96px, radial-gradient(circle at 92% 8%, rgba(125, 226, 196, .28), transparent 42%), linear-gradient(140deg, #00615c, var(--teal-deep) 55%, #00302d);
 }
 .hero > div { display: grid; gap: 6px; }
 .eyebrow { color: #9fe9d4; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
@@ -136,7 +136,7 @@
 .error { padding: 10px 14px; border-radius: 12px; background: #fef2f2; color: #b42318; font-weight: 600; }
 .success { padding: 10px 14px; border-radius: 12px; background: #f0fdf4; color: #0f7a55; font-weight: 700; }
 
-.empty { display: grid; justify-items: center; gap: 8px; padding: 44px 20px; border: 1px dashed rgba(0, 91, 87, .25); border-radius: 24px; background: linear-gradient(180deg, #fff, #eefaf6); color: #526173; text-align: center; }
+.empty { display: grid; justify-items: center; gap: 8px; padding: 44px 20px; border: 1px dashed rgba(0, 91, 87, .25); border-radius: 24px; background: var(--art-shamsa-teal) center / 380px no-repeat, linear-gradient(180deg, #fff, #eefaf6); color: #526173; text-align: center; }
 .empty h3 { margin: 0; color: #102a36; font-size: 1.2rem; font-weight: 800; }
 .empty p { margin: 0; }
 .empty > svg { color: #005b57; }

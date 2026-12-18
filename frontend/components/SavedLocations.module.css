@@ -146,7 +146,7 @@
 .empty {
   display: grid; justify-items: center; gap: 10px;
   padding: clamp(32px, 6vw, 56px) 24px; border: 1px dashed rgba(0, 91, 87, .25); border-radius: 28px;
-  background: linear-gradient(180deg, #fff, var(--mint-soft)); text-align: center;
+  background: var(--art-shamsa-teal) center / 420px no-repeat, linear-gradient(180deg, #fff, var(--mint-soft)); text-align: center;
 }
 .emptyIcon { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 4px; border-radius: 50%; background: #fdecef; color: #e0364f; }
 .emptyIcon svg { fill: currentColor; }

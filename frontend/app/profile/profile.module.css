@@ -26,6 +26,8 @@
   padding: clamp(22px, 3vw, 32px);
   border-radius: 28px;
   background:
+    var(--art-shamsa-light) right -150px top -170px / 460px no-repeat,
+    var(--art-girih-light) 0 0 / 96px,
     radial-gradient(circle at 95% 130%, rgba(109, 224, 196, .32), transparent 50%),
     linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
   color: #fff;

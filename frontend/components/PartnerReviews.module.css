@@ -96,7 +96,7 @@
 .link { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 6px 4px; border: 0; background: none; color: var(--muted); font-size: .82rem; font-weight: 700; }
 .link:hover:not(:disabled) { color: #b42318; }
 
-.empty { display: grid; justify-items: center; gap: 8px; padding: 44px 20px; border: 1px dashed rgba(0, 91, 87, .25); border-radius: 24px; background: linear-gradient(180deg, #fff, var(--mint-soft)); text-align: center; }
+.empty { display: grid; justify-items: center; gap: 8px; padding: 44px 20px; border: 1px dashed rgba(0, 91, 87, .25); border-radius: 24px; background: var(--art-shamsa-teal) center / 380px no-repeat, linear-gradient(180deg, #fff, var(--mint-soft)); text-align: center; }
 .empty > span { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: #fff4db; color: var(--star); }
 .empty > span svg { fill: currentColor; }
 .empty h3 { font-size: 1.2rem; font-weight: 800; }

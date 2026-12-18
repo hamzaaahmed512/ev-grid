@@ -70,7 +70,7 @@
 .hero {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center;
   padding: clamp(22px, 4vw, 34px); border-radius: 28px; color: #fff;
-  background: radial-gradient(circle at 90% 10%, rgba(125, 226, 196, .25), transparent 40%), linear-gradient(140deg, #00615c, var(--teal-deep) 55%, #00302d);
+  background: var(--art-wide, none) right 300px bottom -2px / auto 62% no-repeat, var(--art-shamsa-light) right -150px top -170px / 460px no-repeat, var(--art-girih-light) 0 0 / 96px, radial-gradient(circle at 90% 10%, rgba(125, 226, 196, .25), transparent 40%), linear-gradient(140deg, #00615c, var(--teal-deep) 55%, #00302d);
   box-shadow: 0 22px 50px rgba(0, 77, 73, .2);
 }
 .heroText { display: grid; gap: 10px; }
@@ -203,7 +203,7 @@
 .upload[data-disabled] { opacity: .5; cursor: default; }
 .upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: inherit; }
 
-.emptyCard { display: grid; justify-items: center; gap: 8px; padding: 40px 20px; border: 1px dashed rgba(0, 91, 87, .25); border-radius: 24px; background: linear-gradient(180deg, #fff, var(--mint-soft)); text-align: center; }
+.emptyCard { display: grid; justify-items: center; gap: 8px; padding: 40px 20px; border: 1px dashed rgba(0, 91, 87, .25); border-radius: 24px; background: var(--art-shamsa-teal) center / 380px no-repeat, linear-gradient(180deg, #fff, var(--mint-soft)); text-align: center; }
 .page .emptyCard h2 { font-size: 1.2rem; font-weight: 800; }
 .emptyCard p { max-width: 420px; color: var(--muted); }
 

@@ -78,6 +78,7 @@
 .hero {
   padding-block: clamp(28px, 5vw, 64px) clamp(28px, 4vw, 48px);
   background:
+    var(--art-shamsa-teal) left -250px bottom -270px / 620px no-repeat,
     radial-gradient(circle at 92% 0%, rgba(125, 226, 196, .28), transparent 34%),
     radial-gradient(circle at 0% 100%, rgba(221, 245, 239, .9), transparent 40%),
     linear-gradient(180deg, #f2faf7, #f7faf9);
@@ -151,8 +152,11 @@ a.feature:hover .cardLink svg { transform: translateX(3px); }
 .featureGrid[data-layout='even'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .featureGrid[data-layout='even'] > :nth-child(4) { grid-column: auto; min-height: 220px; }
 
+/* Tile-work vine growing from behind the feature cards */
+.section[aria-labelledby='home-features'] > .wrap { background: var(--art-kashi) right top / 225px no-repeat; }
+
 /* ── Steps ──────────────────────────────────────────── */
-.steps { background: linear-gradient(160deg, #00615c, var(--teal-deep) 55%, var(--teal-dark)); color: #fff; }
+.steps { background: var(--art-panorama-light) center bottom -2px / max(100%, 900px) auto no-repeat, var(--art-girih-light) 0 0 / 120px, linear-gradient(160deg, #00615c, var(--teal-deep) 55%, var(--teal-dark)); color: #fff; }
 .steps .sectionHead h2 { color: #fff !important; }
 .steps .eyebrow { color: #9fe9d4; }
 .stepList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 28px !important; padding: 0; list-style: none; }
@@ -205,6 +209,7 @@ a.feature:hover .cardLink svg { transform: translateX(3px); }
   position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center;
   border-radius: 34px; color: #fff;
   background:
+    var(--art-girih-light) 0 0 / 96px,
     radial-gradient(circle at 85% 20%, rgba(125, 226, 196, .3), transparent 40%),
     linear-gradient(140deg, #00615c, var(--teal-deep) 50%, var(--teal-dark));
 }
@@ -230,7 +235,7 @@ a.feature:hover .cardLink svg { transform: translateX(3px); }
 /* ── Popular news ───────────────────────────────────── */
 .news {
   display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(22px, 4vw, 44px); align-items: center;
-  padding: clamp(26px, 4vw, 44px); border: 1px solid var(--line); border-radius: 30px; background: #fff;
+  padding: clamp(26px, 4vw, 44px); border: 1px solid var(--line); border-radius: 30px; background: var(--art-shamsa-teal) right -190px top -210px / 520px no-repeat, #fff;
   box-shadow: 0 18px 44px rgba(16, 42, 54, .06);
 }
 .newsIntro { display: grid; justify-items: start; gap: 12px; }
@@ -256,7 +261,7 @@ a.feature:hover .cardLink svg { transform: translateX(3px); }
 .partner {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center;
   padding: clamp(26px, 4vw, 44px); border: 1px solid var(--line); border-radius: 30px;
-  background: linear-gradient(135deg, var(--mint-soft), #fff 60%);
+  background: var(--art-shamsa-teal) right -190px top -210px / 520px no-repeat, linear-gradient(135deg, var(--mint-soft), #fff 60%);
 }
 .partner > div:first-child { display: grid; gap: 10px; }
 .home .partner h2 { color: var(--ink); font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
@@ -294,7 +299,7 @@ a.feature:hover .cardLink svg { transform: translateX(3px); }
 
 .help {
   position: sticky; top: 96px; display: grid; gap: 14px; padding: 30px; border-radius: 28px;
-  background: linear-gradient(160deg, #00615c, var(--teal-deep)); color: #fff;
+  background: var(--art-shamsa-light) right -150px top -170px / 460px no-repeat, var(--art-girih-light) 0 0 / 96px, linear-gradient(160deg, #00615c, var(--teal-deep)); color: #fff;
 }
 .home .help h2 { color: #fff; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
 .help > p { color: rgba(255, 255, 255, .78); line-height: 1.55; }

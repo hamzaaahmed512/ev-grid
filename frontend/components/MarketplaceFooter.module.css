@@ -1,8 +1,14 @@
 .footer {
   padding: clamp(36px, 6vw, 64px) 0 calc(28px + env(safe-area-inset-bottom));
   border-top: 1px solid rgba(16, 42, 54, .08);
-  background: #f2f7f5;
+  background: var(--art-girih-teal) 0 0 / 130px, #f2f7f5;
   color: #102a36;
+}
+/* Lahore skyline closing the page */
+.footer::after {
+  content: ''; display: block; height: clamp(150px, 18vw, 240px); margin: 22px 0 calc(-28px - env(safe-area-inset-bottom)); pointer-events: none;
+  background: var(--art-panorama) center bottom / max(min(100%, 1120px), 720px) auto no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
 }
 .footer a { text-decoration: none; }
 .footer :is(a, button):focus-visible { outline: 3px solid #0d8a7d; outline-offset: 2px; }
@@ -47,6 +53,7 @@
 
 @media (max-width: 767px) {
   :global(html.ev-has-bottom-nav) .footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  :global(html.ev-has-bottom-nav) .footer::after { margin-bottom: calc(-96px - env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 480px) {
