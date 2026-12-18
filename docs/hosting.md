@@ -25,16 +25,16 @@ same-origin-allow-popups` globally in `next.config.mjs`.
 
 If `GET /api/stations` returns empty/500, run in the SQL editor:
 
-1. `db/migrations/011_station_api_schema.sql` (station/connector schema), then
-2. `db/migrations/20261115_supabase_auth_link.sql` (identity link + RLS repair
+1. `db/migrations/009_station_api_schema.sql` (station/connector schema), then
+2. `db/migrations/013_supabase_auth_link.sql` (identity link + RLS repair
    — required for vehicles, bookings and sessions to work).
 
-Do **not** run `006_add_real_data_fields.sql` on the live database: that legacy
+Do **not** run `006_station_real_data_fields.sql` on the live database: that legacy
 migration deletes station and connector rows.
 
 Opening the API in a browser only confirms it is reachable; CORS must allow
 the frontend's exact origin before the frontend can read responses.
 
-Before deploying vehicle creation, ensure `db/migrations/009_vehicle_api_schema.sql`
+Before deploying vehicle creation, ensure `db/migrations/008_vehicle_api_schema.sql`
 has run once (it aligns the vehicles table with the API model without
 deleting listings).

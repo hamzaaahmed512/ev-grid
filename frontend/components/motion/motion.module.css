@@ -40,7 +40,7 @@
   }
   .pin[data-pin-steps] .stage > * { grid-column: 1; }
   .pin[data-pin-steps] .stage > :first-child { align-self: end; }
-  .pin[data-pin-steps] .stage > a { align-self: start; }
+  .pin[data-pin-steps] .stage > :is(a, [data-step-actions]) { align-self: start; }
   .root .pin[data-pin-steps] ol { grid-template-columns: minmax(0, 1fr); }
   .pin[data-pin-steps] [data-step] { grid-area: 1 / 1; }
   /* Until the script takes over, show the first step only. */

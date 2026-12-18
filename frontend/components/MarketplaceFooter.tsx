@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Download, Mail } from 'lucide-react';
-import { commerceVisible } from '@/lib/commerce-visibility';
 import { androidApkReady, androidApkUrl } from '@/lib/app-download';
 import { ChargerSearch } from './MarketplaceHome';
 import styles from './MarketplaceFooter.module.css';
@@ -13,13 +12,6 @@ const groups: { heading: string; links: [string, string][] }[] = [
     ['How it works', '/?section=How+It+Works'],
     ['Pricing', '/?section=Pricing'],
     ...(androidApkReady ? [['Download the app', '/#download-app'] as [string, string]] : []),
-  ] },
-  { heading: 'Marketplace', links: [
-    ['EV marketplace', '/marketplace'],
-    ['Electric vehicles', '/marketplace/vehicles'],
-    ['EV parts', '/marketplace/parts'],
-    ['Sell on EV Grid', '/marketplace/sell'],
-    ['EV services', '/services'],
   ] },
   { heading: 'Partners', links: [
     ['Become a host', '/collaborator/register?kind=host'],
@@ -53,7 +45,7 @@ export default function MarketplaceFooter({ showSearch = true }: { showSearch?: 
               <Link className={styles.news} href="/features/newsletter" prefetch={false}><Mail size={16} aria-hidden="true" />Get news by email</Link>
             </div>
           </div>
-          {groups.filter(group => commerceVisible || group.heading !== 'Marketplace').map(group => (
+          {groups.map(group => (
             <nav key={group.heading} aria-label={group.heading} className={styles.group}>
               <h2>{group.heading}</h2>
               {group.links.map(([label, href]) => <Link key={href} href={href} prefetch={false}>{label}</Link>)}

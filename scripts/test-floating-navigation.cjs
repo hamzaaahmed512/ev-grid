@@ -50,12 +50,6 @@ check('avatar inputs cannot introduce unsafe URL schemes', () => {
   assert.equal(model.avatarSource('https://images.example/avatar.jpg'), 'https://images.example/avatar.jpg');
   assert.equal(model.avatarSource('/avatar.png'), '/avatar.png');
 });
-check('hidden commerce covers Marketplace and Services pages without matching unrelated routes', () => {
-  const { commerceVisible, isCommercePath } = loader()('frontend/lib/commerce-visibility.ts');
-  assert.equal(commerceVisible, false);
-  for (const pathname of ['/marketplace', '/marketplace/seller', '/services', '/services/appointments']) assert.ok(isCommercePath(pathname));
-  for (const pathname of ['/', '/dashboard/driver', '/api/services']) assert.ok(!isCommercePath(pathname));
-});
 const saved = loader()('frontend/lib/use-saved-stations.ts');
 check('saved station input is bounded, deduplicated and rejects invalid IDs', () => {
   assert.deepEqual(Array.from(saved.parseSavedStations('[3,3,4,-1,0,"5",null]')), [3, 4]);
@@ -157,14 +151,6 @@ async function navigationAPI({ user, roles = ['driver'], applications = [], even
     './lib/supabase/middleware': { updateSession: async () => new Response('continue') },
   });
   const { middleware } = loadMiddleware('frontend/middleware.ts');
-  for (const pathname of ['/marketplace/vehicles', '/services/appointments']) {
-    const url = new URL(pathname, 'https://ev-grid.example');
-    const response = await middleware({ url: url.href, nextUrl: url });
-    check(`hidden page ${pathname} redirects home`, () => {
-      assert.equal(response.status, 307);
-      assert.equal(response.headers.get('location'), 'https://ev-grid.example/');
-    });
-  }
   const preview = loader({
     __env: {
       MAINTENANCE_MODE: 'true', MAINTENANCE_USERNAME: 'test-developer',

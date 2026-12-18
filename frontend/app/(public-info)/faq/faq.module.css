@@ -53,3 +53,16 @@
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
+
+.video {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  color: #005b57;
+  font-weight: 750;
+}
+
+.video:hover {
+  color: #004d49;
+}

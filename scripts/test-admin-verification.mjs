@@ -21,7 +21,7 @@ ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA public,auth,storage TO anon,authenticated,service_role;
 GRANT SELECT ON storage.objects TO authenticated;
 INSERT INTO auth.users VALUES('${alice}'),('${bob}'),('${admin}');`);
-for (const name of ['20261128_role_foundation', '20261128_partner_onboarding', '20261128_admin_verification']) {
+for (const name of ['014_role_foundation', '015_partner_onboarding', '016_admin_verification']) {
   const sql = await readFile(new URL(`../db/migrations/${name}.sql`, import.meta.url), 'utf8');
   await db.exec(sql); await db.exec(sql);
 }
@@ -156,7 +156,7 @@ check('other applicant cannot see business verification documents', !(await db.q
 await asUser(admin);
 await review(station, 'approve_asset', 'Reviewed location evidence', (await db.query("SELECT id FROM partner_asset_reviews WHERE application_id=$1 AND kind='location'", [station])).rows[0].id, true);
 await db.exec('RESET ROLE');
-const migration = await readFile(new URL('../db/migrations/20261128_admin_verification.sql', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../db/migrations/016_admin_verification.sql', import.meta.url), 'utf8');
 await db.exec(migration);
 check('migration rerun preserves completed location decisions', (await db.query("SELECT status FROM partner_asset_reviews WHERE application_id=$1 AND kind='location'", [station])).rows[0].status === 'approved');
 check('review workflow never publishes a legacy station', (await db.query("SELECT to_regclass('public.stations') relation")).rows[0].relation === null);

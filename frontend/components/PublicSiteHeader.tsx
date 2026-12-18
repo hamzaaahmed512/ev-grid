@@ -27,7 +27,6 @@ import {
   Menu,
   Newspaper,
   Settings,
-  Store,
   UserRound,
   X,
 } from 'lucide-react';
@@ -44,7 +43,6 @@ import {
 } from '@/lib/navigation';
 import { preferredWorkspace } from '@/lib/workspace-preference';
 import { moduleLink, modules } from '@/lib/module-navigation';
-import { commerceVisible } from '@/lib/commerce-visibility';
 import { androidApkReady } from '@/lib/app-download';
 
 type Props = {
@@ -125,13 +123,9 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
       : active ||
         (pathname.startsWith('/journey')
           ? 'Plan a journey'
-          : pathname.startsWith('/marketplace')
-            ? 'Marketplace'
-            : pathname.startsWith('/services')
-              ? 'Services'
-              : pathname === '/'
-                ? 'Home'
-                : '');
+          : pathname === '/'
+            ? 'Home'
+            : '');
   const isHome = pathname === '/' && selected === 'Home';
   const selectedModule = selected === 'Find Chargers' ? 'Charging' : selected;
 
@@ -436,9 +430,6 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
       <Link className="ev-account-link" href="/profile" onClick={closeAll}>
         <UserRound size={18} /> My profile
       </Link>
-      {commerceVisible && <Link className="ev-account-link" href="/marketplace/seller" onClick={closeAll}>
-        <Store size={18} /> Seller hub
-      </Link>}
       {roles.includes('driver') && (
         <Link className="ev-account-link" href="/dashboard/bookings" onClick={closeAll}>
           <CalendarDays size={18} /> My bookings
@@ -532,7 +523,6 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
       { label: 'Find chargers', href: '/?section=Find+Chargers', Icon: MapPin },
       { label: 'Plan a journey', href: '/journey', Icon: Route },
       { label: 'Pricing', href: '/?section=Pricing', Icon: Wallet },
-      ...(commerceVisible ? [{ label: 'EV marketplace', href: '/marketplace', Icon: Store }] : []),
     ] },
     { title: 'For businesses', links: [
       { label: 'Register a station', href: '/collaborator/register?kind=station', Icon: Building2 },

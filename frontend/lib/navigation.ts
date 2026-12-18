@@ -24,6 +24,7 @@ export function dashboardDestination(roles: readonly string[], preferred?: strin
 }
 export function avatarSource(value: unknown): string | undefined {
   if (typeof value !== 'string') return;
+  if (value.startsWith('/avatars/markhor-')) return; // removed markhor presets fall back to initials
   if (value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')) return value;
   try { const url = new URL(value); if (url.protocol === 'https:') return url.href; } catch { /* Show initials when no usable image is available. */ }
 }

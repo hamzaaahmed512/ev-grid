@@ -39,7 +39,7 @@ Partial refunds, chargebacks, provider-held reserves, tax handling, automated pa
 ## Migration and rollout
 
 1. Back up and stage the target project. Apply the existing owner schema, identity bridge and Phase 1–4 migrations first.
-2. Review and run `db/migrations/20261129_platform_integration.sql` **last** in staging. It is additive, transactional and rerunnable. It does not auto-publish resources, grant roles, delete historical records or modify existing catalog identities.
+2. Review and run `db/migrations/019_platform_integration.sql` **last** in staging. It is additive, transactional and rerunnable. It does not auto-publish resources, grant roles, delete historical records or modify existing catalog identities.
 3. Verify real Supabase/PostgREST relationships, Storage downloads, separate admin/host/operator/driver workflows, review moderation and simultaneous booking/calendar changes using two PostgreSQL connections. Test linked legacy records carefully before publication.
 4. Apply the migration before deploying both frontend and backend. Public station APIs intentionally fail closed if their catalog function is missing. Reapply Phase 5 last whenever earlier phases are rerun, because they recreate shared booking/calendar functions.
 5. Deploy through the existing Vercel/backend process after staging passes. No live migration, role grant, payment operation, commit, push or production deployment was performed by this implementation.
@@ -60,11 +60,11 @@ The new files include the Phase 5 migration, platform/discovery helpers, discove
 
 ## Created files
 
-- `db/migrations/20261129_platform_integration.sql`
+- `db/migrations/019_platform_integration.sql`
 - `docs/phase-5-platform-integration.md`
 - `frontend/app/admin/reviews/page.tsx`
 - `frontend/app/admin/settings/page.tsx`
-- `frontend/app/api/admin/marketplace/route.ts`
+- `frontend/app/api/admin/commission/route.ts`
 - `frontend/app/api/admin/reviews/route.ts`
 - `frontend/app/api/bookings/[id]/location/route.ts`
 - `frontend/app/api/notifications/route.ts`
@@ -74,7 +74,7 @@ The new files include the Phase 5 migration, platform/discovery helpers, discove
 - `frontend/app/notifications/page.tsx`
 - `frontend/app/platform.css`
 - `frontend/components/BookingPlatformActions.tsx`
-- `frontend/components/MarketplaceSettings.tsx`
+- `frontend/components/CommissionSettings.tsx`
 - `frontend/components/NotificationCenter.tsx`
 - `frontend/components/PartnerPlatform.tsx`
 - `frontend/components/PublicDiscovery.tsx`

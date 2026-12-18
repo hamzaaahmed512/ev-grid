@@ -3,20 +3,18 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname, useRouter} from 'next/navigation';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
-import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,Headset,LogOut,MapPin,Menu,MessageCircle,PlugZap,Route,Settings,ShieldCheck,Star,Store,UserRound,Wallet,Wrench,X} from 'lucide-react';
+import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,Headset,LogOut,MapPin,Menu,MessageCircle,PlugZap,Route,Settings,ShieldCheck,Star,UserRound,Wallet,X} from 'lucide-react';
 import {useMessageUnread} from '@/lib/use-message-unread';
 import {useAuth} from '@/lib/auth-context';
 import NotificationBell from './NotificationBell';
 import ProfileMenu from './ProfileMenu';
 import {portalRole,type AccountRole} from '@/lib/roles';
 import {portalLinks,portalLabels,type PortalLink} from '@/lib/portal-navigation';
-import {activeModule,moduleLink,modules} from '@/lib/module-navigation';
-const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,messages:MessageCircle,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,journey:Route,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings,listings:Store,inquiries:MessageCircle,services:Wrench,profile:UserRound};
-type PortalWorkspace = "seller" | "provider";
-type Props={workspace?:PortalWorkspace;children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
-export default function PortalFrame({children,workspace,role:suppliedRole,title,active,links:suppliedLinks,onNavigate}:Props){
+const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,messages:MessageCircle,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,journey:Route,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings,profile:UserRound};
+type Props={children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
+export default function PortalFrame({children,role:suppliedRole,title,active,links:suppliedLinks,onNavigate}:Props){
  const auth=useAuth(),pathname=usePathname(),router=useRouter(),role=suppliedRole||portalRole(auth.roles);
- const links=suppliedLinks||(role?portalLinks[role]:[]),label=workspace === "seller" ? "Seller portal" : workspace === "provider" ? "Provider portal" : role ? portalLabels[role] : "Your account";
+ const links=suppliedLinks||(role?portalLinks[role]:[]),label=role ? portalLabels[role] : "Your account";
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const unread = useMessageUnread(auth.user?.id, role === 'driver' || role === 'host' || role === 'station_operator');
  const previousUnread = useRef<{ account: typeof auth.user; count: number } | null>(null);
@@ -34,7 +32,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
  }, [newMessage]);
  const unreadLabel = unread ? `${unread} unread ${unread === 1 ? 'message' : 'messages'}` : undefined;
  const drawer=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),id=useId();
- const selected=(item:PortalLink)=>workspace ? pathname === item.href : active?item.action===active||item.label.toLowerCase()===active.toLowerCase():!item.href.includes('?')&&(pathname===item.href||item.href!=='/business'&&item.href!=='/dashboard/host'&&item.href!=='/dashboard/station'&&item.href!=='/dashboard/driver'&&pathname.startsWith(item.href+'/'));
+ const selected=(item:PortalLink)=>active?item.action===active||item.label.toLowerCase()===active.toLowerCase():!item.href.includes('?')&&(pathname===item.href||item.href!=='/business'&&item.href!=='/dashboard/host'&&item.href!=='/dashboard/station'&&item.href!=='/dashboard/driver'&&pathname.startsWith(item.href+'/'));
  const current=links.find(selected);
  // Internal page keys ("Dashboard", "Find Chargers", "Favorites") show as the menu label so the header matches the sidebar.
  const heading=(current&&title&&(title===current.action||title.toLowerCase()===current.label.toLowerCase())?current.label:title)||current?.label||(pathname==='/profile'?'Profile & settings':pathname==='/notifications'?'Notifications':pathname==='/application-status'?'Verification':label);
@@ -58,7 +56,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
   return <Link key={item.href} {...props} href={item.href} onClick={() => setOpen(false)}>{content}</Link>;
  }
 
- const groups = workspace ? [{label: workspace === 'seller' ? 'Selling' : 'Services', icons: links.map(item => item.icon)}] : role === 'driver'
+ const groups = role === 'driver'
   ? [{label:'Charging', icons:['overview','explore','journey','bookings','messages','saved','reviews']}, {label:'Garage', icons:['vehicles','history']}]
   : role === 'host' || role === 'station_operator'
    ? [{label:'Operations', icons:['overview','locations','chargers','bookings','messages','calendar']}, {label:'Performance', icons:['analytics','earnings','reviews']}]
@@ -68,8 +66,6 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
   ...groups.map(group => ({label:group.label, links:links.filter(item => group.icons.includes(item.icon))})),
   {label:'Workspace', links:links.filter(item => !usedIcons.has(item.icon))},
  ].filter(group => group.links.length);
- const currentModule = activeModule(pathname);
- const moduleIcons = { charging: PlugZap, marketplace: Store, services: Wrench };
  const nav = () => <>
   <div className="portal-brand-row">
    <Link className="portal-brand" href="/" aria-label="EV Grid home"><span><Image src="/ev-grid-logo-teal.webp?v=2" width={39} height={39} sizes="39px" alt=""/></span><strong>EV Grid<span>.</span></strong></Link>
@@ -92,7 +88,7 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
   </div>
  </>;
  return (
-  <div className="portal-frame" data-portal={workspace || role || 'account'}>
+  <div className="portal-frame" data-portal={role || 'account'}>
    <a className="skip-link" href={`#${id}-content`}>Skip to main content</a>
    <aside className="portal-sidebar">{nav()}</aside>
    <dialog
@@ -114,29 +110,11 @@ export default function PortalFrame({children,workspace,role:suppliedRole,title,
      <div className="portal-topbar-start">
       <button ref={trigger} className="icon-button portal-menu-trigger" aria-label="Open portal navigation" aria-expanded={open} aria-controls={`${id}-navigation`} onClick={() => setOpen(true)}><Menu size={22}/></button>
       <div className="portal-breadcrumb"><span>{label}</span><ChevronRight size={14} aria-hidden="true"/><strong>{heading}</strong></div>
-      {role === 'driver' && !workspace && <span className="driver-header-markhor" aria-hidden="true" />}
      </div>
      <div className="portal-topbar-end">
-      {!auth.user && workspace ? (
-       <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="btn btn-primary btn-sm">Sign in</Link>
-      ) : (
-       <>
-        <NotificationBell userId={auth.user?.id} unreadMessages={unread}/>
-        <ProfileMenu account={auth.user} role={role} label={label} busy={busy} onSignOut={logout}/>
-       </>
-      )}
+      <NotificationBell userId={auth.user?.id} unreadMessages={unread}/>
+      <ProfileMenu account={auth.user} role={role} label={label} busy={busy} onSignOut={logout}/>
      </div>
-     {modules.length > 1 && <nav className="portal-module-nav" aria-label="Main sections">
-      {modules.map(module => {
-       const { id } = module;
-       const Icon = moduleIcons[id];
-       const { href, label } = moduleLink(module, role === 'driver');
-       const isCurrent = currentModule === id && (id !== 'charging' || role === 'driver');
-       return <Link key={id} href={href} aria-current={isCurrent ? 'location' : undefined}>
-        <Icon size={17} aria-hidden="true"/><span>{label}</span>
-       </Link>;
-      })}
-     </nav>}
     </header>
     <main className="portal-content" id={`${id}-content`} tabIndex={-1}>
      {newMessage && <div className="toast message-notification-toast" role="status">

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" role="img" aria-label="Zippy, the EV Grid car mascot">
+  <defs><linearGradient id="chb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11a095"/><stop offset=".6" stop-color="#00726c"/><stop offset="1" stop-color="#005b57"/></linearGradient></defs>
+  <ellipse cx="150" cy="176" rx="112" ry="7" fill="#00302d" opacity=".14"/>
+  <rect x="2" y="70" width="18" height="90" rx="6" fill="#005b57"/><rect x="6" y="78" width="10" height="16" rx="3" fill="#ddf5ef"/><path d="M12 82 L8 88 H12 L10 92" stroke="#f5a524" stroke-width="2" fill="none"/>
+  <!-- charging cable tail -->
+  <path d="M46 122 C24 122 16 104 26 92 C34 82 48 86 46 98" stroke="#00302d" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(-30 46 98)"><rect x="38" y="86" width="16" height="14" rx="4" fill="#f5a524"/><path d="M42 86 V80 M50 86 V80" stroke="#00302d" stroke-width="3.5" stroke-linecap="round"/></g>
+  <!-- body -->
+  <path d="M60 150 C42 150 38 138 40 124 C42 106 54 98 76 94 L100 64 C106 56 114 52 126 52 H176 C188 52 196 56 204 64 L228 92 C250 96 262 106 264 124 C266 142 258 150 244 150 Z" fill="url(#chb)"/>
+  <path d="M60 116 H208" stroke="#fff" stroke-opacity=".2" stroke-width="3" stroke-linecap="round"/>
+  <!-- windows -->
+  <path d="M108 90 L120 68 C123 64 126 62 132 62 H158 V90 Z" fill="#ddf5ef"/>
+  <path d="M166 62 H176 C184 62 190 65 194 70 L212 90 H166 Z" fill="#ddf5ef"/>
+  <path d="M126 70 L118 84 M176 68 L170 80" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <!-- door, handle and bolt decal -->
+  <path d="M162 94 V140" stroke="#005b57" stroke-width="2.5" opacity=".6"/>
+  <rect x="170" y="100" width="16" height="5" rx="2.5" fill="#005b57"/>
+  <path d="M138 98 L122 124 H136 L128 144 L152 114 H138 L146 98 Z" fill="#f5a524"/>
+  <!-- face: headlight eye, cheek and smile -->
+  <path d="M221 113 Q232 99 243 113" stroke="#00302d" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="220" cy="127" rx="7" ry="4" fill="#ff8fa3" opacity=".9"/>
+  <path d="M234 126 Q246 138 258 124" stroke="#00302d" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- bumpers -->
+  <rect x="238" y="141" width="28" height="9" rx="4.5" fill="#00302d"/><rect x="38" y="138" width="24" height="9" rx="4.5" fill="#00302d"/>
+  <circle cx="90" cy="150" r="24" fill="#102a36"/><circle cx="90" cy="150" r="11" fill="#ddf5ef"/>
+  <path d="M92 142 L86 151 H91 L88 158 L95 148 H90 Z" fill="#005b57"/><circle cx="212" cy="150" r="24" fill="#102a36"/><circle cx="212" cy="150" r="11" fill="#ddf5ef"/>
+  <path d="M214 142 L208 151 H213 L210 158 L217 148 H212 Z" fill="#005b57"/>
+  <g transform="translate(128 6)"><rect x="0" y="4" width="54" height="28" rx="8" fill="#fff" stroke="#005b57" stroke-width="4"/><rect x="54" y="12" width="5" height="12" rx="2" fill="#005b57"/>
+           <rect x="7" y="10" width="11" height="16" rx="2" fill="#2bb3a3"/><rect x="21" y="10" width="11" height="16" rx="2" fill="#2bb3a3"/><rect x="35" y="10" width="11" height="16" rx="2" fill="#2bb3a3" opacity=".35"/></g>
+</svg>

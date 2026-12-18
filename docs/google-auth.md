@@ -41,7 +41,7 @@ popup flow and its custom token endpoint are removed.
 
 ## Database
 
-- Run `db/migrations/20261115_supabase_auth_link.sql` once in the SQL editor.
+- Run `db/migrations/013_supabase_auth_link.sql` once in the SQL editor.
   It links Supabase identities to the legacy integer `users` table, provisions
   new users automatically, and repairs the broken RLS policies that caused
   401/500 errors on bookings and vehicles.

@@ -1,6 +1,7 @@
 import { marketingMetadata } from '@/lib/marketing-metadata';
 import Link from 'next/link';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, CirclePlay } from 'lucide-react';
+import { driverGuideVideoUrl } from '@/lib/driver-guide';
 import styles from './faq.module.css';
 import info from '../public-info.module.css';
 
@@ -19,6 +20,10 @@ export default function FaqPage() {
         <div className={styles.questions}>
         <section aria-labelledby="driver-faqs">
           <h2 id="driver-faqs">Finding and booking a charger</h2>
+          <details>
+            <summary>Is there a video that shows how to use EV Grid? <ChevronDown aria-hidden="true" /></summary>
+            <p>Yes. <a href={driverGuideVideoUrl} target="_blank" rel="noopener noreferrer">Watch the driver video guide</a> on YouTube to see how to find a charger, book a time and follow your reservation.</p>
+          </details>
           <details>
             <summary>How do I find a charger that fits my EV? <ChevronDown aria-hidden="true" /></summary>
             <p>Open <Link href="/?section=Find+Chargers">Find Chargers</Link> and search by city or area. Compare connector types and power ratings with your vehicle’s requirements before reserving.</p>
@@ -62,6 +67,8 @@ export default function FaqPage() {
             <a href="#partner-faqs">Hosting and station listings</a>
             <a href="#account-faqs">Account help</a>
           </nav>
+          <h3>New to EV Grid?</h3>
+          <a className={styles.video} href={driverGuideVideoUrl} target="_blank" rel="noopener noreferrer"><CirclePlay size={18} aria-hidden="true" />Watch the driver video guide</a>
           <h3>Still need help?</h3>
           <Link className="gs-button" href="/support">Contact support</Link>
         </aside>

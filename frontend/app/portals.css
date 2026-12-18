@@ -139,23 +139,20 @@
 }
 
 .portal-frame .portal-page-intro p { margin: 0; }
-.portal-frame .portal-content > .mp-wrap,
-.portal-frame .portal-content > .mp-page > .mp-wrap { width: 100%; }
-.portal-frame .portal-content > .mp-page { padding-block: 0; }
 
-.portal-frame :is(.partner-panel, .ui-booking-card, .ui-summary-strip, .mp-stat-card, .svc-panel, .business-content .card) {
+.portal-frame :is(.partner-panel, .ui-booking-card, .ui-summary-strip, .business-content .card) {
   border-color: var(--line);
   border-radius: 18px;
   box-shadow: var(--ev-shadow-card);
 }
 
-.portal-frame :is(.btn-primary, .mp-btn-primary) {
+.portal-frame .btn-primary {
   background: var(--ev-teal);
   border-color: var(--ev-teal);
   color: #fff;
 }
 
-.portal-frame :is(.btn-primary, .mp-btn-primary):not(:disabled):hover {
+.portal-frame .btn-primary:not(:disabled):hover {
   background: var(--ev-teal-deep);
   border-color: var(--ev-teal-deep);
 }
@@ -171,32 +168,7 @@
   .portal-frame :is(.portal-avatar, .portal-header-icon) { width: 38px; height: 38px; }
   .portal-frame .portal-page-intro > :is(a, button) { width: 100%; }
 }
-.portal-frame[data-portal='driver'] .driver-header-markhor {
-  display: block;
-  flex: none;
-  width: 48px;
-  height: 48px;
-  margin-inline-start: 12px;
-  background: url('/ev-grid-markhor.webp') 0 0 / 200% 200% no-repeat;
-}
-
 .portal-frame[data-portal='driver'] .ui-empty::before,
-
-@media (max-width: 700px) {
-  .portal-frame[data-portal='driver'] .driver-header-markhor { width: 38px; height: 38px; margin-inline-start: 6px; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .portal-frame[data-portal='driver'] .driver-header-markhor {
-    animation: driver-markhor-greet 1.25s ease-in-out 180ms 2;
-  }
-}
-
-@keyframes driver-markhor-greet {
-  0%, 35%, 100% { transform: translateY(0) rotate(0); }
-  12% { transform: translateY(-4px) rotate(-5deg); }
-  24% { transform: translateY(-2px) rotate(3deg); }
-}
 
 /* Page-title accent: three rounded dashes in the brand palette, under every portal page title. */
 :root {

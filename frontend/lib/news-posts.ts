@@ -8,6 +8,11 @@ type NewsPost = {
   sources?: { label: string; href: string }[];
 };
 
+/** Stories to feature first: trending ones, then the newest. */
+export function popularNews(limit = 3) {
+  return [...newsPosts.filter(post => post.trending), ...newsPosts.filter(post => !post.trending)].slice(0, limit);
+}
+
 export const newsPosts: NewsPost[] = [
   {
     slug: 'toyota-hyundai-european-ev-proposal',

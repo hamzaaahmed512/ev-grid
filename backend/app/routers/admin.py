@@ -9,7 +9,6 @@ from app.database import get_db
 from app.models.user import User
 from app.models.station import Station
 from app.models.audit_log import AuditLog
-from app.models.marketplace import MarketplaceListing
 from app.core.dependencies import require_admin
 from app.core.security import hash_password
 
@@ -30,7 +29,7 @@ def get_global_overview(
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin)
 ):
-    """Global Overview headline numbers, marketplace stats, and recent audit log feed."""
+    """Global Overview headline numbers and recent audit log feed."""
     total_users = db.query(func.count(User.id)).scalar() or 0
 
     station_counts = db.query(
@@ -40,8 +39,6 @@ def get_global_overview(
         func.count(case((func.lower(Station.status) == "suspended", 1))).label("suspended"),
         func.count(case((func.lower(Station.status) == "decommissioned", 1))).label("decommissioned"),
     ).one()
-
-    total_listings = db.query(func.count(MarketplaceListing.id)).scalar() or 0
 
     recent_logs = (
         db.query(AuditLog)
@@ -58,9 +55,6 @@ def get_global_overview(
             "pending": station_counts.pending or 0,
             "suspended": station_counts.suspended or 0,
             "decommissioned": station_counts.decommissioned or 0,
-        },
-        "marketplace": {
-            "total_listings": total_listings,
         },
         "recent_audit_logs": [
             {
@@ -123,68 +117,6 @@ def get_audit_logs(
 ):
     """Paginated read-only audit log view."""
     return db.query(AuditLog).order_by(AuditLog.timestamp.desc()).offset(skip).limit(limit).all()
-
-
-# ==========================================
-# PHASE 2: MARKETPLACE MODERATION ENDPOINTS
-# ==========================================
-
-@router.post("/marketplace/listings/{listing_id}/moderate")
-def moderate_marketplace_listing(
-    listing_id: int,
-    payload: dict,
-    db: Session = Depends(get_db),
-    admin: User = Depends(require_admin)
-):
-    """Take moderation action on a marketplace listing (suspend, remove, approve)."""
-    action = payload.get("action", "").strip().lower()
-    reason = payload.get("reason", "").strip()
-
-    if action not in ["suspend", "remove", "approve"]:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid action. Must be 'suspend', 'remove', or 'approve'."
-        )
-
-    listing = db.query(MarketplaceListing).filter(MarketplaceListing.id == listing_id).first()
-    if not listing:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Marketplace listing not found."
-        )
-
-    old_status = listing.status
-    if action == "suspend":
-        listing.status = "SUSPENDED"
-    elif action == "remove":
-        listing.status = "REMOVED"
-    elif action == "approve":
-        listing.status = "ACTIVE"
-
-    try:
-        audit_entry = AuditLog(
-            actor_id=admin.id,
-            actor_email=admin.email,
-            action=f"marketplace_listing_{action}",
-            target=f"listing_{listing_id}",
-            before_state=json.dumps({"status": old_status}),
-            after_state=json.dumps({"status": listing.status, "reason": reason})
-        )
-        db.add(audit_entry)
-        db.commit()
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to apply listing moderation: {str(e)}"
-        )
-
-    return {
-        "status": "success",
-        "message": f"Listing {listing_id} successfully {action}ed.",
-        "listing_id": listing_id,
-        "new_status": listing.status
-    }
 
 
 # ==========================================

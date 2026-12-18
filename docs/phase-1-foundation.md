@@ -14,9 +14,9 @@ Server/middleware protection covers `/dashboard/*`, `/business/*`, `/admin/*`, `
 
 ## Migration and existing partner access
 
-Back up and test in staging first. Apply the existing `20261115_supabase_auth_link.sql` migration if not already installed, then run `db/migrations/20261128_role_foundation.sql` using the trusted Supabase SQL editor. It is additive, transactional and rerunnable. It preserves existing accounts, integer IDs, ownership, and historical data. Do not reapply the older broken `20261114` RLS script in isolation.
+Back up and test in staging first. Apply the existing `013_supabase_auth_link.sql` migration if not already installed, then run `db/migrations/014_role_foundation.sql` using the trusted Supabase SQL editor. It is additive, transactional and rerunnable. It preserves existing accounts, integer IDs, ownership, and historical data. Do not reapply the older broken `20261114` RLS script in isolation.
 
-The identity migration now runs transactionally and skips charging-session policies and their index with an explicit NOTICE if `public.charging_sessions` is missing. Missing session telemetry does not block Phase 1 identity/role setup. If that table is installed later, rerun the identity migration to apply its RLS before enabling session access. Do not run all of `006_live_status.sql` simply to unblock identity setup: it also changes booking status constraints and assigns simulator identifiers.
+The identity migration now runs transactionally and skips charging-session policies and their index with an explicit NOTICE if `public.charging_sessions` is missing. Missing session telemetry does not block Phase 1 identity/role setup. If that table is installed later, rerun the identity migration to apply its RLS before enabling session access. Do not run all of `007_live_status_and_charging_sessions.sql` simply to unblock identity setup: it also changes booking status constraints and assigns simulator identifiers.
 
 The new table has RLS: authenticated users can read their own grants only; anonymous reads and authenticated writes are revoked. Profile edits remain available, but direct browser INSERT/UPDATE of identity and legacy-role columns is removed. Verify authenticated role reads, attempted role writes, and identity-write denial in staging. The migration has not been executed on a live database in this task.
 
@@ -50,7 +50,7 @@ The final frontend production build and TypeScript checks passed. An earlier bui
 
 ## Files
 
-Created: `db/migrations/20261128_role_foundation.sql`, `backend/app/models/user_role.py`, `backend/tests/test_role_foundation.py`, `frontend/lib/roles.ts`, `frontend/components/ProtectedWorkspace.tsx`, `frontend/app/login/page.tsx`, `frontend/app/dashboard/[workspace]/page.tsx`, `frontend/app/admin/dashboard/page.tsx`, and this guide.
+Created: `db/migrations/014_role_foundation.sql`, `backend/app/models/user_role.py`, `backend/tests/test_role_foundation.py`, `frontend/lib/roles.ts`, `frontend/components/ProtectedWorkspace.tsx`, `frontend/app/login/page.tsx`, `frontend/app/dashboard/[workspace]/page.tsx`, `frontend/app/admin/dashboard/page.tsx`, and this guide.
 
 Modified: `backend/app/core/dependencies.py`, `backend/app/models/user.py`, `backend/app/routers/auth.py`, the two owner test fixtures, `frontend/components/App.tsx`, `frontend/components/business/BusinessGuard.tsx`, `frontend/lib/auth-context.tsx`, `frontend/lib/api.ts`, `frontend/lib/supabase/identity.ts`, `frontend/lib/supabase/middleware.ts`, and the auth callback, auth profile, and profile API handlers.
 

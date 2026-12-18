@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { CalendarDays, Car, ChevronRight, CircleHelp, PlugZap, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Car, ChevronRight, CircleHelp, CirclePlay, PlugZap, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { driverGuideVideoUrl } from '@/lib/driver-guide';
 import SupportForm from '@/app/(public-info)/support/SupportForm';
 import type { AccountRole } from '@/lib/roles';
 import PortalFrame from './PortalFrame';
 import styles from './HelpCentre.module.css';
 
-type Shortcut = { href: string; title: string; text: string; Icon: LucideIcon };
+type Shortcut = { href: string; title: string; text: string; Icon: LucideIcon; external?: boolean };
 
 function shortcuts(role: AccountRole | null): Shortcut[] {
   const faq = { href: '/faq', title: 'Browse FAQs', text: 'Quick answers about charging, pricing and listings.', Icon: CircleHelp };
@@ -17,6 +18,7 @@ function shortcuts(role: AccountRole | null): Shortcut[] {
       { href: '/application-status', title: 'Verification', text: 'See where your application stands.', Icon: ShieldCheck }];
   }
   if (role === 'driver') return [faq,
+    { href: driverGuideVideoUrl, title: 'Video guide', text: 'Watch how to find, book and use a charger.', Icon: CirclePlay, external: true },
     { href: '/dashboard/bookings', title: 'My bookings', text: 'Find the booking you need help with.', Icon: CalendarDays },
     { href: '/dashboard/vehicles', title: 'My vehicles', text: 'Add or change your EV and connector.', Icon: Car }];
   return [faq];
@@ -35,11 +37,16 @@ export default function HelpCentre({ role, name, email }: { role: AccountRole | 
           <SupportForm name={name} email={email} />
           <nav className={styles.shortcuts} aria-label="Help shortcuts">
             <h2>Quick help</h2>
-            {shortcuts(role).map(({ href, title, text, Icon }) => <Link key={href} href={href}>
-              <span className={styles.icon} aria-hidden="true"><Icon size={19} /></span>
-              <span><strong>{title}</strong><small>{text}</small></span>
-              <ChevronRight size={17} aria-hidden="true" />
-            </Link>)}
+            {shortcuts(role).map(({ href, title, text, Icon, external }) => {
+              const content = <>
+                <span className={styles.icon} aria-hidden="true"><Icon size={19} /></span>
+                <span><strong>{title}</strong><small>{text}</small></span>
+                <ChevronRight size={17} aria-hidden="true" />
+              </>;
+              return external
+                ? <a key={href} href={href} target="_blank" rel="noopener noreferrer">{content}</a>
+                : <Link key={href} href={href}>{content}</Link>;
+            })}
           </nav>
         </div>
       </div>

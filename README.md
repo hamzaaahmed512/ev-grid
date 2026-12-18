@@ -87,52 +87,6 @@ cd backend
 ```
 *Note: Run tests against the isolated SQLite test fixtures. Do not run tests against production credentials.*
 
-#### Marketplace & Service-Provider Schema Tests
-```bash
-npm install
-npm run test:marketplace
-```
-*Applies the Milestone 1 migrations to an in-memory PostgreSQL instance and verifies RLS, storage policies and role isolation. No live database is used.*
-
----
-
-## Marketplace & Service-Provider Foundation (Milestone 1)
-
-Milestone 1 introduces the data and API foundation for two capabilities that are
-independent of the exclusive charging portal roles:
-
-- **Vehicle & parts marketplace** — seller profiles, EV/part listings with
-  vehicle and part specifications, photographs, favourites and buyer inquiries.
-- **EV service providers** — provider profiles, specializations, service areas,
-  private verification documents and service listings.
-
-Capabilities live in dedicated tables and never overload `users.role` or
-`user_roles`, so existing driver, host, station-operator and admin access is
-preserved. Authentication reuses the existing Supabase bearer-token system and
-every authorization decision is enforced by FastAPI and PostgreSQL RLS.
-
-### Foundation Overview
-
-- **Migrations:** `db/migrations/20261204_marketplace_foundation.sql` and
-  `db/migrations/20261204_service_provider_foundation.sql` (additive and
-  idempotent; no existing table is reset).
-- **Tables:** marketplace profiles, categories, listings, vehicle/part specs,
-  images, favourites and inquiries; service categories, provider profiles,
-  specializations, areas, verification records and service listings.
-- **Seed data:** 16 vehicle/part categories and 12 service categories.
-- **Storage:** public `marketplace-listings` bucket (uploads scoped to the
-  seller's `{auth.uid()}/` folder) and private `service-provider-verification`
-  bucket (provider/admin reads only).
-- **API:** `/marketplace/*` and `/services/*` FastAPI routers, registered in
-  `backend/app/main.py`. Public catalogue reads are anonymous; all writes and
-  private records require authentication and ownership.
-- **Verification:** providers submit identity/business documents for admin
-  review; approval updates the public verification badge through a database
-  trigger.
-
-Full schema, RLS rules, endpoint list and milestone boundaries are documented in
-[`docs/marketplace-foundation.md`](docs/marketplace-foundation.md).
-
 ---
 
 ## Public frontend assets
@@ -142,7 +96,7 @@ Full schema, RLS rules, endpoint list and milestone boundaries are documented in
 - The charging footage is from Kindel Media and Gustavo Fring and is used under the [Pexels license](https://www.pexels.com/license/). [Charging station clip](https://www.pexels.com/video/a-car-charging-in-the-parking-area-9790138/) and [plugging-in clip](https://www.pexels.com/video/a-woman-charging-her-electric-car-in-a-charging-outlet-4265084/).
 # EV Grid — Unified Electric Vehicle Ecosystem for Pakistan
 
-EV Grid is a comprehensive, multi-sided digital platform designed to accelerate electric vehicle adoption across Pakistan. It unifies charging infrastructure discovery, EV & spare-parts trading, certified EV maintenance services, and administrative governance into a single role-based ecosystem.
+EV Grid is a comprehensive, multi-sided digital platform designed to accelerate electric vehicle adoption across Pakistan. It unifies charging infrastructure discovery, slot booking for drivers, portals for hosts and station operators, and administrative governance into a single role-based ecosystem.
 
 EV Grid is an independent university semester project. The team consulted [GRIDSERVE](https://www.gridserve.com/) as an educational design reference.
 
@@ -157,18 +111,10 @@ EV Grid operates through interconnected modules backed by unified authentication
    - Real-time slot reservation with concurrency protection and live session tracking.
    - Dedicated **Business Owner / Station Master Portal** for managing stations, connectors, bookings, and revenue analytics.
 
-2. **EV Vehicle & Spare Parts Marketplace**
-   - Peer-to-peer and commercial marketplace for electric cars, electric motorcycles, batteries, chargers, and spare parts.
-   - Listing lifecycle management (draft, publish, edit, mark as sold), image galleries, favorites/saved listings, and direct buyer-seller messaging.
-
-3. **EV Services & Certified Professionals Marketplace**
-   - Directory of verified EV mechanics, battery specialists, and home-charger installation technicians.
-   - Provider onboarding with certification uploads, availability scheduling, customer appointment requests, status workflows, and post-service verified reviews.
-
-4. **Administrative Console & Moderation**
+2. **Administrative Console & Moderation**
    - Role-protected administrative dashboard providing platform-wide telemetry, user management, and immutable audit logs.
-   - Provider verification workflow (approve, reject with reasons, suspend, reinstate) with time-limited secure document previews.
-   - Marketplace moderation tools for reviewing user/listing reports and suspending or removing policy-violating listings.
+   - Partner verification workflow (approve, reject with reasons, suspend, reinstate) with time-limited secure document previews.
+   - Review moderation and booking commission settings.
 
 ---
 
@@ -177,17 +123,17 @@ EV Grid operates through interconnected modules backed by unified authentication
 ```text
 ┌──────────────────────────────────────────────────────────────────────┐
 │                         Frontend (Next.js / React)                   │
-│  Public Discovery │ Marketplace │ EV Services │ Partner & Admin UI   │
+│  Public Discovery │ Driver Portal │ Host & Station │ Admin UI        │
 └──────────────────────────────────┬───────────────────────────────────┘
                                    │ HTTPS / REST JSON (JWT Bearer)
 ┌──────────────────────────────────▼───────────────────────────────────┐
 │                         Backend API (FastAPI)                        │
-│  Auth & RBAC │ Stations & Bookings │ Listings │ Services │ Admin     │
+│  Auth & RBAC │ Stations & Bookings │ Sessions │ Owner │ Admin       │
 └──────────────────────────────────┬───────────────────────────────────┘
                                    │ SQLAlchemy ORM
 ┌──────────────────────────────────▼───────────────────────────────────┐
 │                    Database & Storage (PostgreSQL)                   │
-│  Users & Roles │ Stations │ Bookings │ Listings │ Appointments │ Logs│
+│  Users & Roles │ Stations │ Connectors │ Bookings │ Reviews │ Logs  │
 └──────────────────────────────────────────────────────────────────────┘
 
 - [x] Configured local `frontend/.env` with Supabase connection values and resolved `/api/stations` `503` availability issue

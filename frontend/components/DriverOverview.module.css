@@ -71,16 +71,6 @@
 .heroSecondary:hover { background: rgba(255, 255, 255, .12); }
 .hero :is(.heroPrimary, .heroSecondary):focus-visible { outline-color: #fff; }
 
-.mascot {
-  flex: none;
-  width: clamp(120px, 14vw, 170px);
-  aspect-ratio: 1;
-  background-image: url('/ev-grid-markhor.webp'), radial-gradient(circle, rgba(255, 255, 255, .16) 56%, transparent 57%);
-  background-position: 0% 0%, center;
-  background-size: 200% 200%, 100% 100%;
-  background-repeat: no-repeat;
-}
-
 /* ── Stats ──────────────────────────────────────────── */
 .stats {
   display: grid;
@@ -262,7 +252,6 @@
 @media (max-width: 640px) {
   .overview { gap: 16px; }
   .hero { min-height: 0; border-radius: 22px; }
-  .mascot { display: none; }
   .heroActions > a { flex: 1 1 auto; justify-content: center; }
   .stats { gap: 10px; }
   .stat { padding: 14px; }

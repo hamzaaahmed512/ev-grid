@@ -10,9 +10,9 @@ export const PRESET_AVATARS = [
   { src: '/avatars/woman-4.svg', label: 'Woman with a dupatta' },
 ] as const;
 
-/** Earlier presets, still recognised so people who picked one keep it until they choose again. */
-const RETIRED_AVATARS = ['/avatars/markhor-map.webp', '/avatars/markhor-planner.webp', '/avatars/markhor-heart.webp', '/avatars/markhor-cheer.webp'];
+/** Old markhor presets were removed; anyone who picked one sees their initials until they choose again. */
+const isRetiredAvatar = (url: string) => url.startsWith('/avatars/markhor-');
 
 export function isPresetAvatar(url: string | null | undefined) {
-  return !!url && (PRESET_AVATARS.some(avatar => avatar.src === url) || RETIRED_AVATARS.includes(url));
+  return !!url && (PRESET_AVATARS.some(avatar => avatar.src === url) || isRetiredAvatar(url));
 }

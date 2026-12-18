@@ -24,7 +24,7 @@ All locations, tariffs and units remain application proposals. This phase create
 
 ## Database setup
 
-After the Phase 1 identity/role migrations, review and run `db/migrations/20261128_partner_onboarding.sql` in the Supabase SQL editor, initially in staging. It is transactional and rerunnable. It creates:
+After the Phase 1 identity/role migrations, review and run `db/migrations/015_partner_onboarding.sql` in the Supabase SQL editor, initially in staging. It is transactional and rerunnable. It creates:
 
 - `partner_requirements`: editable by trusted operators only; country, required fields/documents, policy version and links.
 - `partner_applications`: private drafts, type, reference, status, payload, version and timestamps.

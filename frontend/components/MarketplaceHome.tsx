@@ -23,17 +23,17 @@ import {
   Search,
   ShieldCheck,
   Smartphone,
-  Store,
-  Wrench,
   Zap,
+  CirclePlay,
 } from 'lucide-react';
 import { LoadingState } from './Interface';
+import { driverGuideVideoUrl } from '@/lib/driver-guide';
+import { popularNews } from '@/lib/news-posts';
 import ChargingFilm from './ChargingFilm';
 import HomepageQuickHelp from './HomepageQuickHelp';
 import HomeInstall from './HomeInstall';
 import styles from './MarketplaceHome.module.css';
 import ui from './PublicHome.module.css';
-import motion from './MarkhorMotion.module.css';
 import effects from './motion/motion.module.css';
 import { motionConfig, motionRootProps } from './motion/config';
 import { useScrollEffects } from './motion/useScrollEffects';
@@ -41,7 +41,6 @@ import HighlightText from './motion/HighlightText';
 import SmoothScroll from './motion/SmoothScroll';
 import StepPhone from './motion/StepPhone';
 import { useAudience } from '@/lib/use-audience';
-import { commerceVisible } from '@/lib/commerce-visibility';
 import { trackConversion } from '@/lib/conversion-events';
 import { androidApkReady, androidApkUrl } from '@/lib/app-download';
 import type { ApiStation } from '@/lib/api';
@@ -238,12 +237,9 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
                   <button type="submit">Search</button>
                 </form>
                 <div className={ui.heroActions}>
-                  <div className={`${styles.nearbyAction} ${motion.trigger}`}>
-                    <Link href={discovery + '&nearby=1'} className={ui.primary} onClick={() => trackConversion('search_started')}>
-                      <Navigation size={17} aria-hidden="true" />Chargers near me
-                    </Link>
-                    <span className={`${styles.heroMarkhor} ${motion.mascot}`} aria-hidden="true" />
-                  </div>
+                  <Link href={discovery + '&nearby=1'} className={ui.primary} onClick={() => trackConversion('search_started')}>
+                    <Navigation size={17} aria-hidden="true" />Chargers near me
+                  </Link>
                   <Link href="#charging-steps" className={ui.ghost}>How it works</Link>
                 </div>
               </>
@@ -314,9 +310,14 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
               </li>
             ))}
           </ol>
-          <Link className={ui.primaryLight} href={isBusiness ? '/collaborator/register?kind=station' : '/?section=How+It+Works'}>
-            {isBusiness ? 'Start your registration' : 'Read the charging guide'}<ArrowRight size={17} aria-hidden="true" />
-          </Link>
+          <div className={ui.stepActions} data-step-actions="">
+            <Link className={ui.primaryLight} href={isBusiness ? '/collaborator/register?kind=station' : '/?section=How+It+Works'}>
+              {isBusiness ? 'Start your registration' : 'Read the charging guide'}<ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            {!isBusiness && <a className={ui.ghostLight} href={driverGuideVideoUrl} target="_blank" rel="noopener noreferrer">
+              <CirclePlay size={17} aria-hidden="true" />Watch the video guide
+            </a>}
+          </div>
           <StepPhone screens={isBusiness ? ['list', 'shield', 'bars'] : ['map', 'plug', 'battery']} />
         </div>
       </section>
@@ -394,35 +395,33 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
         </div>
       </section>}
 
-      {/* ── Marketplace & services (when enabled) ────────── */}
-      {commerceVisible && <section className={ui.section} aria-labelledby="home-ecosystem">
+      {/* ── Popular news ─────────────────────────────────── */}
+      <section className={ui.section} aria-labelledby="home-news">
         <div className={ui.wrap}>
-          <div className={ui.sectionHead} data-reveal-group="">
-            <span className={ui.eyebrow}>Beyond charging</span>
-            <h2 id="home-ecosystem">Buy EVs and parts, and book verified specialists.</h2>
-          </div>
-          <div className={ui.ecoGrid}>
-            <article className={ui.feature} data-reveal data-lift="">
-              <span className={ui.iconTile} aria-hidden="true"><Store size={20} /></span>
-              <h3>EV marketplace</h3>
-              <p>Browse electric cars, bikes, batteries and charging accessories in PKR.</p>
-              <div className={ui.inlineActions}>
-                <Link href="/marketplace" className={ui.primary}>Explore marketplace</Link>
-                <Link href="/marketplace/sell" className={ui.secondary}>Sell on EV Grid</Link>
-              </div>
-            </article>
-            <article className={ui.feature} data-reveal data-lift="">
-              <span className={ui.iconTile} aria-hidden="true"><Wrench size={20} /></span>
-              <h3>Verified EV services</h3>
-              <p>Find EV mechanics, battery specialists and charger installers.</p>
-              <div className={ui.inlineActions}>
-                <Link href="/services" className={ui.primary}>Find specialists</Link>
-                <Link href="/services/register" className={ui.secondary}>Apply as a provider</Link>
-              </div>
-            </article>
+          <div className={ui.news}>
+            <div className={ui.newsIntro} data-reveal-group="">
+              <span className={ui.eyebrow}>Popular news</span>
+              <h2 id="home-news">What EV drivers in Pakistan are reading.</h2>
+              <p>Policy updates, charging tips and trip planning, in plain language.</p>
+              <Link href="/features/news" className={ui.primary}><Newspaper size={17} aria-hidden="true" />See all news</Link>
+            </div>
+            <ol className={ui.newsList} data-reveal-group="">
+              {popularNews().map((post, index) => (
+                <li key={post.slug}>
+                  <Link href={`/features/news/${post.slug}`} className={ui.newsItem} data-lift="">
+                    <span className={ui.newsRank} aria-hidden="true">{index + 1}</span>
+                    <span className={ui.newsText}>
+                      <small><span>{post.category}</span>{post.trending && <b>Trending</b>}</small>
+                      <strong>{post.title}</strong>
+                    </span>
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
-      </section>}
+      </section>
 
       {/* ── FAQ & help ───────────────────────────────────── */}
       <section className={ui.section} aria-labelledby="home-faq">
