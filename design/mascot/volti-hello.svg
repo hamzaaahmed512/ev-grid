@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Volti, the EV Grid car mascot">
+  <defs>
+    <linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b8f86"/><stop offset="1" stop-color="#005b57"/></linearGradient>
+    <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3fffb"/><stop offset="1" stop-color="#bfeadf"/></linearGradient>
+  </defs>
+  <ellipse cx="120" cy="222" rx="86" ry="8" fill="#00302d" opacity=".14"/>
+  <!-- wheels -->
+  <rect x="38" y="178" width="34" height="42" rx="12" fill="#102a36" stroke="#3d5563" stroke-width="2"/><rect x="168" y="178" width="34" height="42" rx="12" fill="#102a36" stroke="#3d5563" stroke-width="2"/>
+  <path d="M46 206 H64 M46 213 H64 M176 206 H194 M176 213 H194" stroke="#3d5563" stroke-width="3" stroke-linecap="round"/>
+  <!-- roof plug antenna -->
+  <path d="M120 54 V36" stroke="#00302d" stroke-width="5" stroke-linecap="round"/>
+  <rect x="109" y="18" width="22" height="20" rx="6" fill="#f5a524"/>
+  <path d="M114 18 V11 M126 18 V11" stroke="#00302d" stroke-width="4" stroke-linecap="round"/>
+  <!-- mirrors -->
+  <ellipse cx="34" cy="112" rx="13" ry="8" fill="#005b57"/><ellipse cx="206" cy="112" rx="13" ry="8" fill="#005b57"/>
+  <!-- cabin and body -->
+  <path d="M50 124 C56 74 82 52 120 52 C158 52 184 74 190 124 Z" fill="#005b57"/>
+  <rect x="22" y="112" width="196" height="84" rx="38" fill="url(#hb)"/>
+  <path d="M40 124 H200" stroke="#ffffff" stroke-opacity=".18" stroke-width="3" stroke-linecap="round"/>
+  <!-- windshield = face -->
+  <path d="M66 120 C70 84 90 68 120 68 C150 68 170 84 174 120 Z" fill="url(#hg)"/>
+  <path d="M84 84 C92 76 102 73 110 72" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="100" cy="98" rx="10" ry="13" fill="#102a36"/><circle cx="103" cy="93" r="4" fill="#fff"/><ellipse cx="140" cy="98" rx="10" ry="13" fill="#102a36"/><circle cx="143" cy="93" r="4" fill="#fff"/><ellipse cx="84" cy="112" rx="8" ry="4" fill="#ff9aa8" opacity=".55"/><ellipse cx="156" cy="112" rx="8" ry="4" fill="#ff9aa8" opacity=".55"/>
+  <!-- headlights -->
+  <circle cx="56" cy="146" r="15" fill="#fff6d8" stroke="#f5a524" stroke-width="4"/><circle cx="52" cy="142" r="4" fill="#fff"/>
+  <circle cx="184" cy="146" r="15" fill="#fff6d8" stroke="#f5a524" stroke-width="4"/><circle cx="180" cy="142" r="4" fill="#fff"/>
+  <!-- hood badge -->
+  <circle cx="120" cy="134" r="11" fill="#f5a524"/><path d="M122 125 L114 136 H120 L117 144 L126 132 H120 Z" fill="#fff"/>
+  <!-- smile grille -->
+  <path d="M98 156 Q120 176 142 156 Q120 166 98 156 Z" fill="#00302d" stroke="#00302d" stroke-width="5" stroke-linejoin="round"/>
+  <!-- bumper and plate -->
+  <rect x="40" y="180" width="160" height="14" rx="7" fill="#00302d"/>
+  <rect x="92" y="175" width="56" height="19" rx="5" fill="#fff"/><text x="120" y="188.5" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="9" font-weight="800" letter-spacing=".3" textLength="44" lengthAdjust="spacingAndGlyphs" fill="#005b57">EV GRID</text>
+  
+</svg>

@@ -6,7 +6,7 @@ Links are included in the public footer, collaborator landing page, Google regis
 
 ## Enable application policy links
 
-After the Phase 2 onboarding migration, review and run `db/migrations/20261128_partner_policy.sql` in Supabase. Deploy the frontend containing the new page when enabling these links on a hosted environment. The transactional, rerunnable migration sets unconfigured host/station requirements to version `2026-11-28-v1` and connects the five required policy keys:
+After the Phase 2 onboarding migration, review and run `db/migrations/018_partner_policy.sql` in Supabase. Deploy the frontend containing the new page when enabling these links on a hosted environment. The transactional, rerunnable migration sets unconfigured host/station requirements to version `2026-11-28-v1` and connects the five required policy keys:
 
 ```text
 terms        /partner-policy/2026-11-28-v1#terms

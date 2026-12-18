@@ -8,7 +8,6 @@ import type { Booking } from '@/lib/data';
 import { discoveryResults, reportedAvailability, type DiscoveryFilters } from '@/lib/discovery';
 import { ChargingStationCard, ChargingStationCardSkeleton } from './ChargingStationCard';
 import DriverProfileReminder from './DriverProfileReminder';
-import motion from './MarkhorMotion.module.css';
 import styles from './DriverOverview.module.css';
 
 const NO_FILTERS: DiscoveryFilters = { query: '', city: '', kind: '', charging: '', connector: '', minPower: 0, maxPrice: null, available: false, minRating: 0, amenity: '' };
@@ -93,7 +92,7 @@ export default function DriverOverview({
 
   return (
     <div className={styles.overview}>
-      <section className={`${styles.hero} ${motion.trigger}`} aria-labelledby="driver-overview-title">
+      <section className={styles.hero} aria-labelledby="driver-overview-title">
         <div className={styles.heroText}>
           <p className={styles.eyebrow}>Driver portal</p>
           <h1 id="driver-overview-title">Welcome back, {firstName(profile?.name)}</h1>
@@ -103,7 +102,6 @@ export default function DriverOverview({
             <Link href="/dashboard/journey" className={styles.heroSecondary}><Route size={17} aria-hidden="true" /> Plan a journey</Link>
           </div>
         </div>
-        <span className={`${styles.mascot} ${motion.mascot}`} aria-hidden="true" />
       </section>
 
       <DriverProfileReminder profile={profile} />

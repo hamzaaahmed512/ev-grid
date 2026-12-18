@@ -14,10 +14,10 @@ Location and each charging unit have independent review records and safety confi
 
 ## Database migration
 
-Apply, in order, the existing identity bridge, `20261128_role_foundation.sql`, and `20261128_partner_onboarding.sql`. Then review and run:
+Apply, in order, the existing identity bridge, `014_role_foundation.sql`, and `015_partner_onboarding.sql`. Then review and run:
 
 ```text
-db/migrations/20261128_admin_verification.sql
+db/migrations/016_admin_verification.sql
 ```
 
 Use the trusted Supabase SQL editor, initially in staging. The migration is transactional, additive and rerunnable. It adds approval metadata, private asset review records, an admin-only audit table, and narrowly scoped authenticated review functions. It backfills private pending asset reviews for previously submitted applications without changing existing partner decisions or granting roles. It changes no existing station or connector records. Rerunning preserves completed asset decisions.
@@ -83,6 +83,6 @@ Applicant feedback is available through tracking; automated status emails and th
 
 ## Files
 
-Created: `db/migrations/20261128_admin_verification.sql`; `frontend/lib/admin-partners.ts`; API routes under `frontend/app/api/admin/applications`; `frontend/app/admin/layout.tsx`; queue/detail pages under `frontend/app/admin/applications`; `AdminApplications.tsx`; `AdminApplicationReview.tsx`; `frontend/app/admin-review.css`; `scripts/test-admin-verification.mjs`; and this guide.
+Created: `db/migrations/016_admin_verification.sql`; `frontend/lib/admin-partners.ts`; API routes under `frontend/app/api/admin/applications`; `frontend/app/admin/layout.tsx`; queue/detail pages under `frontend/app/admin/applications`; `AdminApplications.tsx`; `AdminApplicationReview.tsx`; `frontend/app/admin-review.css`; `scripts/test-admin-verification.mjs`; and this guide.
 
 Modified: the admin dashboard redirect, `ProtectedWorkspace.tsx`, App workspace navigation, root CSS imports, the partner application types/tracking/API, partner validation/server helpers, and the root package test command. No production dependencies were added.

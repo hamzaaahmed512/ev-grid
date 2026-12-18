@@ -23,7 +23,6 @@ export default function WelcomeSetup({ next, audience = 'driver' }: { next: stri
       </header>
       <main className={styles.main} id="welcome-content">
         <div className={styles.intro}>
-          <span className={styles.mascot} aria-hidden="true" />
           <div>
             <p className={styles.eyebrow}>Welcome to EV Grid</p>
             <h1>{first ? `Hi ${first}, let’s set up your account` : 'Let’s set up your account'}</h1>

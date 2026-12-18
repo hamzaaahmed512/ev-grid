@@ -4,8 +4,8 @@ The 17 accounts are real Supabase Auth accounts in project `dfovofvjiirolxsxynqq
 
 Apply the existing Phase 1–5 migrations, then these two files in the Supabase SQL editor:
 
-1. `db/migrations/20261130_testing_environment.sql`
-2. `db/migrations/20261130_testing_environment_fix.sql`
+1. `db/migrations/020_testing_environment.sql`
+2. `db/migrations/021_testing_environment_fix.sql`
 
 The second migration repairs older schemas where `bookings.vehicle_id` was absent. It also restricts the public catalog projection to published partner listings. Existing station records, bookings and accounts are retained. The homepage, discovery, station detail and compatible-station APIs already use this same database projection, so applying it updates the live catalog without a frontend redeploy.
 

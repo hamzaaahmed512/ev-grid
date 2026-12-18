@@ -25,5 +25,5 @@ export const portalLinks: Record<AccountRole,PortalLink[]> = {
   {label:'Ratings & reviews',href:'/dashboard/reviews',icon:'reviews'},
  ],
  host:partnerLinks('host'),station_operator:partnerLinks('station'),
- admin:[{label:'Applications',href:'/admin/applications',icon:'applications'},{label:'Review moderation',href:'/admin/reviews',icon:'reviews'},{label:'Marketplace settings',href:'/admin/settings',icon:'settings'}],
+ admin:[{label:'Applications',href:'/admin/applications',icon:'applications'},{label:'Review moderation',href:'/admin/reviews',icon:'reviews'},{label:'Commission settings',href:'/admin/settings',icon:'settings'}],
 };

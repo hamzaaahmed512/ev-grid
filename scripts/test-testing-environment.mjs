@@ -30,13 +30,13 @@ INSERT INTO connectors(station_id) VALUES(1),(2);`);
 await db.exec(`ALTER TABLE stations ADD COLUMN city text, ADD COLUMN status text DEFAULT 'AVAILABLE', ADD COLUMN price_per_kwh numeric, ADD COLUMN created_at timestamptz DEFAULT now();
 ALTER TABLE connectors ADD COLUMN connector_type text DEFAULT 'Type 2', ADD COLUMN price_per_kwh numeric, ADD COLUMN status text DEFAULT 'AVAILABLE', ADD COLUMN is_active boolean DEFAULT true;
 UPDATE stations SET address='Legacy public',latitude=31.5,longitude=74.3;`);
-for(const name of ['20261128_role_foundation','20261128_partner_onboarding','20261128_admin_verification','20261128_partner_workspaces','20261129_platform_integration']) {
+for(const name of ['014_role_foundation','015_partner_onboarding','016_admin_verification','017_partner_workspaces','019_platform_integration']) {
  const sql=await readFile(new URL(`../db/migrations/${name}.sql`,import.meta.url),'utf8');try { await db.exec(sql);await db.exec(sql); } catch(e) { console.error(name,e.message,e.code,'position',e.position); process.exit(1); }
 }
-await db.exec(await readFile(new URL('../db/migrations/20261130_testing_environment.sql',import.meta.url),'utf8'));
-await db.exec(await readFile(new URL('../db/migrations/20261130_testing_environment.sql',import.meta.url),'utf8'));
-for(let i=0;i<2;i++)await db.exec(await readFile(new URL('../db/migrations/20261130_testing_environment_fix.sql',import.meta.url),'utf8'));
-await db.exec(await readFile(new URL('../db/migrations/20261202_public_listing_photos.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../db/migrations/020_testing_environment.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../db/migrations/020_testing_environment.sql',import.meta.url),'utf8'));
+for(let i=0;i<2;i++)await db.exec(await readFile(new URL('../db/migrations/021_testing_environment_fix.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../db/migrations/027_public_listing_photos.sql',import.meta.url),'utf8'));
 check('vehicle link is added to legacy bookings',(await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='bookings' AND column_name='vehicle_id'")).rows.length===1);
 const datasetId='b4b4a485-455c-4dba-97f8-5aaba96a10e1';
 const roster=['admin','gulberg','dha','johartown','bahria','modeltown','wapdatown','lakecity','askari','valencia','faisaltown','driver1','driver2','pendinghost','pendingstation','rejected','suspended'].map((key,i)=>({key,email:key+'@evgrid.example',id:'20000000-0000-4000-8000-'+String(i+1).padStart(12,'0')}));
@@ -71,9 +71,9 @@ check('reset preserves legacy stations and real accounts',(await db.query('SELEC
 check('reset can run twice',(await db.query('SELECT reset_evgrid_testing_dataset($1) result',[datasetId])).rows[0].result.reset);
 check('dataset can be seeded again',(await db.query('SELECT seed_evgrid_testing_dataset($1) result',[{datasetId,accounts:roster,locations}])).rows[0].result.publicLocations===10);
 
-await db.exec(await readFile(new URL('../db/migrations/20261130_portal_separation.sql',import.meta.url),'utf8'));
-await db.exec(await readFile(new URL('../db/migrations/20261130_portal_separation.sql',import.meta.url),'utf8'));
-await db.exec(await readFile(new URL('../db/migrations/20261130_portal_identity_fix.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../db/migrations/022_portal_separation.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../db/migrations/022_portal_separation.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../db/migrations/023_portal_identity_fix.sql',import.meta.url),'utf8'));
 check('every account has at most one active portal',(await db.query("SELECT user_id FROM user_roles WHERE revoked_at IS NULL GROUP BY user_id HAVING count(*)>1")).rows.length===0);
 await db.exec("GRANT SELECT ON users,bookings TO authenticated;ALTER TABLE users ENABLE ROW LEVEL SECURITY;CREATE POLICY fixture_booking_read ON bookings FOR SELECT TO authenticated USING(true);GRANT SELECT,INSERT,UPDATE,DELETE ON vehicles TO authenticated;GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;CREATE POLICY fixture_vehicle_owner ON vehicles FOR ALL TO authenticated USING(true) WITH CHECK(true)");
 await asUser(roster[1].id);

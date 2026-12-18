@@ -16,7 +16,7 @@ ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA public,auth,storage TO anon,authenticated,service_role;
 GRANT SELECT ON storage.objects TO authenticated;
 INSERT INTO auth.users VALUES('${alice}'),('${bob}');`);
-const sql=await readFile(new URL('../db/migrations/20261128_partner_onboarding.sql',import.meta.url),'utf8');
+const sql=await readFile(new URL('../db/migrations/015_partner_onboarding.sql',import.meta.url),'utf8');
 await db.exec(sql);await db.exec(sql);console.log('✓ migration applies and reruns');passed++;
 const asUser=async uid=>{await db.exec('RESET ROLE');await db.query("SELECT set_config('request.uid',$1,false),set_config('request.role','authenticated',false)",[uid]);await db.exec('SET ROLE authenticated');};
 const denied=async(fn,label)=>{await assert.rejects(fn);console.log('✓ '+label);passed++;};
@@ -57,7 +57,7 @@ await denied(()=>db.query("UPDATE partner_applications SET status='pending' WHER
 await db.exec('RESET ROLE');await db.exec("UPDATE partner_requirements SET required_documents=ARRAY['identityFront'] WHERE kind='host'");
 await asUser(alice);await denied(()=>db.query("UPDATE partner_applications SET status='pending' WHERE id=$1",[app.id]),'unconfigured policies block submission');
 await db.exec('RESET ROLE');
-const simplified=await readFile(new URL('../db/migrations/20261130_simplify_partner_applications.sql',import.meta.url),'utf8');
+const simplified=await readFile(new URL('../db/migrations/024_simplify_partner_applications.sql',import.meta.url),'utf8');
 await db.exec(simplified);await db.exec(simplified);
 const requirements=(await db.query('SELECT * FROM partner_requirements ORDER BY kind')).rows;
 assert.deepEqual(requirements.map(r=>r.policy_version),['2026-11-28-v1','2026-11-28-v1']);

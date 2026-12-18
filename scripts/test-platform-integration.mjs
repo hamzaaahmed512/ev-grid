@@ -27,7 +27,7 @@ INSERT INTO connectors(station_id) VALUES(1),(2);`);
 await db.exec(`ALTER TABLE stations ADD COLUMN city text, ADD COLUMN status text DEFAULT 'AVAILABLE', ADD COLUMN price_per_kwh numeric, ADD COLUMN created_at timestamptz DEFAULT now();
 ALTER TABLE connectors ADD COLUMN connector_type text DEFAULT 'Type 2', ADD COLUMN price_per_kwh numeric, ADD COLUMN status text DEFAULT 'AVAILABLE', ADD COLUMN is_active boolean DEFAULT true;
 UPDATE stations SET address='Legacy public',latitude=31.5,longitude=74.3;`);
-for(const name of ['20261128_role_foundation','20261128_partner_onboarding','20261128_admin_verification','20261128_partner_workspaces','20261129_platform_integration']) {
+for(const name of ['014_role_foundation','015_partner_onboarding','016_admin_verification','017_partner_workspaces','019_platform_integration']) {
  const sql=await readFile(new URL(`../db/migrations/${name}.sql`,import.meta.url),'utf8');try { await db.exec(sql);await db.exec(sql); } catch(e) { console.error(name,e.message,e.code,'position',e.position); process.exit(1); }
 }
 check('Phase 1–5 migrations apply and rerun');
@@ -169,6 +169,6 @@ await asUser(admin);
 check('suspension hides listings immediately',!(await db.query('SELECT catalog_discovery($1,NULL) result',[sid])).rows[0].result.length);
 await db.exec('RESET ROLE');
 await denied(()=>db.query("INSERT INTO bookings(user_id,station_id,connector_id,start_time,end_time,status) VALUES(4,$1,$2,$3,$4,'CONFIRMED')",[sid,cid,start.toISOString(),end.toISOString()]),'suspended partner cannot receive new reservations');
-const phase5=await readFile(new URL('../db/migrations/20261129_platform_integration.sql',import.meta.url),'utf8');await db.exec(phase5);
+const phase5=await readFile(new URL('../db/migrations/019_platform_integration.sql',import.meta.url),'utf8');await db.exec(phase5);
 check('migration rerun preserves publication IDs and notifications',(await db.query('SELECT station_id FROM partner_publications WHERE resource_id=$1',[location.id])).rows[0].station_id===sid);
 await db.close();console.log(`Passed ${passed} platform PostgreSQL checks. No live database or real money was used.`);

@@ -23,7 +23,7 @@ INSERT INTO auth.users VALUES('${host}'),('${operator}'),('${admin}'),('${driver
 INSERT INTO users(supabase_uid,name) VALUES('${host}','Host'),('${operator}','Operator'),('${admin}','Administrator'),('${driver}','Driver');
 INSERT INTO stations(owner_id,name,type) VALUES(1,'Host location','P2P'),(2,'Business station','B2P');
 INSERT INTO connectors(station_id) VALUES(1),(2);`);
-const migrationNames=['20261128_role_foundation','20261128_partner_onboarding','20261128_admin_verification','20261128_partner_workspaces','20261130_simplify_partner_applications'];
+const migrationNames=['014_role_foundation','015_partner_onboarding','016_admin_verification','017_partner_workspaces','024_simplify_partner_applications'];
 for(const name of migrationNames){const sql=await readFile(new URL(`../db/migrations/${name}.sql`,import.meta.url),'utf8');await db.exec(sql);await db.exec(sql);}
 check('Workspace and simplified onboarding migrations apply and rerun');
 await db.query("INSERT INTO user_roles(user_id,role) VALUES($1,'admin')",[admin]);
@@ -146,7 +146,7 @@ await db.query("SELECT save_partner_resource('station',$1,$2,'location',NULL,$3,
 const updatedStation=(await db.query('SELECT enabled,data FROM partner_workspace_resources WHERE id=$1',[seededStation.id])).rows[0];
 check('state-only updates preserve the city collected during onboarding',updatedStation.enabled===false&&updatedStation.data.city==='Lahore');
 await db.exec('RESET ROLE');
-const phase4=await readFile(new URL('../db/migrations/20261128_partner_workspaces.sql',import.meta.url),'utf8');await db.exec(phase4);
+const phase4=await readFile(new URL('../db/migrations/017_partner_workspaces.sql',import.meta.url),'utf8');await db.exec(phase4);
 check('migration rerun preserves edited resources without duplicates',(await db.query('SELECT count(*)::int n FROM partner_workspace_resources WHERE application_id=$1',[stationApp])).rows[0].n===2&&!(await db.query('SELECT enabled FROM partner_workspace_resources WHERE id=$1',[seededStation.id])).rows[0].enabled);
 await db.exec('SET ROLE anon');await denied(()=>db.query('SELECT * FROM partner_workspace_resources'),'anonymous workspace reads denied');
 await db.close();console.log(`Passed ${passed} PostgreSQL workspace/security checks. No live database was used.`);

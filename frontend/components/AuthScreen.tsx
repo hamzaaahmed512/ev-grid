@@ -68,7 +68,6 @@ export default function AuthScreen(props: Props) {
         <div><strong>Charger available</strong><small>CCS2 · 60 kW · ready to book</small></div>
         <span className={styles.previewChip}>Free</span>
       </div>
-      <span className={styles.mascot} data-pose={signUp ? 'b' : 'a'} aria-hidden="true" />
     </aside>
 
     <main className={styles.main}>

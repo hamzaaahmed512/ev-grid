@@ -32,8 +32,6 @@ This page documents where security mechanisms live across the VoltRelay (`ev-gri
     - `approved_roles()`, `require_roles()`, `require_business_owner`, and `require_admin`.
   - [`backend/app/core/google_auth.py`](../backend/app/core/google_auth.py)
     - Verifies Google ID tokens (`verify_google_credential`) and requires `email_verified`.
-  - [`backend/app/core/marketplace_permissions.py`](../backend/app/core/marketplace_permissions.py)
-    - Server-side resource ownership checks (`ensure_profile_owner`, `ensure_listing_owner`, `ensure_provider_owner`, `ensure_service_listing_owner`) and Supabase Storage prefix validation (`ensure_storage_prefix`).
 - **Frontend Edge Middleware & Portal Isolation:**
   - [`frontend/middleware.ts`](../frontend/middleware.ts) & [`frontend/lib/supabase/middleware.ts`](../frontend/lib/supabase/middleware.ts)
     - Protects authenticated pages and API routes using Supabase `getClaims()` / `getUser()` and enforces role-based portal boundaries (`admin`, `host`, `station_operator`, `driver`).
@@ -45,10 +43,6 @@ This page documents where security mechanisms live across the VoltRelay (`ev-gri
 
 ## 3. Input Validation, Media Security, CORS & Audit Logging
 
-- **URI & Path Traversal Protection:**
-  - [`backend/app/core/service_scope.py`](../backend/app/core/service_scope.py) — `validate_safe_media_reference()` rejects `javascript:`, `data:`, `vbscript:`, `file:` schemes, backslashes, null bytes, and `..` segments.
-- **Uploaded Image Magic-Byte Inspection:**
-  - [`backend/app/services/marketplace_storage.py`](../backend/app/services/marketplace_storage.py) — `detect_image_mime_type()` and `validate_uploaded_image()` enforce a 5 MB cap and inspect JPEG/PNG/WebP magic bytes against declared MIME types.
 - **Strict CORS Configuration:**
   - [`backend/app/config.py`](../backend/app/config.py) — `parse_allowed_origins()` rejects wildcards (`*`), embedded credentials, and non-HTTP/HTTPS schemes.
 - **Database Audit & Role Models:**
@@ -59,9 +53,9 @@ This page documents where security mechanisms live across the VoltRelay (`ev-gri
 
 ## 4. Database Security Migrations (`db/migrations/`)
 
-- [`db/migrations/20261114_supabase_rls_and_slot_constraints.sql`](../db/migrations/20261114_supabase_rls_and_slot_constraints.sql) — Enables PostgreSQL Row-Level Security (RLS) policies on `stations`, `connectors`, `vehicles`, and `bookings`.
-- [`db/migrations/20261115_supabase_auth_link.sql`](../db/migrations/20261115_supabase_auth_link.sql), [`db/migrations/20261128_role_foundation.sql`](../db/migrations/20261128_role_foundation.sql), [`db/migrations/20261130_portal_separation.sql`](../db/migrations/20261130_portal_separation.sql) — Identity bridging, role grants, and portal isolation.
-- [`db/migrations/20261202_booking_messages.sql`](../db/migrations/20261202_booking_messages.sql) — Enables RLS and `REVOKE ALL` on `booking_messages`, exposing access strictly through the `SECURITY DEFINER` function `booking_message_exchange`.
+- [`db/migrations/012_supabase_rls_and_slot_constraints.sql`](../db/migrations/012_supabase_rls_and_slot_constraints.sql) — Enables PostgreSQL Row-Level Security (RLS) policies on `stations`, `connectors`, `vehicles`, and `bookings`.
+- [`db/migrations/013_supabase_auth_link.sql`](../db/migrations/013_supabase_auth_link.sql), [`db/migrations/014_role_foundation.sql`](../db/migrations/014_role_foundation.sql), [`db/migrations/022_portal_separation.sql`](../db/migrations/022_portal_separation.sql) — Identity bridging, role grants, and portal isolation.
+- [`db/migrations/029_booking_messages.sql`](../db/migrations/029_booking_messages.sql) — Enables RLS and `REVOKE ALL` on `booking_messages`, exposing access strictly through the `SECURITY DEFINER` function `booking_message_exchange`.
 
 ---
 

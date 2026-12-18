@@ -3,9 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { CalendarDays, House, LogIn, MapPin, Route, Store, UserRound, Wrench, type LucideIcon } from 'lucide-react';
+import { CalendarDays, House, LogIn, MapPin, Route, UserRound, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
-import { commerceVisible } from '@/lib/commerce-visibility';
 import { portalRole } from '@/lib/roles';
 import styles from './MobileBottomNavigation.module.css';
 
@@ -24,7 +23,7 @@ export default function MobileBottomNavigation() {
   // Sign-in state is only known in the browser, so render after mount to match the server HTML.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const browsing = pathname === '/' || under(pathname, '/marketplace', '/services');
+  const browsing = pathname === '/';
   const visible = mounted && (auth.user
     ? isDriver && !/^\/(login|register|reset-password|collaborator|maintenance|dashboard\/welcome)(\/|$)/.test(pathname)
     : !auth.loading && browsing);
@@ -38,23 +37,17 @@ export default function MobileBottomNavigation() {
 
   const findActive = (pathname === '/dashboard/driver' && (view === 'explore' || view === 'saved'))
     || (pathname === '/' && section === 'Find Chargers');
-  const commerce: Item[] = commerceVisible ? [
-    { label: 'Market', href: '/marketplace', Icon: Store, active: under(pathname, '/marketplace') },
-    { label: 'Services', href: '/services', Icon: Wrench, active: under(pathname, '/services') },
-  ] : [];
 
   const items: Item[] = auth.user ? [
     { label: 'Home', href: '/dashboard/driver', Icon: House, active: pathname === '/dashboard/driver' && !findActive },
     { label: 'Find', href: '/dashboard/driver?view=explore', Icon: MapPin, active: findActive },
     { label: 'Bookings', href: '/dashboard/bookings', Icon: CalendarDays, active: under(pathname, '/dashboard/bookings', '/dashboard/sessions') },
-    // With the marketplace on, it takes the journey slot; Plan a journey stays in the portal menu.
-    ...(commerceVisible ? commerce.slice(0, 1) : [{ label: 'Journey', href: '/dashboard/journey', Icon: Route, active: under(pathname, '/dashboard/journey', '/journey') }]),
+    { label: 'Journey', href: '/dashboard/journey', Icon: Route, active: under(pathname, '/dashboard/journey', '/journey') },
     { label: 'Account', href: '/profile', Icon: UserRound,
 active: under(pathname, '/profile', '/settings', '/notifications', '/messages', '/vehicles', '/dashboard/vehicles') },
   ] : [
     { label: 'Home', href: '/', Icon: House, active: pathname === '/' && !section },
     { label: 'Chargers', href: '/?section=Find%20Chargers', Icon: MapPin, active: findActive },
-    ...commerce,
     { label: 'Log in', href: '/login', Icon: LogIn, active: false },
   ];
 

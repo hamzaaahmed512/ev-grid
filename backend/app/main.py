@@ -21,9 +21,6 @@ from app.routers import (
     connectors,
     owner,
     admin,
-    marketplace,
-    service_bookings,
-    services,
     recommendations,
     settings as settings_router,
 )
@@ -73,9 +70,6 @@ app.include_router(connectors.router)
 app.include_router(realtime_router)
 app.include_router(owner.router)
 app.include_router(admin.router)
-app.include_router(marketplace.router)
-app.include_router(services.router)
-app.include_router(service_bookings.router)
 app.include_router(recommendations.router)
 app.include_router(settings_router.router)
 

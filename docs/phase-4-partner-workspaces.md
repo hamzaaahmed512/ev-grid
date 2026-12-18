@@ -54,7 +54,7 @@ Local preferences, UI selection and editable profile metadata confer no permissi
 Run the existing owner schema (including owner/type/hour columns), identity bridge, and Phase 1–3 migrations first. Then review and run this **last**, initially in staging:
 
 ```text
-db/migrations/20261128_partner_workspaces.sql
+db/migrations/017_partner_workspaces.sql
 ```
 
 The migration is transactional, additive and rerunnable. It creates:
