@@ -261,6 +261,11 @@
   padding: 7px 10px;
   min-height: 36px;
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.public-header.ev-header.gs-header.ev-floating-saas-header .ev-desktop-links .ev-partner-anchor {
+  flex-shrink: 0;
 }
 
 @container ev-header (min-width: 82rem) {
@@ -271,6 +276,72 @@
   .public-header.ev-header.gs-header.ev-floating-saas-header .ev-desktop-links .ev-nav-link {
     font-size: 0.85rem;
     padding: 8px 12px;
+  }
+}
+
+/* Keep logged-in Business actions ("Register Station" + account) from squeezing nav links. */
+@container ev-header (min-width: 76rem) {
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-nav,
+  .public-header.ev-header.gs-header.ev-floating-saas-header.is-scrolled:has(.ev-primary-pill) .ev-nav {
+    gap: 10px;
+    padding: 8px 10px 8px 14px;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .gs-brand-group {
+    gap: 10px;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .gs-audience.ev-audience-toggle button {
+    padding: 5px 10px;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-desktop-links {
+    gap: 2px;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-desktop-links .ev-nav-link {
+    padding: 7px 8px;
+    font-size: 0.79rem;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-actions {
+    gap: 8px;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-primary-pill {
+    padding: 0 12px;
+    font-size: 0.79rem;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-desktop-account {
+    gap: 7px;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-desktop-account .ev-dashboard-link {
+    padding: 0 12px;
+    font-size: 0.79rem;
+  }
+}
+
+@container ev-header (min-width: 82rem) {
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-desktop-links {
+    gap: 4px;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-desktop-links .ev-nav-link {
+    font-size: 0.81rem;
+    padding: 8px 10px;
+  }
+}
+
+@container ev-header (min-width: 86rem) {
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-desktop-links {
+    gap: 8px;
+  }
+
+  .public-header.ev-header.gs-header.ev-floating-saas-header:has(.ev-primary-pill) .ev-desktop-links .ev-nav-link {
+    font-size: 0.84rem;
+    padding: 8px 11px;
   }
 }
 
