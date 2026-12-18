@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { ArrowRight, ArrowUpRight, Bookmark, CalendarCheck, CalendarClock, Car, History, MapPin, Route, Search, Zap } from 'lucide-react';
@@ -101,6 +102,10 @@ export default function DriverOverview({
             <Link href="/dashboard/driver?view=explore" className={styles.heroPrimary}><Search size={17} aria-hidden="true" /> Find a charger</Link>
             <Link href="/dashboard/journey" className={styles.heroSecondary}><Route size={17} aria-hidden="true" /> Plan a journey</Link>
           </div>
+        </div>
+        {/* Decorative: plugged in when a charge is booked, waving otherwise. */}
+        <div className={styles.heroArt} aria-hidden="true">
+          <Image src={next ? '/ev-grid-car-mascot-charging.webp' : '/ev-grid-car-mascot-waving.webp'} alt="" width={768} height={512} sizes="340px" priority />
         </div>
       </section>
 
