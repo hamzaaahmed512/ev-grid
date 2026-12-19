@@ -15,7 +15,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
+from app.dsa_bridge.csharp_engine import get_dsa_engine
 from app.models.station import Station
+from app.services.spatial_index import query_nearby_stations
 from ml.predict import (
     PRESET_WEIGHTS,
     get_loaded_models,
@@ -100,7 +102,7 @@ def post_price_suggestion(request: Request, payload: PriceSuggestionRequest) -> 
     )
 
 
-@router.get("/stations", summary="Rank active stations using ML free-probability and preset/custom weights")
+@router.get("/stations", summary="Rank active stations using ML free-probability, C# spatial/battery filtering, and C# Top-K heap")
 def recommend_stations(
     request: Request,
     lat: float = Query(..., ge=-90, le=90, description="Driver origin latitude"),
@@ -110,18 +112,73 @@ def recommend_stations(
     w_power: float | None = Query(None, ge=0),
     w_affordability: float | None = Query(None, ge=0),
     w_availability: float | None = Query(None, ge=0),
+    radius_km: float | None = Query(None, gt=0, le=1000, description="Optional C# spatial radius filter (km)"),
+    strategy: str = Query("grid", description="Spatial index strategy when radius_km is set: grid | kd_tree"),
+    battery_capacity_kwh: float | None = Query(None, gt=0, le=300, description="Optional battery capacity for reachability filtering"),
+    battery_percentage: float = Query(100.0, gt=0, le=100),
+    safety_factor: float = Query(0.8, gt=0, le=1.0),
     limit: int = Query(10, ge=1, le=50),
     at: datetime | None = Query(None),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     models = _models_from_request(request)
     when = at or datetime.now(timezone.utc)
-    stations = (
-        db.query(Station)
-        .options(joinedload(Station.connectors))
-        .filter(Station.is_active == True)
-        .all()
-    )
+
+    query = db.query(Station).options(joinedload(Station.connectors)).filter(Station.is_active == True)
+    if radius_km is not None:
+        spatial_hits = query_nearby_stations(
+            db,
+            origin_lat=lat,
+            origin_lon=lon,
+            radius_km=radius_km,
+            strategy=strategy,
+        )
+        hit_ids = [int(h["id"]) for h in spatial_hits]
+        if not hit_ids:
+            return {
+                "preset": preset,
+                "target_time": when.isoformat(),
+                "total_candidates": 0,
+                "recommendations": [],
+            }
+        query = query.filter(Station.id.in_(hit_ids))
+
+    stations = query.all()
+
+    if battery_capacity_kwh is not None:
+        range_res = get_dsa_engine().execute(
+            "calculate_battery_range",
+            {
+                "battery_capacity_kwh": float(battery_capacity_kwh),
+                "safety_factor": float(safety_factor),
+                "battery_percentage": float(battery_percentage),
+            },
+        )
+        max_range_km = float(range_res.get("available_range_km", 0.0))
+        reach_res = get_dsa_engine().execute(
+            "filter_battery_range",
+            {
+                "battery_capacity_kwh": float(battery_capacity_kwh),
+                "safety_factor": float(safety_factor),
+                "battery_percentage": float(battery_percentage),
+                "origin_lat": float(lat),
+                "origin_lon": float(lon),
+                "chargers": [
+                    {
+                        "id": int(s.id),
+                        "station_id": int(s.id),
+                        "label": s.name,
+                        "station_name": s.name,
+                        "latitude": float(s.latitude),
+                        "longitude": float(s.longitude),
+                    }
+                    for s in stations
+                    if s.latitude is not None and s.longitude is not None
+                ],
+            },
+        )
+        reachable_ids = {int(item["id"]) for item in (reach_res.get("within_range") or [])}
+        stations = [s for s in stations if int(s.id) in reachable_ids or max_range_km < 0]
 
     candidate_dicts: list[dict[str, Any]] = []
     for s in stations:
@@ -148,7 +205,7 @@ def recommend_stations(
             "availability": w_availability or 0.0,
         }
 
-    ranked = rank_stations(
+    scored = rank_stations(
         stations=candidate_dicts,
         origin_lat=lat,
         origin_lon=lon,
@@ -156,7 +213,27 @@ def recommend_stations(
         preset=preset,
         custom_weights=custom,
         models=models,
-    )[:limit]
+    )
+
+    if scored:
+        by_id = {int(row["id"]): row for row in scored}
+        topk_res = get_dsa_engine().execute(
+            "top_k_stations",
+            {
+                "k": int(limit),
+                "candidates": [
+                    {
+                        "id": int(row["id"]),
+                        "score": float(row["recommendation_score"]),
+                        "distance_km": float(row["distance_km"]),
+                    }
+                    for row in scored
+                ],
+            },
+        )
+        ranked = [by_id[int(item["id"])] for item in (topk_res.get("top_k") or []) if int(item["id"]) in by_id]
+    else:
+        ranked = []
 
     return {
         "preset": "custom" if custom else preset,

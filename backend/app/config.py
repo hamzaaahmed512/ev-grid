@@ -93,5 +93,9 @@ class Settings:
     TCP_GATEWAY_PORT: int = int(os.getenv("TCP_GATEWAY_PORT", "9000"))
     HEARTBEAT_TIMEOUT_SECONDS: int = int(os.getenv("HEARTBEAT_TIMEOUT_SECONDS", "30"))
 
+    # Internal C# DSA Engine (NativeAOT / .NET binary)
+    DSA_ENGINE_PATH: str = os.getenv("DSA_ENGINE_PATH", "").strip()
+    DSA_ENGINE_TIMEOUT_SECONDS: float = float(os.getenv("DSA_ENGINE_TIMEOUT_SECONDS", "5.0"))
+
 # Global settings object
 settings = Settings()

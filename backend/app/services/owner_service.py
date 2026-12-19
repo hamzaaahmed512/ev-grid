@@ -12,6 +12,7 @@ from app.models.station import Station
 from app.models.connector import Connector
 from app.models.status_log import StatusLog
 from app.models.booking import Booking
+from app.services.spatial_index import remove_station_from_index, upsert_station_in_index
 from app.schemas.owner import (
     StationCreate,
     StationUpdate,
@@ -181,6 +182,10 @@ def create_owner_station(
     _check_and_update_station_golive(db, station)
     db.commit()
     db.refresh(station)
+    try:
+        upsert_station_in_index(station)
+    except Exception:
+        pass
     return _serialize_station_detail(station)
 
 
@@ -257,6 +262,10 @@ def update_owner_station(
 
     db.commit()
     db.refresh(station)
+    try:
+        upsert_station_in_index(station)
+    except Exception:
+        pass
     return _serialize_station_detail(station)
 
 
@@ -306,6 +315,10 @@ def delete_owner_station(
         c.is_active = False
 
     db.commit()
+    try:
+        remove_station_from_index(station_id)
+    except Exception:
+        pass
     return {"message": "Station deactivated successfully", "id": str(station_id)}
 
 
