@@ -26,6 +26,7 @@ from app.routers import (
 )
 from app.realtime import router as realtime_router
 from app.gateway import tcp_server
+from app.dsa_bridge.csharp_engine import get_dsa_engine, shutdown_dsa_engine
 from ml.predict import load_models
 
 logger = logging.getLogger("app.main")
@@ -37,6 +38,21 @@ async def lifespan(app: FastAPI):
     # Load trained ML artifacts once at startup; fail loudly if missing/corrupt.
     app.state.ml_models = load_models()
     try:
+        engine = get_dsa_engine()
+        engine.start()
+        app.state.dsa_engine = engine
+        from app.database import SessionLocal
+        from app.services.spatial_index import refresh_indexes_from_db
+        db = SessionLocal()
+        try:
+            refresh_indexes_from_db(db)
+        except Exception as sync_exc:
+            logger.warning(f"Skipping startup spatial index sync: {sync_exc}")
+        finally:
+            db.close()
+    except Exception as exc:
+        logger.warning(f"C# DSA engine startup deferred: {exc}")
+    try:
         await tcp_server.start()
     except Exception as exc:
         logger.error(f"Failed to start TCP live gateway: {exc}")
@@ -45,6 +61,10 @@ async def lifespan(app: FastAPI):
         await tcp_server.stop()
     except Exception as exc:
         logger.error(f"Error stopping TCP live gateway: {exc}")
+    try:
+        shutdown_dsa_engine()
+    except Exception as exc:
+        logger.error(f"Error stopping C# DSA engine: {exc}")
 
 
 # =============================================================================
