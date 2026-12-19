@@ -8,6 +8,7 @@ export default function ChargingFilm({ src, poster }: { src: string; poster: str
   const [playing, setPlaying] = useState(false);
   const [requested, setRequested] = useState<boolean | null>(null);
   const [visible, setVisible] = useState(false);
+  const [near, setNear] = useState(false);
   const [pageLoaded, setPageLoaded] = useState(false);
 
   useEffect(() => {
@@ -19,10 +20,12 @@ export default function ChargingFilm({ src, poster }: { src: string; poster: str
 
   useEffect(() => {
     if (!video.current) return;
-    if (!window.IntersectionObserver) { setVisible(true); return; }
+    if (!window.IntersectionObserver) { setVisible(true); setNear(true); return; }
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {threshold:.15});
+    const posterObserver = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {rootMargin:'300px 0px'});
     observer.observe(video.current);
-    return () => observer.disconnect();
+    posterObserver.observe(video.current);
+    return () => { observer.disconnect(); posterObserver.disconnect(); };
   }, []);
 
   useEffect(() => {
@@ -43,7 +46,7 @@ export default function ChargingFilm({ src, poster }: { src: string; poster: str
   }, [visible, requested, pageLoaded, src]);
 
   return <>
-    <video ref={video} poster={visible || requested ? poster : undefined} muted playsInline loop preload="none" aria-hidden="true"
+    <video ref={video} poster={near || requested ? poster : undefined} muted playsInline loop preload="none" aria-hidden="true"
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}/>
     <button className="gs-film-control" type="button" aria-label={playing ? 'Pause background video' : 'Play background video'}
       onClick={() => setRequested(!playing)}>{playing ? <Pause size={17}/> : <Play size={17}/>}</button>
