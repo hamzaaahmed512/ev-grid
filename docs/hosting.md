@@ -18,8 +18,11 @@ same-origin-allow-popups` globally in `next.config.mjs`.
   Supabase projects reject HS256 verification of their ES256 tokens.
 - `ALLOWED_ORIGINS` still needs `https://ev-grid-eta.vercel.app` (it is
   hardcoded as a required origin in `app/config.py`).
-- Configure the Render start command as
-  `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+- Configure the Render **Build Command** as
+  `chmod +x backend/build.sh && ./backend/build.sh` (from repo root, or `chmod +x build.sh && ./build.sh` if Render Root Directory is `backend`).
+- Configure the Render **Start Command** as
+  `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT` (or `uvicorn app.main:app --host 0.0.0.0 --port $PORT` if Root Directory is `backend`).
+- Optional environment variables: `DSA_ENGINE_PATH` (defaults automatically to `backend/bin/dsa-engine`) and `DSA_ENGINE_TIMEOUT_SECONDS` (default `5.0`).
 
 ## Supabase (database)
 
