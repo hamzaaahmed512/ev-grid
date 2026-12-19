@@ -5,7 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableAotAnalyzer Condition="'$(EnableAot)' == 'true'">true</EnableAotAnalyzer>
     <IsAotCompatible Condition="'$(EnableAot)' == 'true'">true</IsAotCompatible>
     <PublishAot Condition="'$(EnableAot)' == 'true'">true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>

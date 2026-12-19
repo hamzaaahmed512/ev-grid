@@ -29,6 +29,7 @@ if (args.Any(a => string.Equals(a, "--worker", StringComparison.OrdinalIgnoreCas
     string? line;
     while ((line = Console.ReadLine()) is not null)
     {
+        line = line.TrimStart('\uFEFF');
         if (string.IsNullOrWhiteSpace(line))
         {
             continue;
@@ -66,7 +67,7 @@ if (args.Any(a => string.Equals(a, "--worker", StringComparison.OrdinalIgnoreCas
 }
 
 // Single-shot mode: read complete stdin payload, execute once, write JSON response.
-var input = Console.In.ReadToEnd();
+var input = Console.In.ReadToEnd().TrimStart('\uFEFF');
 if (string.IsNullOrWhiteSpace(input))
 {
     var err = new EngineResponse { Success = false, Error = "No JSON input received on stdin." };
