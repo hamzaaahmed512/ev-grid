@@ -243,7 +243,7 @@ public sealed class KDTree
 
             var pt = node.Point;
             var dist = GeoMath.HaversineKm(queryLat, queryLon, pt.Latitude, pt.Longitude);
-            if (dist < bestDist || (dist == bestDist && bestPoint.HasValue && pt.Id < bestPoint.Value.Id))
+            if (dist < bestDist || (dist == bestDist && bestPoint is not null && pt.Id < bestPoint.Id))
             {
                 bestDist = dist;
                 bestPoint = pt;
@@ -268,8 +268,8 @@ public sealed class KDTree
         }
 
         Search(_root, 0);
-        return bestPoint.HasValue
-            ? new SpatialHit(bestPoint.Value.Id, bestPoint.Value.StationId, bestPoint.Value.Latitude, bestPoint.Value.Longitude, bestDist)
+        return bestPoint is not null
+            ? new SpatialHit(bestPoint.Id, bestPoint.StationId, bestPoint.Latitude, bestPoint.Longitude, bestDist)
             : null;
     }
 
