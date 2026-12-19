@@ -1,725 +1,442 @@
-"""Performance benchmarking module for DSA feature comparison.
+"""Cross-language Performance Benchmarking Suite (Python vs C# DSA Engine).
 
-Compares:
-- Linear search vs Grid Index vs KD-Tree (spatial queries)
-- Full sorting vs Heap-based Top-K selection
-- Simple booking scan vs Sorted Array vs Interval Tree (overlap detection)
-- Dijkstra vs A* (routing)
+Compares on reproducible synthetic datasets:
+1. Spatial Queries: Linear Scan vs Grid Index vs KD-Tree (Python vs C#)
+2. Top-K Selection: Full Sorting vs Heap Top-K (Python vs C#)
+3. Booking Overlap: Linear Scan vs Sorted Array vs Interval Tree (Python vs C#)
+4. Routing: Dijkstra vs A* (Python vs C#)
+5. Python <-> C# persistent worker IPC overhead (mean, p50, p95, p99)
 
-Requirements:
-- Test different dataset sizes
-- Measure execution time
-- Measure memory usage where practical
-- Record average execution time across multiple runs
-- Produce clear comparison tables and graphs
-- Keep benchmarks separate from production request handling
-- Do NOT fabricate performance results
+Never executed automatically on backend startup.
 """
 
 from __future__ import annotations
 
-import time
-import random
-import math
+import bisect
+import heapq
 import json
+import math
 import os
-from typing import List, Dict, Any, Callable, Tuple
+import random
+import statistics
+import time
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import matplotlib
-matplotlib.use("Agg")  # Non-interactive backend for server environments
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
+
+from app.dsa_bridge.csharp_engine import get_dsa_engine
+
+EARTH_RADIUS_KM = 6371.0
+DEFAULT_RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 
-# ---------------------------------------------------------------------------
-# Helper: generate synthetic charger/station data
-# ---------------------------------------------------------------------------
-
-def generate_synthetic_stations(n: int, city_lat_offset: float = 0.0, city_lon_offset: float = 0.0) -> List[Dict[str, Any]]:
-    """Generate n synthetic station dicts with geographic coordinates.
-
-    Centers around (31.5 + city_lat_offset, 74.3 + city_lon_offset) roughly in Pakistan region.
-    """
-    stations = []
-    for i in range(n):
-        lat = 31.5 + city_lat_offset + (random.random() - 0.5) * 0.5
-        lon = 74.3 + city_lon_offset + (random.random() - 0.5) * 0.5
-        stations.append({
-            "id": i + 1,
-            "name": f"Station {i + 1}",
-            "city": f"City {i + 1}",
-            "latitude": lat,
-            "longitude": lon,
-            "price_per_kwh": round(50.0 + random.random() * 100, 2),
-            "power_kw": round(50.0 + random.random() * 150, 1),
-        })
-    return stations
+def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    rlat1, rlon1 = math.radians(lat1), math.radians(lon1)
+    rlat2, rlon2 = math.radians(lat2), math.radians(lon2)
+    dlat = rlat2 - rlat1
+    dlon = rlon2 - rlon1
+    a = math.sin(dlat * 0.5) ** 2 + math.cos(rlat1) * math.cos(rlat2) * math.sin(dlon * 0.5) ** 2
+    return 2.0 * EARTH_RADIUS_KM * math.asin(math.sqrt(min(1.0, max(0.0, a))))
 
 
-def generate_synthetic_chargers(n: int) -> List[Dict[str, Any]]:
-    """Generate n synthetic connector/charger dicts with coordinates."""
-    chargers = []
-    for i in range(n):
-        lat = 31.5 + (random.random() - 0.5) * 0.5
-        lon = 74.3 + (random.random() - 0.5) * 0.5
-        chargers.append({
-            "id": i + 1,
-            "label": f"Charger {i + 1}",
-            "station_id": (i % 6) + 1,  # round-robin to 6 stations
-            "latitude": lat,
-            "longitude": lon,
-            "power_kw": round(50.0 + random.random() * 150, 1),
-        })
-    return chargers
+def _percentile(sorted_vals: List[float], p: float) -> float:
+    if not sorted_vals:
+        return 0.0
+    if len(sorted_vals) == 1:
+        return sorted_vals[0]
+    idx = p * (len(sorted_vals) - 1)
+    lo = int(math.floor(idx))
+    hi = int(math.ceil(idx))
+    if lo == hi:
+        return sorted_vals[lo]
+    w = idx - lo
+    return sorted_vals[lo] * (1.0 - w) + sorted_vals[hi] * w
 
 
-def generate_synthetic_bookings(n: int, max_duration: int = 180) -> List[Dict[str, Any]]:
-    """Generate n synthetic booking records."""
-    bookings = []
-    base_time = 1700000000  # Unix timestamp: ~2023-11-14
-    for i in range(n):
-        start = base_time + random.randint(0, 86400 * 30) * 60  # within 30 days
-        duration = random.randint(15, max_duration)
-        bookings.append({
-            "id": i + 1,
-            "connector_id": random.randint(1, max(1, n // 10)),
-            "start_time": start,
-            "end_time": start + duration * 60,
-            "status": "CONFIRMED",
-        })
-    return bookings
-
-
-def generate_synthetic_graph(n: int):
-    """Generate a synthetic road graph with n intersections."""
-    from app.services.road_graph import RoadGraph
-    graph = RoadGraph()
-    # Add intersections with random coordinates
-    for i in range(1, n + 1):
-        lat = 31.5 + (random.random() - 0.5) * 2.0
-        lon = 74.3 + (random.random() - 0.5) * 2.0
-        graph.add_intersection(i, lat, lon)
-
-    # Add random roads between nearby intersections
-    for i in range(1, n + 1):
-        for j in range(i + 1, min(i + 5, n + 1)):
-            # Compute Haversine distance
-            from app.services.spatial_index import haversine_km
-            lat_i, lon_i = graph._coordinates.get(i, (31.5, 74.3))
-            lat_j, lon_j = graph._coordinates.get(j, (31.5, 74.3))
-            dist = haversine_km(lat_i, lon_i, lat_j, lon_j)
-            if 1 <= dist <= 20:  # Only add roads 1-20 km long
-                graph.add_road(i, j, round(dist, 2), lat_i, lon_i, lat_j, lon_j)
-
-    return graph
-
-
-# ---------------------------------------------------------------------------
-# Benchmark: Linear search vs Grid Index vs KD-Tree (spatial queries)
-# ---------------------------------------------------------------------------
-
-def benchmark_spatial_queries(
-    n_values: List[int] = None,
-    runs: int = 3,
-) -> Dict[str, Any]:
-    """Benchmark spatial query approaches: linear scan, grid index, KD-Tree.
-
-    Returns timing results and optionally generates comparison plots.
-    """
-    if n_values is None:
-        n_values = [50, 100, 200, 500]
-
-    results: Dict[str, Any] = {
-        "n_values": n_values,
-        "spatial": {},
+def _measure(n: int, algorithm: str, iterations: int, fn: Callable[[], int]) -> Dict[str, Any]:
+    samples: List[float] = []
+    count = 0
+    for _ in range(iterations):
+        t0 = time.perf_counter()
+        count = fn()
+        samples.append((time.perf_counter() - t0) * 1000.0)
+    samples.sort()
+    return {
+        "n": n,
+        "algorithm": algorithm,
+        "iterations": iterations,
+        "mean_ms": round(statistics.mean(samples), 5),
+        "min_ms": round(samples[0], 5),
+        "p50_ms": round(_percentile(samples, 0.50), 5),
+        "p95_ms": round(_percentile(samples, 0.95), 5),
+        "p99_ms": round(_percentile(samples, 0.99), 5),
+        "result_count": count,
     }
 
-    from app.services.spatial_index import GridIndex, init_grid_index
-    from app.services.spatial_index import KDTree, init_kd_tree
-    from app.services.spatial_index import haversine_km
 
-    for n in n_values:
-        print(f"  Benchmarking spatial queries with n={n}...")
-        stations = generate_synthetic_stations(n)
-        chargers = generate_synthetic_chargers(n)
+# ---------------------------------------------------------------------------
+# Pure-Python Reference Implementations (for apples-to-apples comparison)
+# ---------------------------------------------------------------------------
 
-        # Origin point (approximate Lahore center)
-        origin_lat, origin_lon = 31.517, 74.349
+class _PyGridIndex:
+    def __init__(self, cell_km: float = 5.0) -> None:
+        self.cell_km = cell_km
+        self.step = cell_km / 111.32
+        self.cells: Dict[Tuple[int, int], List[Tuple[int, float, float]]] = {}
 
-        # --- Linear scan: iterate all chargers, compute Haversine ---
-        linear_times = []
-        for _ in range(runs):
-            start = time.perf_counter()
-            nearby_linear: List[Dict[str, Any]] = []
-            for c in chargers:
-                dist = haversine_km(origin_lat, origin_lon, c["latitude"], c["longitude"])
-                if dist <= 10.0:  # 10 km radius
-                    nearby_linear.append(c)
-            elapsed = time.perf_counter() - start
-            linear_times.append(elapsed)
+    def add(self, pid: int, lat: float, lon: float) -> None:
+        cell = (int(math.floor(lat / self.step)), int(math.floor(lon / self.step)))
+        self.cells.setdefault(cell, []).append((pid, lat, lon))
 
-        # --- Grid Index ---
-        grid = init_grid_index(cell_km=5.0)
-        for c in chargers:
-            grid.add_charger(c["id"], c["latitude"], c["longitude"])
+    def nearby(self, lat: float, lon: float, radius_km: float) -> List[int]:
+        clat = int(math.floor(lat / self.step))
+        clon = int(math.floor(lon / self.step))
+        max_lat = min(89.5, abs(lat) + radius_km / 110.57)
+        min_cos = max(0.01, math.cos(math.radians(max_lat)))
+        lat_span = int(math.ceil(radius_km / (self.cell_km * 0.99))) + 1
+        lon_span = int(math.ceil(radius_km / (self.cell_km * min_cos * 0.99))) + 1
+        hits: List[int] = []
+        for dl in range(-lat_span, lat_span + 1):
+            for dn in range(-lon_span, lon_span + 1):
+                for pid, plat, plon in self.cells.get((clat + dl, clon + dn), ()):
+                    if _haversine_km(lat, lon, plat, plon) <= radius_km:
+                        hits.append(pid)
+        return hits
 
-        grid_times = []
-        for _ in range(runs):
-            start = time.perf_counter()
-            nearby_grid = grid.get_nearby_chargers(origin_lat, origin_lon, radius_km=10.0)
-            elapsed = time.perf_counter() - start
-            grid_times.append(elapsed)
 
-# --- KD-Tree ---
-        # charger_points format: ((latitude, longitude), charger_id)
-        charger_points = [((c["latitude"], c["longitude"]), c["id"]) for c in chargers]
-        kd = init_kd_tree(charger_points)
+class _PyKDNode:
+    __slots__ = ("pid", "lat", "lon", "left", "right")
 
-        kd_times = []
-        for _ in range(runs):
-            start = time.perf_counter()
-            nearby_kd = kd.radius_search((origin_lat, origin_lon), radius_km=10.0)
-            elapsed = time.perf_counter() - start
-            kd_times.append(elapsed)
+    def __init__(self, pid: int, lat: float, lon: float, left=None, right=None) -> None:
+        self.pid = pid
+        self.lat = lat
+        self.lon = lon
+        self.left = left
+        self.right = right
 
-        results["spatial"][f"n={n}"] = {
-            "linear_mean_ms": (sum(linear_times) / runs) * 1000,
-            "grid_mean_ms": (sum(grid_times) / runs) * 1000,
-            "kd_mean_ms": (sum(kd_times) / runs) * 1000,
-            "linear_count": len(nearby_linear),
-            "grid_count": len(nearby_grid),
-            "kd_count": len(nearby_kd),
-        }
 
-    return results
+def _build_py_kd(pts: List[Tuple[int, float, float]], depth: int = 0) -> Optional[_PyKDNode]:
+    if not pts:
+        return None
+    axis = 1 if (depth & 1) == 0 else 2
+    pts_sorted = sorted(pts, key=lambda x: x[axis])
+    mid = len(pts_sorted) // 2
+    pid, lat, lon = pts_sorted[mid]
+    return _PyKDNode(
+        pid,
+        lat,
+        lon,
+        _build_py_kd(pts_sorted[:mid], depth + 1),
+        _build_py_kd(pts_sorted[mid + 1:], depth + 1),
+    )
+
+
+def _py_kd_radius(root: Optional[_PyKDNode], qlat: float, qlon: float, radius_km: float) -> List[int]:
+    hits: List[int] = []
+
+    def search(node: Optional[_PyKDNode], depth: int) -> None:
+        if node is None:
+            return
+        if _haversine_km(qlat, qlon, node.lat, node.lon) <= radius_km:
+            hits.append(node.pid)
+        axis = depth & 1
+        diff = (qlat - node.lat) if axis == 0 else (qlon - node.lon)
+        first, second = (node.left, node.right) if diff <= 0 else (node.right, node.left)
+        search(first, depth + 1)
+        if axis == 0:
+            plane_km = abs(qlat - node.lat) * 110.57
+        else:
+            dlon = abs(qlon - node.lon)
+            plane_km = 0.0 if dlon > 90.0 else EARTH_RADIUS_KM * math.asin(min(1.0, abs(math.cos(math.radians(qlat)) * math.sin(math.radians(dlon)))))
+        if plane_km <= radius_km + 1e-9:
+            search(second, depth + 1)
+
+    search(root, 0)
+    return hits
+
+
+def _py_dijkstra(adj: Dict[int, List[Tuple[int, float]]], start: int, target: int) -> int:
+    pq: List[Tuple[float, int]] = [(0.0, start)]
+    best = {start: 0.0}
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > best.get(u, float("inf")):
+            continue
+        if u == target:
+            return 1
+        for v, w in adj.get(u, ()):
+            nd = d + w
+            if nd < best.get(v, float("inf")):
+                best[v] = nd
+                heapq.heappush(pq, (nd, v))
+    return 0
+
+
+def _py_astar(adj: Dict[int, List[Tuple[int, float]]], coords: Dict[int, Tuple[float, float]], start: int, target: int) -> int:
+    tlat, tlon = coords[target]
+    pq: List[Tuple[float, int]] = [(_haversine_km(*coords[start], tlat, tlon), start)]
+    g = {start: 0.0}
+    while pq:
+        f, u = heapq.heappop(pq)
+        if u == target:
+            return 1
+        gu = g[u]
+        if f > gu + _haversine_km(*coords[u], tlat, tlon) + 1e-12:
+            continue
+        for v, w in adj.get(u, ()):
+            ng = gu + w
+            if ng < g.get(v, float("inf")):
+                g[v] = ng
+                nf = ng + _haversine_km(*coords[v], tlat, tlon)
+                heapq.heappush(pq, (nf, v))
+    return 0
 
 
 # ---------------------------------------------------------------------------
-# Benchmark: Full sorting vs Heap-based Top-K selection
+# Python Benchmark Runners
 # ---------------------------------------------------------------------------
 
-def benchmark_sorting_vs_heap(
-    n_values: List[int] = None,
-    k: int = 10,
-    runs: int = 3,
-) -> Dict[str, Any]:
-    """Benchmark full sorting vs heap-based Top-K selection.
+def run_python_benchmarks(iterations: int = 10, seed: int = 42) -> Dict[str, Any]:
+    spatial_sizes = [100, 500, 2000, 5000]
+    topk_sizes = [100, 1000, 5000, 20000]
+    booking_sizes = [50, 200, 1000, 5000]
+    routing_sizes = [100, 500, 1500, 3000]
 
-    Returns timing results.
-    """
-    if n_values is None:
-        n_values = [100, 500, 1000, 2000]
+    spatial_results: List[Dict[str, Any]] = []
+    origin_lat, origin_lon, radius_km = 31.517, 74.349, 10.0
 
-    results: Dict[str, Any] = {
-        "n_values": n_values,
-        "k": k,
-        "sorting": {},
+    for n in spatial_sizes:
+        rng = random.Random(seed + n)
+        pts = [(i + 1, 31.5 + (rng.random() - 0.5) * 0.6, 74.3 + (rng.random() - 0.5) * 0.6) for i in range(n)]
+        grid = _PyGridIndex(5.0)
+        for pid, lat, lon in pts:
+            grid.add(pid, lat, lon)
+        kd = _build_py_kd(pts)
+
+        spatial_results.append(_measure(n, "LinearScan", iterations, lambda: sum(
+            1 for _, lat, lon in pts if _haversine_km(origin_lat, origin_lon, lat, lon) <= radius_km
+        )))
+        spatial_results.append(_measure(n, "GridIndex", iterations, lambda: len(grid.nearby(origin_lat, origin_lon, radius_km))))
+        spatial_results.append(_measure(n, "KDTree", iterations, lambda: len(_py_kd_radius(kd, origin_lat, origin_lon, radius_km))))
+
+    topk_results: List[Dict[str, Any]] = []
+    k = 10
+    for n in topk_sizes:
+        rng = random.Random(seed + n)
+        cands = [(i + 1, rng.random(), rng.random() * 50.0) for i in range(n)]
+        topk_results.append(_measure(n, "FullSort", iterations, lambda: len(sorted(cands, key=lambda c: (-c[1], c[2], c[0]))[:k])))
+        topk_results.append(_measure(n, "HeapTopK", iterations, lambda: len(heapq.nlargest(k, cands, key=lambda c: (c[1], -c[2], -c[0])))))
+
+    booking_results: List[Dict[str, Any]] = []
+    base_ms = 1_700_000_000_000
+    for n in booking_sizes:
+        rng = random.Random(seed + n)
+        occupied: List[Tuple[int, int]] = []
+        cursor = base_ms
+        for _ in range(n):
+            s = cursor + rng.randint(0, 60) * 60_000
+            e = s + rng.randint(15, 90) * 60_000
+            occupied.append((s, e))
+            cursor = e
+        span = max(60_000, cursor - base_ms)
+        queries = []
+        for _ in range(200):
+            qs = base_ms + int(rng.random() * span)
+            queries.append((qs, qs + 45 * 60_000))
+
+        starts = [iv[0] for iv in occupied]
+        latest_ends = []
+        mx = 0
+        for _, e in occupied:
+            mx = max(mx, e)
+            latest_ends.append(mx)
+
+        def _scan():
+            ok = 0
+            for qs, qe in queries:
+                if not any(s < qe and qs < e for s, e in occupied):
+                    ok += 1
+            return ok
+
+        def _sorted_bisect():
+            ok = 0
+            for qs, qe in queries:
+                pos = bisect.bisect_left(starts, qe)
+                if pos == 0 or latest_ends[pos - 1] <= qs:
+                    ok += 1
+            return ok
+
+        booking_results.append(_measure(n, "LinearBookingScan", iterations, _scan))
+        booking_results.append(_measure(n, "SortedArrayBinarySearch", iterations, _sorted_bisect))
+
+    routing_results: List[Dict[str, Any]] = []
+    for n in routing_sizes:
+        side = max(5, math.ceil(math.sqrt(n)))
+        total_nodes = side * side
+        rng = random.Random(seed + n)
+        adj: Dict[int, List[Tuple[int, float]]] = {}
+        coords: Dict[int, Tuple[float, float]] = {}
+
+        def nid(r: int, c: int) -> int:
+            return r * side + c + 1
+
+        for r in range(side):
+            for c in range(side):
+                u = nid(r, c)
+                coords[u] = (31.3 + r * 0.015 + (rng.random() - 0.5) * 0.002, 74.1 + c * 0.015 + (rng.random() - 0.5) * 0.002)
+                adj[u] = []
+        for r in range(side):
+            for c in range(side):
+                u = nid(r, c)
+                if c + 1 < side:
+                    v = nid(r, c + 1)
+                    d = _haversine_km(*coords[u], *coords[v]) * (1.05 + rng.random() * 0.25)
+                    adj[u].append((v, d))
+                    adj[v].append((u, d))
+                if r + 1 < side:
+                    v = nid(r + 1, c)
+                    d = _haversine_km(*coords[u], *coords[v]) * (1.05 + rng.random() * 0.25)
+                    adj[u].append((v, d))
+                    adj[v].append((u, d))
+
+        s_id, t_id = nid(0, 0), nid(side - 1, side - 1)
+        routing_results.append(_measure(total_nodes, "Dijkstra", iterations, lambda: _py_dijkstra(adj, s_id, t_id)))
+        routing_results.append(_measure(total_nodes, "AStar", iterations, lambda: _py_astar(adj, coords, s_id, t_id)))
+
+    return {
+        "spatial": spatial_results,
+        "top_k": topk_results,
+        "booking": booking_results,
+        "routing": routing_results,
     }
 
-    for n in n_values:
-        print(f"  Benchmarking sorting vs heap with n={n}, k={k}...")
-        # Generate scores and station data
-        scores = [random.random() for _ in range(n)]
-        stations = [{"id": i, "score": s, "name": f"Station {i}"} for i, s in enumerate(scores)]
 
-        # --- Full sorting ---
-        sort_times = []
-        for _ in range(runs):
-            start = time.perf_counter()
-            ranked = sorted(stations, key=lambda s: s["score"], reverse=True)[:k]
-            elapsed = time.perf_counter() - start
-            sort_times.append(elapsed)
+def benchmark_ipc_overhead(iterations: int = 100) -> Dict[str, Any]:
+    engine = get_dsa_engine()
+    engine.start()
+    # Warmup
+    engine.execute("health")
+    engine.execute("calculate_route", {"start": [31.5204, 74.3587], "destination": [31.4504, 73.1350]})
 
-        # --- Heap-based Top-K ---
-        heap_times = []
-        for _ in range(runs):
-            start = time.perf_counter()
-            import heapq
-            ranked = heapq.nlargest(k, stations, key=lambda s: s["score"])
-            elapsed = time.perf_counter() - start
-            heap_times.append(elapsed)
+    health_stats = _measure(1, "WorkerIPC_Health", iterations, lambda: 1 if engine.execute("health").get("success") else 0)
+    route_stats = _measure(1, "WorkerIPC_Route", iterations, lambda: 1 if engine.execute("calculate_route", {
+        "start": [31.5204, 74.3587],
+        "destination": [31.4504, 73.1350],
+    }).get("success") else 0)
+    battery_stats = _measure(1, "WorkerIPC_BatteryRange", iterations, lambda: 1 if engine.execute("calculate_battery_range", {
+        "battery_capacity_kwh": 64.0,
+        "safety_factor": 0.8,
+    }).get("success") else 0)
 
-        results["sorting"][f"n={n}"] = {
-            "sort_mean_ms": (sum(sort_times) / runs) * 1000,
-            "heap_mean_ms": (sum(heap_times) / runs) * 1000,
-            "sort_count": len(sort_times),
-            "heap_count": len(heap_times),
-        }
-
-    return results
+    return {"health": health_stats, "route": route_stats, "battery_range": battery_stats}
 
 
 # ---------------------------------------------------------------------------
-# Benchmark: Booking overlap detection (Simple scan vs Interval Tree)
+# Plotting
 # ---------------------------------------------------------------------------
 
-def benchmark_booking_overlap(
-    n_values: List[int] = None,
-    runs: int = 3,
-) -> Dict[str, Any]:
-    """Benchmark booking overlap detection approaches.
-
-    Compares:
-    - Simple scan: check overlap by comparing against all existing bookings
-    - Sorted array with binary search (current backend approach)
-    - Interval tree (new implementation)
-    """
-    if n_values is None:
-        n_values = [20, 50, 100, 200]
-
-    from app.models.interval_tree import ConnectorIntervalStore
-
-    results: Dict[str, Any] = {
-        "n_values": n_values,
-        "booking": {},
-    }
-
-    for n in n_values:
-        print(f"  Benchmarking booking overlap with n={n}...")
-        bookings = generate_synthetic_bookings(n)
-
-        # --- Simple scan: check overlap by comparing against all existing bookings ---
-        simple_times = []
-        for _ in range(runs):
-            start = time.perf_counter()
-            # Simple O(n^2) scan: for each booking, check against all others
-            overlap_count = 0
-            for i in range(len(bookings)):
-                for j in range(i + 1, len(bookings)):
-                    b1 = bookings[i]
-                    b2 = bookings[j]
-                    s1, e1 = b1["start_time"] / 1000.0, b1["end_time"] / 1000.0
-                    s2, e2 = b2["start_time"] / 1000.0, b2["end_time"] / 1000.0
-                    # Overlap: s1 < e2 AND s2 < e1
-                    # Adjacent (e1 == s2 or e2 == s1) NOT overlapping
-                    if s1 < e2 and s2 < e1:
-                        if e1 != s2 and e2 != s1:
-                            overlap_count += 1
-            elapsed = time.perf_counter() - start
-            simple_times.append(elapsed)
-
-        # --- Sorted array approach (binary search for overlap) ---
-        sorted_times = []
-        for _ in range(runs):
-            start = time.perf_counter()
-            # Sort bookings by start time
-            sorted_bookings = sorted(bookings, key=lambda b: b["start_time"])
-            # For each booking, binary search for overlap
-            overlap_count = 0
-            import bisect
-            starts = [b2["start_time"] / 1000.0 for b2 in sorted_bookings]
-            for b in bookings:
-                bs, be = b["start_time"] / 1000.0, b["end_time"] / 1000.0
-                # Binary search for the first booking with start >= bs
-                pos = bisect.bisect_left(starts, bs)
-                # Check neighbor for overlap
-                found = False
-                if pos < len(sorted_bookings):
-                    ob = sorted_bookings[pos]
-                    obs, obe = ob["start_time"] / 1000.0, ob["end_time"] / 1000.0
-                    if obs < be and bs < obe:
-                        if obe != bs and obs != be:
-                            found = True
-                if pos > 0:
-                    ob = sorted_bookings[pos - 1]
-                    obs, obe = ob["start_time"] / 1000.0, ob["end_time"] / 1000.0
-                    if obs < be and bs < obe:
-                        if obe != bs and obs != be:
-                            found = True
-                if found:
-                    overlap_count += 1
-            elapsed = time.perf_counter() - start
-            sorted_times.append(elapsed)
-
-        # --- Interval tree ---
-        tree_times = []
-        for _ in range(runs):
-            start = time.perf_counter()
-            store = ConnectorIntervalStore()
-            # Insert all bookings
-            for b in bookings:
-                start_ts = b["start_time"] / 1000.0
-                end_ts = b["end_time"] / 1000.0
-                iv = type("I", (), {"start": start_ts, "end": end_ts, "booking_id": b["id"]})()
-                store.insert(iv)
-            # Check overlap for each booking
-            for b in bookings:
-                start_ts = b["start_time"] / 1000.0
-                end_ts = b["end_time"] / 1000.0
-                iv = type("I", (), {"start": start_ts, "end": end_ts, "booking_id": b["id"]})()
-                overlaps = store.search_overlap(start_ts, end_ts)
-                if overlaps:
-                    overlap_count += 1  # count overlapping
-            elapsed = time.perf_counter() - start
-            tree_times.append(elapsed)
-
-        results["booking"][f"n={n}"] = {
-            "simple_mean_ms": (sum(simple_times) / runs) * 1000,
-            "sorted_mean_ms": (sum(sorted_times) / runs) * 1000,
-            "tree_mean_ms": (sum(tree_times) / runs) * 1000,
-            "simple_count": len(simple_times),
-            "sorted_count": len(sorted_times),
-            "tree_count": len(tree_times),
-        }
-
-    return results
-
-
-# ---------------------------------------------------------------------------
-# Benchmark: Dijkstra vs A* (routing)
-# ---------------------------------------------------------------------------
-
-def benchmark_routing(
-    n_values: List[int] = None,
-    runs: int = 2,
-) -> Dict[str, Any]:
-    """Benchmark Dijkstra vs A* on synthetic road graphs.
-
-    Returns timing results and path quality comparison.
-    """
-    if n_values is None:
-        n_values = [50, 100, 200]
-
-    results: Dict[str, Any] = {
-        "n_values": n_values,
-        "routing": {},
-    }
-
-    from app.services.road_graph import dijkstra_shortest_path, a_star_search
-    from app.services.spatial_index import haversine_km
-
-    for n in n_values:
-        print(f"  Benchmarking routing with n={n}...")
-        graph = generate_synthetic_graph(n)
-
-        # Run from vertex 1 to vertex n
-        start_id, target_id = 1, n
-
-        # --- Dijkstra ---
-        dijkstra_times = []
-        dijkstra_path_lengths = []
-        for _ in range(runs):
-            start = time.perf_counter()
-            path = dijkstra_shortest_path(graph, start_id, target_id)
-            elapsed = time.perf_counter() - start
-            dijkstra_times.append(elapsed)
-            if path:
-                # Compute total distance of the path
-                total_dist = 0.0
-                for i in range(len(path) - 1):
-                    u, v = path[i], path[i + 1]
-                    for edge in graph.get_neighbors(u):
-                        if edge.target_intersection_id == v:
-                            total_dist += edge.distance_km
-                            break
-                dijkstra_path_lengths.append(total_dist if path else float("inf"))
-            else:
-                dijkstra_path_lengths.append(float("inf"))
-
-        # --- A* ---
-        a_times = []
-        a_path_lengths = []
-        for _ in range(runs):
-            start = time.perf_counter()
-            path = a_star_search(graph, start_id, target_id)
-            elapsed = time.perf_counter() - start
-            a_times.append(elapsed)
-            if path:
-                total_dist = 0.0
-                for i in range(len(path) - 1):
-                    u, v = path[i], path[i + 1]
-                    for edge in graph.get_neighbors(u):
-                        if edge.target_intersection_id == v:
-                            total_dist += edge.distance_km
-                            break
-                a_path_lengths.append(total_dist if path else float("inf"))
-            else:
-                a_path_lengths.append(float("inf"))
-
-        results["routing"][f"n={n}"] = {
-            "dijkstra_mean_ms": (sum(dijkstra_times) / runs) * 1000,
-            "a_mean_ms": (sum(a_times) / runs) * 1000,
-            "dijkstra_paths": len([t for t in dijkstra_times if t > 0]),
-            "a_paths": len([t for t in a_times if t > 0]),
-            "dijkstra_avg_path_km": sum(dijkstra_path_lengths) / max(len(dijkstra_path_lengths), 1),
-            "a_avg_path_km": sum(a_path_lengths) / max(len(a_path_lengths), 1),
-            "dijkstra_count": len(dijkstra_times),
-            "a_count": len(a_times),
-        }
-
-    return results
-
-
-# ---------------------------------------------------------------------------
-# Generate comparison plots
-# ---------------------------------------------------------------------------
-
-def plot_spatial_comparison(
-    results: Dict[str, Any],
-    output_path: str = "spatial_benchmark.png",
+def _plot_category(
+    py_rows: List[Dict[str, Any]],
+    cs_rows: List[Dict[str, Any]],
+    title: str,
+    xlabel: str,
+    output_path: Path,
 ) -> str:
-    """Generate a comparison plot for spatial query benchmarks."""
-    data = results.get("spatial", {})
-    if not data:
-        return output_path
-
-    n_vals = []
-    linear_means = []
-    grid_means = []
-    kd_means = []
-
-    for key, val in data.items():
-        n = int(key.split("=")[1])
-        n_vals.append(n)
-        linear_means.append(val.get("linear_mean_ms", 0))
-        grid_means.append(val.get("grid_mean_ms", 0))
-        kd_means.append(val.get("kd_mean_ms", 0))
-
-    # Sort by n
-    sorted_indices = sorted(range(len(n_vals)), key=lambda i: n_vals[i])
-    n_vals = [n_vals[i] for i in sorted_indices]
-    linear_means = [linear_means[i] for i in sorted_indices]
-    grid_means = [grid_means[i] for i in sorted_indices]
-    kd_means = [kd_means[i] for i in sorted_indices]
-
     plt.figure(figsize=(10, 6))
-    plt.plot(n_vals, linear_means, "o-", label="Linear Scan", linewidth=2)
-    plt.plot(n_vals, grid_means, "s-", label="Grid Index", linewidth=2)
-    plt.plot(n_vals, kd_means, "^-", label="KD-Tree", linewidth=2)
+
+    def _series(rows: List[Dict[str, Any]], prefix: str, marker: str, linestyle: str) -> None:
+        by_algo: Dict[str, List[Tuple[int, float]]] = {}
+        for row in rows:
+            by_algo.setdefault(row["algorithm"], []).append((int(row["n"]), float(row["mean_ms"])))
+        for algo, pts in sorted(by_algo.items()):
+            pts.sort(key=lambda x: x[0])
+            xs = [p[0] for p in pts]
+            ys = [max(p[1], 1e-4) for p in pts]
+            plt.plot(xs, ys, marker=marker, linestyle=linestyle, linewidth=2, label=f"{prefix} {algo}")
+
+    _series(py_rows, "Python", "o", "--")
+    _series(cs_rows, "C#", "s", "-")
 
     plt.xscale("log")
     plt.yscale("log")
-    plt.xlabel("Number of Chargers (n)")
+    plt.xlabel(xlabel)
     plt.ylabel("Mean Execution Time (ms)")
-    plt.title("Spatial Query Performance: Linear vs Grid vs KD-Tree")
-    plt.grid(True, which="both", linestyle="--", alpha=0.7)
-    plt.legend()
+    plt.title(title)
+    plt.grid(True, which="both", linestyle="--", alpha=0.5)
+    plt.legend(fontsize=8, ncol=2)
     plt.tight_layout()
-    plt.savefig(output_path)
+    plt.savefig(output_path, dpi=150)
     plt.close()
-
-    return output_path
-
-
-def plot_sorting_comparison(
-    results: Dict[str, Any],
-    output_path: str = "sorting_benchmark.png",
-) -> str:
-    """Generate a comparison plot for sorting vs heap benchmarks."""
-    data = results.get("sorting", {})
-    if not data:
-        return output_path
-
-    n_vals = []
-    sort_means = []
-    heap_means = []
-
-    for key, val in data.items():
-        n = int(key.split("=")[1])
-        n_vals.append(n)
-        sort_means.append(val.get("sort_mean_ms", 0))
-        heap_means.append(val.get("heap_mean_ms", 0))
-
-    sorted_indices = sorted(range(len(n_vals)), key=lambda i: n_vals[i])
-    n_vals = [n_vals[i] for i in sorted_indices]
-    sort_means = [sort_means[i] for i in sorted_indices]
-    heap_means = [heap_means[i] for i in sorted_indices]
-
-    plt.figure(figsize=(10, 6))
-    plt.plot(n_vals, sort_means, "o-", label="Full Sort", linewidth=2)
-    plt.plot(n_vals, heap_means, "s-", label="Heap Top-K", linewidth=2)
-
-    plt.xscale("log")
-    plt.yscale("log")
-    plt.xlabel("Number of Items (n)")
-    plt.ylabel("Mean Execution Time (ms)")
-    plt.title("Sorting Performance: Full Sort vs Heap Top-K Selection")
-    plt.grid(True, which="both", linestyle="--", alpha=0.7)
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(output_path)
-    plt.close()
-
-    return output_path
+    return str(output_path)
 
 
-def plot_booking_comparison(
-    results: Dict[str, Any],
-    output_path: str = "booking_benchmark.png",
-) -> str:
-    """Generate a comparison plot for booking overlap benchmarks."""
-    data = results.get("booking", {})
-    if not data:
-        return output_path
+def run_all_benchmarks(output_dir: Optional[str | Path] = None, iterations: int = 10, seed: int = 42) -> Dict[str, Any]:
+    out_dir = Path(output_dir) if output_dir else DEFAULT_RESULTS_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    n_vals = []
-    simple_means = []
-    sorted_means = []
-    tree_means = []
+    py_results = run_python_benchmarks(iterations=iterations, seed=seed)
+    cs_response = get_dsa_engine().execute(
+        "run_benchmarks",
+        {"iterations": iterations, "seed": seed},
+        timeout_seconds=60.0,
+    )
+    cs_results = cs_response["benchmarks"]
+    ipc_results = benchmark_ipc_overhead(iterations=100)
 
-    for key, val in data.items():
-        n = int(key.split("=")[1])
-        n_vals.append(n)
-        simple_means.append(val.get("simple_mean_ms", 0))
-        sorted_means.append(val.get("sorted_mean_ms", 0))
-        tree_means.append(val.get("tree_mean_ms", 0))
+    plots = {
+        "spatial": _plot_category(
+            py_results["spatial"],
+            cs_results["spatial"],
+            "Spatial Search: Linear vs Grid Index vs KD-Tree (Python vs C#)",
+            "Number of Chargers (n)",
+            out_dir / "spatial_benchmark.png",
+        ),
+        "top_k": _plot_category(
+            py_results["top_k"],
+            cs_results["top_k"],
+            "Ranking Selection: Full Sort vs Heap Top-K (Python vs C#)",
+            "Number of Candidates (n)",
+            out_dir / "topk_benchmark.png",
+        ),
+        "booking": _plot_category(
+            py_results["booking"],
+            cs_results["booking"],
+            "Booking Overlap (200 queries): Linear Scan vs Sorted Array vs Interval Tree",
+            "Existing Bookings (n)",
+            out_dir / "booking_benchmark.png",
+        ),
+        "routing": _plot_category(
+            py_results["routing"],
+            cs_results["routing"],
+            "Shortest-Path Routing: Dijkstra vs A* (Python vs C#)",
+            "Road Graph Intersections (n)",
+            out_dir / "routing_benchmark.png",
+        ),
+    }
 
-    sorted_indices = sorted(range(len(n_vals)), key=lambda i: n_vals[i])
-    n_vals = [n_vals[i] for i in sorted_indices]
-    simple_means = [simple_means[i] for i in sorted_indices]
-    sorted_means = [sorted_means[i] for i in sorted_indices]
-    tree_means = [tree_means[i] for i in sorted_indices]
-
-    plt.figure(figsize=(10, 6))
-    plt.plot(n_vals, simple_means, "o-", label="Simple Scan", linewidth=2)
-    plt.plot(n_vals, sorted_means, "s-", label="Sorted Array + Binary Search", linewidth=2)
-    plt.plot(n_vals, tree_means, "^-", label="Interval Tree", linewidth=2)
-
-    plt.xscale("log")
-    plt.yscale("log")
-    plt.xlabel("Number of Bookings (n)")
-    plt.ylabel("Mean Execution Time (ms)")
-    plt.title("Booking Overlap Detection Performance")
-    plt.grid(True, which="both", linestyle="--", alpha=0.7)
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(output_path)
-    plt.close()
-
-    return output_path
-
-
-def plot_routing_comparison(
-    results: Dict[str, Any],
-    output_path: str = "routing_benchmark.png",
-) -> str:
-    """Generate a comparison plot for Dijkstra vs A* benchmarks."""
-    data = results.get("routing", {})
-    if not data:
-        return output_path
-
-    n_vals = []
-    dijkstra_means = []
-    a_means = []
-    dijkstra_path_km = []
-    a_path_km = []
-
-    for key, val in data.items():
-        n = int(key.split("=")[1])
-        n_vals.append(n)
-        dijkstra_means.append(val.get("dijkstra_mean_ms", 0))
-        a_means.append(val.get("a_mean_ms", 0))
-        dijkstra_path_km.append(val.get("dijkstra_avg_path_km", 0))
-        a_path_km.append(val.get("a_avg_path_km", 0))
-
-    sorted_indices = sorted(range(len(n_vals)), key=lambda i: n_vals[i])
-    n_vals = [n_vals[i] for i in sorted_indices]
-    dijkstra_means = [dijkstra_means[i] for i in sorted_indices]
-    a_means = [a_means[i] for i in sorted_indices]
-    dijkstra_path_km = [dijkstra_path_km[i] for i in sorted_indices]
-    a_path_km = [a_path_km[i] for i in sorted_indices]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
-
-    # Plot 1: Execution time
-    ax1.plot(n_vals, dijkstra_means, "o-", label="Dijkstra", linewidth=2)
-    ax1.plot(n_vals, a_means, "s-", label="A*", linewidth=2)
-    ax1.set_xscale("log")
-    ax1.set_yscale("log")
-    ax1.set_xlabel("Number of Intersections (n)")
-    ax1.set_ylabel("Mean Execution Time (ms)")
-    ax1.set_title("Routing: Execution Time Comparison")
-    ax1.grid(True, which="both", linestyle="--", alpha=0.7)
-    ax1.legend()
-
-    # Plot 2: Path length (quality)
-    ax2.plot(n_vals, dijkstra_path_km, "o-", label="Dijkstra", linewidth=2)
-    ax2.plot(n_vals, a_path_km, "s-", label="A*", linewidth=2)
-    ax2.set_xscale("log")
-    ax2.set_yscale("linear")
-    ax2.set_xlabel("Number of Intersections (n)")
-    ax2.set_ylabel("Average Path Distance (km)")
-    ax2.set_title("Routing: Path Quality Comparison")
-    ax2.grid(True, which="both", linestyle="--", alpha=0.7)
-    ax2.legend()
-
-    plt.tight_layout()
-    plt.savefig(output_path)
-    plt.close()
-
-    return output_path
+    report = {
+        "seed": seed,
+        "iterations": iterations,
+        "python": py_results,
+        "csharp": cs_results,
+        "ipc_overhead": ipc_results,
+        "plots": plots,
+    }
+    report_path = out_dir / "benchmark_results.json"
+    report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
 
 
-# ---------------------------------------------------------------------------
-# Main benchmark runner
-# ---------------------------------------------------------------------------
-
-def run_all_benchmarks(
-    output_dir: str = "benchmarks_results",
-) -> Dict[str, Any]:
-    """Run all benchmarks and save comparison plots.
-
-    Returns a dict with all benchmark results and generated plot paths.
-    """
-    os.makedirs(output_dir, exist_ok=True)
-
-    all_results: Dict[str, Any] = {}
-
-    # 1. Spatial queries
-    print("=" * 60)
-    print("RUNNING: Spatial Query Benchmarks")
-    print("=" * 60)
-    spatial_results = benchmark_spatial_queries(runs=3)
-    all_results["spatial"] = spatial_results
-
-    # Plot spatial comparison
-    spatial_plot = plot_spatial_comparison(spatial_results, f"{output_dir}/spatial_benchmark.png")
-    all_results["plots"] = all_results.get("plots", {})
-    all_results["plots"]["spatial"] = spatial_plot
-
-    # 2. Sorting vs heap
-    print()
-    print("=" * 60)
-    print("RUNNING: Sorting vs Heap Benchmarks")
-    print("=" * 60)
-    sorting_results = benchmark_sorting_vs_heap(runs=3)
-    all_results["sorting"] = sorting_results
-
-    # Plot sorting comparison
-    sorting_plot = plot_sorting_comparison(sorting_results, f"{output_dir}/sorting_benchmark.png")
-    all_results["plots"]["sorting"] = sorting_plot
-
-    # 3. Booking overlap
-    print()
-    print("=" * 60)
-    print("RUNNING: Booking Overlap Benchmarks")
-    print("=" * 60)
-    booking_results = benchmark_booking_overlap(runs=3)
-    all_results["booking"] = booking_results
-
-    # Plot booking comparison
-    booking_plot = plot_booking_comparison(booking_results, f"{output_dir}/booking_benchmark.png")
-    all_results["plots"]["booking"] = booking_plot
-
-    # 4. Routing (Dijkstra vs A*)
-    print()
-    print("=" * 60)
-    print("RUNNING: Routing Benchmarks (Dijkstra vs A*)")
-    print("=" * 60)
-    routing_results = benchmark_routing(runs=2)
-    all_results["routing"] = routing_results
-
-    # Plot routing comparison
-    routing_plot = plot_routing_comparison(routing_results, f"{output_dir}/routing_benchmark.png")
-    all_results["plots"]["routing"] = routing_plot
-
-    # Save raw results as JSON
-    results_path = f"{output_dir}/benchmark_results.json"
-    with open(results_path, "w") as f:
-        json.dump(all_results, f, indent=2)
-
-    print()
-    print(f"All benchmarks complete. Results saved to {output_dir}/")
-    print(f"Plot files saved to {output_dir}/")
-
-    return all_results
+if __name__ == "__main__":
+    summary = run_all_benchmarks()
+    print(json.dumps({
+        "ipc_overhead": summary["ipc_overhead"],
+        "plots": summary["plots"],
+        "csharp_spatial": summary["csharp"]["spatial"],
+        "csharp_topk": summary["csharp"]["top_k"],
+        "csharp_booking": summary["csharp"]["booking"],
+        "csharp_routing": summary["csharp"]["routing"],
+    }, indent=2))
