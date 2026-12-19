@@ -1,0 +1,903 @@
+{
+  "seed": 42,
+  "iterations": 10,
+  "python": {
+    "spatial": [
+      {
+        "n": 100,
+        "algorithm": "LinearScan",
+        "iterations": 10,
+        "mean_ms": 0.22462,
+        "min_ms": 0.2157,
+        "p50_ms": 0.2162,
+        "p95_ms": 0.26011,
+        "p99_ms": 0.28178,
+        "result_count": 6
+      },
+      {
+        "n": 100,
+        "algorithm": "GridIndex",
+        "iterations": 10,
+        "mean_ms": 0.25892,
+        "min_ms": 0.1523,
+        "p50_ms": 0.2362,
+        "p95_ms": 0.42667,
+        "p99_ms": 0.47973,
+        "result_count": 6
+      },
+      {
+        "n": 100,
+        "algorithm": "KDTree",
+        "iterations": 10,
+        "mean_ms": 0.12575,
+        "min_ms": 0.1079,
+        "p50_ms": 0.10935,
+        "p95_ms": 0.19829,
+        "p99_ms": 0.2479,
+        "result_count": 6
+      },
+      {
+        "n": 500,
+        "algorithm": "LinearScan",
+        "iterations": 10,
+        "mean_ms": 1.10732,
+        "min_ms": 1.0815,
+        "p50_ms": 1.10175,
+        "p95_ms": 1.15002,
+        "p99_ms": 1.15376,
+        "result_count": 37
+      },
+      {
+        "n": 500,
+        "algorithm": "GridIndex",
+        "iterations": 10,
+        "mean_ms": 0.55866,
+        "min_ms": 0.5482,
+        "p50_ms": 0.551,
+        "p95_ms": 0.58502,
+        "p99_ms": 0.59452,
+        "result_count": 37
+      },
+      {
+        "n": 500,
+        "algorithm": "KDTree",
+        "iterations": 10,
+        "mean_ms": 0.34596,
+        "min_ms": 0.339,
+        "p50_ms": 0.34195,
+        "p95_ms": 0.35918,
+        "p99_ms": 0.36304,
+        "result_count": 37
+      },
+      {
+        "n": 2000,
+        "algorithm": "LinearScan",
+        "iterations": 10,
+        "mean_ms": 4.55568,
+        "min_ms": 4.3402,
+        "p50_ms": 4.498,
+        "p95_ms": 4.8441,
+        "p99_ms": 4.87794,
+        "result_count": 169
+      },
+      {
+        "n": 2000,
+        "algorithm": "GridIndex",
+        "iterations": 10,
+        "mean_ms": 2.22341,
+        "min_ms": 2.1043,
+        "p50_ms": 2.22355,
+        "p95_ms": 2.34112,
+        "p99_ms": 2.34526,
+        "result_count": 169
+      },
+      {
+        "n": 2000,
+        "algorithm": "KDTree",
+        "iterations": 10,
+        "mean_ms": 1.01326,
+        "min_ms": 0.9995,
+        "p50_ms": 1.00875,
+        "p95_ms": 1.0394,
+        "p99_ms": 1.05092,
+        "result_count": 169
+      },
+      {
+        "n": 5000,
+        "algorithm": "LinearScan",
+        "iterations": 10,
+        "mean_ms": 9.47987,
+        "min_ms": 7.7622,
+        "p50_ms": 9.23405,
+        "p95_ms": 11.05448,
+        "p99_ms": 11.11378,
+        "result_count": 447
+      },
+      {
+        "n": 5000,
+        "algorithm": "GridIndex",
+        "iterations": 10,
+        "mean_ms": 5.37692,
+        "min_ms": 5.1581,
+        "p50_ms": 5.26695,
+        "p95_ms": 5.86751,
+        "p99_ms": 5.91694,
+        "result_count": 447
+      },
+      {
+        "n": 5000,
+        "algorithm": "KDTree",
+        "iterations": 10,
+        "mean_ms": 2.80817,
+        "min_ms": 2.5723,
+        "p50_ms": 2.78085,
+        "p95_ms": 3.19331,
+        "p99_ms": 3.32658,
+        "result_count": 447
+      }
+    ],
+    "top_k": [
+      {
+        "n": 100,
+        "algorithm": "FullSort",
+        "iterations": 10,
+        "mean_ms": 0.06224,
+        "min_ms": 0.0578,
+        "p50_ms": 0.05885,
+        "p95_ms": 0.07742,
+        "p99_ms": 0.0862,
+        "result_count": 10
+      },
+      {
+        "n": 100,
+        "algorithm": "HeapTopK",
+        "iterations": 10,
+        "mean_ms": 0.07049,
+        "min_ms": 0.0657,
+        "p50_ms": 0.0665,
+        "p95_ms": 0.08714,
+        "p99_ms": 0.09495,
+        "result_count": 10
+      },
+      {
+        "n": 1000,
+        "algorithm": "FullSort",
+        "iterations": 10,
+        "mean_ms": 0.98079,
+        "min_ms": 0.813,
+        "p50_ms": 0.83155,
+        "p95_ms": 1.37432,
+        "p99_ms": 1.52174,
+        "result_count": 10
+      },
+      {
+        "n": 1000,
+        "algorithm": "HeapTopK",
+        "iterations": 10,
+        "mean_ms": 0.44648,
+        "min_ms": 0.4336,
+        "p50_ms": 0.43905,
+        "p95_ms": 0.47893,
+        "p99_ms": 0.49139,
+        "result_count": 10
+      },
+      {
+        "n": 5000,
+        "algorithm": "FullSort",
+        "iterations": 10,
+        "mean_ms": 5.51925,
+        "min_ms": 4.0779,
+        "p50_ms": 5.577,
+        "p95_ms": 6.82659,
+        "p99_ms": 6.87724,
+        "result_count": 10
+      },
+      {
+        "n": 5000,
+        "algorithm": "HeapTopK",
+        "iterations": 10,
+        "mean_ms": 1.93956,
+        "min_ms": 1.8239,
+        "p50_ms": 1.88045,
+        "p95_ms": 2.23438,
+        "p99_ms": 2.3844,
+        "result_count": 10
+      },
+      {
+        "n": 20000,
+        "algorithm": "FullSort",
+        "iterations": 10,
+        "mean_ms": 28.23505,
+        "min_ms": 21.5294,
+        "p50_ms": 24.3154,
+        "p95_ms": 48.64126,
+        "p99_ms": 62.27921,
+        "result_count": 10
+      },
+      {
+        "n": 20000,
+        "algorithm": "HeapTopK",
+        "iterations": 10,
+        "mean_ms": 7.92846,
+        "min_ms": 6.5078,
+        "p50_ms": 8.16945,
+        "p95_ms": 8.82682,
+        "p99_ms": 8.84424,
+        "result_count": 10
+      }
+    ],
+    "booking": [
+      {
+        "n": 50,
+        "algorithm": "LinearBookingScan",
+        "iterations": 10,
+        "mean_ms": 1.4018,
+        "min_ms": 1.2083,
+        "p50_ms": 1.229,
+        "p95_ms": 2.01971,
+        "p99_ms": 2.35058,
+        "result_count": 1
+      },
+      {
+        "n": 50,
+        "algorithm": "SortedArrayBinarySearch",
+        "iterations": 10,
+        "mean_ms": 0.09365,
+        "min_ms": 0.0909,
+        "p50_ms": 0.09225,
+        "p95_ms": 0.10124,
+        "p99_ms": 0.10657,
+        "result_count": 1
+      },
+      {
+        "n": 200,
+        "algorithm": "LinearBookingScan",
+        "iterations": 10,
+        "mean_ms": 4.5297,
+        "min_ms": 3.4883,
+        "p50_ms": 4.4551,
+        "p95_ms": 5.35162,
+        "p99_ms": 5.56704,
+        "result_count": 5
+      },
+      {
+        "n": 200,
+        "algorithm": "SortedArrayBinarySearch",
+        "iterations": 10,
+        "mean_ms": 0.087,
+        "min_ms": 0.0843,
+        "p50_ms": 0.08485,
+        "p95_ms": 0.09578,
+        "p99_ms": 0.09604,
+        "result_count": 5
+      },
+      {
+        "n": 1000,
+        "algorithm": "LinearBookingScan",
+        "iterations": 10,
+        "mean_ms": 15.33678,
+        "min_ms": 14.6381,
+        "p50_ms": 15.35375,
+        "p95_ms": 15.89508,
+        "p99_ms": 16.03966,
+        "result_count": 4
+      },
+      {
+        "n": 1000,
+        "algorithm": "SortedArrayBinarySearch",
+        "iterations": 10,
+        "mean_ms": 0.10607,
+        "min_ms": 0.0993,
+        "p50_ms": 0.10355,
+        "p95_ms": 0.11962,
+        "p99_ms": 0.12008,
+        "result_count": 4
+      },
+      {
+        "n": 5000,
+        "algorithm": "LinearBookingScan",
+        "iterations": 10,
+        "mean_ms": 83.69495,
+        "min_ms": 71.9982,
+        "p50_ms": 80.4996,
+        "p95_ms": 101.62959,
+        "p99_ms": 103.41264,
+        "result_count": 4
+      },
+      {
+        "n": 5000,
+        "algorithm": "SortedArrayBinarySearch",
+        "iterations": 10,
+        "mean_ms": 0.10956,
+        "min_ms": 0.1011,
+        "p50_ms": 0.10435,
+        "p95_ms": 0.13396,
+        "p99_ms": 0.14375,
+        "result_count": 4
+      }
+    ],
+    "routing": [
+      {
+        "n": 100,
+        "algorithm": "Dijkstra",
+        "iterations": 10,
+        "mean_ms": 0.20088,
+        "min_ms": 0.1898,
+        "p50_ms": 0.1988,
+        "p95_ms": 0.21917,
+        "p99_ms": 0.22471,
+        "result_count": 1
+      },
+      {
+        "n": 100,
+        "algorithm": "AStar",
+        "iterations": 10,
+        "mean_ms": 0.6192,
+        "min_ms": 0.6062,
+        "p50_ms": 0.60975,
+        "p95_ms": 0.66001,
+        "p99_ms": 0.66872,
+        "result_count": 1
+      },
+      {
+        "n": 529,
+        "algorithm": "Dijkstra",
+        "iterations": 10,
+        "mean_ms": 1.28424,
+        "min_ms": 1.2104,
+        "p50_ms": 1.28075,
+        "p95_ms": 1.36872,
+        "p99_ms": 1.38974,
+        "result_count": 1
+      },
+      {
+        "n": 529,
+        "algorithm": "AStar",
+        "iterations": 10,
+        "mean_ms": 3.42834,
+        "min_ms": 3.1608,
+        "p50_ms": 3.4488,
+        "p95_ms": 3.6451,
+        "p99_ms": 3.6847,
+        "result_count": 1
+      },
+      {
+        "n": 1521,
+        "algorithm": "Dijkstra",
+        "iterations": 10,
+        "mean_ms": 4.2287,
+        "min_ms": 4.0237,
+        "p50_ms": 4.1797,
+        "p95_ms": 4.50352,
+        "p99_ms": 4.5235,
+        "result_count": 1
+      },
+      {
+        "n": 1521,
+        "algorithm": "AStar",
+        "iterations": 10,
+        "mean_ms": 9.95863,
+        "min_ms": 9.748,
+        "p50_ms": 9.95405,
+        "p95_ms": 10.17826,
+        "p99_ms": 10.29245,
+        "result_count": 1
+      },
+      {
+        "n": 3025,
+        "algorithm": "Dijkstra",
+        "iterations": 10,
+        "mean_ms": 8.2025,
+        "min_ms": 7.8365,
+        "p50_ms": 8.17755,
+        "p95_ms": 8.60225,
+        "p99_ms": 8.65261,
+        "result_count": 1
+      },
+      {
+        "n": 3025,
+        "algorithm": "AStar",
+        "iterations": 10,
+        "mean_ms": 26.28242,
+        "min_ms": 21.3996,
+        "p50_ms": 25.69425,
+        "p95_ms": 33.19421,
+        "p99_ms": 36.06236,
+        "result_count": 1
+      }
+    ]
+  },
+  "csharp": {
+    "seed": 42,
+    "iterations": 10,
+    "spatial": [
+      {
+        "n": 100,
+        "algorithm": "LinearScan",
+        "iterations": 10,
+        "mean_ms": 0.02722,
+        "min_ms": 0.0138,
+        "p50_ms": 0.01405,
+        "p95_ms": 0.0866,
+        "p99_ms": 0.13268,
+        "result_count": 8
+      },
+      {
+        "n": 100,
+        "algorithm": "GridIndex",
+        "iterations": 10,
+        "mean_ms": 0.05736,
+        "min_ms": 0.0256,
+        "p50_ms": 0.0259,
+        "p95_ms": 0.19763,
+        "p99_ms": 0.30729,
+        "result_count": 8
+      },
+      {
+        "n": 100,
+        "algorithm": "KDTree",
+        "iterations": 10,
+        "mean_ms": 0.03486,
+        "min_ms": 0.0117,
+        "p50_ms": 0.0119,
+        "p95_ms": 0.13747,
+        "p99_ms": 0.21789,
+        "result_count": 8
+      },
+      {
+        "n": 500,
+        "algorithm": "LinearScan",
+        "iterations": 10,
+        "mean_ms": 0.16184,
+        "min_ms": 0.1528,
+        "p50_ms": 0.1589,
+        "p95_ms": 0.17792,
+        "p99_ms": 0.18351,
+        "result_count": 38
+      },
+      {
+        "n": 500,
+        "algorithm": "GridIndex",
+        "iterations": 10,
+        "mean_ms": 0.10653,
+        "min_ms": 0.0967,
+        "p50_ms": 0.0992,
+        "p95_ms": 0.13016,
+        "p99_ms": 0.13131,
+        "result_count": 38
+      },
+      {
+        "n": 500,
+        "algorithm": "KDTree",
+        "iterations": 10,
+        "mean_ms": 0.0597,
+        "min_ms": 0.0511,
+        "p50_ms": 0.05665,
+        "p95_ms": 0.07518,
+        "p99_ms": 0.07616,
+        "result_count": 38
+      },
+      {
+        "n": 2000,
+        "algorithm": "LinearScan",
+        "iterations": 10,
+        "mean_ms": 1.74793,
+        "min_ms": 0.557,
+        "p50_ms": 0.60095,
+        "p95_ms": 6.80035,
+        "p99_ms": 10.72759,
+        "result_count": 168
+      },
+      {
+        "n": 2000,
+        "algorithm": "GridIndex",
+        "iterations": 10,
+        "mean_ms": 1.62642,
+        "min_ms": 0.38,
+        "p50_ms": 0.3899,
+        "p95_ms": 7.18243,
+        "p99_ms": 11.59305,
+        "result_count": 168
+      },
+      {
+        "n": 2000,
+        "algorithm": "KDTree",
+        "iterations": 10,
+        "mean_ms": 0.30116,
+        "min_ms": 0.2765,
+        "p50_ms": 0.2952,
+        "p95_ms": 0.33001,
+        "p99_ms": 0.33152,
+        "result_count": 168
+      },
+      {
+        "n": 5000,
+        "algorithm": "LinearScan",
+        "iterations": 10,
+        "mean_ms": 0.66983,
+        "min_ms": 0.5726,
+        "p50_ms": 0.68475,
+        "p95_ms": 0.72136,
+        "p99_ms": 0.72939,
+        "result_count": 432
+      },
+      {
+        "n": 5000,
+        "algorithm": "GridIndex",
+        "iterations": 10,
+        "mean_ms": 0.45569,
+        "min_ms": 0.4323,
+        "p50_ms": 0.44605,
+        "p95_ms": 0.49937,
+        "p99_ms": 0.50779,
+        "result_count": 432
+      },
+      {
+        "n": 5000,
+        "algorithm": "KDTree",
+        "iterations": 10,
+        "mean_ms": 0.34042,
+        "min_ms": 0.3291,
+        "p50_ms": 0.3323,
+        "p95_ms": 0.37479,
+        "p99_ms": 0.39632,
+        "result_count": 432
+      }
+    ],
+    "top_k": [
+      {
+        "n": 100,
+        "algorithm": "FullSort",
+        "iterations": 10,
+        "mean_ms": 0.05652,
+        "min_ms": 0.0339,
+        "p50_ms": 0.0362,
+        "p95_ms": 0.14944,
+        "p99_ms": 0.21997,
+        "result_count": 10
+      },
+      {
+        "n": 100,
+        "algorithm": "HeapTopK",
+        "iterations": 10,
+        "mean_ms": 0.04753,
+        "min_ms": 0.0304,
+        "p50_ms": 0.0321,
+        "p95_ms": 0.11838,
+        "p99_ms": 0.17368,
+        "result_count": 10
+      },
+      {
+        "n": 1000,
+        "algorithm": "FullSort",
+        "iterations": 10,
+        "mean_ms": 0.90626,
+        "min_ms": 0.2964,
+        "p50_ms": 0.3182,
+        "p95_ms": 2.68842,
+        "p99_ms": 3.28904,
+        "result_count": 10
+      },
+      {
+        "n": 1000,
+        "algorithm": "HeapTopK",
+        "iterations": 10,
+        "mean_ms": 1.18925,
+        "min_ms": 0.1659,
+        "p50_ms": 0.1681,
+        "p95_ms": 5.77192,
+        "p99_ms": 9.41999,
+        "result_count": 10
+      },
+      {
+        "n": 5000,
+        "algorithm": "FullSort",
+        "iterations": 10,
+        "mean_ms": 0.62116,
+        "min_ms": 0.5247,
+        "p50_ms": 0.6254,
+        "p95_ms": 0.68304,
+        "p99_ms": 0.68333,
+        "result_count": 10
+      },
+      {
+        "n": 5000,
+        "algorithm": "HeapTopK",
+        "iterations": 10,
+        "mean_ms": 0.23055,
+        "min_ms": 0.2259,
+        "p50_ms": 0.2299,
+        "p95_ms": 0.23518,
+        "p99_ms": 0.23544,
+        "result_count": 10
+      },
+      {
+        "n": 20000,
+        "algorithm": "FullSort",
+        "iterations": 10,
+        "mean_ms": 1.63476,
+        "min_ms": 0.8175,
+        "p50_ms": 0.9249,
+        "p95_ms": 4.85833,
+        "p99_ms": 7.00311,
+        "result_count": 10
+      },
+      {
+        "n": 20000,
+        "algorithm": "HeapTopK",
+        "iterations": 10,
+        "mean_ms": 0.67315,
+        "min_ms": 0.6157,
+        "p50_ms": 0.6953,
+        "p95_ms": 0.72872,
+        "p99_ms": 0.74326,
+        "result_count": 10
+      }
+    ],
+    "booking": [
+      {
+        "n": 50,
+        "algorithm": "LinearBookingScan",
+        "iterations": 10,
+        "mean_ms": 0.2098,
+        "min_ms": 0.0501,
+        "p50_ms": 0.05385,
+        "p95_ms": 0.86938,
+        "p99_ms": 1.12236,
+        "result_count": 2
+      },
+      {
+        "n": 50,
+        "algorithm": "SortedArrayBinarySearch",
+        "iterations": 10,
+        "mean_ms": 0.09281,
+        "min_ms": 0.0443,
+        "p50_ms": 0.04555,
+        "p95_ms": 0.30666,
+        "p99_ms": 0.47629,
+        "result_count": 2
+      },
+      {
+        "n": 50,
+        "algorithm": "IntervalTree",
+        "iterations": 10,
+        "mean_ms": 0.06747,
+        "min_ms": 0.0284,
+        "p50_ms": 0.02995,
+        "p95_ms": 0.23586,
+        "p99_ms": 0.36557,
+        "result_count": 2
+      },
+      {
+        "n": 200,
+        "algorithm": "LinearBookingScan",
+        "iterations": 10,
+        "mean_ms": 0.09176,
+        "min_ms": 0.0873,
+        "p50_ms": 0.08865,
+        "p95_ms": 0.10553,
+        "p99_ms": 0.10831,
+        "result_count": 4
+      },
+      {
+        "n": 200,
+        "algorithm": "SortedArrayBinarySearch",
+        "iterations": 10,
+        "mean_ms": 0.07761,
+        "min_ms": 0.0605,
+        "p50_ms": 0.08355,
+        "p95_ms": 0.08531,
+        "p99_ms": 0.08538,
+        "result_count": 4
+      },
+      {
+        "n": 200,
+        "algorithm": "IntervalTree",
+        "iterations": 10,
+        "mean_ms": 0.04425,
+        "min_ms": 0.0407,
+        "p50_ms": 0.04175,
+        "p95_ms": 0.054,
+        "p99_ms": 0.05688,
+        "result_count": 4
+      },
+      {
+        "n": 1000,
+        "algorithm": "LinearBookingScan",
+        "iterations": 10,
+        "mean_ms": 0.30961,
+        "min_ms": 0.3026,
+        "p50_ms": 0.3074,
+        "p95_ms": 0.32486,
+        "p99_ms": 0.32601,
+        "result_count": 7
+      },
+      {
+        "n": 1000,
+        "algorithm": "SortedArrayBinarySearch",
+        "iterations": 10,
+        "mean_ms": 0.09773,
+        "min_ms": 0.0898,
+        "p50_ms": 0.09425,
+        "p95_ms": 0.10998,
+        "p99_ms": 0.11168,
+        "result_count": 7
+      },
+      {
+        "n": 1000,
+        "algorithm": "IntervalTree",
+        "iterations": 10,
+        "mean_ms": 0.06382,
+        "min_ms": 0.0586,
+        "p50_ms": 0.0617,
+        "p95_ms": 0.07535,
+        "p99_ms": 0.08043,
+        "result_count": 7
+      },
+      {
+        "n": 5000,
+        "algorithm": "LinearBookingScan",
+        "iterations": 10,
+        "mean_ms": 1.751,
+        "min_ms": 1.7277,
+        "p50_ms": 1.74025,
+        "p95_ms": 1.8074,
+        "p99_ms": 1.8358,
+        "result_count": 2
+      },
+      {
+        "n": 5000,
+        "algorithm": "SortedArrayBinarySearch",
+        "iterations": 10,
+        "mean_ms": 0.14121,
+        "min_ms": 0.124,
+        "p50_ms": 0.1389,
+        "p95_ms": 0.16876,
+        "p99_ms": 0.17999,
+        "result_count": 2
+      },
+      {
+        "n": 5000,
+        "algorithm": "IntervalTree",
+        "iterations": 10,
+        "mean_ms": 0.11259,
+        "min_ms": 0.1013,
+        "p50_ms": 0.10535,
+        "p95_ms": 0.1469,
+        "p99_ms": 0.16746,
+        "result_count": 2
+      }
+    ],
+    "routing": [
+      {
+        "n": 100,
+        "algorithm": "Dijkstra",
+        "iterations": 10,
+        "mean_ms": 0.3409,
+        "min_ms": 0.2988,
+        "p50_ms": 0.30255,
+        "p95_ms": 0.50383,
+        "p99_ms": 0.61605,
+        "result_count": 19
+      },
+      {
+        "n": 100,
+        "algorithm": "AStar",
+        "iterations": 10,
+        "mean_ms": 0.45198,
+        "min_ms": 0.4046,
+        "p50_ms": 0.4198,
+        "p95_ms": 0.58771,
+        "p99_ms": 0.64826,
+        "result_count": 19
+      },
+      {
+        "n": 529,
+        "algorithm": "Dijkstra",
+        "iterations": 10,
+        "mean_ms": 3.20499,
+        "min_ms": 0.7411,
+        "p50_ms": 0.8003,
+        "p95_ms": 13.48977,
+        "p99_ms": 21.35668,
+        "result_count": 45
+      },
+      {
+        "n": 529,
+        "algorithm": "AStar",
+        "iterations": 10,
+        "mean_ms": 3.35685,
+        "min_ms": 0.948,
+        "p50_ms": 1.02095,
+        "p95_ms": 13.71038,
+        "p99_ms": 21.65656,
+        "result_count": 45
+      },
+      {
+        "n": 1521,
+        "algorithm": "Dijkstra",
+        "iterations": 10,
+        "mean_ms": 1.87463,
+        "min_ms": 1.7259,
+        "p50_ms": 1.8122,
+        "p95_ms": 2.16097,
+        "p99_ms": 2.32676,
+        "result_count": 77
+      },
+      {
+        "n": 1521,
+        "algorithm": "AStar",
+        "iterations": 10,
+        "mean_ms": 2.49437,
+        "min_ms": 2.3252,
+        "p50_ms": 2.44205,
+        "p95_ms": 2.87992,
+        "p99_ms": 2.91174,
+        "result_count": 77
+      },
+      {
+        "n": 3025,
+        "algorithm": "Dijkstra",
+        "iterations": 10,
+        "mean_ms": 1.72691,
+        "min_ms": 1.4006,
+        "p50_ms": 1.432,
+        "p95_ms": 3.04393,
+        "p99_ms": 3.89735,
+        "result_count": 109
+      },
+      {
+        "n": 3025,
+        "algorithm": "AStar",
+        "iterations": 10,
+        "mean_ms": 2.77172,
+        "min_ms": 2.2762,
+        "p50_ms": 2.5966,
+        "p95_ms": 3.82795,
+        "p99_ms": 3.97199,
+        "result_count": 109
+      }
+    ]
+  },
+  "ipc_overhead": {
+    "health": {
+      "n": 1,
+      "algorithm": "WorkerIPC_Health",
+      "iterations": 100,
+      "mean_ms": 0.31908,
+      "min_ms": 0.2407,
+      "p50_ms": 0.32565,
+      "p95_ms": 0.38384,
+      "p99_ms": 0.44469,
+      "result_count": 1
+    },
+    "route": {
+      "n": 1,
+      "algorithm": "WorkerIPC_Route",
+      "iterations": 100,
+      "mean_ms": 0.40477,
+      "min_ms": 0.3122,
+      "p50_ms": 0.4002,
+      "p95_ms": 0.49486,
+      "p99_ms": 0.5664,
+      "result_count": 1
+    },
+    "battery_range": {
+      "n": 1,
+      "algorithm": "WorkerIPC_BatteryRange",
+      "iterations": 100,
+      "mean_ms": 0.43922,
+      "min_ms": 0.2586,
+      "p50_ms": 0.3736,
+      "p95_ms": 0.59784,
+      "p99_ms": 1.02876,
+      "result_count": 1
+    }
+  },
+  "plots": {
+    "spatial": "C:\\Users\\mssai\\OneDrive\\Desktop\\ev-grid\\backend\\app\\benchmarks\\results\\spatial_benchmark.png",
+    "top_k": "C:\\Users\\mssai\\OneDrive\\Desktop\\ev-grid\\backend\\app\\benchmarks\\results\\topk_benchmark.png",
+    "booking": "C:\\Users\\mssai\\OneDrive\\Desktop\\ev-grid\\backend\\app\\benchmarks\\results\\booking_benchmark.png",
+    "routing": "C:\\Users\\mssai\\OneDrive\\Desktop\\ev-grid\\backend\\app\\benchmarks\\results\\routing_benchmark.png"
+  }
+}
