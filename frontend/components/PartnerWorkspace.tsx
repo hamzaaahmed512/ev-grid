@@ -38,9 +38,9 @@ export default function PartnerWorkspace({ kind, section = 'overview', editing }
   const [preview, setPreview] = useState<string | null>(null); const closeRef = useRef<HTMLButtonElement>(null);
   const base = `/dashboard/${kind}`;
   const endpoint = `/api/workspaces/${kind}`;
-  const load = useCallback(async (signal?: AbortSignal) => {
+  const load = useCallback(async (signal?: AbortSignal, force = false) => {
     const params = new URLSearchParams({ page: String(page), station, status });
-    const result = await partnerRequest(endpoint + '?' + params, { signal });
+    const result = await partnerRequest(endpoint + '?' + params, { signal, cache: force ? 'reload' : undefined });
     if (!signal?.aborted) setData(result); return result;
   }, [endpoint, page, station, status]);
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function PartnerWorkspace({ kind, section = 'overview', editing }
     sessionStorage.removeItem(NOTICE_KEY);
     try { const notice = JSON.parse(saved) as { tone: string; text: string }; if (notice.tone === 'error') setError(notice.text); else setSuccess(notice.text); } catch { /* ignore */ }
   }, [editing]);
-  async function reload() { setBusy(true); setError(''); try { await load(); setBookingAction(null); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }
+  async function reload() { setBusy(true); setError(''); try { await load(undefined, true); setBookingAction(null); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }
   async function photo(resource: Resource, action:
     | { type: 'upload'; file: File; listing: boolean }
     | { type: 'preview' | 'primary' | 'remove'; id: string }) {

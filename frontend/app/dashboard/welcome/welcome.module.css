@@ -2,7 +2,6 @@
   min-height: 100dvh;
   background:
     var(--art-panorama) center bottom / 1100px no-repeat,
-    var(--art-kashi) right top / 300px no-repeat,
     var(--art-girih-teal) 0 0 / 120px,
     radial-gradient(circle at 12% -10%, rgba(109, 224, 196, .28), transparent 40%),
     radial-gradient(circle at 100% 0%, rgba(0, 91, 87, .1), transparent 38%),

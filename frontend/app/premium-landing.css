@@ -24,6 +24,19 @@
   pointer-events: none;
 }
 
+.public-header.ev-header.gs-header.ev-floating-saas-header.is-home {
+  background: transparent;
+}
+
+body:has(.ev-floating-saas-header.is-home)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 110px;
+  background: linear-gradient(90deg, #f2faf7 45%, #d9f7ed 100%);
+  pointer-events: none;
+}
+
 .public-header.ev-header.gs-header.ev-floating-saas-header .ev-nav,
 .public-header.ev-header.gs-header.ev-floating-saas-header.is-scrolled .ev-nav {
   pointer-events: auto;

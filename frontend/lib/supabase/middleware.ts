@@ -20,8 +20,9 @@ export async function updateSession(request: NextRequest) {
     request,
   });
 
-  const hasAuthCookies = request.cookies.getAll().some((cookie) => cookie.name.startsWith('sb-'));
-  if (!protectedPath && !hasAuthCookies) {
+  // Public pages and endpoints do not need a server-side session check. The
+  // browser auth client refreshes signed-in sessions when needed.
+  if (!protectedPath) {
     return supabaseResponse;
   }
 

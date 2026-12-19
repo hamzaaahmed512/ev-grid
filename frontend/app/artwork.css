@@ -4,31 +4,30 @@
 :root {
   --art-girih-light: url('/art/girih-light.svg');
   --art-girih-teal: url('/art/girih-teal.svg');
-  --art-shamsa-light: url('/art/shamsa-light.svg');
-  --art-shamsa-teal: url('/art/shamsa-teal.svg');
+  --art-shamsa-light: none;
+  --art-shamsa-teal: none;
   --art-lahore: url('/art/lahore-light.svg');
   --art-panorama: url('/art/lahore-panorama-teal.svg');
   --art-panorama-light: url('/art/lahore-panorama-light.svg');
   --art-kanjura: url('/art/kanjura-teal.svg');
-  --art-kashi: url('/art/kashi-corner.svg');
 }
 
 /* The host and station banner has a panel on the right, so its skyline needs a wide screen to clear the text. */
 @media (min-width: 1400px) { :root { --art-wide: var(--art-lahore); } }
 
 /* Narrow screens: banner text fills the width, so only the quiet star pattern stays behind it. */
-@media (max-width: 820px) { :root { --art-lahore: none; --art-kashi: none; --art-panorama-light: none; } }
+@media (max-width: 820px) { :root { --art-lahore: none; --art-panorama-light: none; } }
 @media print { :root {
   --art-girih-light: none; --art-girih-teal: none; --art-shamsa-light: none; --art-shamsa-teal: none;
-  --art-lahore: none; --art-wide: none; --art-panorama: none; --art-panorama-light: none; --art-kanjura: none; --art-kashi: none;
+  --art-lahore: none; --art-wide: none; --art-panorama: none; --art-panorama-light: none; --art-kanjura: none;
 } }
 
 /* ── Public content pages (About, FAQs, Support) ────── */
 .gs-content-hero {
-  background-image: var(--art-kashi), var(--art-girih-teal), linear-gradient(145deg, #e2f4ec, #f6fbf8 75%) !important;
-  background-position: right top, 0 0, 0 0 !important;
-  background-size: auto min(86%, 300px), 110px, auto !important;
-  background-repeat: no-repeat, repeat, no-repeat !important;
+  background-image: var(--art-girih-teal), linear-gradient(145deg, #e2f4ec, #f6fbf8 75%) !important;
+  background-position: 0 0, 0 0 !important;
+  background-size: 110px, auto !important;
+  background-repeat: repeat, no-repeat !important;
 }
 
 /* ── Portals ────────────────────────────────────────── */

@@ -61,7 +61,7 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <>
-    {initialSection === 'Find Chargers' && <link rel="preload" href="/api/stations" as="fetch" crossOrigin="use-credentials" />}
+    {['Home', 'Find Chargers', 'Pricing', 'How It Works'].includes(initialSection) && <link rel="preload" href="/api/stations" as="fetch" crossOrigin="use-credentials" />}
     {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />}
     <App key={JSON.stringify([initialSection, discoveryQuery, useLocation, featuredStation, reservationStation])}
       initialSection={initialSection} discoveryQuery={discoveryQuery} featuredStation={featuredStation}
