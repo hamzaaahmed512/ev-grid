@@ -12,8 +12,9 @@ import {
   CalendarCheck2,
   CheckCircle2,
   Download,
+  BookOpen,
+  Headset,
   House,
-  LifeBuoy,
   Mail,
   MapPin,
   MessageCircle,
@@ -196,7 +197,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
   const spotlightFree = spotlight?.connectors?.filter((port) => port.status === 'AVAILABLE').length ?? 0;
 
   const stats = [
-    { label: 'Charging locations', value: publicStations.length, Icon: MapPin },
+    { label: 'Charging locations', value: stations.length, Icon: MapPin },
     { label: 'Points free now', value: totalAvailable, Icon: Zap },
     { label: 'Cities covered', value: cityCount, Icon: Building2 },
     { label: 'Private hosts', value: hostCount, Icon: House },
@@ -338,7 +339,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
             {stats.map(({ label, value, Icon }) => (
               <div key={label} data-reveal>
                 <Icon size={20} aria-hidden="true" />
-                <dd>{loading || error || !publicStations.length ? '—' : value.toLocaleString('en-PK')}</dd>
+                <dd>{loading || error || !(label === 'Charging locations' ? stations.length : publicStations.length) ? '—' : value.toLocaleString('en-PK')}</dd>
                 <dt>{label}</dt>
               </div>
             ))}
@@ -435,7 +436,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
             <Link className={ui.textLink} href="/faq">See all FAQs <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <aside className={ui.help} data-reveal>
-            <span className={ui.iconTileLight} aria-hidden="true"><LifeBuoy size={22} /></span>
+            <span className={ui.iconTileLight} aria-hidden="true"><Headset size={22} /></span>
             <h2>{isBusiness ? 'Questions about partnering?' : 'Need a hand while charging?'}</h2>
             <p>{isBusiness ? 'Read the partner policy or track your application.' : 'Our team can help with bookings, access and payments.'}</p>
             <div className={`${styles.supportActions} ${ui.helpActions}`}>
@@ -444,7 +445,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
             </div>
             <nav className={ui.helpLinks} aria-label="More help">
               <a href={contactMailto()}><Mail size={15} aria-hidden="true" />{contactEmail}<ArrowRight size={15} aria-hidden="true" /></a>
-              <Link href={isBusiness ? '/application-status' : '/?section=How+It+Works'}>{isBusiness ? 'Application status' : 'Charging guide'}<ArrowRight size={15} aria-hidden="true" /></Link>
+              <Link href={isBusiness ? '/application-status' : '/?section=How+It+Works'}><BookOpen size={15} aria-hidden="true" />{isBusiness ? 'Application status' : 'Charging guide'}<ArrowRight size={15} aria-hidden="true" /></Link>
               <Link href="/features/news"><Newspaper size={15} aria-hidden="true" />EV Grid news<ArrowRight size={15} aria-hidden="true" /></Link>
             </nav>
           </aside>

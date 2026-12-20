@@ -15,9 +15,9 @@ import {
   ChevronRight,
   CircleHelp,
   Handshake,
+  Headset,
   House,
   Info,
-  LifeBuoy,
   MapPin,
   Route,
   Wallet,
@@ -533,7 +533,7 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
       { label: 'News', href: '/features/news', Icon: Newspaper },
       { label: 'About us', href: '/about', Icon: Info },
       { label: 'FAQs', href: '/faq', Icon: CircleHelp },
-      { label: 'Support', href: '/support', Icon: LifeBuoy },
+      { label: 'Support', href: '/support', Icon: Headset },
     ] },
   ];
 
@@ -895,7 +895,11 @@ export default function PublicSiteHeader({ active, onNavigate, onAuth }: Props) 
                   {accountLinks}
                 </details>
               ) : (
-                guestActions
+                onAuth ? (
+                  <button className="ev-login" onClick={() => authenticate('Login')}>Log in</button>
+                ) : (
+                  <Link className="ev-login" href="/login" onClick={closeAll}>Log in</Link>
+                )
               )}
             </div>
           </div>

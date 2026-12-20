@@ -216,11 +216,20 @@
   .heroSpecs dd { font-size: 1.2rem; }
   .heroActions > * { flex: 1 1 auto; justify-content: center; }
   .backdrop { align-items: end; padding: 0; }
-  .dialog { width: 100%; max-height: 92dvh; border-radius: 24px 24px 0 0; }
+  .dialog { width: 100%; max-height: calc(100dvh - env(safe-area-inset-top)); border-radius: 24px 24px 0 0; }
+  .form { flex: 1; }
+  .dialogBody { min-height: 0; overscroll-behavior: contain; }
   .confirm { border-radius: 24px 24px 0 0; }
   .fields, .fields:has(> label:nth-child(3):last-child) { grid-template-columns: 1fr; }
   .dialogHeader, .dialogBody, .dialogFooter { padding-left: 18px; padding-right: 18px; }
-  .dialogFooter > * { flex: 1; }
+  .dialogFooter { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .dialogFooter > * { flex: 1; min-width: 0; }
+  .plugs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 380px) {
+  .plugs { grid-template-columns: 1fr; }
+  .dialogHeader, .dialogBody, .dialogFooter { padding-left: 14px; padding-right: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -339,6 +339,7 @@ a.feature:hover .cardLink svg { transform: translateX(3px); }
 }
 
 @media (max-width: 600px) {
+  .hero { padding-top: 10px; }
   .wrap { width: calc(100% - 28px); }
   .home .heroCopy h1 { font-size: clamp(2.3rem, 11vw, 3rem); }
   .heroActions > * { flex: 1 1 auto; }

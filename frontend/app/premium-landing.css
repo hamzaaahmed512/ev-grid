@@ -220,6 +220,10 @@ body:has(.ev-floating-saas-header.is-home)::before {
 .public-header.ev-header.gs-header.ev-floating-saas-header .ev-backdrop { display: block; }
 
 @media (max-width: 640px) {
+  body:has(.ev-floating-saas-header.is-home)::before {
+    height: 72px;
+  }
+
   .public-header.ev-header.gs-header.ev-floating-saas-header {
     min-height: 0;
     padding: 8px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
@@ -1189,7 +1193,7 @@ body:has(.ev-floating-saas-header.is-home)::before {
 
 /* Account / sign-in buttons pinned at the bottom of the menu */
 .public-header.ev-header .ev-mobile-panel .ev-mobile-account { position: sticky; bottom: -10px; margin: 4px -10px -10px; padding: 12px 10px; border-top: 1px solid rgba(16, 42, 54, .07); background: #fff; }
-.public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions :is(.ev-login, .ev-get-started) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 0; padding: 0 16px; border-radius: 999px; font-size: .95rem; font-weight: 750; }
 .public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions .ev-login { border: 1px solid rgba(16, 42, 54, .14); background: #fff; color: #102a36; }
 .public-header.ev-header .ev-mobile-panel .ev-mobile-guest-actions .ev-get-started { border: 0; background: #005b57; color: #fff; }
