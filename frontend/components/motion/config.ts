@@ -24,7 +24,7 @@ export const motionConfig = {
 };
 
 /** Scroll-linked effects only run here; smaller screens keep the simple fade-ups. Keep in step with motion.module.css. */
-export const SCRUB_QUERY = '(min-width: 768px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)';
+export const SCRUB_QUERY = '(min-width: 768px) and (min-height: 420px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)';
 export const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 
 const { hero, cardHover, pinnedSteps } = motionConfig;
