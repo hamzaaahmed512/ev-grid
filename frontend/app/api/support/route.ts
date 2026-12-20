@@ -1,8 +1,10 @@
 import { sendSupportEmail } from '@/lib/email';
-import { contactEmail } from '@/lib/public-site';
+import { contactEmail, contactMailto } from '@/lib/public-site';
 import { supportTopics } from '@/lib/support';
 
-function reply(body: { success: true } | { error: string }, status: number) {
+type SupportReply = { success: true } | { error: string; mailto?: string };
+
+function reply(body: SupportReply, status: number) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
@@ -38,8 +40,15 @@ export async function POST(request: Request) {
   });
 
   if (!result.ok) {
+    const mailto = contactMailto(
+      `EV Grid support: ${topic}`,
+      `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`
+    );
     return reply(
-      { error: `Your message could not be sent automatically. Please email us directly at ${contactEmail}.` },
+      {
+        error: `Your message could not be sent automatically. Please email us directly at ${contactEmail}.`,
+        mailto,
+      },
       503
     );
   }

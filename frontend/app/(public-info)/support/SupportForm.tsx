@@ -11,7 +11,7 @@ export default function SupportForm({ name, email }: { name?: string; email?: st
   const active = useRef(false);
   const lastSubmission = useRef<{ content: string; id: string } | null>(null);
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ error: boolean; text: string; mailto?: string } | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,19 +33,29 @@ export default function SupportForm({ name, email }: { name?: string; email?: st
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...fields, submissionId }),
       });
-      const result = await response.json();
-      if (!response.ok || result.success !== true) {
-        throw new Error(result.error || 'Your message could not be sent. Please try again.');
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.success !== true) {
+        setNotice({
+          error: true,
+          text: typeof result?.error === 'string'
+            ? result.error
+            : 'Your message could not be sent. Please try again.',
+          mailto: typeof result?.mailto === 'string' ? result.mailto : undefined,
+        });
+        return;
       }
       form.reset();
       lastSubmission.current = null;
       setNotice({ error: false, text: 'Message sent. We’ll reply to the email address you provided.' });
-    } catch (error) {
+    } catch {
+      const value = (key: string) => typeof fields[key] === 'string' ? fields[key] : '';
       setNotice({
         error: true,
-        text: error instanceof Error && error.name === 'Error'
-          ? error.message
-          : 'Your message could not be sent. Please try again.',
+        text: 'Your message could not be sent. Please try again.',
+        mailto: contactMailto(
+          `EV Grid support: ${value('topic') || 'Website message'}`,
+          `Name: ${value('name')}\nEmail: ${value('email')}\nTopic: ${value('topic')}\n\n${value('message')}`
+        ),
       });
     } finally {
       active.current = false;
@@ -81,7 +91,9 @@ export default function SupportForm({ name, email }: { name?: string; email?: st
       {notice && (
         <p className={styles.notice} data-error={notice.error} role={notice.error ? 'alert' : 'status'}>
           {notice.text}{' '}
-          {notice.error && <a href={contactMailto('EV Grid Support')}>Email {contactEmail}</a>}
+          {notice.error && notice.mailto && (
+            <a href={notice.mailto}>Open a pre-filled email</a>
+          )}
         </p>
       )}
     </form>
