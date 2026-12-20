@@ -23,6 +23,10 @@ export function createClient() {
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.hash.slice(1)).get('type') === 'invite') {
     window.sessionStorage.setItem(window.location.pathname === '/accept-invite' ? 'evgrid-invite-link-opened' : 'evgrid-pending-invite', String(Date.now()));
   }
+  if (typeof window !== 'undefined' && window.location.pathname === '/login') {
+    window.sessionStorage.removeItem('evgrid-pending-invite');
+    window.sessionStorage.removeItem('evgrid-invite-link-opened');
+  }
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
 

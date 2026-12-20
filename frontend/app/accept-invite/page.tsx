@@ -84,6 +84,8 @@ export default function AcceptInvitePage() {
       const supabase = createClient();
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
+      window.sessionStorage.removeItem('evgrid-pending-invite');
+      window.sessionStorage.removeItem('evgrid-invite-link-opened');
       await supabase.auth.signOut({ scope: 'local' });
       setState('complete');
     } catch (cause) {

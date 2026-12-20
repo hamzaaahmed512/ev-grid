@@ -76,6 +76,13 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
  const auth=useAuth();
  useEffect(()=>{
    if(auth.loading||!auth.user)return;
+   // An invitation marker is single-use. Never reopen setup from a normal
+   // login or portal navigation after the invited user has chosen a password.
+   if(window.location.pathname !== '/' && window.location.pathname !== '/accept-invite'){
+     window.sessionStorage.removeItem('evgrid-pending-invite');
+     window.sessionStorage.removeItem('evgrid-invite-link-opened');
+     return;
+   }
    const pending=Number(window.sessionStorage.getItem('evgrid-pending-invite'));
    if(pending&&Date.now()-pending<10*60_000){
      window.sessionStorage.removeItem('evgrid-pending-invite');
