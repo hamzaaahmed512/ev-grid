@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Download, Mail } from 'lucide-react';
 import { androidApkReady, androidApkUrl } from '@/lib/app-download';
+import { contactEmail, contactMailto } from '@/lib/public-site';
 import { ChargerSearch } from './MarketplaceHome';
 import styles from './MarketplaceFooter.module.css';
 
@@ -40,6 +41,10 @@ export default function MarketplaceFooter({ showSearch = true }: { showSearch?: 
               <span><strong>EV Grid</strong><small>Charge. Share. Go.</small></span>
             </Link>
             <p>Charging for drivers, hosts and station operators across Pakistan.</p>
+            <a className={styles.contactEmail} href={contactMailto()}>
+              <Mail size={15} aria-hidden="true" />
+              <span>{contactEmail}</span>
+            </a>
             <div className={styles.actions}>
               {androidApkReady && <a className={styles.apk} href={androidApkUrl} download><Download size={17} aria-hidden="true" />Android app (APK)</a>}
               <Link className={styles.news} href="/features/newsletter" prefetch={false}><Mail size={16} aria-hidden="true" />Get news by email</Link>
@@ -53,7 +58,7 @@ export default function MarketplaceFooter({ showSearch = true }: { showSearch?: 
           ))}
         </div>
         <div className={styles.bottom}>
-          <p>© {new Date().getFullYear()} EV Grid</p>
+          <p>© {new Date().getFullYear()} EV Grid · <a href={contactMailto()}>{contactEmail}</a></p>
           <nav aria-label="Legal">
             <Link href="/partner-policy" prefetch={false}>Platform policies</Link>
             <Link href="/support" prefetch={false}>Contact</Link>

@@ -2,6 +2,7 @@ import { marketingMetadata } from '@/lib/marketing-metadata';
 import Link from 'next/link';
 import { ChevronDown, CirclePlay } from 'lucide-react';
 import { driverGuideVideoUrl } from '@/lib/driver-guide';
+import { contactEmail, contactMailto } from '@/lib/public-site';
 import styles from './faq.module.css';
 import info from '../public-info.module.css';
 
@@ -70,6 +71,7 @@ export default function FaqPage() {
           <h3>New to EV Grid?</h3>
           <a className={styles.video} href={driverGuideVideoUrl} target="_blank" rel="noopener noreferrer"><CirclePlay size={18} aria-hidden="true" />Watch the driver video guide</a>
           <h3>Still need help?</h3>
+          <p>Email us at <a href={contactMailto()}>{contactEmail}</a> or send a support request.</p>
           <Link className="gs-button" href="/support">Contact support</Link>
         </aside>
       </div>

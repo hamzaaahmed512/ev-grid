@@ -160,7 +160,8 @@ td small {display:block;color:var(--muted);font-size:11px;margin-top:4px;}
 .portal-content .standalone-page {padding:0;}
 .portal-footer {display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px clamp(20px,3.2vw,48px);border-top:1px solid var(--line);font-size:10px;color:#7c8f82;}
 .portal-footer>span>span {margin:0 8px;color:#bac5c5;}
-.portal-footer>a {display:flex;gap:6px;align-items:center;min-height:28px;}
+.portal-footer>a, .portal-footer-links a {display:flex;gap:6px;align-items:center;min-height:28px;}
+.portal-footer-links {display:flex;flex-wrap:wrap;gap:14px;align-items:center;}
 .portal-menu-trigger {display:none;}
 .portal-drawer {border:0;padding:0;margin:0;width:min(88vw,340px);height:100dvh;max-height:100dvh;max-width:100vw;color:#d5e7e6;background:#123936;overflow-y:auto;}
 .portal-drawer>div {min-height:100%;padding:25px 18px;display:flex;flex-direction:column;}

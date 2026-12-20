@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AlertTriangle, Bell, ChevronRight, ExternalLink, KeyRound, LogOut, Mail, ShieldCheck, Trash2, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
+import { contactEmail, contactMailto } from '@/lib/public-site';
 import { ErrorNotice } from './Interface';
 import styles from './AccountSettings.module.css';
 
@@ -89,6 +90,11 @@ export default function AccountSettings() {
               <span className={styles.rowText}><strong>Notifications</strong><p>Booking changes, messages, application decisions and reviews. Updates appear in the app; email delivery isn’t set up yet.</p></span>
               <ChevronRight size={18} aria-hidden="true" className={styles.chevron} />
             </Link>
+            <a href={contactMailto()} className={styles.linkRow}>
+              <span className={styles.rowIcon} aria-hidden="true"><Mail size={18} /></span>
+              <span className={styles.rowText}><strong>Contact EV Grid</strong><p>Questions about your account, bookings or partner access? Email {contactEmail}.</p></span>
+              <ChevronRight size={18} aria-hidden="true" className={styles.chevron} />
+            </a>
           </div>
         </section>
 

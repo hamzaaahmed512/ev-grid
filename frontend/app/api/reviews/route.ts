@@ -4,6 +4,7 @@ import { readRoles } from '@/lib/roles';
 import { createClient } from '@/lib/supabase/server';
 import { platformSession, platformFailure } from '@/lib/platform-server';
 import { json, readBody } from '@/lib/partner-server';
+import { sendSupportEmail } from '@/lib/email';
 
 type ServerSupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -472,6 +473,13 @@ export async function POST(request: Request) {
     }
 
     if (result.error) throw result.error;
+    if (body.action === 'report') {
+      await sendSupportEmail({
+        replyTo: user.email ?? undefined,
+        subject: `EV Grid review reported (#${body.id})`,
+        text: `Review #${body.id} was reported for moderation.\nReporter: ${user.email || user.id}\n\nReason:\n${moderationComment.trim()}`,
+      }).catch(() => {});
+    }
     return json({ saved: true });
   } catch (error) {
     console.error('POST /api/reviews failed:', error);

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import PublicSiteHeader from './PublicSiteHeader';
 import { ArrowRight, BadgeCheck, Building2, CalendarClock, Check, ClipboardList, FileCheck2, Home, PlugZap, ShieldCheck, Wallet } from 'lucide-react';
+import { contactEmail, contactMailto } from '@/lib/public-site';
 import styles from './PartnerApply.module.css';
 
 const options = [
@@ -88,7 +89,7 @@ export default function PartnerLanding() {
             <ShieldCheck size={26} aria-hidden="true" />
             <div>
               <h2>A portal built for your business</h2>
-              <p>Host and station accounts each get their own portal after approval. Earnings depend on demand, availability and fees.</p>
+              <p>Host and station accounts each get their own portal after approval. Earnings depend on demand, availability and fees. Questions? Email <a href={contactMailto('Partner enquiry')}>{contactEmail}</a>.</p>
             </div>
             <Link className={styles.secondary} href="/partner-policy">Read the partner policy <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>

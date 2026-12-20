@@ -1,5 +1,6 @@
 import { partnerSession, json, failure, readBody, uuid } from '@/lib/partner-server';
 import { cleanDraft, editable, stepsFor, validDraft, validateApplication, type Charger } from '@/lib/partner-schema';
+import { sendSupportEmail } from '@/lib/email';
 export async function PATCH(request: Request,{params}:{params:Promise<{id:string}>}) {
   try {
     const {client,user}=await partnerSession(request);
@@ -28,7 +29,25 @@ export async function PATCH(request: Request,{params}:{params:Promise<{id:string
       if(data.acceptedPolicies!==true||data.privacyConsent!==true||data.policyVersion!==config.data.policy_version)return json({error:'Review and accept the current policies.'},400);
       const result=await client.from('partner_applications').update({status:'pending',data,step:stepsFor(app.kind).length-1}).eq('id',id).eq('version',body.version).select().maybeSingle();
       if(result.error)throw result.error;
-      return result.data?json(result.data):json({error:'This draft changed. Reload and review it again.'},409);
+      if(!result.data)return json({error:'This draft changed. Reload and review it again.'},409);
+      const applicantName = String(data.businessName || data.legalName || data.representativeName || user.email || 'Applicant');
+      const kindLabel = app.kind === 'host' ? 'Charging host' : 'Station partner';
+      await sendSupportEmail({
+        replyTo: user.email ?? undefined,
+        subject: `EV Grid partner application submitted: ${result.data.reference}`,
+        text: [
+          `A ${kindLabel.toLowerCase()} application was submitted.`,
+          '',
+          `Reference: ${result.data.reference}`,
+          `Type: ${kindLabel}`,
+          `Applicant: ${applicantName}`,
+          `Account email: ${user.email || 'Not provided'}`,
+          `Phone: ${String(data.phone || 'Not provided')}`,
+          `City: ${String(data.city || 'Not provided')}`,
+        ].join('\n'),
+        idempotencyKey: `ev-grid-partner-submit/${id}/${body.version}`,
+      }).catch(() => {});
+      return json(result.data);
     }
     if(!body.data||typeof body.data!=='object'||Array.isArray(body.data)||!Number.isInteger(body.step)||body.step<0||body.step>=stepsFor(app.kind).length)return json({error:'Invalid draft.'},400);
     if(!validDraft(app.kind,body.data))return json({error:'Unsupported or invalid application fields.'},400);

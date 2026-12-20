@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 
+import { contactEmail, contactMailto } from '@/lib/public-site';
 import type { UpcomingFeature } from '@/lib/upcoming-features';
 
 export default function FeatureSignup({ feature }: { feature: UpcomingFeature }) {
@@ -32,7 +33,7 @@ export default function FeatureSignup({ feature }: { feature: UpcomingFeature })
   }
 
   return <div className="feature-signup">
-    <p role="status">{state === 'saved' ? 'You’re on the waitlist.' : ''}</p>
+    <p role="status">{state === 'saved' ? `You’re on the waitlist. Questions? Email ${contactEmail}.` : ''}</p>
     {state !== 'saved' && <form onSubmit={submit}>
       <label className="form-field">
         <span>Email address</span>
@@ -41,6 +42,7 @@ export default function FeatureSignup({ feature }: { feature: UpcomingFeature })
       <button className="btn btn-primary" disabled={state === 'sending'} type="submit">
         {state === 'sending' ? 'Signing up…' : 'Notify me'}
       </button>
+      <p className="small-note">Submissions are sent to <a href={contactMailto()}>{contactEmail}</a>.</p>
       {error && <p className="ui-notice error" role="alert">{error}</p>}
     </form>}
   </div>;

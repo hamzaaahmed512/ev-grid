@@ -2,6 +2,7 @@ import { marketingMetadata } from '@/lib/marketing-metadata';
 import Link from 'next/link';
 import { ArrowRight, Building2, House, Zap } from 'lucide-react';
 import ChargingFilm from '@/components/ChargingFilm';
+import { contactEmail, contactMailto } from '@/lib/public-site';
 import styles from '../public-info.module.css';
 
 export const metadata = marketingMetadata('About EV Grid', 'Learn how EV Grid connects drivers, private charging hosts and commercial station operators in Pakistan.', '/about');
@@ -46,7 +47,7 @@ export default function AboutPage() {
       <section className={`gs-wrap ${styles.section}`}>
         <div className={styles.callout}>
           <h2>Built as a university project</h2>
-          <p>EV Grid began as an independent semester project exploring how drivers could find, compare and book charging from local hosts and station operators in one place.</p>
+          <p>EV Grid began as an independent semester project exploring how drivers could find, compare and book charging from local hosts and station operators in one place. Reach us anytime at <a href={contactMailto()}>{contactEmail}</a>.</p>
           <div className={styles.actions}>
             <Link className="gs-button gs-button-light" href="/faq">Read the FAQs</Link>
             <Link className="gs-text-link" href="/support">Contact support <ArrowRight size={17} aria-hidden="true" /></Link>

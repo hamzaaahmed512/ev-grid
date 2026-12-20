@@ -3,13 +3,14 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname, useRouter} from 'next/navigation';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
-import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,Headset,LogOut,MapPin,Menu,MessageCircle,PlugZap,Route,Settings,ShieldCheck,Star,UserRound,Wallet,X} from 'lucide-react';
+import {ArrowUpRight,Bell,Building2,CalendarClock,CalendarDays,Car,ChartNoAxesCombined,ChevronRight,Clock,FileCheck2,Heart,LayoutDashboard,Headset,LogOut,Mail,MapPin,Menu,MessageCircle,PlugZap,Route,Settings,ShieldCheck,Star,UserRound,Wallet,X} from 'lucide-react';
 import {useMessageUnread} from '@/lib/use-message-unread';
 import {useAuth} from '@/lib/auth-context';
 import NotificationBell from './NotificationBell';
 import ProfileMenu from './ProfileMenu';
 import {portalRole,type AccountRole} from '@/lib/roles';
 import {portalLinks,portalLabels,type PortalLink} from '@/lib/portal-navigation';
+import {contactEmail,contactMailto} from '@/lib/public-site';
 const icons:Record<string,typeof LayoutDashboard>={overview:LayoutDashboard,locations:Building2,chargers:PlugZap,bookings:CalendarDays,messages:MessageCircle,calendar:CalendarClock,analytics:ChartNoAxesCombined,earnings:Wallet,reviews:Star,explore:MapPin,journey:Route,vehicles:Car,history:Clock,saved:Heart,applications:FileCheck2,settings:Settings,profile:UserRound};
 type Props={children:ReactNode;role?:AccountRole;title?:string;active?:string;links?:PortalLink[];onNavigate?:(page:string)=>void};
 export default function PortalFrame({children,role:suppliedRole,title,active,links:suppliedLinks,onNavigate}:Props){
@@ -82,6 +83,7 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
    <Link href="/notifications" aria-current={pathname==='/notifications'?'page':undefined}><Bell size={18}/> Notifications</Link>
    {(role==='host'||role==='station_operator')&&<Link href="/application-status" aria-current={pathname==='/application-status'?'page':undefined}><ShieldCheck size={18}/> Verification</Link>}
    {role!=='admin'&&<Link href="/help" aria-current={pathname==='/help'?'page':undefined}><Headset size={18}/> Help &amp; support</Link>}
+   <a href={contactMailto()}><Mail size={18}/> {contactEmail}</a>
   </div>
   <div className="portal-sidebar-end">
    {auth.user && <button disabled={busy} onClick={logout}><LogOut size={17}/>{busy?'Logging out…':'Log out'}</button>}
@@ -126,7 +128,11 @@ export default function PortalFrame({children,role:suppliedRole,title,active,lin
     </main>
     <footer className="portal-footer">
      <span>EV Grid <span>·</span> Charge. Share. Go.</span>
-     <Link href="/partner-policy">Platform policies <ArrowUpRight size={13}/></Link>
+     <div className="portal-footer-links">
+      <a href={contactMailto()}>{contactEmail}</a>
+      {role!=='admin'&&<Link href="/help">Help &amp; support</Link>}
+      <Link href="/partner-policy">Platform policies <ArrowUpRight size={13}/></Link>
+     </div>
     </footer>
    </div>
   </div>

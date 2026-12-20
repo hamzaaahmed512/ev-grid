@@ -1,3 +1,5 @@
+import { sendSupportEmail } from '@/lib/email';
+import { contactEmail } from '@/lib/public-site';
 import { supportTopics } from '@/lib/support';
 
 function reply(body: { success: true } | { error: string }, status: number) {
@@ -28,30 +30,18 @@ export async function POST(request: Request) {
     return reply({ error: 'Check your name, email, topic and message. Messages must be 10–3,000 characters.' }, 400);
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.SUPPORT_FROM_EMAIL;
-  const to = process.env.SUPPORT_TO_EMAIL || process.env.PARTNER_SUPPORT_EMAIL;
-  const unavailable = () => reply({ error: 'Your message could not be sent. Please try again later.' }, 503);
-  if (!apiKey || !from || !to) return unavailable();
+  const result = await sendSupportEmail({
+    replyTo: email,
+    subject: `EV Grid support: ${topic}`,
+    text: `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`,
+    idempotencyKey: `ev-grid-support/${submissionId}`,
+  });
 
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': `ev-grid-support/${submissionId}`,
-      },
-      body: JSON.stringify({
-        from, to: [to], reply_to: email,
-        subject: `EV Grid support: ${topic}`,
-        text: `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`,
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) return unavailable();
-    return reply({ success: true }, 200);
-  } catch {
-    return unavailable();
+  if (!result.ok) {
+    return reply(
+      { error: `Your message could not be sent automatically. Please email us directly at ${contactEmail}.` },
+      503
+    );
   }
+  return reply({ success: true }, 200);
 }

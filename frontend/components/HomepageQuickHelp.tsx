@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight, CircleHelp, X } from 'lucide-react';
 import { useId, useRef } from 'react';
+import { contactEmail, contactMailto } from '@/lib/public-site';
 import styles from './MarketplaceHome.module.css';
 
 const driverLinks = [
@@ -58,6 +59,11 @@ export default function HomepageQuickHelp({ isBusiness }: { isBusiness: boolean 
                 </Link>
               </li>
             ))}
+            <li>
+              <a href={contactMailto()} onClick={() => dialog.current?.close()}>
+                Email {contactEmail} <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            </li>
           </ul>
         </div>
       </dialog>

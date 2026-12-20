@@ -14,6 +14,7 @@ import {
   Download,
   House,
   LifeBuoy,
+  Mail,
   MapPin,
   MessageCircle,
   Navigation,
@@ -43,6 +44,7 @@ import StepPhone from './motion/StepPhone';
 import { useAudience } from '@/lib/use-audience';
 import { trackConversion } from '@/lib/conversion-events';
 import { androidApkReady, androidApkUrl } from '@/lib/app-download';
+import { contactEmail, contactMailto } from '@/lib/public-site';
 import type { ApiStation } from '@/lib/api';
 
 const discovery = '/?section=Find+Chargers';
@@ -441,6 +443,7 @@ export default function MarketplaceHome({ stations, loading, error }: { stations
               <HomepageQuickHelp isBusiness={isBusiness} />
             </div>
             <nav className={ui.helpLinks} aria-label="More help">
+              <a href={contactMailto()}><Mail size={15} aria-hidden="true" />{contactEmail}<ArrowRight size={15} aria-hidden="true" /></a>
               <Link href={isBusiness ? '/application-status' : '/?section=How+It+Works'}>{isBusiness ? 'Application status' : 'Charging guide'}<ArrowRight size={15} aria-hidden="true" /></Link>
               <Link href="/features/news"><Newspaper size={15} aria-hidden="true" />EV Grid news<ArrowRight size={15} aria-hidden="true" /></Link>
             </nav>

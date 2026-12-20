@@ -2,6 +2,7 @@
 
 import { Send } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
+import { contactEmail, contactMailto } from '@/lib/public-site';
 import { supportTopics } from '@/lib/support';
 import styles from '../public-info.module.css';
 
@@ -55,6 +56,7 @@ export default function SupportForm({ name, email }: { name?: string; email?: st
   return (
     <form className={styles.form} method="post" action="/api/support" onSubmit={submit} aria-labelledby="support-form-title">
       <h2 id="support-form-title">Send a message</h2>
+      <p className={styles.hint}>Submissions are sent to <a href={contactMailto()}>{contactEmail}</a>.</p>
       <fieldset disabled={pending}>
         <div className={styles.fieldPair}>
           <label>Your name <input name="name" defaultValue={name} readOnly={!!name} autoComplete="name" required maxLength={100} /></label>
@@ -76,7 +78,12 @@ export default function SupportForm({ name, email }: { name?: string; email?: st
           {pending ? 'Sending…' : 'Send message'} <Send size={16} aria-hidden="true" />
         </button>
       </fieldset>
-      {notice && <p className={styles.notice} data-error={notice.error} role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
+      {notice && (
+        <p className={styles.notice} data-error={notice.error} role={notice.error ? 'alert' : 'status'}>
+          {notice.text}{' '}
+          {notice.error && <a href={contactMailto('EV Grid Support')}>Email {contactEmail}</a>}
+        </p>
+      )}
     </form>
   );
 }

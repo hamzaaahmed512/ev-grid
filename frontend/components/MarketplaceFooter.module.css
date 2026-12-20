@@ -21,6 +21,11 @@
 .brand strong { display: block; font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; }
 .brand small { display: block; color: #526173; font-size: .76rem; font-weight: 600; }
 .brandCol > p { max-width: 300px; margin: 0; color: #526173; line-height: 1.6; }
+.contactEmail {
+  display: inline-flex; align-items: center; gap: 7px; justify-self: start;
+  color: #005b57; font-size: .92rem; font-weight: 700;
+}
+.contactEmail:hover { text-decoration: underline; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .apk, .news {
   display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px;
