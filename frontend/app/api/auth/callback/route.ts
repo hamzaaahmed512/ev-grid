@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     );
   }
   const code = searchParams.get('code');
-  const requestedNext = searchParams.get('type') === 'invite' ? '/reset-password?invite=1' : searchParams.get('next') ?? '/';
+  const requestedNext = searchParams.get('type') === 'invite' ? '/accept-invite?verified=1' : searchParams.get('next') ?? '/';
   const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') && !requestedNext.includes('\\') ? requestedNext : '/';
   const oauthError = searchParams.get('error');
   const oauthErrorDescription = searchParams.get('error_description');
@@ -48,7 +48,7 @@ export async function GET(request: Request) {
       const {data:{user}}=await supabase.auth.getUser();
       const roles=user?await readRoles(supabase,user.id):[];
       const ownPortal=dashboardDestination(roles);
-      const destination=next.startsWith('/reset-password')?next:next==='/'||next==='/login'||next.startsWith('/dashboard')||roles.some(role=>role!=='driver')?ownPortal||'/application-status':next;
+      const destination=next.startsWith('/reset-password')||next.startsWith('/accept-invite')?next:next==='/'||next==='/login'||next.startsWith('/dashboard')||roles.some(role=>role!=='driver')?ownPortal||'/application-status':next;
       const forwardedHost = request.headers.get('x-forwarded-host');
       const isLocalEnv = process.env.NODE_ENV === 'development';
       if (isLocalEnv) {

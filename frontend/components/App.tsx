@@ -79,7 +79,7 @@ export default function App({initialRole,driverView,initialAuth=false,appLogin=f
    const pending=Number(window.sessionStorage.getItem('evgrid-pending-invite'));
    if(pending&&Date.now()-pending<10*60_000){
      window.sessionStorage.removeItem('evgrid-pending-invite');
-     router.replace('/reset-password?invite=1');
+     router.replace('/accept-invite?verified=1');
    } else if(pending) window.sessionStorage.removeItem('evgrid-pending-invite');
  },[auth.loading,auth.user,router]);
  const [mode,setMode]=useState<'public'|'auth'|'app'>(initialAuth?'auth':initialRole?'app':'public');const [publicPage,setPublicPage]=useState(initialSection);const [authPage,setAuthPage]=useState('Login');const [role,setRole]=useState<Role>(initialRole||'driver');const [page,setPage]=useState(driverView==='explore'?'Find Chargers':driverView==='saved'?'Favorites':initialRole==='admin'?'Overview':'Dashboard');const [mobile,setMobile]=useState(false);

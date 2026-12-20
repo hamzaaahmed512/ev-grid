@@ -1,5 +1,7 @@
 # EV Grid — C# DSA Engine Architecture
 
+Database entity relationships for the DSA paths are documented in [the EV Grid ERD](docs/DSA_ERD.md).
+
 ## 1. Hybrid System Architecture
 
 EV Grid runs as a **single Render native backend service** (no Docker, no separate C# web service, no public C# HTTP port) with Python/FastAPI remaining the primary backend:

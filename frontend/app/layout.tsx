@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <head>
         <Script id="ev-grid-invite-redirect" strategy="beforeInteractive">
-          {`(function(){try{var h=new URLSearchParams(location.hash.slice(1));if(h.get('type')==='invite'&&location.pathname!=='/reset-password'){location.replace('/reset-password?invite=1'+location.hash)}}catch(_){}})();`}
+          {`(function(){try{var h=new URLSearchParams(location.hash.slice(1));var q=new URLSearchParams(location.search);if(location.pathname==='/accept-invite')return;if(q.get('type')==='invite'&&(q.get('token_hash')||q.get('code'))||location.pathname==='/'&&q.get('code')){location.replace('/accept-invite?'+q.toString());return}if(h.get('type')==='invite'||location.pathname==='/reset-password'&&q.get('invite')==='1'){location.replace('/accept-invite?verified=1'+(location.hash||''))}}catch(_){}})();`}
         </Script>
         <link
           rel="preload"
