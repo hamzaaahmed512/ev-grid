@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend-preview",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd frontend && set MAINTENANCE_MODE=false&& set NEXT_DIST_DIR=.next-preview&& npx next dev -p 3100"
+      ],
+      "port": 3100
+    },
+    {
+      "name": "frontend-prod",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd frontend && set MAINTENANCE_MODE=false&& set NEXT_DIST_DIR=.next-verify&& npx next start -p 3200"
+      ],
+      "port": 3200
+    }
+  ]
+}
