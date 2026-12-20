@@ -6,7 +6,7 @@ The database is PostgreSQL (Supabase), managed through ordered raw SQL files tha
 
 ```text
 db/
-├── migrations/   # Forward migrations, numbered 001–037 in run order
+├── migrations/   # Forward migrations, numbered 001–038 in run order
 ├── rollbacks/    # Opt-in reversal scripts (not part of the forward path)
 ├── seeds/        # Sample station and connector INSERT seed data
 ├── scripts/      # Verification and optional index review scripts
@@ -38,6 +38,7 @@ Every file is named `NNN_what_it_does.sql`. The number is the run order: on a ne
 | 030–032 | `030_station_ratings` … `032_deleted_account_signup_isolation` | Station ratings, account soft delete |
 | 033–036 | `033_partner_booking_progress` … `036_phone_format` | Booking progress, trusted partner listings, contact photos, phone format |
 | 037 | `037_remove_marketplace_and_services` | Drops the removed EV marketplace and EV services tables, functions, storage policies and buckets. **Permanently deletes their data.** |
+| 038 | `038_remove_ms_grid_station` | Removes the retired MS Grid Station listing and its bookings. **Permanently deletes matching station data.** |
 
 ---
 
