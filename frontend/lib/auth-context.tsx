@@ -192,6 +192,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signup = useCallback(
     async (name: string, email: string, password: string): Promise<string | null> => {
       try {
+        const { data: { user: invitedUser } } = await supabase.auth.getUser();
+        if (invitedUser?.email?.toLowerCase() === email.trim().toLowerCase()) {
+          // Following an invitation verifies the address and signs the user in.
+          // Set the password on that account instead of signing up a second time.
+          const { error } = await supabase.auth.updateUser({
+            password,
+            data: { ...invitedUser.user_metadata, full_name: name, name },
+          });
+          return error?.message ?? null;
+        }
         const origin = typeof window !== 'undefined' ? window.location.origin : '';
         const returnTo = currentPartnerReturn() ?? currentReservationReturn();
         const { data, error } = await supabase.auth.signUp({
@@ -209,10 +219,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (error) return error.message;
 
-        // When "Confirm email" is enabled on the Supabase project, signUp()
-        // succeeds but returns no session. Do NOT treat that as a login:
-        // tell the user to confirm their address first (sentinel consumed
-        // by the auth UI, which shows a friendly notice instead of a red error).
+        // Supabase also returns no session for an address that already has an
+        // invited/confirmed account, without sending another email. The UI
+        // must not claim that a confirmation message was sent.
         if (!data.session) {
           return 'EMAIL_CONFIRMATION_REQUIRED';
         }

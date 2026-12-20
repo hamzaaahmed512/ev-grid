@@ -1,0 +1,8 @@
+EV charging should be easier to find and plan.
+
+Meet EV Grid: discover charging locations across Pakistan, check available connectors, reserve a slot, and plan a longer journey. Hosts and commercial stations can put their chargers on the map and manage bookings.
+
+Explore the platform: https://ev-grid-eta.vercel.app/
+For partnerships or questions: hello@evgrid.site
+
+#EVGrid #ElectricVehicles #EVCharging #Pakistan #CleanMobility

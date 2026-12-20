@@ -18,6 +18,11 @@ export function setSessionOnlyCookies(sessionOnly: boolean) {
 export const AUTH_CONFIGURATION_ERROR = 'Sign-in is unavailable because the site’s authentication connection is not configured. Please contact the site administrator.';
 
 export function createClient() {
+  // Supabase's invitation link returns to the site with type=invite in the
+  // fragment. Capture it before the auth client consumes and clears the URL.
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.hash.slice(1)).get('type') === 'invite') {
+    window.sessionStorage.setItem('evgrid-pending-invite', String(Date.now()));
+  }
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
