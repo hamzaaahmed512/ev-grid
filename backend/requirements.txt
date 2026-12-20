@@ -16,7 +16,9 @@ httpx
 joblib
 numpy
 pandas
-scikit-learn
+# The bundled joblib artifacts were trained with scikit-learn 1.9.0.
+# Keep this exact version so sklearn tree serialization remains compatible.
+scikit-learn==1.9.0
 matplotlib
 seaborn
 pyarrow
