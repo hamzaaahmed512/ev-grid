@@ -83,5 +83,8 @@ export function stationCoordinates({ latitude, longitude }: Pick<ApiStation, 'la
 }
 
 export function drivingDestination(station: Pick<ApiStation, 'latitude' | 'longitude' | 'approximate_location'>) {
-  return station.approximate_location ? null : stationCoordinates(station);
+  // Private-host listings can still provide a usable map coordinate. Keep the
+  // coordinate validation, but do not hide Directions solely because the
+  // listing is marked approximate; the map and route API can handle it.
+  return stationCoordinates(station);
 }
