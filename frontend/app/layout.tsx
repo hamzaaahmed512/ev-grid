@@ -20,6 +20,7 @@ import './sign-in.css';
 import { AuthProvider } from '../lib/auth-context';
 import { QueryProvider } from '../lib/query-provider';
 import { Suspense } from 'react';
+import Script from 'next/script';
 import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 import InlineFormValidation from '@/components/InlineFormValidation';
 import { defaultDescription, marketingMetadata } from '@/lib/marketing-metadata';
@@ -46,6 +47,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        <Script id="ev-grid-invite-redirect" strategy="beforeInteractive">
+          {`(function(){try{var h=new URLSearchParams(location.hash.slice(1));if(h.get('type')==='invite'&&location.pathname!=='/reset-password'){location.replace('/reset-password?invite=1'+location.hash)}}catch(_){}})();`}
+        </Script>
         <link
           rel="preload"
           href="/fonts/manrope-latin.woff2"
